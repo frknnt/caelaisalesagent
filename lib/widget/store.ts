@@ -7,6 +7,7 @@ export interface WidgetSite {
   siteKeyId: string;
   siteName: string;
   widgetTitle: string;
+  welcomeMessage: string | null;
   locale: string;
   accentColor: string;
   handoffUrl: string | null;

@@ -7,6 +7,7 @@ export const fixtureSite: BootstrapSite = {
   environment: "production",
   siteName: "Tenant A Main",
   widgetTitle: "Tenant A satış asistanı",
+  welcomeMessage: null,
   locale: "tr-TR",
   accentColor: "#0b7188",
   position: "bottom-right",

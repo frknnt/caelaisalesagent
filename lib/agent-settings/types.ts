@@ -1,0 +1,131 @@
+export const agentTones = [
+  "professional",
+  "friendly",
+  "concise",
+  "consultative",
+] as const;
+export type AgentTone = (typeof agentTones)[number];
+
+export const handoffPolicies = [
+  "always_offer",
+  "risk_or_request",
+  "request_only",
+] as const;
+export type HandoffPolicy = (typeof handoffPolicies)[number];
+
+export type AgentVersionSettings = {
+  id: string;
+  agentId: string;
+  organizationId: string;
+  siteId: string;
+  versionNumber: number;
+  state: "draft" | "published" | "archived" | "superseded";
+  agentName: string;
+  tone: AgentTone;
+  welcomeMessage: string;
+  forbiddenTopics: string[];
+  handoffPolicy: HandoffPolicy;
+  provider: string;
+  model: string;
+  perCallCostLimitMicros: number;
+  dailyCostLimitMicros: number;
+  rateLimitPerMinute: number;
+  sourceIds: string[];
+  createdAt: string;
+  publishedAt: string | null;
+};
+
+export type RuntimeAgentSettings = AgentVersionSettings & {
+  emergencyStop: boolean;
+};
+
+const provider = /^[a-z][a-z0-9_.-]{0,39}$/;
+const model = /^[A-Za-z0-9][A-Za-z0-9_.:/-]{0,99}$/;
+
+export function parseTopics(value: string) {
+  return [
+    ...new Set(
+      value
+        .split(/[,\n]/)
+        .map((item) => item.trim())
+        .filter(Boolean),
+    ),
+  ]
+    .slice(0, 30)
+    .map((item) => item.slice(0, 120));
+}
+
+export function validateAgentSettings(input: {
+  agentName: string;
+  tone: string;
+  welcomeMessage: string;
+  forbiddenTopics: string[];
+  handoffPolicy: string;
+  provider: string;
+  model: string;
+  perCallCostLimitMicros: number;
+  dailyCostLimitMicros: number;
+  rateLimitPerMinute: number;
+}) {
+  if (
+    input.agentName.trim().length < 2 ||
+    input.agentName.trim().length > 80 ||
+    input.welcomeMessage.trim().length < 10 ||
+    input.welcomeMessage.trim().length > 500 ||
+    !agentTones.includes(input.tone as AgentTone) ||
+    !handoffPolicies.includes(input.handoffPolicy as HandoffPolicy) ||
+    !provider.test(input.provider) ||
+    !model.test(input.model) ||
+    !Number.isSafeInteger(input.perCallCostLimitMicros) ||
+    input.perCallCostLimitMicros < 0 ||
+    input.perCallCostLimitMicros > 10_000_000 ||
+    !Number.isSafeInteger(input.dailyCostLimitMicros) ||
+    input.dailyCostLimitMicros < 0 ||
+    input.dailyCostLimitMicros > 1_000_000_000_000 ||
+    !Number.isSafeInteger(input.rateLimitPerMinute) ||
+    input.rateLimitPerMinute < 1 ||
+    input.rateLimitPerMinute > 120 ||
+    input.forbiddenTopics.length > 30
+  )
+    return false;
+  return input.forbiddenTopics.every((topic) => topic.length <= 120);
+}
+
+export type PreviewResult = {
+  reply: string;
+  handoff: boolean;
+  simulated: true;
+  versionNumber: number;
+};
+
+/** Pure sandbox: no LLM, metrics, conversation, lead, event or tool writes. */
+export function simulateAgentPreview(
+  settings: AgentVersionSettings,
+  message: string,
+): PreviewResult {
+  const query = message.trim().slice(0, 1000);
+  const forbidden = settings.forbiddenTopics.find((topic) =>
+    query.toLocaleLowerCase("tr").includes(topic.toLocaleLowerCase("tr")),
+  );
+  if (forbidden) {
+    return {
+      reply: `Ben ${settings.agentName}, bir yapay zeka asistanıyım. Bu konu agent kapsamı dışında. ${settings.handoffPolicy === "request_only" ? "İsterseniz bir temsilci isteyebilirsiniz." : "Sizi bir temsilciye yönlendirebilirim."}`,
+      handoff: true,
+      simulated: true,
+      versionNumber: settings.versionNumber,
+    };
+  }
+  const tone = {
+    professional: "Size doğrulanmış bilgilerle yardımcı olmaya hazırım.",
+    friendly: "Memnuniyetle yardımcı olayım.",
+    concise: "Kısa ve doğrulanabilir yanıt vereceğim.",
+    consultative:
+      "İhtiyacınızı netleştirip doğrulanmış kaynaklarla ilerleyelim.",
+  }[settings.tone];
+  return {
+    reply: `Ben ${settings.agentName}, bir yapay zeka asistanıyım. ${tone} Bu sandbox yalnız davranış ve kapsam kontrolüdür; gerçek lead veya event üretmez.`,
+    handoff: settings.handoffPolicy === "always_offer",
+    simulated: true,
+    versionNumber: settings.versionNumber,
+  };
+}

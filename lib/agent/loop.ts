@@ -66,6 +66,11 @@ export interface AgentTurnInput {
   logger: Logger;
   context: RequestContext;
   turn: ToolContext & { agentName: string; siteName: string };
+  behavior?: {
+    tone: "professional" | "friendly" | "concise" | "consultative";
+    forbiddenTopics: readonly string[];
+    handoffPolicy: "always_offer" | "risk_or_request" | "request_only";
+  };
   history: readonly ConversationTurn[];
   summary: string | null;
   limits?: {
@@ -146,6 +151,7 @@ export async function runAgentTurn(
         agentName: input.turn.agentName,
         siteName: input.turn.siteName,
         toolNames,
+        ...(input.behavior ?? {}),
       }),
     },
     ...window.messages,

@@ -13,7 +13,20 @@ import type { AgentTool } from "./tools";
 export function createKnowledgeSearchTool(
   repository: RetrievalRepository,
   embeddings: EmbeddingProvider,
+  allowedSourceIds?: readonly string[],
 ): AgentTool {
+  const allowed = allowedSourceIds ? new Set(allowedSourceIds) : null;
+  const scopedRepository: RetrievalRepository = allowed
+    ? {
+        async search(input) {
+          if (!allowed.size) return [];
+          const hits = await repository.search({ ...input, limit: 20 });
+          return hits
+            .filter((hit) => allowed.has(hit.sourceId))
+            .slice(0, input.limit);
+        },
+      }
+    : repository;
   return {
     name: "search_knowledge",
     description:
@@ -26,11 +39,15 @@ export function createKnowledgeSearchTool(
     },
     sideEffect: false,
     async execute(args, context) {
-      const result = await answerKnowledgeQuestion(repository, embeddings, {
-        organizationId: context.organizationId,
-        siteId: context.siteId,
-        query: String(args.query),
-      });
+      const result = await answerKnowledgeQuestion(
+        scopedRepository,
+        embeddings,
+        {
+          organizationId: context.organizationId,
+          siteId: context.siteId,
+          query: String(args.query),
+        },
+      );
       return {
         status: result.status,
         answer: result.answer,

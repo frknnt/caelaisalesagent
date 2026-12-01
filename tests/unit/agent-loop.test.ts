@@ -533,4 +533,40 @@ describe("conversation window and knowledge tool", () => {
       citations: [],
     });
   });
+
+  it("limits retrieval output to the published version source snapshot", async () => {
+    const base = {
+      chunkId: "chunk",
+      title: "Policy",
+      url: null,
+      page: null,
+      freshUntil: "2026-12-01T00:00:00Z",
+      lexicalRank: 1,
+      semanticRank: 1,
+      score: 1,
+    };
+    const tool = createKnowledgeSearchTool(
+      {
+        search: async () => [
+          { ...base, sourceId: "not-published", snippet: "Hidden answer" },
+          { ...base, sourceId: "published", snippet: "Published answer" },
+        ],
+      },
+      { model: "fake", dimensions: 1, embed: async () => [[0.1]] } as never,
+      ["published"],
+    );
+    const result = await tool.execute(
+      { query: "policy" },
+      {
+        organizationId: tenantA.organizationId,
+        siteId: tenantA.siteId,
+        turnId: "t",
+      },
+    );
+    expect(result).toMatchObject({
+      answer: "Published answer",
+      citations: [{ sourceId: "published" }],
+    });
+    expect(JSON.stringify(result)).not.toContain("Hidden answer");
+  });
 });

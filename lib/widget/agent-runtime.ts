@@ -1,6 +1,10 @@
 import "server-only";
 
 import { createMemoryIdempotencyStore } from "@/lib/connectors/idempotency";
+import {
+  consumeAgentRateLimit,
+  loadPublishedAgentSettings,
+} from "@/lib/agent-settings/repository";
 import { createKnowledgeSearchTool } from "@/lib/agent/knowledge-tool";
 import {
   HANDOFF_TEXT,
@@ -58,17 +62,35 @@ export function createWidgetAgentRunner(context: RequestContext): AgentRunner {
     logger,
     onTextDelta,
   }) => {
+    const published = await loadPublishedAgentSettings(
+      session.organizationId,
+      session.siteId,
+    );
     const config = readLlmConfig(process.env);
     if (!config.ok) {
       logger.error("agent.misconfigured", null, { field: config.field });
       return refuse();
     }
+    const effectiveConfig = published
+      ? {
+          ...config.value,
+          provider: published.provider,
+          model: published.model,
+          perCallMaxCostMicros: published.perCallCostLimitMicros,
+          dailyBudgetMicros: published.dailyCostLimitMicros,
+          emergencyStop: published.emergencyStop || config.value.emergencyStop,
+        }
+      : config.value;
+    if (published && !(await consumeAgentRateLimit(published))) {
+      logger.warn("agent.rate_limited", { siteId: session.siteId });
+      return refuse();
+    }
     let port;
     try {
-      port = createLlmPort(config.value, adapters);
+      port = createLlmPort(effectiveConfig, adapters);
     } catch {
       logger.error("agent.provider_unavailable", null, {
-        provider: config.value.provider,
+        provider: effectiveConfig.provider,
       });
       return refuse();
     }
@@ -76,11 +98,12 @@ export function createWidgetAgentRunner(context: RequestContext): AgentRunner {
       createKnowledgeSearchTool(
         new SupabaseRetrievalRepository(createAdminClient()),
         lazyEmbeddings,
+        published?.sourceIds,
       ),
     ]);
     return runAgentTurn({
       port,
-      config: config.value,
+      config: effectiveConfig,
       breaker,
       budget: supabaseBudgetLedger,
       tools,
@@ -92,9 +115,18 @@ export function createWidgetAgentRunner(context: RequestContext): AgentRunner {
         organizationId: session.organizationId,
         siteId: session.siteId,
         turnId,
-        agentName,
+        agentName: published?.agentName ?? agentName,
         siteName,
       },
+      ...(published
+        ? {
+            behavior: {
+              tone: published.tone,
+              forbiddenTopics: published.forbiddenTopics,
+              handoffPolicy: published.handoffPolicy,
+            },
+          }
+        : {}),
       history,
       summary,
       onTextDelta,

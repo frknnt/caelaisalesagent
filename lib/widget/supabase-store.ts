@@ -1,6 +1,7 @@
 import "server-only";
 
 import { createAdminClient } from "@/lib/supabase/admin";
+import { loadPublishedAgentSettings } from "@/lib/agent-settings/repository";
 
 import type { Refusal, WidgetStore } from "./store";
 
@@ -50,6 +51,10 @@ export const supabaseWidgetStore: WidgetStore = {
       }),
     );
     if (row.outcome !== "allowed") return refusal(row);
+    const published = await loadPublishedAgentSettings(
+      row.organization_id,
+      row.site_id,
+    );
     return {
       outcome: "allowed",
       site: {
@@ -58,7 +63,8 @@ export const supabaseWidgetStore: WidgetStore = {
         siteKeyId: row.site_key_id,
         environment: row.environment === "preview" ? "preview" : "production",
         siteName: row.site_name,
-        widgetTitle: row.widget_title,
+        widgetTitle: published?.agentName ?? row.widget_title,
+        welcomeMessage: published?.welcomeMessage ?? null,
         locale: row.locale,
         accentColor: row.accent_color,
         position:
@@ -79,12 +85,22 @@ export const supabaseWidgetStore: WidgetStore = {
       }),
     );
     if (row.outcome !== "allowed") return refusal(row);
+    const admin = createAdminClient();
+    const { data: site } = await admin
+      .from("sites")
+      .select("organization_id")
+      .eq("id", row.site_id)
+      .maybeSingle();
+    const published = site
+      ? await loadPublishedAgentSettings(site.organization_id, row.site_id)
+      : null;
     return {
       outcome: "allowed",
       site: {
         siteId: row.site_id,
         siteName: row.site_name,
-        widgetTitle: row.widget_title,
+        widgetTitle: published?.agentName ?? row.widget_title,
+        welcomeMessage: published?.welcomeMessage ?? null,
         locale: row.locale,
         accentColor: row.accent_color,
         handoffUrl: row.handoff_url ?? null,

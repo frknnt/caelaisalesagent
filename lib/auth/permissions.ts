@@ -9,6 +9,10 @@ export const permissions = {
     "content:write",
     "content:read",
     "knowledge:manage",
+    "agent:manage",
+    "agent:preview",
+    "conversion:manage",
+    "conversion:preview",
     "inbox:manage",
   ],
   admin: [
@@ -18,11 +22,23 @@ export const permissions = {
     "content:write",
     "content:read",
     "knowledge:manage",
+    "agent:manage",
+    "agent:preview",
+    "conversion:manage",
+    "conversion:preview",
     "inbox:manage",
   ],
-  editor: ["content:write", "content:read", "knowledge:manage"],
+  editor: [
+    "content:write",
+    "content:read",
+    "knowledge:manage",
+    "agent:manage",
+    "agent:preview",
+    "conversion:manage",
+    "conversion:preview",
+  ],
   sales: ["content:read", "inbox:manage"],
-  viewer: ["content:read"],
+  viewer: ["content:read", "agent:preview", "conversion:preview"],
 } as const satisfies Record<OrganizationRole, readonly string[]>;
 
 export type Permission = (typeof permissions)[OrganizationRole][number];

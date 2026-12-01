@@ -7,7 +7,16 @@ import { format } from "prettier";
 
 const root = process.cwd();
 const cli = path.join(root, "node_modules", "supabase", "dist", "supabase.js");
-const args = [cli, "gen", "types", "typescript", "--schema", "public"];
+const databaseWorkdir = process.env.DATABASE_TYPES_WORKDIR;
+const args = [
+  cli,
+  "gen",
+  "types",
+  "typescript",
+  "--schema",
+  "public",
+  ...(databaseWorkdir ? ["--workdir", databaseWorkdir] : []),
+];
 
 const generated = spawnSync(process.execPath, args, {
   cwd: root,

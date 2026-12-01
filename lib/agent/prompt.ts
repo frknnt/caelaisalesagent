@@ -11,6 +11,9 @@ export interface PromptContext {
   siteName: string;
   /** Tool names offered this turn. The model may call nothing else. */
   toolNames: readonly string[];
+  tone?: "professional" | "friendly" | "concise" | "consultative";
+  forbiddenTopics?: readonly string[];
+  handoffPolicy?: "always_offer" | "risk_or_request" | "request_only";
 }
 
 /**
@@ -21,6 +24,9 @@ export function buildSystemPrompt({
   agentName,
   siteName,
   toolNames,
+  tone,
+  forbiddenTopics = [],
+  handoffPolicy,
 }: PromptContext) {
   return [
     `Sen ${siteName} sitesinin yapay zeka satis asistani ${agentName}sin. Ilk yanitinda yapay zeka oldugunu acikca soyle.`,
@@ -31,7 +37,14 @@ export function buildSystemPrompt({
       ? `Kullanabilecegin araclar yalnizca: ${toolNames.join(", ")}. Baska arac adi uydurma.`
       : "Bu turda kullanabilecegin arac yok.",
     "Bilgi kaynagi sonucunda kanit yoksa veya celiskiliyse bunu acikca belirt; tahmin yurutme.",
-  ].join("\n");
+    tone ? `Yanit tonu: ${tone}.` : "",
+    forbiddenTopics.length
+      ? `Su konular kapsam disidir ve yanitlanmadan temsilci yolu sunulur: ${forbiddenTopics.join(", ")}.`
+      : "",
+    handoffPolicy ? `Insana devir politikasi: ${handoffPolicy}.` : "",
+  ]
+    .filter(Boolean)
+    .join("\n");
 }
 
 /** Removes control characters and any spelling of the wrapper tags. */

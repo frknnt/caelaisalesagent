@@ -62,6 +62,12 @@ export default async function WorkspacePage() {
               >
                 Manage knowledge sources
               </Link>
+              <Link
+                className="focus-ring text-link inline-flex min-h-11 items-center"
+                href="/app/agent"
+              >
+                Configure agent
+              </Link>
             </div>
           ) : null}
           <form action={logout} className="mt-8">

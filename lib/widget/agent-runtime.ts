@@ -12,6 +12,7 @@ import {
   type AgentTurnResult,
 } from "@/lib/agent/loop";
 import { SYSTEM_PROMPT_VERSION } from "@/lib/agent/prompt";
+import { formStateForConversation } from "@/lib/conversion-state/repository";
 import { supabaseBudgetLedger } from "@/lib/agent/supabase-budget";
 import { ToolRegistry } from "@/lib/agent/tools";
 import { createEmbeddingProvider } from "@/lib/knowledge/embeddings";
@@ -54,6 +55,7 @@ const refuse = (): AgentTurnResult => ({
 export function createWidgetAgentRunner(context: RequestContext): AgentRunner {
   return async ({
     session,
+    conversationId,
     turnId,
     siteName,
     agentName,
@@ -127,6 +129,9 @@ export function createWidgetAgentRunner(context: RequestContext): AgentRunner {
             },
           }
         : {}),
+      formState: conversationId
+        ? await formStateForConversation(conversationId).catch(() => null)
+        : null,
       history,
       summary,
       onTextDelta,

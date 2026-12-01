@@ -71,6 +71,8 @@ export interface AgentTurnInput {
     forbiddenTopics: readonly string[];
     handoffPolicy: "always_offer" | "risk_or_request" | "request_only";
   };
+  /** Open form state for this conversation (P2.3): field labels only. */
+  formState?: { known: readonly string[]; missing: readonly string[] } | null;
   history: readonly ConversationTurn[];
   summary: string | null;
   limits?: {
@@ -152,6 +154,7 @@ export async function runAgentTurn(
         siteName: input.turn.siteName,
         toolNames,
         ...(input.behavior ?? {}),
+        formState: input.formState ?? null,
       }),
     },
     ...window.messages,

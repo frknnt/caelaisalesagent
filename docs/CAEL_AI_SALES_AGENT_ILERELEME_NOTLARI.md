@@ -237,3 +237,14 @@ Baslangic anindaki durum (2026-11-20): Henuz uygulama task'i baslatilmadi; `NEXT
 - Denenemeyen: Tam E2E (Pilot kapisi P2.7), hosted Supabase, production deploy, Safari/Firefox, fiziksel cihaz ve ekran okuyucu, ucretli API.
 - Risk: Public session acma production oncesi dagitik rate limit ister; UI referans dosyasi yok. Geri alma: normal git revert; migration'lar append-only.
 - NEXT_TASK: `P1.1` - tek `ACTIVE` task. P2.3 bagimliliklari (P2.1 + P2.2) tamamlandi; P2.3 icin onkosul kapisi acik.
+
+### 2026-12-01 - P2.3 - Shared state ve progressive prefill
+
+- Durum: `DONE`
+- Sure: 2026-12-01; tek uygulama oturumu (orkestratorun actigi sub session)
+- Degisiklik: Yeni `lib/conversion-state/{fields,extract,merge,repository,prefill-handler}.ts`, `app/api/conversions/v1/{prefill,fields}/route.ts`, ADR `ADR-20261201-paylasilan-alan-durumu-ve-kademeli-on-doldurma.md`. Degisen: `ConversionRenderer` (on doldurma, dusuk confidence onerisi, autosave, review/onay adimi), `lib/conversion-renderer/repository.ts` (onaysiz kritik alan 422), widget frame (token frame'de kalarak prefill tetikleme, kartta ilerleme), `lib/agent/{prompt,loop}.ts` + `lib/widget/{conversation,agent-runtime}.ts` (bilinen/eksik alan etiketleri, prompt `agent-core-2026-12-01.1`), `db/database.types.ts`. P2.2 testleri yeni onay adimina uyarlandi (beklenti gevsemedi).
+- Migration / env / dependency: Append-only `20261201130704_p2_3_conversion_shared_state.sql` (`conversion_sessions.conversation_id`, `conversion_session_fields` + RLS/grants, service-only link/save/confirm RPC'leri, `complete_conversion_session` kritik alan onayi). Yeni env, secret veya dependency yok.
+- Kanit: `CAEL_NEXT_DIST_DIR=.next-check npm run check` PASS (38 dosya / 586 Vitest + build). Gecici sifir DB'de (655xx, sonra silindi) 21 dosya / 562 pgTAP PASS (P2.3 27/27), types exact, advisors temiz. Iki production build ile Chromium P2.2 + P2.3 + smoke 13/13 PASS; 375/1440, review/onay, dusuk confidence, hata durumu, axe temiz. `docs/evidence/P2.3/`.
+- Denenemeyen: Gercek LLM saglayicisi (model extraction yalniz fake provider ile kanitli; canlida kural extraction), hosted Supabase, production deploy, Safari/Firefox, fiziksel cihaz ve ekran okuyucu, ucretli API.
+- Risk: Form session id alan API'si icin tasiyici anahtar; production oncesi dagitik rate limit gerekir. P2.1 `validateSubmission` takvim disi tarihi kabul ediyor (extraction eler; form yolu ayri duzeltme ister). UI referans dosyasi yok. Geri alma: git revert + yeni append-only migration ile RPC grant'leri kapatilir ve completion P2.2 govdesine doner.
+- NEXT_TASK: `P1.1` - tek `ACTIVE` task; P2.4 bagimliligi (P2.3) tamamlandi.

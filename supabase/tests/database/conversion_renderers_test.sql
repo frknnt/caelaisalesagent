@@ -60,6 +60,19 @@ select is((select count(distinct surface) from public.conversion_sessions where 
   (select id from public.conversion_schemas where name = 'Renderer proof')), 4::bigint,
   'all four surfaces are stored distinctly');
 
+-- P2.3: email is critical, so the visitor confirms it before completion.
+do $$
+declare s record;
+begin
+  for s in select id from public.conversion_sessions where schema_id =
+    (select id from public.conversion_schemas where name = 'Renderer proof') loop
+    perform public.save_conversion_session_fields(s.id,
+      '[{"fieldId":"email","value":"same@example.test","source":"visitor_form","confidence":1,"status":"provided"}]');
+    perform public.confirm_conversion_session_field(s.id, 'email', '"same@example.test"');
+  end loop;
+end;
+$$;
+
 select lives_ok($$select public.complete_conversion_session(
   (select id from public.conversion_sessions where surface = 'chat' order by created_at desc limit 1),
   '{"email":"same@example.test","consent":true}',

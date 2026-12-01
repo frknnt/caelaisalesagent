@@ -5,8 +5,8 @@ Bu dosya task durumlarinin, `NEXT_TASK` alaninin ve degismez uygulama kurallarin
 ## Mevcut durum
 
 - Aktif task: `P1.1`
-- NEXT_TASK: `P1.1` (Demo kapisinin P1.4 testleri yesil; kapi P1.1 kapanis kanitini bekliyor). P2.3 bagimliliklari (P2.1+P2.2) DONE.
-- Son tamamlanan task: `P2.2`
+- NEXT_TASK: `P1.1` (Demo kapisinin P1.4 testleri yesil; kapi P1.1 kapanis kanitini bekliyor). P2.4 bagimliligi (P2.3) DONE.
+- Son tamamlanan task: `P2.3`
 - Release kapisi: Demo (P1.1 kapanis kanitini bekliyor)
 - Baslangic tarihi: 2026-11-20
 
@@ -66,7 +66,7 @@ Bir task blocked ise yalniz bagimliligi tamamlanmis baska bir task'a gecilebilir
 | P1.6 | F1 - Agent | Agent ayarlari, preview ve versioning | DONE | 19 | 2026-11-28; tenant-safe immutable draft/publish/rollback, yan etkisiz preview ve runtime limitleri; 554 test, 485 pgTAP ve P1.6 E2E yesil |
 | P2.1 | F2 - Conversion Studio | Conversion schema ve form editor | DONE | 20 | 2026-12-01; surumlu ortak schema, no-code editor, server/DB guard, 575 test, 535 pgTAP ve P2.1 + smoke Chrome kapisi yesil |
 | P2.2 | F2 - Conversion Studio | Dort renderer: chat, inline, modal, standalone | DONE | 21 | 2026-12-01; tek schema ile chat/inline/modal/standalone, ortak payload+validation, iframe tema izolasyonu, yuzey bazli completion; root check 575 test, sifir DB 535 pgTAP, P2.2 + smoke Chrome 9/9 yesil. `docs/evidence/P2.2/` |
-| P2.3 | F2 - Conversion Studio | Shared state ve progressive prefill | NOT STARTED | 22 | - |
+| P2.3 | F2 - Conversion Studio | Shared state ve progressive prefill | DONE | 22 | 2026-12-01; session field store (source+confidence), kural + dogrulanan model extraction, frame uzerinden chat<->form sync, review ekrani; kritik alan (email/phone/date/budget) onaysiz completion DB'de reddedilir. check 586 test, sifir DB 562 pgTAP, P2.2+P2.3+smoke Chromium 13/13. `docs/evidence/P2.3/` |
 | P2.4 | F2 - Conversion Studio | Sayfa, UTM ve proaktif tetikleyiciler | NOT STARTED | 23 | - |
 | P2.5 | F2 - Conversion Studio | Instant Result template sistemi | NOT STARTED | 24 | - |
 | P2.6 | F2 - Conversion Studio | Qualification, Lead Dossier ve Action Router | NOT STARTED | 25 | - |

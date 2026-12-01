@@ -130,6 +130,64 @@ function randomKey() {
   return btoa(text).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
 
+// Conversion form (P2.3) ------------------------------------------------------
+// The form iframe is same-origin. It tells the frame its session id; the frame,
+// which alone holds the widget token, asks the server to prefill from this
+// conversation and hands the resulting field state back. The token never
+// leaves the frame.
+
+let conversionSessionId = "";
+const conversionStatus = document.getElementById("conversion-status");
+
+async function prefillConversion() {
+  if (!conversionSessionId || !session || !conversionFrame?.contentWindow)
+    return;
+  try {
+    const response = await postJson("/api/conversions/v1/prefill", {
+      sessionId: conversionSessionId,
+    });
+    if (!response.ok) return;
+    const state: unknown = await response.json();
+    conversionFrame.contentWindow.postMessage(
+      {
+        cael: 1,
+        type: "conversion-prefill",
+        sessionId: conversionSessionId,
+        state,
+      },
+      location.origin,
+    );
+  } catch {
+    // The form stays usable without prefill.
+  }
+}
+
+function onConversionMessage(event: MessageEvent) {
+  if (
+    !conversionFrame ||
+    event.source !== conversionFrame.contentWindow ||
+    event.origin !== location.origin
+  )
+    return;
+  const data = event.data as Record<string, unknown> | null;
+  if (!data || data.cael !== 1) return;
+  if (
+    data.type === "conversion-session" &&
+    typeof data.sessionId === "string"
+  ) {
+    conversionSessionId = data.sessionId;
+    void prefillConversion();
+  } else if (
+    data.type === "conversion-progress" &&
+    typeof data.known === "number" &&
+    typeof data.total === "number" &&
+    conversionStatus
+  ) {
+    conversionStatus.textContent = `${data.known}/${data.total}`;
+    conversionStatus.hidden = data.total === 0;
+  }
+}
+
 // Requests --------------------------------------------------------------------
 
 async function request(path: string, init: RequestInit = {}, timeoutMs = 8000) {
@@ -383,6 +441,7 @@ async function readReply(response: Response, item: HTMLElement) {
           text.textContent = streamed;
         }
       } else if (event === "reply") {
+        void prefillConversion();
         return {
           id: String(payload.replyId),
           text: String(payload.text ?? ""),
@@ -713,7 +772,9 @@ function start() {
     if (open && !conversionFrame.hasAttribute("src"))
       conversionFrame.src = conversionFrame.dataset.src ?? "";
     if (open) conversionFrame.focus();
+    if (open) void prefillConversion();
   });
+  window.addEventListener("message", onConversionMessage);
   closeButton.addEventListener("click", () => tell({ cael: 1, type: "close" }));
   action.addEventListener("click", renew);
   tell({ cael: 1, type: "ready" });

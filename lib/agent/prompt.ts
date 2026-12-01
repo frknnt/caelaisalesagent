@@ -1,7 +1,7 @@
 import type { LlmMessage } from "@/lib/llm/port";
 
 /** Bump on every wording change; stored with the turn for audits and evals. */
-export const SYSTEM_PROMPT_VERSION = "agent-core-2026-11-26.1";
+export const SYSTEM_PROMPT_VERSION = "agent-core-2026-12-01.1";
 
 const VISITOR_TAG = "visitor_message";
 const SUMMARY_TAG = "conversation_summary";
@@ -14,6 +14,8 @@ export interface PromptContext {
   tone?: "professional" | "friendly" | "concise" | "consultative";
   forbiddenTopics?: readonly string[];
   handoffPolicy?: "always_offer" | "risk_or_request" | "request_only";
+  /** Labels (operator text) of the open form's fields: known vs. still missing. */
+  formState?: { known: readonly string[]; missing: readonly string[] } | null;
 }
 
 /**
@@ -27,6 +29,7 @@ export function buildSystemPrompt({
   tone,
   forbiddenTopics = [],
   handoffPolicy,
+  formState,
 }: PromptContext) {
   return [
     `Sen ${siteName} sitesinin yapay zeka satis asistani ${agentName}sin. Ilk yanitinda yapay zeka oldugunu acikca soyle.`,
@@ -42,6 +45,12 @@ export function buildSystemPrompt({
       ? `Su konular kapsam disidir ve yanitlanmadan temsilci yolu sunulur: ${forbiddenTopics.join(", ")}.`
       : "",
     handoffPolicy ? `Insana devir politikasi: ${handoffPolicy}.` : "",
+    formState?.known.length
+      ? `Ziyaretcinin formunda zaten bilinen alanlar: ${formState.known.join(", ")}. Bunlari tekrar sorma.`
+      : "",
+    formState?.missing.length
+      ? `Formda eksik alanlar: ${formState.missing.join(", ")}. Gerekirse yalniz bunlari sor.`
+      : "",
   ]
     .filter(Boolean)
     .join("\n");

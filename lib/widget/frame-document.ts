@@ -67,7 +67,7 @@ export function renderFrame({ embedOrigin, site }: FrameOptions) {
     : `<p class="person-note">${text(copy.personFallback)}</p>`;
   const conversion = site.conversionSchemaId
     ? `<section class="conversion-card" id="conversion-card">
-<button type="button" id="conversion-toggle" aria-expanded="false" aria-controls="conversion-frame">${text(site.conversionSchemaName ?? "Share your details")}</button>
+<button type="button" id="conversion-toggle" aria-expanded="false" aria-controls="conversion-frame">${text(site.conversionSchemaName ?? "Share your details")}<span class="conversion-status" id="conversion-status" hidden></span></button>
 <iframe id="conversion-frame" hidden title="${text(site.conversionSchemaName ?? "Secure form")}" data-src="/forms/${encodeURIComponent(site.conversionSchemaId)}?surface=chat&amp;embed=1&amp;accent=${encodeURIComponent(site.accentColor)}"></iframe>
 </section>`
     : "";

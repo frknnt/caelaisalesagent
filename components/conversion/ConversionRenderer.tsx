@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import {
   isFieldVisible,
@@ -14,6 +14,14 @@ import {
   type ConversionSurface,
   type ConversionTheme,
 } from "@/lib/conversion-renderer/contract";
+import {
+  criticalFieldIds,
+  isPrefillable,
+  prefillOf,
+  sameValue,
+  type FieldStateMap,
+  type FieldValue,
+} from "@/lib/conversion-state/fields";
 
 import styles from "./ConversionRenderer.module.css";
 
@@ -26,6 +34,36 @@ type Props = {
 };
 
 type Errors = Record<string, string>;
+type FieldStatePayload = { fields: FieldStateMap; critical: string[] };
+
+const AUTOSAVE_MS = 500;
+
+function isEmpty(value: unknown) {
+  return (
+    value === undefined ||
+    value === "" ||
+    value === false ||
+    (Array.isArray(value) && value.length === 0)
+  );
+}
+
+function displayValue(field: ConversionField, value: unknown) {
+  if (isEmpty(value)) return "Not provided";
+  if (field.type === "consent") return "Accepted";
+  if (field.type === "file")
+    return (value as { name?: string }).name ?? "Uploaded file";
+  if (field.type === "select" || field.type === "multi") {
+    const values = Array.isArray(value) ? value : [value];
+    return values
+      .map(
+        (item) =>
+          field.options?.find((option) => option.value === item)?.label ??
+          String(item),
+      )
+      .join(", ");
+  }
+  return String(value);
+}
 
 function inputType(field: ConversionField) {
   if (field.type === "email") return "email";
@@ -57,8 +95,17 @@ export function ConversionRenderer({
   const [submitting, setSubmitting] = useState(false);
   const [uploadingField, setUploadingField] = useState<string | null>(null);
   const [complete, setComplete] = useState(false);
+  const [fieldStates, setFieldStates] = useState<FieldStateMap>({});
+  const [offers, setOffers] = useState<Record<string, FieldValue>>({});
+  const [confirming, setConfirming] = useState<string | null>(null);
+  const fieldStatesRef = useRef<FieldStateMap>({});
+  const touched = useRef(new Set<string>());
+  const saveTimers = useRef(new Map<string, number>());
   const summaryRef = useRef<HTMLDivElement>(null);
-  const step = definition.steps[stepIndex]!;
+  const critical = useMemo(() => criticalFieldIds(definition), [definition]);
+  const reviewing = stepIndex >= definition.steps.length;
+  const step =
+    definition.steps[Math.min(stepIndex, definition.steps.length - 1)]!;
   const fieldsById = useMemo(
     () => new Map(definition.fields.map((field) => [field.id, field])),
     [definition.fields],
@@ -67,6 +114,117 @@ export function ConversionRenderer({
     .map((id) => fieldsById.get(id))
     .filter((field): field is ConversionField => Boolean(field))
     .filter((field) => isFieldVisible(field, answers));
+
+  const storeState = useCallback((payload: FieldStatePayload) => {
+    fieldStatesRef.current = payload.fields;
+    setFieldStates(payload.fields);
+  }, []);
+
+  /** Puts reliable known values into untouched inputs; offers the rest. */
+  const applyKnownValues = useCallback(
+    (payload: FieldStatePayload) => {
+      storeState(payload);
+      const fill: Record<string, FieldValue> = {};
+      const offer: Record<string, FieldValue> = {};
+      for (const [fieldId, state] of Object.entries(payload.fields)) {
+        const field = fieldsById.get(fieldId);
+        if (!field || !isPrefillable(field) || touched.current.has(fieldId))
+          continue;
+        const prefill = prefillOf(state);
+        if (prefill.kind === "fill") fill[fieldId] = prefill.value;
+        else if (prefill.kind === "offer") offer[fieldId] = prefill.value;
+      }
+      setAnswers((current) => ({ ...current, ...fill }));
+      setOffers((current) => {
+        const next = { ...current, ...offer };
+        for (const fieldId of Object.keys(fill)) delete next[fieldId];
+        return next;
+      });
+    },
+    [fieldsById, storeState],
+  );
+
+  const postField = useCallback(
+    async (body: {
+      fieldId: string;
+      action: "set" | "reject" | "confirm";
+      value?: unknown;
+    }) => {
+      if (!sessionId) return "The form is not ready yet.";
+      const response = await fetch("/api/conversions/v1/fields", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ sessionId, ...body }),
+      });
+      const payload = (await response.json().catch(() => ({}))) as
+        FieldStatePayload | { error?: string };
+      if (!response.ok) {
+        const error = (payload as { error?: string }).error;
+        // Field validation messages end with a period; codes do not.
+        return error && error.endsWith(".")
+          ? error
+          : "This value could not be saved. Edit it and try again.";
+      }
+      storeState(payload as FieldStatePayload);
+      return null;
+    },
+    [sessionId, storeState],
+  );
+
+  // Chat card: the widget frame prefills from the conversation it holds.
+  useEffect(() => {
+    if (!sessionId || surface !== "chat" || window.parent === window) return;
+    const onMessage = (event: MessageEvent) => {
+      if (
+        event.source !== window.parent ||
+        event.origin !== window.location.origin
+      )
+        return;
+      const data = event.data as {
+        cael?: number;
+        type?: string;
+        sessionId?: string;
+        state?: FieldStatePayload;
+      } | null;
+      if (
+        data?.cael === 1 &&
+        data.type === "conversion-prefill" &&
+        data.sessionId === sessionId &&
+        data.state &&
+        typeof data.state.fields === "object"
+      )
+        applyKnownValues(data.state);
+    };
+    window.addEventListener("message", onMessage);
+    window.parent.postMessage(
+      { cael: 1, type: "conversion-session", sessionId },
+      window.location.origin,
+    );
+    return () => window.removeEventListener("message", onMessage);
+  }, [applyKnownValues, sessionId, surface]);
+
+  // Form -> chat: the card shows how many details are already known.
+  useEffect(() => {
+    if (surface !== "chat" || window.parent === window) return;
+    const prefillable = definition.fields.filter(
+      (field) => isPrefillable(field) && isFieldVisible(field, answers),
+    );
+    window.parent.postMessage(
+      {
+        cael: 1,
+        type: "conversion-progress",
+        known: prefillable.filter((field) => !isEmpty(answers[field.id]))
+          .length,
+        total: prefillable.length,
+      },
+      window.location.origin,
+    );
+  }, [answers, definition.fields, surface]);
+
+  useEffect(() => {
+    const timers = saveTimers.current;
+    return () => timers.forEach((timer) => window.clearTimeout(timer));
+  }, []);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -102,13 +260,47 @@ export function ConversionRenderer({
             item.fieldIds.includes(firstField),
           )
         : -1;
-      if (errorStep >= 0) setStepIndex(errorStep);
+      const needsConfirmation =
+        firstField && next[firstField]?.startsWith("Please review");
+      if (errorStep >= 0 && !needsConfirmation) setStepIndex(errorStep);
+      if (needsConfirmation) setStepIndex(definition.steps.length);
     }
     setErrors(next);
     window.setTimeout(() => summaryRef.current?.focus(), 0);
   }
 
+  function scheduleSave(fieldId: string, value: ConversionAnswers[string]) {
+    const field = fieldsById.get(fieldId);
+    if (!field || !isPrefillable(field) || !sessionId) return;
+    window.clearTimeout(saveTimers.current.get(fieldId));
+    saveTimers.current.set(
+      fieldId,
+      window.setTimeout(() => {
+        saveTimers.current.delete(fieldId);
+        const stored = fieldStatesRef.current[fieldId];
+        if (isEmpty(value)) {
+          if (stored && stored.status !== "rejected")
+            void postField({ fieldId, action: "reject" }).catch(() => {});
+        } else if (
+          !stored ||
+          !sameValue(stored.value, value) ||
+          stored.status === "suggested" ||
+          stored.status === "rejected"
+        )
+          void postField({ fieldId, action: "set", value }).catch(() => {});
+      }, AUTOSAVE_MS),
+    );
+  }
+
   function setAnswer(fieldId: string, value: ConversionAnswers[string]) {
+    touched.current.add(fieldId);
+    setOffers((current) => {
+      if (!(fieldId in current)) return current;
+      const next = { ...current };
+      delete next[fieldId];
+      return next;
+    });
+    scheduleSave(fieldId, value);
     setAnswers((current) => ({ ...current, [fieldId]: value }));
     setErrors((current) => {
       const next = { ...current };
@@ -136,8 +328,87 @@ export function ConversionRenderer({
     return Object.keys(next).length === 0;
   }
 
+  const reviewFields = definition.fields.filter(
+    (field) =>
+      isFieldVisible(field, answers) &&
+      definition.steps.some((item) => item.fieldIds.includes(field.id)),
+  );
+  const fromConversation = (fieldId: string) => {
+    const state = fieldStates[fieldId];
+    return Boolean(
+      state &&
+      state.source !== "visitor_form" &&
+      state.status !== "rejected" &&
+      sameValue(state.value, answers[fieldId]),
+    );
+  };
+  const isConfirmed = (fieldId: string) => {
+    const state = fieldStates[fieldId];
+    return (
+      state?.status === "confirmed" && sameValue(state.value, answers[fieldId])
+    );
+  };
+  const unconfirmed = reviewFields.filter(
+    (field) =>
+      critical.includes(field.id) &&
+      !isEmpty(answers[field.id]) &&
+      !isConfirmed(field.id),
+  );
+
+  async function confirmField(field: ConversionField) {
+    const value = answers[field.id];
+    window.clearTimeout(saveTimers.current.get(field.id));
+    saveTimers.current.delete(field.id);
+    setConfirming(field.id);
+    try {
+      const failure =
+        (await postField({ fieldId: field.id, action: "set", value })) ??
+        (await postField({ fieldId: field.id, action: "confirm", value }));
+      if (failure) {
+        reportErrors({ [field.id]: failure });
+        return;
+      }
+      setErrors((current) => {
+        const next = { ...current };
+        delete next[field.id];
+        delete next._form;
+        return next;
+      });
+    } catch {
+      reportErrors({
+        [field.id]: "This value could not be confirmed. Edit it and try again.",
+      });
+    } finally {
+      setConfirming(null);
+    }
+  }
+
+  function editField(fieldId: string) {
+    const target = definition.steps.findIndex((item) =>
+      item.fieldIds.includes(fieldId),
+    );
+    if (target < 0) return;
+    setErrors({});
+    setStepIndex(target);
+    window.setTimeout(
+      () => document.getElementById(`conversion-${fieldId}`)?.focus(),
+      0,
+    );
+  }
+
   async function submit() {
-    if (!validateStep() || !sessionId) return;
+    if (!sessionId) return;
+    if (unconfirmed.length) {
+      reportErrors(
+        Object.fromEntries(
+          unconfirmed.map((field) => [
+            field.id,
+            `Confirm ${field.label} before submitting.`,
+          ]),
+        ),
+      );
+      return;
+    }
     setSubmitting(true);
     try {
       const response = await fetch("/api/conversions/v1/submissions", {
@@ -234,7 +505,9 @@ export function ConversionRenderer({
             {definition.title}
           </h1>
           <p className={styles.progress}>
-            Step {stepIndex + 1} of {definition.steps.length}
+            {reviewing
+              ? "Review your details"
+              : `Step ${stepIndex + 1} of ${definition.steps.length}`}
           </p>
         </header>
         <form
@@ -242,7 +515,7 @@ export function ConversionRenderer({
           noValidate
           onSubmit={(event) => {
             event.preventDefault();
-            if (stepIndex < definition.steps.length - 1) {
+            if (!reviewing) {
               if (validateStep()) {
                 setErrors({});
                 setStepIndex((value) => value + 1);
@@ -264,16 +537,92 @@ export function ConversionRenderer({
                     {fieldId === "_form" ? (
                       message
                     ) : (
-                      <a href={`#conversion-${fieldId}`}>{message}</a>
+                      <a
+                        href={`${reviewing ? "#conversion-review-" : "#conversion-"}${fieldId}`}
+                      >
+                        {message}
+                      </a>
                     )}
                   </li>
                 ))}
               </ul>
             </div>
           ) : null}
-          <h2 className={styles.stepTitle}>{step.title}</h2>
-          <div className={styles.fields}>
-            {fields.map((field) => {
+          {reviewing ? (
+            <div className={styles.review}>
+              <h2 className={styles.stepTitle}>Check before you send</h2>
+              <p className={styles.hint}>
+                Values marked “Confirm” are used to contact you. Please check
+                each one.
+              </p>
+              <dl className={styles.reviewList}>
+                {reviewFields.map((field) => {
+                  const needs =
+                    critical.includes(field.id) && !isEmpty(answers[field.id]);
+                  const confirmed = isConfirmed(field.id);
+                  const error = errors[field.id];
+                  return (
+                    <div className={styles.reviewRow} key={field.id}>
+                      <dt>{field.label}</dt>
+                      <dd>
+                        <span className={styles.reviewValue}>
+                          {displayValue(field, answers[field.id])}
+                        </span>
+                        <span className={styles.reviewActions}>
+                          {needs ? (
+                            confirmed ? (
+                              <span className={styles.confirmed}>
+                                Confirmed
+                              </span>
+                            ) : (
+                              <button
+                                type="button"
+                                className={`${styles.button} ${styles.primary} ${styles.small}`}
+                                id={`conversion-review-${field.id}`}
+                                disabled={confirming !== null}
+                                aria-describedby={
+                                  error
+                                    ? `conversion-${field.id}-error`
+                                    : undefined
+                                }
+                                aria-label={`Confirm ${field.label}`}
+                                onClick={() => void confirmField(field)}
+                              >
+                                {confirming === field.id
+                                  ? "Confirming…"
+                                  : `Confirm`}
+                              </button>
+                            )
+                          ) : null}
+                          <button
+                            type="button"
+                            className={`${styles.button} ${styles.small}`}
+                            aria-label={`Edit ${field.label}`}
+                            onClick={() => editField(field.id)}
+                          >
+                            Edit
+                          </button>
+                        </span>
+                        {error ? (
+                          <p
+                            className={styles.error}
+                            id={`conversion-${field.id}-error`}
+                          >
+                            {error}
+                          </p>
+                        ) : null}
+                      </dd>
+                    </div>
+                  );
+                })}
+              </dl>
+            </div>
+          ) : null}
+          {reviewing ? null : (
+            <h2 className={styles.stepTitle}>{step.title}</h2>
+          )}
+          <div className={styles.fields} hidden={reviewing}>
+            {(reviewing ? [] : fields).map((field) => {
               const error = errors[field.id];
               const describedBy = error
                 ? `conversion-${field.id}-error`
@@ -438,6 +787,51 @@ export function ConversionRenderer({
                       }
                     />
                   )}
+                  {fromConversation(field.id) ? (
+                    <p className={styles.source}>
+                      From your chat
+                      {fieldStates[field.id]?.status === "suggested"
+                        ? " · please check"
+                        : ""}
+                    </p>
+                  ) : null}
+                  {field.id in offers ? (
+                    <div
+                      className={styles.offer}
+                      role="group"
+                      aria-label={`Suggestion for ${field.label}`}
+                    >
+                      <span>
+                        From your chat, not certain:{" "}
+                        <strong>{displayValue(field, offers[field.id])}</strong>
+                      </span>
+                      <button
+                        type="button"
+                        className={`${styles.button} ${styles.small}`}
+                        onClick={() => setAnswer(field.id, offers[field.id]!)}
+                      >
+                        Use this
+                      </button>
+                      <button
+                        type="button"
+                        className={`${styles.button} ${styles.small}`}
+                        onClick={() => {
+                          setOffers((current) => {
+                            const next = { ...current };
+                            delete next[field.id];
+                            return next;
+                          });
+                          touched.current.add(field.id);
+                          void postField({
+                            fieldId: field.id,
+                            action: "reject",
+                          }).catch(() => {});
+                        }}
+                      >
+                        Dismiss
+                      </button>
+                    </div>
+                  ) : null}
                   {error ? (
                     <p className={styles.error} id={describedBy}>
                       {error}
@@ -466,7 +860,11 @@ export function ConversionRenderer({
               className={`${styles.button} ${styles.primary}`}
               type="submit"
               disabled={
-                opening || submitting || Boolean(uploadingField) || !sessionId
+                opening ||
+                submitting ||
+                Boolean(uploadingField) ||
+                !sessionId ||
+                (reviewing && unconfirmed.length > 0)
               }
             >
               {opening
@@ -475,9 +873,11 @@ export function ConversionRenderer({
                   ? "Uploading…"
                   : submitting
                     ? "Submitting…"
-                    : stepIndex === definition.steps.length - 1
+                    : reviewing
                       ? "Submit"
-                      : "Continue"}
+                      : stepIndex === definition.steps.length - 1
+                        ? "Review"
+                        : "Continue"}
             </button>
           </div>
         </form>

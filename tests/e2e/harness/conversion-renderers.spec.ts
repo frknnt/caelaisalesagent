@@ -33,15 +33,23 @@ async function completeForm(
     .getByLabel("What are you interested in? *")
     .selectOption("pricing");
   await root.getByLabel(/I agree to receive relevant product updates/).check();
-  await root.getByRole("button", { name: "Submit" }).click();
+  await root.getByRole("button", { name: "Review" }).click();
   if (invalidFirst) {
+    // The server validates the value before it can be confirmed (P2.3).
+    await root.getByRole("button", { name: "Confirm Work email" }).click();
     await expect(root.locator("#conversion-work_email-error")).toHaveText(
       "Invalid email.",
     );
+    await root.getByRole("button", { name: "Edit Work email" }).click();
     await root.getByLabel("Work email *").fill("ada@example.test");
     await root.getByRole("button", { name: "Continue" }).click();
-    await root.getByRole("button", { name: "Submit" }).click();
+    await root.getByRole("button", { name: "Review" }).click();
   }
+  // P2.3: a critical value reaches the submission only once confirmed.
+  await expect(root.getByRole("button", { name: "Submit" })).toBeDisabled();
+  await root.getByRole("button", { name: "Confirm Work email" }).click();
+  await expect(root.getByText("Confirmed", { exact: true })).toBeVisible();
+  await root.getByRole("button", { name: "Submit" }).click();
   if (expectCompleteScreen)
     await expect(root.getByRole("heading", { name: "Complete" })).toBeVisible();
 }

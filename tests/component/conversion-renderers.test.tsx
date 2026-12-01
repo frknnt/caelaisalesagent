@@ -43,11 +43,28 @@ describe("P2.2 shared conversion renderer", () => {
     "submits the same payload and reports the %s surface",
     async (surface) => {
       const requests: { url: string; body: unknown }[] = [];
+      // Like the real API, every field response carries the whole state.
+      const stored: Record<string, Record<string, unknown>> = {};
       vi.spyOn(globalThis, "fetch").mockImplementation(async (url, init) => {
         requests.push({
           url: String(url),
           body: init?.body ? JSON.parse(String(init.body)) : null,
         });
+        if (String(url).endsWith("/fields")) {
+          const body = JSON.parse(String(init?.body)) as {
+            fieldId: string;
+            action: string;
+            value: unknown;
+          };
+          stored[body.fieldId] = {
+            value: body.value,
+            source: "visitor_form",
+            confidence: 1,
+            status: body.action === "confirm" ? "confirmed" : "provided",
+            updatedAt: new Date().toISOString(),
+          };
+          return Response.json({ critical: ["email"], fields: stored });
+        }
         return Response.json(
           String(url).endsWith("/sessions")
             ? { sessionId: `session-${surface}` }
@@ -71,20 +88,29 @@ describe("P2.2 shared conversion renderer", () => {
       );
       await waitFor(() =>
         expect(
-          (screen.getByRole("button", { name: "Submit" }) as HTMLButtonElement)
+          (screen.getByRole("button", { name: "Review" }) as HTMLButtonElement)
             .disabled,
         ).toBe(false),
       );
-      await user.click(screen.getByRole("button", { name: "Submit" }));
+      await user.click(screen.getByRole("button", { name: "Review" }));
       expect(screen.getByRole("alert").textContent).toContain(
         "This field is required.",
       );
       await user.type(screen.getByLabelText("Name *"), "Ada");
       await user.type(screen.getByLabelText("Email *"), "ada@example.test");
       await user.click(screen.getByLabelText(/I agree to be contacted/));
-      await user.click(screen.getByRole("button", { name: "Submit" }));
+      await user.click(screen.getByRole("button", { name: "Review" }));
+      // P2.3: the critical email cannot be submitted before it is confirmed.
+      const submit = screen.getByRole("button", { name: "Submit" });
+      expect((submit as HTMLButtonElement).disabled).toBe(true);
+      await user.click(screen.getByRole("button", { name: "Confirm Email" }));
+      await screen.findByText("Confirmed");
+      expect((submit as HTMLButtonElement).disabled).toBe(false);
+      await user.click(submit);
       await screen.findByRole("heading", { name: "Complete" });
-      expect(requests[1]).toEqual({
+      expect(
+        requests.find((item) => item.url.endsWith("/submissions")),
+      ).toEqual({
         url: "/api/conversions/v1/submissions",
         body: {
           sessionId: `session-${surface}`,

@@ -173,6 +173,17 @@ p {
   color: var(--ink);
 }
 
+.conversion-status {
+  flex: none;
+  white-space: nowrap;
+  margin-left: 0.5rem;
+  padding: 0.125rem 0.5rem;
+  border-radius: 999px;
+  background: var(--paper);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
 #conversion-toggle::after {
   margin-left: auto;
   content: "+";

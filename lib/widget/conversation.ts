@@ -40,6 +40,8 @@ const uuidPattern =
 
 export type AgentRunner = (input: {
   session: WidgetSessionContext;
+  /** The visitor conversation; links an open form for prefill-aware replies. */
+  conversationId: string | null;
   turnId: string;
   siteName: string;
   agentName: string;
@@ -408,6 +410,7 @@ export async function handlePostMessage(
         }
         const result = await deps.runAgent({
           session,
+          conversationId: snapshot.conversationId,
           turnId: replyId,
           siteName: site?.name ?? "",
           agentName: site?.title ?? "",

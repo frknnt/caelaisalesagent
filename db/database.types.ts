@@ -980,10 +980,73 @@ export type Database = {
           },
         ];
       };
+      conversion_session_fields: {
+        Row: {
+          confidence: number;
+          confirmed_at: string | null;
+          field_id: string;
+          organization_id: string;
+          session_id: string;
+          site_id: string;
+          source: string;
+          status: string;
+          updated_at: string;
+          value: NonNullable<Json>;
+        };
+        ComputedFields: never;
+        Insert: {
+          confidence: number;
+          confirmed_at?: string | null;
+          field_id: string;
+          organization_id: string;
+          session_id: string;
+          site_id: string;
+          source: string;
+          status: string;
+          updated_at?: string;
+          value: NonNullable<Json>;
+        };
+        Update: {
+          confidence?: number;
+          confirmed_at?: string | null;
+          field_id?: string;
+          organization_id?: string;
+          session_id?: string;
+          site_id?: string;
+          source?: string;
+          status?: string;
+          updated_at?: string;
+          value?: NonNullable<Json>;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "conversion_session_fields_organization_id_fkey";
+            columns: ["organization_id"];
+            isOneToOne: false;
+            referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "conversion_session_fields_session_id_fkey";
+            columns: ["session_id"];
+            isOneToOne: false;
+            referencedRelation: "conversion_sessions";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "conversion_session_fields_site_id_fkey";
+            columns: ["site_id"];
+            isOneToOne: false;
+            referencedRelation: "sites";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       conversion_sessions: {
         Row: {
           answers: Json | null;
           consent_receipts: Json | null;
+          conversation_id: string | null;
           created_at: string;
           id: string;
           organization_id: string;
@@ -999,6 +1062,7 @@ export type Database = {
         Insert: {
           answers?: Json | null;
           consent_receipts?: Json | null;
+          conversation_id?: string | null;
           created_at?: string;
           id?: string;
           organization_id: string;
@@ -1013,6 +1077,7 @@ export type Database = {
         Update: {
           answers?: Json | null;
           consent_receipts?: Json | null;
+          conversation_id?: string | null;
           created_at?: string;
           id?: string;
           organization_id?: string;
@@ -1025,6 +1090,13 @@ export type Database = {
           updated_at?: string;
         };
         Relationships: [
+          {
+            foreignKeyName: "conversion_sessions_conversation_id_fkey";
+            columns: ["conversation_id"];
+            isOneToOne: false;
+            referencedRelation: "conversations";
+            referencedColumns: ["id"];
+          },
           {
             foreignKeyName: "conversion_sessions_organization_id_fkey";
             columns: ["organization_id"];
@@ -2273,6 +2345,10 @@ export type Database = {
         Args: { p_job_id: string; p_message_id: number };
         Returns: undefined;
       };
+      confirm_conversion_session_field: {
+        Args: { p_field_id: string; p_session_id: string; p_value: Json };
+        Returns: boolean;
+      };
       create_organization_invitation: {
         Args: {
           p_email: string;
@@ -2544,6 +2620,10 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      link_conversion_session_conversation: {
+        Args: { p_conversation_id: string; p_session_id: string };
+        Returns: string;
+      };
       mark_knowledge_file_deleted: {
         Args: { p_document_id: string };
         Returns: undefined;
@@ -2646,6 +2726,10 @@ export type Database = {
           p_site_id: string;
         };
         Returns: string;
+      };
+      save_conversion_session_fields: {
+        Args: { p_fields: Json; p_session_id: string };
+        Returns: number;
       };
       set_agent_emergency_stop: {
         Args: { p_agent_id: string; p_enabled: boolean };

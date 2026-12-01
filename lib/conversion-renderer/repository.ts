@@ -141,6 +141,18 @@ export async function validateAndCompleteConversion(input: {
         status: 409,
         errors: { _form: "This form was already submitted." },
       };
+    // P2.3: a critical value without the visitor's confirmation is refused.
+    if (
+      error.code === "23514" &&
+      error.message === "conversion_field_unconfirmed"
+    )
+      return {
+        ok: false as const,
+        status: 422,
+        errors: {
+          [error.details || "_form"]: "Please review and confirm this value.",
+        },
+      };
     throw error;
   }
   return {

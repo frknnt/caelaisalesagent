@@ -141,4 +141,25 @@ describe("P2.1 conversion schema contract", () => {
     expect(result).toMatchObject({ ok: false });
     if (!result.ok) expect(result.errors.join(" ")).toContain("earlier field");
   });
+
+  it("returns validation errors for manipulated nested schema values", () => {
+    const malformed = {
+      contractVersion: 1,
+      title: "Manipulated schema",
+      fields: [null, { ...leadTemplate.fields[0], validations: "unsafe" }],
+      steps: [null],
+      successAction: { type: "message", message: "Done" },
+    };
+
+    expect(() => validateSchemaDefinition(malformed)).not.toThrow();
+    const result = validateSchemaDefinition(malformed);
+    expect(result).toMatchObject({ ok: false });
+    if (!result.ok) {
+      expect(result.errors).toContain("Every field must be an object.");
+      expect(result.errors).toContain("Every step must be an object.");
+      expect(result.errors).toContain(
+        "Field full_name has invalid validations.",
+      );
+    }
+  });
 });

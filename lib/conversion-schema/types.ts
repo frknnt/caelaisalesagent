@@ -105,6 +105,10 @@ function text(value: unknown, max = 500) {
   );
 }
 
+function record(value: unknown): value is Record<string, unknown> {
+  return Boolean(value) && typeof value === "object" && !Array.isArray(value);
+}
+
 export function validateSchemaDefinition(
   input: unknown,
 ):
@@ -132,64 +136,139 @@ export function validateSchemaDefinition(
 
   const fields = Array.isArray(schema.fields) ? schema.fields : [];
   const fieldIds = new Set<string>();
-  for (const field of fields) {
-    if (!idPattern.test(field.id) || fieldIds.has(field.id))
-      errors.push(`Invalid or duplicate field id: ${field.id}`);
-    fieldIds.add(field.id);
-    if (!FIELD_TYPES.includes(field.type))
+  for (const candidate of fields) {
+    if (!record(candidate)) {
+      errors.push("Every field must be an object.");
+      continue;
+    }
+    const field = candidate as Partial<ConversionField>;
+    const fieldId = typeof field.id === "string" ? field.id : "unknown";
+    if (!idPattern.test(fieldId) || fieldIds.has(fieldId))
+      errors.push(`Invalid or duplicate field id: ${fieldId}`);
+    fieldIds.add(fieldId);
+    if (
+      typeof field.type !== "string" ||
+      !FIELD_TYPES.includes(field.type as FieldType)
+    )
       errors.push(`Unsupported field type: ${String(field.type)}`);
-    if (!text(field.label, 120))
-      errors.push(`Field ${field.id} needs a label.`);
+    if (!text(field.label, 120)) errors.push(`Field ${fieldId} needs a label.`);
+    if (typeof field.required !== "boolean")
+      errors.push(`Field ${fieldId} needs a required flag.`);
     if (
       (field.type === "select" || field.type === "multi") &&
-      (!field.options || field.options.length < 1)
+      (!Array.isArray(field.options) || field.options.length < 1)
     )
-      errors.push(`Field ${field.id} needs options.`);
-    if (field.options) {
+      errors.push(`Field ${fieldId} needs options.`);
+    if (field.options !== undefined && !Array.isArray(field.options)) {
+      errors.push(`Field ${fieldId} has invalid options.`);
+    } else if (field.options) {
       const values = new Set<string>();
       for (const option of field.options) {
+        if (!record(option)) {
+          errors.push(`Field ${fieldId} has an invalid option.`);
+          continue;
+        }
+        const optionValue =
+          typeof option.value === "string" ? option.value : "";
         if (
-          !idPattern.test(option.value) ||
-          values.has(option.value) ||
+          !idPattern.test(optionValue) ||
+          values.has(optionValue) ||
           !text(option.label, 80)
         )
-          errors.push(`Field ${field.id} has an invalid option.`);
-        values.add(option.value);
+          errors.push(`Field ${fieldId} has an invalid option.`);
+        values.add(optionValue);
       }
     }
     if (
       field.type === "consent" &&
-      (!field.consent ||
+      (!record(field.consent) ||
         !text(field.consent.purpose, 80) ||
         !text(field.consent.text, 1000) ||
         !text(field.consent.textVersion, 40))
     )
       errors.push(
-        `Consent field ${field.id} needs purpose, text and text version.`,
+        `Consent field ${fieldId} needs purpose, text and text version.`,
       );
     if (
       field.type === "file" &&
-      (!field.validations?.maxFileBytes ||
-        !field.validations.allowedMimeTypes?.length)
+      (!record(field.validations) ||
+        typeof field.validations.maxFileBytes !== "number" ||
+        !Array.isArray(field.validations.allowedMimeTypes) ||
+        !field.validations.allowedMimeTypes.length)
     )
-      errors.push(`File field ${field.id} needs size and MIME limits.`);
-    for (const condition of field.conditions ?? []) {
-      if (!fieldIds.has(condition.fieldId) || condition.fieldId === field.id)
+      errors.push(`File field ${fieldId} needs size and MIME limits.`);
+    if (field.conditions !== undefined && !Array.isArray(field.conditions))
+      errors.push(`Field ${fieldId} has invalid conditions.`);
+    for (const condition of Array.isArray(field.conditions)
+      ? field.conditions
+      : []) {
+      if (!record(condition)) {
+        errors.push(`Field ${fieldId} has an invalid condition.`);
+        continue;
+      }
+      if (!fieldIds.has(condition.fieldId) || condition.fieldId === fieldId)
         errors.push(
-          `Field ${field.id} condition must reference an earlier field.`,
+          `Field ${fieldId} condition must reference an earlier field.`,
         );
       if (
         condition.operator !== "is_set" &&
         typeof condition.value !== "string"
       )
-        errors.push(`Field ${field.id} condition needs a value.`);
+        errors.push(`Field ${fieldId} condition needs a value.`);
     }
-    const validation = field.validations;
+    const validation = record(field.validations)
+      ? field.validations
+      : undefined;
+    if (field.validations !== undefined && !validation)
+      errors.push(`Field ${fieldId} has invalid validations.`);
+    if (
+      validation?.minLength != null &&
+      (!Number.isInteger(validation.minLength) || validation.minLength < 0)
+    )
+      errors.push(`Field ${fieldId} has an invalid minLength.`);
+    if (
+      validation?.maxLength != null &&
+      (!Number.isInteger(validation.maxLength) || validation.maxLength < 1)
+    )
+      errors.push(`Field ${fieldId} has an invalid maxLength.`);
+    if (
+      validation?.min != null &&
+      (typeof validation.min !== "number" || !Number.isFinite(validation.min))
+    )
+      errors.push(`Field ${fieldId} has an invalid min.`);
+    if (
+      validation?.max != null &&
+      (typeof validation.max !== "number" || !Number.isFinite(validation.max))
+    )
+      errors.push(`Field ${fieldId} has an invalid max.`);
+    if (
+      validation?.maxFileBytes != null &&
+      (!Number.isInteger(validation.maxFileBytes) ||
+        validation.maxFileBytes < 1 ||
+        validation.maxFileBytes > 52_428_800)
+    )
+      errors.push(`Field ${fieldId} has an invalid file size limit.`);
+    if (
+      validation?.allowedMimeTypes != null &&
+      (!Array.isArray(validation.allowedMimeTypes) ||
+        validation.allowedMimeTypes.some(
+          (mime) =>
+            typeof mime !== "string" ||
+            mime.length > 120 ||
+            !/^[a-z0-9.+-]+\/[a-z0-9.+-]+$/i.test(mime),
+        ))
+    )
+      errors.push(`Field ${fieldId} has invalid MIME types.`);
     if (validation?.pattern) {
       try {
+        if (
+          typeof validation.pattern !== "string" ||
+          validation.pattern.length > 200
+        )
+          throw new Error("invalid pattern");
         new RegExp(validation.pattern);
       } catch {
-        errors.push(`Field ${field.id} has an invalid pattern.`);
+        errors.push(`Field ${fieldId} has an invalid pattern.`);
       }
     }
     if (
@@ -197,37 +276,47 @@ export function validateSchemaDefinition(
       validation?.maxLength != null &&
       validation.minLength > validation.maxLength
     )
-      errors.push(`Field ${field.id} minLength exceeds maxLength.`);
+      errors.push(`Field ${fieldId} minLength exceeds maxLength.`);
     if (
       validation?.min != null &&
       validation?.max != null &&
       validation.min > validation.max
     )
-      errors.push(`Field ${field.id} min exceeds max.`);
+      errors.push(`Field ${fieldId} min exceeds max.`);
   }
 
   const placed = new Set<string>();
   const stepIds = new Set<string>();
-  for (const step of Array.isArray(schema.steps) ? schema.steps : []) {
-    if (
-      !idPattern.test(step.id) ||
-      stepIds.has(step.id) ||
-      !text(step.title, 80)
-    )
+  for (const candidate of Array.isArray(schema.steps) ? schema.steps : []) {
+    if (!record(candidate)) {
+      errors.push("Every step must be an object.");
+      continue;
+    }
+    const step = candidate as {
+      id?: string;
+      title?: string;
+      fieldIds?: unknown[];
+    };
+    const stepId = typeof step.id === "string" ? step.id : "unknown";
+    if (!idPattern.test(stepId) || stepIds.has(stepId) || !text(step.title, 80))
       errors.push("Every step needs a unique id and title.");
-    stepIds.add(step.id);
+    stepIds.add(stepId);
     if (!Array.isArray(step.fieldIds) || step.fieldIds.length < 1)
-      errors.push(`Step ${step.id} is empty.`);
+      errors.push(`Step ${stepId} is empty.`);
     for (const fieldId of step.fieldIds ?? []) {
-      if (!fieldIds.has(fieldId) || placed.has(fieldId))
-        errors.push(`Field ${fieldId} is missing or placed more than once.`);
-      placed.add(fieldId);
+      const placedId = typeof fieldId === "string" ? fieldId : "unknown";
+      if (!fieldIds.has(placedId) || placed.has(placedId))
+        errors.push(`Field ${placedId} is missing or placed more than once.`);
+      placed.add(placedId);
     }
   }
   if (placed.size !== fieldIds.size)
     errors.push("Every field must appear in exactly one step.");
   const action = schema.successAction;
-  if (!action || !["message", "redirect", "handoff"].includes(action.type))
+  if (
+    !record(action) ||
+    !["message", "redirect", "handoff"].includes(String(action.type))
+  )
     errors.push("Choose a success action.");
   else if (action.type === "redirect") {
     try {

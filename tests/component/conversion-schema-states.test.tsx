@@ -37,4 +37,24 @@ describe("P2.1 conversion editor states", () => {
     await user.click(screen.getByRole("button", { name: "Preview form" }));
     expect(screen.getByRole("region", { name: "Form preview" })).toBeDefined();
   });
+
+  it("edits field validations and condition operators without code", async () => {
+    const user = userEvent.setup();
+    render(<SchemaEditor />);
+
+    const minimumLength = screen.getAllByLabelText("Minimum length")[0]!;
+    await user.clear(minimumLength);
+    await user.type(minimumLength, "3");
+    await user.selectOptions(screen.getByLabelText("Condition"), "contains");
+    expect(screen.getByLabelText("Comparison value")).toBeDefined();
+
+    await user.click(screen.getByRole("button", { name: "+ number" }));
+    expect(screen.getByLabelText("Minimum value")).toBeDefined();
+    expect(screen.getByLabelText("Maximum value")).toBeDefined();
+
+    expect(screen.getByLabelText("Maximum file bytes")).toBeDefined();
+    expect(
+      screen.getByLabelText("Allowed MIME types (comma separated)"),
+    ).toBeDefined();
+  });
 });

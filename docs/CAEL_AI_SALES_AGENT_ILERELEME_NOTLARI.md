@@ -213,3 +213,16 @@ Baslangic anindaki durum (2026-11-20): Henuz uygulama task'i baslatilmadi; `NEXT
 - Risk: Public session acma production oncesi dagitik edge rate limit ister. Root kalite wrapper'i ayri `klox-brand/` dizinindeki 5 format ve 2 CommonJS lint bulgusuyla duruyor; bu scope'ta o dosyalara dokunulmadi. P2.1 canli durum kaydi uzlastirilmadan P2.2 dependency kapisi kapanmaz.
 - Geri alma: Hosted degisiklik yok. Uygulama dosyalari geri alinabilir; uygulanmis migration degistirilmez, yeni append-only migration ile grant/objeler kapatilir.
 - NEXT_TASK: `P1.1` - mevcut tek `ACTIVE` task; P2.2 kapanisi icin once P2.1 canli kaydi ve root kalite wrapper'i uzlastirilmali
+
+### 2026-12-01 - P2.1 - Conversion schema ve form editor
+
+- Durum: `DONE`
+- Sure: 2026-12-01; yaklasik 25 dakikalik dogrulama, eksik tamamlama ve resmi kapanis oturumu
+- Degisiklik: Commitli P2.1 uygulamasi task kartina gore denetlendi. Editor text/textarea/email/phone icin length/pattern, number icin min/max, file icin MIME/size ve tum condition operatorlerini kod yazmadan duzenler hale getirildi; heading sirasi duzeltildi. Nested manipule schema degerleri artik exception yerine guvenli validation hatasi verir. `klox-brand/` kullanici calisma alanina dokunulmadan root Prettier/ESLint kapsamindan cikarildi. `docs/evidence/P2.1/` olusturuldu.
+- Migration / env / dependency: Yeni migration, env, secret veya dependency yok. Commitli dort append-only P2.1 migration'i degistirilmedi; hosted DB'ye migration uygulanmadi.
+- API / UI: Yeni endpoint yok. `/app/conversions` template-first editoru validation, condition, consent, preview, draft/publish/rollback ve version history akisini eksiksiz sunuyor; loading/empty/error ve Editor/Viewer halleri korundu.
+- Kanit: `CAEL_NEXT_DIST_DIR=.next-check npm run check` PASS (format, lint, typecheck, 37 dosya/575 Vitest, production build). Odakli P2.1 unit+component 9/9 PASS. Yeni izole sifir DB'de 23 migration+seed, 20 dosya/535 pgTAP ve P2.1 27/27 PASS; security/performance advisor temiz, DB types exact. Temiz stackte iki production build ile P2.1 + smoke gercek Chrome 6/6 PASS; 375/1440 yatay tasma yok, axe temiz, klavye ve safe error kanitlandi. Ekranlar `docs/evidence/P2.1/screenshots/` altinda goruntulenip incelendi.
+- Denenemeyen: Hosted Supabase, production deploy, Safari/Firefox, gercek telefon, fiziksel ekran okuyucu ve ucretli API denenmedi. `docs/CAEL_AI_SALES_AGENT_UI_REFERANS.md` repository'de yok; P2.1 karti bunu bitis artefakti yapmadigi icin mevcut urun dili + responsive/keyboard/axe kaniti kullanildi.
+- Risk: PostgreSQL guard JavaScript regex semantigini birebir calistiramaz; uygulama yazim yolunda tam server validation DB RPC'den once calisir, DB core sozlesmeyi ayrica enforce eder. Mobil editor dogasi geregi uzundur ancak yatay tasma yoktur. P1.1 halen canli roadmap'teki tek `ACTIVE` task'tir; P2.2 resmi kapanisi bu P2.1 oturumunun kapsamina alinmadi.
+- Geri alma: Hosted degisiklik yok. Bu oturumdaki editor/runtime/test/ignore degisiklikleri normal git geri alimiyla kaldirilabilir; uygulanmis migration gecmisi degistirilmez, gerekirse yeni append-only migration ile grant/objeler kapatilir.
+- NEXT_TASK: `P1.1` - mevcut tek `ACTIVE` task'in zorunlu kapanis kanitlarini tamamla; ardindan P2.2 resmi kapanisini ayri task oturumunda uzlastir

@@ -53,6 +53,23 @@ function newField(type: FieldType, fields: ConversionField[]): ConversionField {
   return common;
 }
 
+function optionalNumber(value: string) {
+  return value === "" ? undefined : Number(value);
+}
+
+type FieldValidations = NonNullable<ConversionField["validations"]>;
+
+function withValidation(
+  current: FieldValidations | undefined,
+  key: keyof FieldValidations,
+  value: FieldValidations[keyof FieldValidations] | undefined,
+) {
+  const next = { ...current } as Record<string, unknown>;
+  if (value === undefined) delete next[key];
+  else next[key] = value;
+  return next as FieldValidations;
+}
+
 export function SchemaEditor({
   initial,
   disabled = false,
@@ -309,6 +326,147 @@ export function SchemaEditor({
                         />
                       </label>
                     ) : null}
+                    {["text", "textarea", "email", "phone"].includes(
+                      field.type,
+                    ) ? (
+                      <div className="mt-3 grid gap-3 md:grid-cols-3">
+                        <label className="grid gap-1 text-sm font-medium">
+                          Minimum length
+                          <input
+                            className={input}
+                            type="number"
+                            min="0"
+                            value={field.validations?.minLength ?? ""}
+                            onChange={(event) =>
+                              updateField(field.id, {
+                                validations: withValidation(
+                                  field.validations,
+                                  "minLength",
+                                  optionalNumber(event.target.value),
+                                ),
+                              })
+                            }
+                          />
+                        </label>
+                        <label className="grid gap-1 text-sm font-medium">
+                          Maximum length
+                          <input
+                            className={input}
+                            type="number"
+                            min="1"
+                            value={field.validations?.maxLength ?? ""}
+                            onChange={(event) =>
+                              updateField(field.id, {
+                                validations: withValidation(
+                                  field.validations,
+                                  "maxLength",
+                                  optionalNumber(event.target.value),
+                                ),
+                              })
+                            }
+                          />
+                        </label>
+                        <label className="grid gap-1 text-sm font-medium">
+                          Pattern (optional)
+                          <input
+                            className={input}
+                            value={field.validations?.pattern ?? ""}
+                            onChange={(event) =>
+                              updateField(field.id, {
+                                validations: withValidation(
+                                  field.validations,
+                                  "pattern",
+                                  event.target.value || undefined,
+                                ),
+                              })
+                            }
+                          />
+                        </label>
+                      </div>
+                    ) : null}
+                    {field.type === "number" ? (
+                      <div className="mt-3 grid gap-3 md:grid-cols-2">
+                        <label className="grid gap-1 text-sm font-medium">
+                          Minimum value
+                          <input
+                            className={input}
+                            type="number"
+                            value={field.validations?.min ?? ""}
+                            onChange={(event) =>
+                              updateField(field.id, {
+                                validations: withValidation(
+                                  field.validations,
+                                  "min",
+                                  optionalNumber(event.target.value),
+                                ),
+                              })
+                            }
+                          />
+                        </label>
+                        <label className="grid gap-1 text-sm font-medium">
+                          Maximum value
+                          <input
+                            className={input}
+                            type="number"
+                            value={field.validations?.max ?? ""}
+                            onChange={(event) =>
+                              updateField(field.id, {
+                                validations: withValidation(
+                                  field.validations,
+                                  "max",
+                                  optionalNumber(event.target.value),
+                                ),
+                              })
+                            }
+                          />
+                        </label>
+                      </div>
+                    ) : null}
+                    {field.type === "file" ? (
+                      <div className="mt-3 grid gap-3 md:grid-cols-2">
+                        <label className="grid gap-1 text-sm font-medium">
+                          Maximum file bytes
+                          <input
+                            className={input}
+                            type="number"
+                            min="1"
+                            max="52428800"
+                            value={field.validations?.maxFileBytes ?? ""}
+                            onChange={(event) =>
+                              updateField(field.id, {
+                                validations: withValidation(
+                                  field.validations,
+                                  "maxFileBytes",
+                                  optionalNumber(event.target.value),
+                                ),
+                              })
+                            }
+                          />
+                        </label>
+                        <label className="grid gap-1 text-sm font-medium">
+                          Allowed MIME types (comma separated)
+                          <input
+                            className={input}
+                            value={
+                              field.validations?.allowedMimeTypes?.join(", ") ??
+                              ""
+                            }
+                            onChange={(event) =>
+                              updateField(field.id, {
+                                validations: withValidation(
+                                  field.validations,
+                                  "allowedMimeTypes",
+                                  event.target.value
+                                    .split(",")
+                                    .map((item) => item.trim())
+                                    .filter(Boolean),
+                                ),
+                              })
+                            }
+                          />
+                        </label>
+                      </div>
+                    ) : null}
                     {field.type === "consent" ? (
                       <div className="mt-3 grid gap-3 md:grid-cols-2">
                         <label className="grid gap-1 text-sm font-medium">
@@ -402,27 +560,66 @@ export function SchemaEditor({
                           </select>
                         </label>
                         {field.conditions?.[0] ? (
-                          <label className="grid gap-1 text-sm font-medium">
-                            Equals value
-                            <input
-                              className={input}
-                              value={field.conditions[0].value ?? ""}
-                              onChange={(event) =>
-                                updateField(field.id, {
-                                  conditions: field.conditions?.[0]
-                                    ? [
-                                        {
-                                          fieldId: field.conditions[0].fieldId,
-                                          operator:
-                                            field.conditions[0].operator,
-                                          value: event.target.value,
-                                        },
-                                      ]
-                                    : [],
-                                })
-                              }
-                            />
-                          </label>
+                          <>
+                            <label className="grid gap-1 text-sm font-medium">
+                              Condition
+                              <select
+                                className={input}
+                                value={field.conditions[0].operator}
+                                onChange={(event) => {
+                                  const operator = event.target.value as
+                                    | "equals"
+                                    | "not_equals"
+                                    | "contains"
+                                    | "is_set";
+                                  updateField(field.id, {
+                                    conditions: field.conditions?.[0]
+                                      ? [
+                                          operator === "is_set"
+                                            ? {
+                                                fieldId:
+                                                  field.conditions[0].fieldId,
+                                                operator,
+                                              }
+                                            : {
+                                                ...field.conditions[0],
+                                                operator,
+                                              },
+                                        ]
+                                      : [],
+                                  });
+                                }}
+                              >
+                                <option value="equals">Equals</option>
+                                <option value="not_equals">
+                                  Does not equal
+                                </option>
+                                <option value="contains">Contains</option>
+                                <option value="is_set">Is set</option>
+                              </select>
+                            </label>
+                            {field.conditions[0].operator !== "is_set" ? (
+                              <label className="grid gap-1 text-sm font-medium">
+                                Comparison value
+                                <input
+                                  className={input}
+                                  value={field.conditions[0].value ?? ""}
+                                  onChange={(event) =>
+                                    updateField(field.id, {
+                                      conditions: field.conditions?.[0]
+                                        ? [
+                                            {
+                                              ...field.conditions[0],
+                                              value: event.target.value,
+                                            },
+                                          ]
+                                        : [],
+                                    })
+                                  }
+                                />
+                              </label>
+                            ) : null}
+                          </>
                         ) : null}
                       </div>
                     ) : null}
@@ -453,7 +650,7 @@ export function SchemaEditor({
         Add step
       </button>
       <section className="border border-line p-4">
-        <h3 className="font-medium">Success action</h3>
+        <h2 className="font-medium">Success action</h2>
         <div className="mt-3 grid gap-3 md:grid-cols-[12rem_1fr]">
           <select
             className={input}
@@ -511,10 +708,10 @@ export function SchemaEditor({
           <p className="text-xs font-semibold uppercase tracking-wide text-violet-ink">
             Preview · draft only
           </p>
-          <h3 className="mt-1 text-xl font-medium">{schema.title}</h3>
+          <h2 className="mt-1 text-xl font-medium">{schema.title}</h2>
           {schema.steps.map((step) => (
             <div key={step.id} className="mt-5">
-              <h4 className="font-medium">{step.title}</h4>
+              <h3 className="font-medium">{step.title}</h3>
               <div className="mt-2 grid gap-3">
                 {step.fieldIds.map((id) => {
                   const field = schema.fields.find((item) => item.id === id)!;

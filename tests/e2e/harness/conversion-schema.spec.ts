@@ -102,6 +102,7 @@ test("editor can save while viewer remains read-only", async ({ page }) => {
   await page.context().clearCookies();
   await page.goto("/login");
   await signIn(page, "editor-a@example.test");
+  await expect(page).toHaveURL(/\/app(?:[/?#]|$)/);
   await page.goto("/app/conversions");
   await page.getByLabel("Schema name").fill("Editor conversion proof");
   await page.getByRole("button", { name: "Save new draft" }).click();
@@ -112,6 +113,7 @@ test("editor can save while viewer remains read-only", async ({ page }) => {
   await page.context().clearCookies();
   await page.goto("/login");
   await signIn(page, "member-a@example.test");
+  await expect(page).toHaveURL(/\/app(?:[/?#]|$)/);
   await page.goto("/app/conversions");
   await expect(page.getByText("Viewer access is read-only.")).toBeVisible();
   await expect(

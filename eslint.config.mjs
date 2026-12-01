@@ -34,6 +34,7 @@ export default defineConfig([
     "playwright-report/**",
     "test-results/**",
     "coverage/**",
+    "klox-brand/**",
     "docs/evidence/P0.1/screenshots/**",
   ]),
 ]);

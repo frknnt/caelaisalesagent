@@ -1,0 +1,11 @@
+import { PageContainer } from "@/components/layout/PageContainer";
+export default function ConversionLoading() {
+  return (
+    <PageContainer width="wide" className="py-12">
+      <div aria-busy="true" aria-live="polite">
+        <p className="text-sm text-body">Loading conversion editor</p>
+        <div className="mt-4 h-72 animate-pulse bg-mist motion-reduce:animate-none" />
+      </div>
+    </PageContainer>
+  );
+}

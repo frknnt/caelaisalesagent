@@ -68,6 +68,12 @@ export default async function WorkspacePage() {
               >
                 Configure agent
               </Link>
+              <Link
+                className="focus-ring text-link inline-flex min-h-11 items-center"
+                href="/app/conversions"
+              >
+                Build conversion forms
+              </Link>
             </div>
           ) : null}
           <form action={logout} className="mt-8">

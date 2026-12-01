@@ -226,3 +226,14 @@ Baslangic anindaki durum (2026-11-20): Henuz uygulama task'i baslatilmadi; `NEXT
 - Risk: PostgreSQL guard JavaScript regex semantigini birebir calistiramaz; uygulama yazim yolunda tam server validation DB RPC'den once calisir, DB core sozlesmeyi ayrica enforce eder. Mobil editor dogasi geregi uzundur ancak yatay tasma yoktur. P1.1 halen canli roadmap'teki tek `ACTIVE` task'tir; P2.2 resmi kapanisi bu P2.1 oturumunun kapsamina alinmadi.
 - Geri alma: Hosted degisiklik yok. Bu oturumdaki editor/runtime/test/ignore degisiklikleri normal git geri alimiyla kaldirilabilir; uygulanmis migration gecmisi degistirilmez, gerekirse yeni append-only migration ile grant/objeler kapatilir.
 - NEXT_TASK: `P1.1` - mevcut tek `ACTIVE` task'in zorunlu kapanis kanitlarini tamamla; ardindan P2.2 resmi kapanisini ayri task oturumunda uzlastir
+
+### 2026-12-01 - P2.2 - Dort renderer: chat, inline, modal, standalone (resmi kapanis)
+
+- Durum: `DONE`
+- Sure: 2026-12-01; yaklasik 30 dakikalik kapanis ve uzlastirma oturumu
+- Degisiklik: Yeni ozellik yok. Bekleyen P2.1 kapanisi ve `klox-brand/` kalite kapsami duzeltmesi `72e13d5` ile commitlendi; P2.2'nin iki BLOCKED nedeni (P2.1 canli kaydi, root `npm run check`) kapandi. Roadmap P2.2 satiri `DONE`, `docs/evidence/P2.2/README.md` sonuna kapanis bolumu eklendi.
+- Migration / env / dependency: Yok. Commitli P2.2 migration'lari degistirilmedi; hosted DB'ye uygulama yok.
+- Kanit: `CAEL_NEXT_DIST_DIR=.next-check npm run check` PASS (575 Vitest + build). P2.2 unit+component 7/7 PASS. Gecici sifir DB'de (655xx, sonra silindi) 23 migration+seed, 535 pgTAP PASS (P2.2 23/23). Iki production build ile Chromium P2.2 + sign-in + smoke 9/9 PASS. Ilk stack eski bir volume'dan acildigi icin pgTAP yaniltici dustu; `stop --no-backup` sonrasi temiz stackte gecti.
+- Denenemeyen: Tam E2E (Pilot kapisi P2.7), hosted Supabase, production deploy, Safari/Firefox, fiziksel cihaz ve ekran okuyucu, ucretli API.
+- Risk: Public session acma production oncesi dagitik rate limit ister; UI referans dosyasi yok. Geri alma: normal git revert; migration'lar append-only.
+- NEXT_TASK: `P1.1` - tek `ACTIVE` task. P2.3 bagimliliklari (P2.1 + P2.2) tamamlandi; P2.3 icin onkosul kapisi acik.

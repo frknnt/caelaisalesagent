@@ -60,3 +60,23 @@ and the public surface does not include the marketing header/footer.
 No hosted migration or deployment was performed. Application files can be
 reverted normally. Applied database migrations must never be edited; disable new
 RPC grants and objects with a new append-only migration.
+
+## Official closure (2026-12-01)
+
+The two blockers above are resolved: P2.1 is `DONE` in the live roadmap (commit
+`72e13d5`) and the root quality wrapper now excludes `klox-brand/`. The P2.2
+card's required tests were re-run without changes to the tests:
+
+- `CAEL_NEXT_DIST_DIR=.next-check npm run check`: PASS (format, lint, typecheck,
+  37 files / 575 Vitest, production build).
+- P2.2 unit + component (`conversion-renderer`, `conversion-renderers`): 2 files
+  / 7 tests PASS.
+- Fresh isolated zero database (temporary 655xx stack, removed afterwards): 23
+  migrations + seed, 20 pgTAP files / 535 assertions PASS, P2.2 23/23.
+- Real Chromium with both production builds: P2.2 renderers 5/5 plus sign-in and
+  smoke, 9/9 PASS. Same payload/validation across surfaces, 375/1440/667
+  layouts, axe, host-theme isolation, modal keyboard behavior and per-surface
+  completion events are covered.
+
+Full E2E is deferred to the Pilot gate (P2.7). The "Not tested / risks" items
+above still apply.

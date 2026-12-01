@@ -24,12 +24,30 @@ const securityHeaders = [
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
 ];
 
+const publicFormHeaders = [
+  {
+    key: "Content-Security-Policy",
+    value:
+      "base-uri 'self'; form-action 'self'; frame-ancestors *; object-src 'none'",
+  },
+  // The chat card nests the public form inside the isolated widget frame.
+  // Opting in keeps that child document loadable under the frame's COEP.
+  { key: "Cross-Origin-Embedder-Policy", value: "require-corp" },
+  { key: "Cross-Origin-Resource-Policy", value: "cross-origin" },
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+];
+
 const nextConfig: NextConfig = {
   agentRules: false,
   distDir,
   async headers() {
     return [
-      { source: "/:path((?!widget/v1/frame$).*)", headers: securityHeaders },
+      { source: "/forms/:path*", headers: publicFormHeaders },
+      {
+        source: "/:path((?!widget/v1/frame$|forms/).*)",
+        headers: securityHeaders,
+      },
     ];
   },
   experimental: {

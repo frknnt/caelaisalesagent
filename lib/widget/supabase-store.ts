@@ -94,6 +94,14 @@ export const supabaseWidgetStore: WidgetStore = {
     const published = site
       ? await loadPublishedAgentSettings(site.organization_id, row.site_id)
       : null;
+    const { data: conversion } = await admin
+      .from("conversion_schemas")
+      .select("id, name")
+      .eq("site_id", row.site_id)
+      .not("published_version_id", "is", null)
+      .order("updated_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
     return {
       outcome: "allowed",
       site: {
@@ -104,6 +112,8 @@ export const supabaseWidgetStore: WidgetStore = {
         locale: row.locale,
         accentColor: row.accent_color,
         handoffUrl: row.handoff_url ?? null,
+        conversionSchemaId: conversion?.id ?? null,
+        conversionSchemaName: conversion?.name ?? null,
       },
     };
   },

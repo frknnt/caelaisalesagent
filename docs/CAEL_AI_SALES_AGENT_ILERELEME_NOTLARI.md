@@ -202,3 +202,14 @@ Baslangic anindaki durum (2026-11-20): Henuz uygulama task'i baslatilmadi; `NEXT
 - Geri alma yolu: Hosted kaynağa uygulanmadı. UI/runtime geri alınabilir; uygulanmış migration değiştirilmez, yeni append-only migration ile RPC grant'leri kapatılır. Acil: panel emergency stop veya `LLM_EMERGENCY_STOP=on`.
 - NEXT_TASK: `P1.1` - mevcut `ACTIVE` task'in zorunlu kapanis kanitlarini tamamla
 
+### 2026-12-01 - P2.2 - Dort renderer: chat, inline, modal, standalone
+
+- Durum: `BLOCKED` - teslimler ve P2.2 testleri tamamlandi; canli roadmap'te zorunlu P2.1 halen `NOT STARTED` ve root `npm run check`, P2.2 disindaki ignore edilmis `klox-brand/` calisma dizinini taradigi icin yesil degil. Bu iki kayit duzelmeden protokol geregi `DONE` yazilmadi.
+- Sure: 2026-11-30–2026-12-01; tek uygulama oturumu
+- Degisiklik: Ortak `ConversionRenderer`, chat karti, inline loader, klavye erisilebilir modal ve standalone `/forms/[schemaId]`; bounded/kontrast-guvenli theme tokenlari; session/submission/upload API'leri; widget bootstrap/form sandbox uyumu; private upload bucket; yuzeyli completion analytics. Yeni dependency, env veya secret yok.
+- Migration: Append-only `20261130170000_p2_2_conversion_renderers.sql` ve service-role grant duzeltmesi `20261130171500_fix_p2_2_service_role_grant.sql`; session surface/answers/consent/completion, atomik service RPC'leri ve private storage bucket. Eski migration degistirilmedi.
+- Kanit: `npm run test` 573/573 PASS; P2.2 Chromium E2E 6/6 PASS; smoke 4/4 PASS; standard+harness production build PASS; izole sifir DB 20 dosya/535 pgTAP, P2.2 23/23 PASS; security/performance advisors temiz; DB types exact; P2.2-scoped Prettier/ESLint/typecheck PASS. Ekranlar ve ayrinti `docs/evidence/P2.2/`.
+- Denenemeyen: Hosted Supabase, production deploy, Safari/Firefox, gercek telefon ve ekran okuyucu. Ucretli API kullanilmadi. `docs/CAEL_AI_SALES_AGENT_UI_REFERANS.md` repository'de yoktu.
+- Risk: Public session acma production oncesi dagitik edge rate limit ister. Root kalite wrapper'i ayri `klox-brand/` dizinindeki 5 format ve 2 CommonJS lint bulgusuyla duruyor; bu scope'ta o dosyalara dokunulmadi. P2.1 canli durum kaydi uzlastirilmadan P2.2 dependency kapisi kapanmaz.
+- Geri alma: Hosted degisiklik yok. Uygulama dosyalari geri alinabilir; uygulanmis migration degistirilmez, yeni append-only migration ile grant/objeler kapatilir.
+- NEXT_TASK: `P1.1` - mevcut tek `ACTIVE` task; P2.2 kapanisi icin once P2.1 canli kaydi ve root kalite wrapper'i uzlastirilmali

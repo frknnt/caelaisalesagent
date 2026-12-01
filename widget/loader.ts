@@ -341,7 +341,9 @@ function mount(
     next.referrerPolicy = "no-referrer";
     next.setAttribute(
       "sandbox",
-      "allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox",
+      // Conversion cards use a real form element. CSP still pins form
+      // actions, while this flag lets React receive and prevent submit.
+      "allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox",
     );
     next.src = bootstrap.frame;
     frame = next;

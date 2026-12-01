@@ -65,7 +65,7 @@ Bir task blocked ise yalniz bagimliligi tamamlanmis baska bir task'a gecilebilir
 | P1.5 | F1 - Agent | Inbox, insan devri ve canli takip | DONE | 18 | 2026-11-27; atomik devralma ve bot susturma, baglamli canli inbox, SLA/e-posta outbox'i; 543 unit+component, sifir DB 458 pgTAP ve P1.5 E2E yesil |
 | P1.6 | F1 - Agent | Agent ayarlari, preview ve versioning | DONE | 19 | 2026-11-28; tenant-safe immutable draft/publish/rollback, yan etkisiz preview ve runtime limitleri; 554 test, 485 pgTAP ve P1.6 E2E yesil |
 | P2.1 | F2 - Conversion Studio | Conversion schema ve form editor | NOT STARTED | 20 | - |
-| P2.2 | F2 - Conversion Studio | Dort renderer: chat, inline, modal, standalone | NOT STARTED | 21 | - |
+| P2.2 | F2 - Conversion Studio | Dort renderer: chat, inline, modal, standalone | BLOCKED | 21 | Uygulama ve P2.2 testleri tamamlandi; P2.1 canli kaydi `NOT STARTED` ve root kalite wrapper'i ignore edilmis `klox-brand/` dosyalarinda takiliyor. `docs/evidence/P2.2/` |
 | P2.3 | F2 - Conversion Studio | Shared state ve progressive prefill | NOT STARTED | 22 | - |
 | P2.4 | F2 - Conversion Studio | Sayfa, UTM ve proaktif tetikleyiciler | NOT STARTED | 23 | - |
 | P2.5 | F2 - Conversion Studio | Instant Result template sistemi | NOT STARTED | 24 | - |

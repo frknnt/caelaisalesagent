@@ -100,6 +100,8 @@ export default async function ConversionSchemasPage({
   const notice =
     typeof params.notice === "string" ? notices[params.notice] : null;
   const error = typeof params.error === "string" ? params.error : null;
+  const publicOrigin = (process.env.APP_BASE_URL ?? "").replace(/\/$/, "");
+  const publicPath = schema ? `/forms/${schema.id}` : "";
   return (
     <PageContainer width="wide" className="py-8 sm:py-12">
       <header className="mb-8 flex flex-wrap items-end justify-between gap-4">
@@ -231,6 +233,39 @@ export default async function ConversionSchemasPage({
               </form>
             ) : null}
           </section>
+          {schema && published ? (
+            <section className="border border-line bg-paper p-5">
+              <h2 className="text-xl font-medium">Published surfaces</h2>
+              <p className="mt-2 text-sm text-body">
+                This published version powers chat, inline, modal and the
+                standalone link with one validation contract.
+              </p>
+              <Link
+                className="focus-ring text-link mt-3 inline-flex min-h-11 items-center"
+                href={`${publicPath}?surface=standalone`}
+                target="_blank"
+              >
+                Open standalone form
+              </Link>
+              <p className="mt-3 text-xs font-semibold uppercase tracking-wide text-body">
+                Inline embed
+              </p>
+              <code className="mt-1 block overflow-x-auto bg-mist p-3 text-xs text-ink">
+                {`<script async src="${publicOrigin}/conversion/v1/loader.js" data-schema-id="${schema.id}" data-surface="inline"></script>`}
+              </code>
+              <p className="mt-3 text-xs font-semibold uppercase tracking-wide text-body">
+                Modal trigger
+              </p>
+              <code className="mt-1 block overflow-x-auto bg-mist p-3 text-xs text-ink">
+                {`<script async src="${publicOrigin}/conversion/v1/loader.js" data-schema-id="${schema.id}" data-surface="modal" data-label="Open form"></script>`}
+              </code>
+              <p className="mt-3 text-xs text-body">
+                Theme tokens: data-accent, data-surface, data-ink, data-muted
+                and data-radius. The latest published site form appears as a
+                card in chat.
+              </p>
+            </section>
+          ) : null}
           <section className="border border-line bg-paper p-5">
             <h2 className="text-xl font-medium">Version history</h2>
             {versions?.length ? (

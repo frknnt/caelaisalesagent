@@ -52,6 +52,13 @@
   --breakpoint-xs: 26rem;
 }
 
+/* Public conversion URLs are self-contained surfaces, including in iframes. */
+body:has([data-conversion-public]) > header,
+body:has([data-conversion-public]) > footer,
+body:has([data-conversion-public]) > a[href="#main"] {
+  display: none;
+}
+
 @layer base {
   html {
     background: var(--color-paper);

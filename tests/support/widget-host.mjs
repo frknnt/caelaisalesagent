@@ -23,6 +23,8 @@ const hostileCss = `
 div, button, iframe, svg, a, p { display: none !important; width: 1px !important; }
 cael-widget { display: none !important; position: static !important; z-index: -1 !important; }
 html, body { transform: none; opacity: 1; }`;
+const themeCss = `body, input, button, h1, label { color: rgb(255, 0, 0) !important;
+  font: 10px/1 monospace !important; border-radius: 0 !important; }`;
 
 // Runs before the widget script: everything the page itself would notice.
 const probe = `
@@ -60,6 +62,10 @@ function page(query) {
       ? `${app}/widget/v1/loader.js?key=${escape(key)}`
       : `${app}/widget/v1/loader.js`;
   const script = `<script async crossorigin="anonymous" src="${source}"${attribute}></script>`;
+  const conversionId = query.get("conversion") ?? "";
+  const conversionScript = conversionId
+    ? `<script async src="${app}/conversion/v1/loader.js" data-schema-id="${escape(conversionId)}" data-surface="${query.get("conversion-surface") === "modal" ? "modal" : "inline"}" data-label="Open contact form" data-accent="#6657e2"></script>`
+    : "";
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -68,9 +74,11 @@ function page(query) {
 <title>Customer website</title>
 <link rel="stylesheet" href="/page.css">
 ${query.get("css") === "hostile" ? "<style>" + hostileCss + "</style>" : ""}
+${query.get("css") === "theme" ? "<style>" + themeCss + "</style>" : ""}
 <script src="/probe.js"></script>
 ${breakage ? "<script>" + breakage + "</script>" : ""}
 ${query.get("at") === "end" ? "" : script.repeat(copies)}
+${conversionScript}
 </head>
 <body>
 <main>

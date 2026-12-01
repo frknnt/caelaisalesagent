@@ -11,6 +11,8 @@ export interface WidgetSite {
   locale: string;
   accentColor: string;
   handoffUrl: string | null;
+  conversionSchemaId?: string | null;
+  conversionSchemaName?: string | null;
 }
 
 export interface BootstrapSite extends WidgetSite {

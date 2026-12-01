@@ -26,6 +26,12 @@ const attachNote = element("attach-note");
 const announce = element("announce");
 const memoryRow = element("memory-row");
 const memory = element<HTMLInputElement>("memory");
+const conversionToggle = document.getElementById(
+  "conversion-toggle",
+) as HTMLButtonElement | null;
+const conversionFrame = document.getElementById(
+  "conversion-frame",
+) as HTMLIFrameElement | null;
 
 interface ChatCopy {
   you: string;
@@ -699,6 +705,15 @@ function start() {
     say(attachNote.textContent ?? "");
   });
   memory.addEventListener("change", () => void setMemory(memory.checked));
+  conversionToggle?.addEventListener("click", () => {
+    if (!conversionFrame) return;
+    const open = conversionToggle.getAttribute("aria-expanded") !== "true";
+    conversionToggle.setAttribute("aria-expanded", String(open));
+    conversionFrame.hidden = !open;
+    if (open && !conversionFrame.hasAttribute("src"))
+      conversionFrame.src = conversionFrame.dataset.src ?? "";
+    if (open) conversionFrame.focus();
+  });
   closeButton.addEventListener("click", () => tell({ cael: 1, type: "close" }));
   action.addEventListener("click", renew);
   tell({ cael: 1, type: "ready" });

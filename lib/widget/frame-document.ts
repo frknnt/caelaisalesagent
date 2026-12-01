@@ -36,6 +36,7 @@ export function frameCsp(embedOrigin: string) {
     `script-src '${frameScriptHash}'`,
     `style-src '${frameStyleHash}'`,
     "connect-src 'self'",
+    "frame-src 'self'",
     "base-uri 'none'",
     "form-action 'none'",
     `frame-ancestors ${embedOrigin}`,
@@ -64,6 +65,12 @@ export function renderFrame({ embedOrigin, site }: FrameOptions) {
   const person = site.handoffUrl
     ? `<a class="person" id="person" href="${text(site.handoffUrl)}" target="_blank" rel="noopener noreferrer">${text(copy.person)}</a>`
     : `<p class="person-note">${text(copy.personFallback)}</p>`;
+  const conversion = site.conversionSchemaId
+    ? `<section class="conversion-card" id="conversion-card">
+<button type="button" id="conversion-toggle" aria-expanded="false" aria-controls="conversion-frame">${text(site.conversionSchemaName ?? "Share your details")}</button>
+<iframe id="conversion-frame" hidden title="${text(site.conversionSchemaName ?? "Secure form")}" data-src="/forms/${encodeURIComponent(site.conversionSchemaId)}?surface=chat&amp;embed=1&amp;accent=${encodeURIComponent(site.accentColor)}"></iframe>
+</section>`
+    : "";
   return `<!doctype html>
 <html lang="${text(copy.lang)}">
 <head>
@@ -73,7 +80,7 @@ export function renderFrame({ embedOrigin, site }: FrameOptions) {
 <title>${text(site.widgetTitle)}</title>
 <style>${frameStyle}</style>
 </head>
-<body data-embedder="${text(embedOrigin)}" data-accent="${text(site.accentColor)}" data-loading="${text(copy.loading)}" data-ready="${text(copy.ready)}" data-failed="${text(copy.failed)}" data-retry="${text(copy.retry)}" data-expired="${text(copy.expired)}" data-restart="${text(copy.restart)}" data-unavailable="${text(copy.unavailable)}">
+<body data-embedder="${text(embedOrigin)}" data-accent="${text(site.accentColor)}" data-loading="${text(copy.loading)}" data-ready="${text(site.welcomeMessage ?? copy.ready)}" data-failed="${text(copy.failed)}" data-retry="${text(copy.retry)}" data-expired="${text(copy.expired)}" data-restart="${text(copy.restart)}" data-unavailable="${text(copy.unavailable)}">
 <div class="top">
 <div class="identity">
 <h1 id="title" tabindex="-1">${text(site.widgetTitle)}</h1>
@@ -89,6 +96,7 @@ export function renderFrame({ embedOrigin, site }: FrameOptions) {
 </div>
 <ol id="log" aria-label="${text(copy.chat.messages)}"></ol>
 <div id="prompts" hidden></div>
+${conversion}
 </div>
 <form id="composer" hidden>
 <textarea id="input" name="message" rows="1" maxlength="1000" aria-label="${text(copy.chat.inputLabel)}" placeholder="${text(copy.chat.placeholder)}" autocomplete="off"></textarea>

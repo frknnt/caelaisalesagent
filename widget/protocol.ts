@@ -10,7 +10,10 @@ export type FrameMessage =
 export type HostMessage =
   | { cael: 1; type: "token"; token: string }
   | { cael: 1; type: "failed" }
-  | { cael: 1; type: "shown"; modal: boolean };
+  | { cael: 1; type: "shown"; modal: boolean }
+  // P2.4: the page the visitor is on, already cleaned by the loader (and
+  // cleaned again by the server), and the trigger the visitor answered.
+  | { cael: 1; type: "context"; context: unknown; trigger: string | null };
 
 export function isMessage(
   value: unknown,

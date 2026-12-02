@@ -65,12 +65,12 @@ export function renderFrame({ embedOrigin, site }: FrameOptions) {
   const person = site.handoffUrl
     ? `<a class="person" id="person" href="${text(site.handoffUrl)}" target="_blank" rel="noopener noreferrer">${text(copy.person)}</a>`
     : `<p class="person-note">${text(copy.personFallback)}</p>`;
-  const conversion = site.conversionSchemaId
-    ? `<section class="conversion-card" id="conversion-card">
+  // Always present: a page mapping (P2.4) may bring a form when there is none
+  // by default; it stays hidden until then.
+  const conversion = `<section class="conversion-card" id="conversion-card"${site.conversionSchemaId ? "" : " hidden"}>
 <button type="button" id="conversion-toggle" aria-expanded="false" aria-controls="conversion-frame">${text(site.conversionSchemaName ?? "Share your details")}<span class="conversion-status" id="conversion-status" hidden></span></button>
-<iframe id="conversion-frame" hidden title="${text(site.conversionSchemaName ?? "Secure form")}" data-src="/forms/${encodeURIComponent(site.conversionSchemaId)}?surface=chat&amp;embed=1&amp;accent=${encodeURIComponent(site.accentColor)}"></iframe>
-</section>`
-    : "";
+<iframe id="conversion-frame" hidden title="${text(site.conversionSchemaName ?? "Secure form")}" data-src="${site.conversionSchemaId ? `/forms/${encodeURIComponent(site.conversionSchemaId)}?surface=chat&amp;embed=1&amp;accent=${encodeURIComponent(site.accentColor)}` : ""}"></iframe>
+</section>`;
   return `<!doctype html>
 <html lang="${text(copy.lang)}">
 <head>

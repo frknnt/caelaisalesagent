@@ -54,10 +54,15 @@ describe("widget assets", () => {
     expect(assets.frameStyle).not.toMatch(/url\(|@import/);
   });
 
-  it("keep storage off the customer's page and to one visitor key in the frame", () => {
-    // The loader runs on the customer's page: no storage at all.
-    expect(assets.loaderScript).not.toContain("localStorage");
-    expect(assets.loaderScript).not.toContain("sessionStorage");
+  it("keeps only consent-aware prompt counters on the customer's page and one visitor key in the frame", () => {
+    // P2.4 needs a same-tab frequency cap even without consent. Cross-visit
+    // local storage is enabled only by the explicit context-consent contract;
+    // the loader still never receives or stores the widget session token.
+    expect(assets.loaderScript).toContain("sessionStorage");
+    expect(assets.loaderScript).toContain("localStorage");
+    expect(assets.loaderScript).toContain("cael.prompt.v1.");
+    expect(assets.loaderScript).toContain("contextConsent");
+    expect(assets.loaderScript).not.toContain("cael.visitor");
     // The frame reaches storage through one accessor and one key (P1.4 ADR).
     // The session token is never written: only `setItem` of that key exists.
     const count = (needle: string) =>

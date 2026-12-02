@@ -4,6 +4,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { loadPublishedAgentSettings } from "@/lib/agent-settings/repository";
 
 import type { Refusal, WidgetStore } from "./store";
+import { loadPublicRules } from "./supabase-context-store";
 
 /** Carries the Postgres error code only. Messages can quote row values. */
 class WidgetStoreError extends Error {
@@ -72,6 +73,7 @@ export const supabaseWidgetStore: WidgetStore = {
             ? "bottom-left"
             : "bottom-right",
         handoffUrl: row.handoff_url ?? null,
+        triggers: await loadPublicRules(row.site_id),
       },
     };
   },

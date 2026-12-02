@@ -1,3 +1,5 @@
+import type { TriggerRule } from "@/widget/context";
+
 /** What the database decided. Every refusal is the same `denied`. */
 export type Refusal =
   { outcome: "denied" } | { outcome: "rate_limited"; retryAfter: number };
@@ -19,6 +21,8 @@ export interface BootstrapSite extends WidgetSite {
   organizationId: string;
   environment: "production" | "preview";
   position: "bottom-right" | "bottom-left";
+  /** Proactive triggers (P2.4). Missing means none. */
+  triggers?: TriggerRule[];
 }
 
 export type BootstrapResult =

@@ -188,6 +188,74 @@ function onConversionMessage(event: MessageEvent) {
   }
 }
 
+// Page context (P2.4) ----------------------------------------------------------
+// The loader tells the frame which page the visitor is on. Once a session
+// exists the frame reports it; the server answers with the form this site
+// mapped to that page, which replaces the card's form. A trigger the visitor
+// answered opens the card at once.
+
+let pageContext: unknown = null;
+let pendingTrigger: string | null = null;
+let contextTimer = 0;
+
+function onContext(context: unknown, trigger: unknown) {
+  pageContext = context;
+  if (typeof trigger === "string") pendingTrigger = trigger;
+  window.clearTimeout(contextTimer);
+  // Route changes come in bursts; one report per settled page.
+  contextTimer = window.setTimeout(() => void sendContext(), 300);
+}
+
+async function sendContext() {
+  if (!session || pageContext === null) return;
+  const triggerId = pendingTrigger;
+  pendingTrigger = null;
+  try {
+    const response = await postJson("/api/widget/v1/context", {
+      context: pageContext,
+      triggerId,
+    });
+    if (response.ok) applyMapping(await response.json());
+  } catch {
+    // The conversation goes on without a mapping.
+  }
+}
+
+function applyMapping(data: unknown) {
+  const { conversion, opened, resultTemplate } = (data ?? {}) as Record<
+    string,
+    unknown
+  >;
+  const { schemaId, name } = (conversion ?? {}) as Record<string, unknown>;
+  const card = document.getElementById("conversion-card");
+  if (
+    typeof schemaId !== "string" ||
+    typeof name !== "string" ||
+    !card ||
+    !conversionFrame ||
+    !conversionToggle
+  ) {
+    return;
+  }
+  const source = `/forms/${schemaId}?surface=chat&embed=1&accent=${encodeURIComponent(accent)}${typeof resultTemplate === "string" ? `&result=${encodeURIComponent(resultTemplate)}` : ""}`;
+  if (conversionFrame.dataset.src !== source) {
+    conversionFrame.dataset.src = source;
+    conversionFrame.removeAttribute("src");
+    conversionFrame.title = name;
+    conversionFrame.hidden = true;
+    conversionToggle.setAttribute("aria-expanded", "false");
+    conversionSessionId = "";
+    if (conversionToggle.firstChild)
+      conversionToggle.firstChild.textContent = name;
+  }
+  card.hidden = false;
+  if (
+    opened === true &&
+    conversionToggle.getAttribute("aria-expanded") !== "true"
+  )
+    conversionToggle.click();
+}
+
 // Requests --------------------------------------------------------------------
 
 async function request(path: string, init: RequestInit = {}, timeoutMs = 8000) {
@@ -650,6 +718,7 @@ async function open(token: string) {
     await attachVisitor();
     expireAfter(expiresIn);
     show("ready");
+    void sendContext();
   } catch {
     session = "";
     show("failed");
@@ -735,6 +804,8 @@ function start() {
       void open(message.token);
     } else if (message.type === "failed") {
       show("failed");
+    } else if (message.type === "context") {
+      onContext(message.context, message.trigger);
     } else if (message.type === "shown") {
       modal = message.modal === true;
       title.focus();

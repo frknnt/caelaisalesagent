@@ -1,4 +1,19 @@
 import { inkOn, isMessage, type HostMessage } from "./protocol";
+import {
+  emptyMemory,
+  mayPrompt,
+  muteAll,
+  parseMemory,
+  parseRules,
+  pickRule,
+  readPage,
+  recordPrompt,
+  recordVisit,
+  type PageContext,
+  type PromptMemory,
+  type TriggerKind,
+  type TriggerRule,
+} from "./context";
 
 // Runs on a page that is not ours. Rules: no global, no exception, no change to
 // the page outside one element of our own, and nothing at all on screen unless
@@ -12,6 +27,7 @@ interface Bootstrap {
   accent: string;
   position: "bottom-right" | "bottom-left";
   handoffUrl: string | null;
+  triggers: TriggerRule[];
   copy: Record<(typeof copyKeys)[number], string>;
 }
 
@@ -24,6 +40,7 @@ const copyKeys = [
   "retry",
   "person",
   "personFallback",
+  "dismiss",
 ] as const;
 
 const TAG = "cael-widget";
@@ -62,6 +79,7 @@ function parseBootstrap(value: unknown, appOrigin: string): Bootstrap | null {
       typeof handoffUrl === "string" && handoffUrl.startsWith("https://")
         ? handoffUrl
         : null,
+    triggers: parseRules(data.triggers),
     copy: copy as Bootstrap["copy"],
   };
 }
@@ -126,6 +144,22 @@ button, a {
   box-shadow: 0 0 0 1px rgb(0 0 0 / 0.45), 0 6px 18px rgb(0 0 0 / 0.22);
 }
 .launcher svg { display: block; margin: auto; }
+.proactive {
+  position: fixed;
+  bottom: max(84px, calc(env(safe-area-inset-bottom) + 84px));
+  width: min(304px, calc(100vw - 32px));
+  padding: 16px;
+  border: 1px solid #868d99;
+  border-radius: 16px;
+  background: #ffffff;
+}
+.proactive .cta, .proactive .dismiss {
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 10px;
+}
+.proactive .cta { border: 0; background: var(--accent); color: var(--on-accent); }
+.proactive .dismiss { border: 0; background: transparent; }
 .right { right: max(16px, env(safe-area-inset-right)); }
 .left { left: max(16px, env(safe-area-inset-left)); }
 .panel {
@@ -241,6 +275,7 @@ function mount(
   first: Bootstrap,
   key: string,
   appOrigin: string,
+  initialConsent: boolean,
 ) {
   let current = first;
   let frame: HTMLIFrameElement | null = null;
@@ -248,6 +283,14 @@ function mount(
   let watchdog = 0;
   let tokenGiven = false;
   let loading = false;
+  let pageContext: PageContext;
+  let customContext: Record<string, string> = {};
+  let campaign: string | null = null;
+  let storageConsent = initialConsent;
+  let memory: PromptMemory = emptyMemory();
+  let pendingTrigger: string | null = null;
+  let proactive: HTMLDivElement | null = null;
+  const timers = new Set<number>();
 
   applyStyles(root);
   const side = current.position === "bottom-left" ? "left" : "right";
@@ -272,11 +315,51 @@ function mount(
   launcher.style.setProperty("--on-accent", inkOn(current.accent));
   launcher.append(icon());
 
+  const storageKey = `cael.prompt.v1.${key.slice(-8)}`;
+  const readStoredMemory = (persistent: boolean) => {
+    try {
+      return parseMemory(
+        JSON.parse(
+          (persistent ? localStorage : sessionStorage).getItem(storageKey) ??
+            "null",
+        ),
+      );
+    } catch {
+      return emptyMemory();
+    }
+  };
+  const saveMemory = () => {
+    try {
+      sessionStorage.setItem(storageKey, JSON.stringify(memory));
+      if (storageConsent)
+        localStorage.setItem(storageKey, JSON.stringify(memory));
+      else localStorage.removeItem(storageKey);
+    } catch {
+      // Storage denial means in-memory caps for this page, never more prompts.
+    }
+  };
+  memory = readStoredMemory(storageConsent);
+  memory = recordVisit(memory, Date.now());
+  saveMemory();
+  pageContext = readPage(
+    location,
+    document.title,
+    document.referrer,
+    customContext,
+    campaign,
+  );
+
   const isFullScreen = () =>
     typeof matchMedia === "function" && matchMedia(FULL_SCREEN_QUERY).matches;
 
   const send = (message: HostMessage) =>
     frame?.contentWindow?.postMessage(message, appOrigin);
+
+  const sendContext = (trigger: string | null = pendingTrigger) => {
+    pendingTrigger = trigger;
+    if (frameReady)
+      send({ cael: 1, type: "context", context: pageContext, trigger });
+  };
 
   const showLoading = () => {
     const text = document.createElement("p");
@@ -370,6 +453,7 @@ function mount(
   const activate = () => {
     frame?.focus();
     send({ cael: 1, type: "shown", modal: isFullScreen() });
+    sendContext();
     if (tokenGiven) return;
     tokenGiven = true;
     void handOverToken(false);
@@ -393,6 +477,82 @@ function mount(
     panel.hidden = true;
     launcher.setAttribute("aria-expanded", "false");
     launcher.focus();
+  };
+
+  const clearSchedule = () => {
+    for (const timer of timers) window.clearTimeout(timer);
+    timers.clear();
+  };
+
+  const removePrompt = () => {
+    proactive?.remove();
+    proactive = null;
+  };
+
+  const showPrompt = (rule: TriggerRule) => {
+    const now = Date.now();
+    if (
+      proactive ||
+      !mayPrompt(rule, memory, now, { remembered: storageConsent })
+    )
+      return;
+    memory = recordPrompt(memory, rule.id, now);
+    saveMemory();
+    const prompt = document.createElement("div");
+    prompt.className = `proactive ${side}`;
+    prompt.setAttribute("role", "status");
+    prompt.style.setProperty("--accent", current.accent);
+    prompt.style.setProperty("--on-accent", inkOn(current.accent));
+    const cta = button(rule.cta, () => {
+      pendingTrigger = rule.id;
+      removePrompt();
+      open();
+      sendContext(rule.id);
+    });
+    cta.className = "cta";
+    const dismiss = button(current.copy.dismiss, () => {
+      memory = muteAll(memory, Date.now());
+      saveMemory();
+      removePrompt();
+      launcher.focus();
+    });
+    dismiss.className = "dismiss";
+    prompt.append(cta, dismiss);
+    proactive = prompt;
+    container.insertBefore(prompt, panel);
+  };
+
+  const tryKind = (kind: TriggerKind) => {
+    const rule = pickRule(current.triggers, kind, pageContext);
+    if (rule) showPrompt(rule);
+  };
+
+  const schedule = () => {
+    clearSchedule();
+    removePrompt();
+    tryKind("return_visit");
+    tryKind("page");
+    const dwell = pickRule(current.triggers, "dwell", pageContext);
+    if (dwell?.dwellSeconds) {
+      const timer = window.setTimeout(
+        () => showPrompt(dwell),
+        dwell.dwellSeconds * 1000,
+      );
+      timers.add(timer);
+    }
+  };
+
+  const routeChanged = () => {
+    pageContext = readPage(
+      location,
+      document.title,
+      document.referrer,
+      customContext,
+      campaign,
+    );
+    pendingTrigger = null;
+    sendContext(null);
+    schedule();
   };
 
   addEventListener("message", (event) => {
@@ -421,6 +581,59 @@ function mount(
     if (event.key === "Escape") close();
   });
   launcher.addEventListener("click", () => (panel.hidden ? open() : close()));
+  addEventListener(
+    "scroll",
+    () => {
+      const height = Math.max(
+        document.documentElement.scrollHeight - innerHeight,
+        1,
+      );
+      const percent = Math.min(100, (scrollY / height) * 100);
+      const rule = pickRule(current.triggers, "scroll", pageContext);
+      if (rule?.scrollPercent && percent >= rule.scrollPercent)
+        showPrompt(rule);
+    },
+    { passive: true },
+  );
+  addEventListener("mouseout", (event) => {
+    if (event.relatedTarget === null && event.clientY <= 0)
+      tryKind("exit_intent");
+  });
+  addEventListener("popstate", routeChanged);
+  for (const method of ["pushState", "replaceState"] as const) {
+    const original: History["pushState"] = history[method].bind(history);
+    history[method] = ((
+      data: unknown,
+      unused: string,
+      url?: string | URL | null,
+    ) => {
+      original(data, unused, url);
+      routeChanged();
+    }) as History["pushState"];
+  }
+  addEventListener("cael:context", (event) => {
+    const detail = (event as CustomEvent).detail;
+    if (typeof detail !== "object" || detail === null) return;
+    const data = detail as Record<string, unknown>;
+    if (data.consent === true && !storageConsent) {
+      storageConsent = true;
+      const persistent = readStoredMemory(true);
+      memory = {
+        ...memory,
+        visits: Math.max(memory.visits, persistent.visits + 1),
+        shown: { ...persistent.shown, ...memory.shown },
+        mutedUntil: Math.max(memory.mutedUntil, persistent.mutedUntil),
+      };
+    } else if (data.consent === false && storageConsent) {
+      storageConsent = false;
+    }
+    if (typeof data.campaign === "string") campaign = data.campaign;
+    if (typeof data.context === "object" && data.context !== null) {
+      customContext = data.context as Record<string, string>;
+    }
+    saveMemory();
+    routeChanged();
+  });
   // About to be opened: load the document now. No session before it is open.
   for (const intent of ["pointerenter", "touchstart", "focus"]) {
     launcher.addEventListener(intent, () => void loadFrame(), {
@@ -434,6 +647,7 @@ function mount(
   container.lang = current.copy.lang;
   container.append(panel, launcher);
   root.append(container);
+  schedule();
 }
 
 function whenBodyExists(run: () => void) {
@@ -463,7 +677,13 @@ async function start(script: HTMLScriptElement) {
   whenBodyExists(() => {
     try {
       document.body.append(host);
-      mount(host.attachShadow({ mode: "open" }), bootstrap, key, source.origin);
+      mount(
+        host.attachShadow({ mode: "open" }),
+        bootstrap,
+        key,
+        source.origin,
+        script.dataset.contextConsent === "true",
+      );
       host.style.setProperty("display", "block", "important");
     } catch {
       host.remove();

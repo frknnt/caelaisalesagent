@@ -88,6 +88,51 @@ Log'larda anahtar, host, IP veya token yoktur; `requestId` ile eşleştirilir.
 Retention: `select * from public.purge_widget_runtime()` (service role); henüz
 zamanlanmadı (P3.4).
 
+## Sayfa baglami ve proaktif tetikleyiciler (P2.4)
+
+`widget_triggers` satirlari owner/admin/editor tarafindan siteye bagli
+olusturulur. Kural bir yayinlanmis `conversion_schema_id` ve/veya P2.5'in daha
+sonra isleyecegi `result_template_key` tasir. `page`, `dwell`, `scroll`,
+`return_visit`, `exit_intent`; priority, frequency window/cap ve IANA time zone
+quiet-hours alanlari desteklenir.
+
+Loader URL path, sayfa basligi, referrer hostname ve routing icin gerekli uc UTM
+degerini kendisi okur. UTM term/content, query'nin geri kalani ve fragment
+alinmaz. Kampanya/custom baglam ve consent CMP'den global bir Cael nesnesi
+olusturmadan gonderilir:
+
+```js
+window.dispatchEvent(
+  new CustomEvent("cael:context", {
+    detail: {
+      campaign: "partner-launch",
+      context: { segment: "enterprise", plan: "growth" },
+      consent: true,
+    },
+  }),
+);
+```
+
+Olay widget launcher'i gorundukten sonra yollanir; SPA route degisimlerini
+loader ayrica izler. Ilk script yuklenirken CMP karari zaten biliniyorsa script
+etiketine `data-context-consent="true"` eklenebilir. Consent yok/reddedilmis ise
+yalniz ayni sekmede frequency cap tutulur ve return-visit tetiklenmez. Kisisel
+veri anahtarlari/degerleri, tam URL ve custom context veritabanina yazilmaz.
+
+## Instant Result (P2.5)
+
+Trigger'in `result_template_key` degeri ayni site icin yayinlanmis bir Instant
+Result template anahtari olmalidir. Trigger ayni zamanda yayinlanmis conversion
+schema'yi acar; form tamamlandiginda sonuc exact session ve template version'a
+baglanarak hemen gorunur. Template draft'i veya baska siteye ait anahtar sonuc
+uretemez.
+
+Download script icermeyen HTML dosyasi verir. Share yedi gunluk opaque link
+olusturur. Email adresi ve acik transactional consent browser'da alinir; DB'ye
+adres yerine hash ile purpose/text version/timestamp/source yazilir ve
+kullanicinin e-posta istemcisinde private link taslagi acilir. Bu onay pazarlama
+izni degildir. Ayrintili yayin/olay adimlari `INSTANT_RESULTS.md` icindedir.
+
 ## Konuşma ve demo (P1.4)
 
 Karar:

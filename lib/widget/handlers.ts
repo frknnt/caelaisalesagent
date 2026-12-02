@@ -185,6 +185,7 @@ export async function handleBootstrap(
       title: site.widgetTitle,
       theme: { accent: site.accentColor, position: site.position },
       handoffUrl: site.handoffUrl,
+      triggers: site.triggers ?? [],
       copy: {
         lang: copy.lang,
         open: copy.open,
@@ -194,6 +195,7 @@ export async function handleBootstrap(
         retry: copy.retry,
         person: copy.person,
         personFallback: copy.personFallback,
+        dismiss: copy.dismiss,
       },
     },
     {

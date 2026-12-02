@@ -10,6 +10,7 @@ export interface WidgetCopy {
   disclosure: string;
   person: string;
   personFallback: string;
+  dismiss: string;
   loading: string;
   ready: string;
   failed: string;
@@ -61,6 +62,7 @@ const copies: Record<"tr" | "en", WidgetCopy> = {
     disclosure:
       "Ben bir yapay zekâ asistanıyım, insan değilim. İstediğiniz zaman bir kişiyle görüşebilirsiniz.",
     person: "Bir kişiyle görüş",
+    dismiss: "Bu öneriyi kapat",
     personFallback:
       "Bir kişiyle görüşmek için bu sitenin iletişim bilgilerini kullanabilirsiniz.",
     loading: "Bağlanıyor…",
@@ -115,6 +117,7 @@ const copies: Record<"tr" | "en", WidgetCopy> = {
     disclosure:
       "I am an AI assistant, not a person. You can talk to a person at any time.",
     person: "Talk to a person",
+    dismiss: "Dismiss this suggestion",
     personFallback:
       "To talk to a person, use the contact details on this website.",
     loading: "Connecting…",

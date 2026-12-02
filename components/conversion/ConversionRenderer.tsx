@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
+import { InstantResultView } from "@/components/instant-results/InstantResultView";
+import type { InstantResult } from "@/lib/instant-results/types";
 import {
   isFieldVisible,
   type ConversionAnswers,
@@ -31,6 +33,7 @@ type Props = {
   definition: ConversionSchemaDefinition;
   surface: ConversionSurface;
   theme: ConversionTheme;
+  resultTemplateKey?: string;
 };
 
 type Errors = Record<string, string>;
@@ -86,6 +89,7 @@ export function ConversionRenderer({
   definition,
   surface,
   theme,
+  resultTemplateKey,
 }: Props) {
   const [stepIndex, setStepIndex] = useState(0);
   const [answers, setAnswers] = useState<ConversionAnswers>({});
@@ -95,6 +99,10 @@ export function ConversionRenderer({
   const [submitting, setSubmitting] = useState(false);
   const [uploadingField, setUploadingField] = useState<string | null>(null);
   const [complete, setComplete] = useState(false);
+  const [instantResult, setInstantResult] = useState<InstantResult | null>(
+    null,
+  );
+  const [resultError, setResultError] = useState("");
   const [fieldStates, setFieldStates] = useState<FieldStateMap>({});
   const [offers, setOffers] = useState<Record<string, FieldValue>>({});
   const [confirming, setConfirming] = useState<string | null>(null);
@@ -424,6 +432,28 @@ export function ConversionRenderer({
         );
         return;
       }
+      if (resultTemplateKey) {
+        const resultResponse = await fetch("/api/conversions/v1/results", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            sessionId,
+            templateKey: resultTemplateKey,
+          }),
+        });
+        const resultBody = (await resultResponse.json()) as {
+          result?: InstantResult;
+          message?: string;
+        };
+        if (resultResponse.ok && resultBody.result) {
+          setInstantResult(resultBody.result);
+        } else {
+          setResultError(
+            resultBody.message ??
+              "Your form was submitted, but the instant result is unavailable.",
+          );
+        }
+      }
       setComplete(true);
       const message = completionMessage(schemaId, sessionId, surface);
       window.dispatchEvent(
@@ -471,6 +501,7 @@ export function ConversionRenderer({
   }
 
   if (complete && definition.successAction.type !== "redirect") {
+    if (instantResult) return <InstantResultView result={instantResult} />;
     return (
       <div className={styles.shell} style={conversionThemeStyle(theme)}>
         <section
@@ -487,6 +518,11 @@ export function ConversionRenderer({
             <p className={styles.successText}>
               {definition.successAction.message}
             </p>
+            {resultError ? (
+              <p className={styles.error} role="alert">
+                {resultError}
+              </p>
+            ) : null}
           </div>
         </section>
       </div>

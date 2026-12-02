@@ -1,0 +1,132 @@
+.card {
+  width: 100%;
+  max-width: 48rem;
+  margin: 0 auto;
+  border: 1px solid #cbd8dc;
+  border-radius: 18px;
+  background: #fff;
+  color: #17232b;
+  box-shadow: 0 18px 55px rgb(23 35 43 / 10%);
+  overflow: hidden;
+}
+.header {
+  padding: 1.4rem;
+  background: linear-gradient(135deg, #eef8fa, #fff);
+  border-bottom: 1px solid #d9e4e7;
+}
+.eyebrow {
+  margin: 0 0 0.35rem;
+  color: #0b7188;
+  font-size: 0.78rem;
+  font-weight: 750;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.title {
+  margin: 0;
+  font-size: clamp(1.45rem, 5vw, 2rem);
+  line-height: 1.1;
+}
+.narrative {
+  margin: 0.7rem 0 0;
+  color: #41535c;
+}
+.body {
+  display: grid;
+  gap: 1.25rem;
+  padding: 1.4rem;
+}
+.section {
+  border-bottom: 1px solid #e2eaec;
+  padding-bottom: 1rem;
+}
+.section:last-of-type {
+  border-bottom: 0;
+}
+.section h2,
+.meta h2 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+.section p {
+  margin: 0.4rem 0;
+  color: #41535c;
+}
+.section ul,
+.meta ul {
+  margin: 0.5rem 0 0;
+  padding-left: 1.2rem;
+}
+.section li,
+.meta li {
+  margin: 0.3rem 0;
+}
+.meta {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1rem;
+  border-radius: 12px;
+  background: #f5f8f9;
+}
+.disclaimer {
+  margin: 0;
+  padding: 0.8rem 1rem;
+  border-left: 4px solid #0b7188;
+  background: #eef8fa;
+  font-size: 0.9rem;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  align-items: center;
+}
+.button {
+  min-height: 2.65rem;
+  border: 1px solid #8ba1a9;
+  border-radius: 10px;
+  background: #fff;
+  color: #17232b;
+  padding: 0.6rem 0.9rem;
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+  text-decoration: none;
+}
+.button:hover {
+  border-color: #0b7188;
+}
+.button:focus-visible,
+.input:focus-visible {
+  outline: 3px solid #52bfd2;
+  outline-offset: 2px;
+}
+.email {
+  display: grid;
+  width: 100%;
+  gap: 0.55rem;
+  padding-top: 0.3rem;
+}
+.input {
+  min-height: 2.65rem;
+  width: min(100%, 24rem);
+  border: 1px solid #8ba1a9;
+  border-radius: 10px;
+  padding: 0.55rem 0.7rem;
+  font: inherit;
+}
+.consent {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-start;
+  max-width: 38rem;
+  font-size: 0.9rem;
+}
+.status {
+  margin: 0;
+  color: #41535c;
+  font-size: 0.9rem;
+}
+.error {
+  color: #a11724;
+}

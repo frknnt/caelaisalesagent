@@ -50,6 +50,9 @@ export default async function PublicConversionPage({
         definition={conversion.definition}
         surface={surface}
         theme={parseConversionTheme(search)}
+        {...(typeof query.result === "string"
+          ? { resultTemplateKey: query.result }
+          : {})}
       />
     </div>
   );

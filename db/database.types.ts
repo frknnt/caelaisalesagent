@@ -1418,6 +1418,266 @@ export type Database = {
           },
         ];
       };
+      instant_result_deliveries: {
+        Row: {
+          channel: string;
+          consent_purpose: string | null;
+          consent_source: string | null;
+          consent_text_version: string | null;
+          consented_at: string | null;
+          created_at: string;
+          delivered_at: string | null;
+          id: string;
+          organization_id: string;
+          recipient_hash: string | null;
+          result_id: string;
+          site_id: string;
+          status: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          channel: string;
+          consent_purpose?: string | null;
+          consent_source?: string | null;
+          consent_text_version?: string | null;
+          consented_at?: string | null;
+          created_at?: string;
+          delivered_at?: string | null;
+          id?: string;
+          organization_id: string;
+          recipient_hash?: string | null;
+          result_id: string;
+          site_id: string;
+          status?: string;
+        };
+        Update: {
+          channel?: string;
+          consent_purpose?: string | null;
+          consent_source?: string | null;
+          consent_text_version?: string | null;
+          consented_at?: string | null;
+          created_at?: string;
+          delivered_at?: string | null;
+          id?: string;
+          organization_id?: string;
+          recipient_hash?: string | null;
+          result_id?: string;
+          site_id?: string;
+          status?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "instant_result_deliveries_organization_id_fkey";
+            columns: ["organization_id"];
+            isOneToOne: false;
+            referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "instant_result_deliveries_result_id_fkey";
+            columns: ["result_id"];
+            isOneToOne: false;
+            referencedRelation: "instant_results";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "instant_result_deliveries_result_id_organization_id_site_i_fkey";
+            columns: ["result_id", "organization_id", "site_id"];
+            isOneToOne: false;
+            referencedRelation: "instant_results";
+            referencedColumns: ["id", "organization_id", "site_id"];
+          },
+          {
+            foreignKeyName: "instant_result_deliveries_site_id_fkey";
+            columns: ["site_id"];
+            isOneToOne: false;
+            referencedRelation: "sites";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      instant_result_shares: {
+        Row: {
+          created_at: string;
+          expires_at: string;
+          id: string;
+          organization_id: string;
+          result_id: string;
+          revoked_at: string | null;
+          site_id: string;
+          token_hash: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          expires_at: string;
+          id?: string;
+          organization_id: string;
+          result_id: string;
+          revoked_at?: string | null;
+          site_id: string;
+          token_hash: string;
+        };
+        Update: {
+          created_at?: string;
+          expires_at?: string;
+          id?: string;
+          organization_id?: string;
+          result_id?: string;
+          revoked_at?: string | null;
+          site_id?: string;
+          token_hash?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "instant_result_shares_organization_id_fkey";
+            columns: ["organization_id"];
+            isOneToOne: false;
+            referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "instant_result_shares_result_id_fkey";
+            columns: ["result_id"];
+            isOneToOne: false;
+            referencedRelation: "instant_results";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "instant_result_shares_result_id_organization_id_site_id_fkey";
+            columns: ["result_id", "organization_id", "site_id"];
+            isOneToOne: false;
+            referencedRelation: "instant_results";
+            referencedColumns: ["id", "organization_id", "site_id"];
+          },
+          {
+            foreignKeyName: "instant_result_shares_site_id_fkey";
+            columns: ["site_id"];
+            isOneToOne: false;
+            referencedRelation: "sites";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      instant_results: {
+        Row: {
+          ai_narrative: string;
+          assumptions: NonNullable<Json>;
+          created_at: string;
+          deterministic_sections: NonNullable<Json>;
+          disclaimer: string;
+          id: string;
+          minimized_inputs: NonNullable<Json>;
+          organization_id: string;
+          session_id: string;
+          site_id: string;
+          sources: NonNullable<Json>;
+          structure_hash: string;
+          template_id: string;
+          template_version_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          ai_narrative: string;
+          assumptions: NonNullable<Json>;
+          created_at?: string;
+          deterministic_sections: NonNullable<Json>;
+          disclaimer: string;
+          id?: string;
+          minimized_inputs: NonNullable<Json>;
+          organization_id: string;
+          session_id: string;
+          site_id: string;
+          sources: NonNullable<Json>;
+          structure_hash: string;
+          template_id: string;
+          template_version_id: string;
+        };
+        Update: {
+          ai_narrative?: string;
+          assumptions?: NonNullable<Json>;
+          created_at?: string;
+          deterministic_sections?: NonNullable<Json>;
+          disclaimer?: string;
+          id?: string;
+          minimized_inputs?: NonNullable<Json>;
+          organization_id?: string;
+          session_id?: string;
+          site_id?: string;
+          sources?: NonNullable<Json>;
+          structure_hash?: string;
+          template_id?: string;
+          template_version_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "instant_results_organization_id_fkey";
+            columns: ["organization_id"];
+            isOneToOne: false;
+            referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "instant_results_session_id_fkey";
+            columns: ["session_id"];
+            isOneToOne: false;
+            referencedRelation: "conversion_sessions";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "instant_results_session_id_organization_id_site_id_fkey";
+            columns: ["session_id", "organization_id", "site_id"];
+            isOneToOne: false;
+            referencedRelation: "conversion_sessions";
+            referencedColumns: ["id", "organization_id", "site_id"];
+          },
+          {
+            foreignKeyName: "instant_results_site_id_fkey";
+            columns: ["site_id"];
+            isOneToOne: false;
+            referencedRelation: "sites";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "instant_results_template_id_fkey";
+            columns: ["template_id"];
+            isOneToOne: false;
+            referencedRelation: "result_templates";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "instant_results_template_id_organization_id_site_id_fkey";
+            columns: ["template_id", "organization_id", "site_id"];
+            isOneToOne: false;
+            referencedRelation: "result_templates";
+            referencedColumns: ["id", "organization_id", "site_id"];
+          },
+          {
+            foreignKeyName: "instant_results_template_version_id_fkey";
+            columns: ["template_version_id"];
+            isOneToOne: false;
+            referencedRelation: "result_template_versions";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "instant_results_template_version_id_template_id_organizati_fkey";
+            columns: [
+              "template_version_id",
+              "template_id",
+              "organization_id",
+              "site_id",
+            ];
+            isOneToOne: false;
+            referencedRelation: "result_template_versions";
+            referencedColumns: [
+              "id",
+              "template_id",
+              "organization_id",
+              "site_id",
+            ];
+          },
+        ];
+      };
       knowledge_sources: {
         Row: {
           approved_at: string | null;
@@ -1601,6 +1861,149 @@ export type Database = {
             isOneToOne: false;
             referencedRelation: "knowledge_sources";
             referencedColumns: ["organization_id", "id"];
+          },
+        ];
+      };
+      lead_qualifications: {
+        Row: {
+          allowed_routes: NonNullable<Json>;
+          band: string;
+          conversation_id: string;
+          created_at: string;
+          dossier: NonNullable<Json>;
+          evidence: NonNullable<Json>;
+          id: string;
+          input_hash: string;
+          narrative_summary: string | null;
+          organization_id: string;
+          reason_codes: NonNullable<Json>;
+          recommended_route: string;
+          rubric_version_id: string;
+          score: number;
+          site_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          allowed_routes: NonNullable<Json>;
+          band: string;
+          conversation_id: string;
+          created_at?: string;
+          dossier: NonNullable<Json>;
+          evidence: NonNullable<Json>;
+          id?: string;
+          input_hash: string;
+          narrative_summary?: string | null;
+          organization_id: string;
+          reason_codes: NonNullable<Json>;
+          recommended_route: string;
+          rubric_version_id: string;
+          score: number;
+          site_id: string;
+        };
+        Update: {
+          allowed_routes?: NonNullable<Json>;
+          band?: string;
+          conversation_id?: string;
+          created_at?: string;
+          dossier?: NonNullable<Json>;
+          evidence?: NonNullable<Json>;
+          id?: string;
+          input_hash?: string;
+          narrative_summary?: string | null;
+          organization_id?: string;
+          reason_codes?: NonNullable<Json>;
+          recommended_route?: string;
+          rubric_version_id?: string;
+          score?: number;
+          site_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "lead_qualifications_conversation_id_fkey";
+            columns: ["conversation_id"];
+            isOneToOne: false;
+            referencedRelation: "conversations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "lead_qualifications_organization_id_fkey";
+            columns: ["organization_id"];
+            isOneToOne: false;
+            referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "lead_qualifications_rubric_version_id_organization_id_site_fkey";
+            columns: ["rubric_version_id", "organization_id", "site_id"];
+            isOneToOne: false;
+            referencedRelation: "qualification_rubric_versions";
+            referencedColumns: ["id", "organization_id", "site_id"];
+          },
+          {
+            foreignKeyName: "lead_qualifications_site_id_fkey";
+            columns: ["site_id"];
+            isOneToOne: false;
+            referencedRelation: "sites";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      lead_route_decisions: {
+        Row: {
+          created_at: string;
+          id: string;
+          idempotency_key: string;
+          organization_id: string;
+          qualification_id: string;
+          requested_by: string;
+          route: string;
+          site_id: string;
+          status: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          id?: string;
+          idempotency_key: string;
+          organization_id: string;
+          qualification_id: string;
+          requested_by: string;
+          route: string;
+          site_id: string;
+          status?: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          idempotency_key?: string;
+          organization_id?: string;
+          qualification_id?: string;
+          requested_by?: string;
+          route?: string;
+          site_id?: string;
+          status?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "lead_route_decisions_organization_id_fkey";
+            columns: ["organization_id"];
+            isOneToOne: false;
+            referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "lead_route_decisions_qualification_id_organization_id_site_fkey";
+            columns: ["qualification_id", "organization_id", "site_id"];
+            isOneToOne: false;
+            referencedRelation: "lead_qualifications";
+            referencedColumns: ["id", "organization_id", "site_id"];
+          },
+          {
+            foreignKeyName: "lead_route_decisions_site_id_fkey";
+            columns: ["site_id"];
+            isOneToOne: false;
+            referencedRelation: "sites";
+            referencedColumns: ["id"];
           },
         ];
       };
@@ -1918,6 +2321,263 @@ export type Database = {
         };
         Relationships: [];
       };
+      qualification_rubric_versions: {
+        Row: {
+          created_at: string;
+          criteria: NonNullable<Json>;
+          id: string;
+          organization_id: string;
+          published_at: string | null;
+          rubric_id: string;
+          site_id: string;
+          status: string;
+          thresholds: NonNullable<Json>;
+          version: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          criteria: NonNullable<Json>;
+          id?: string;
+          organization_id: string;
+          published_at?: string | null;
+          rubric_id: string;
+          site_id: string;
+          status: string;
+          thresholds: NonNullable<Json>;
+          version: number;
+        };
+        Update: {
+          created_at?: string;
+          criteria?: NonNullable<Json>;
+          id?: string;
+          organization_id?: string;
+          published_at?: string | null;
+          rubric_id?: string;
+          site_id?: string;
+          status?: string;
+          thresholds?: NonNullable<Json>;
+          version?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "qualification_rubric_versions_rubric_id_organization_id_si_fkey";
+            columns: ["rubric_id", "organization_id", "site_id"];
+            isOneToOne: false;
+            referencedRelation: "qualification_rubrics";
+            referencedColumns: ["id", "organization_id", "site_id"];
+          },
+        ];
+      };
+      qualification_rubrics: {
+        Row: {
+          created_at: string;
+          id: string;
+          name: string;
+          organization_id: string;
+          rubric_key: string;
+          site_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          id?: string;
+          name: string;
+          organization_id: string;
+          rubric_key: string;
+          site_id: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          name?: string;
+          organization_id?: string;
+          rubric_key?: string;
+          site_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "qualification_rubrics_organization_id_fkey";
+            columns: ["organization_id"];
+            isOneToOne: false;
+            referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "qualification_rubrics_site_id_fkey";
+            columns: ["site_id"];
+            isOneToOne: false;
+            referencedRelation: "sites";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      result_template_versions: {
+        Row: {
+          contract_version: number;
+          created_at: string;
+          created_by: string;
+          definition: NonNullable<Json>;
+          id: string;
+          organization_id: string;
+          published_at: string | null;
+          site_id: string;
+          state: string;
+          template_id: string;
+          version_number: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          contract_version?: number;
+          created_at?: string;
+          created_by: string;
+          definition: NonNullable<Json>;
+          id?: string;
+          organization_id: string;
+          published_at?: string | null;
+          site_id: string;
+          state: string;
+          template_id: string;
+          version_number: number;
+        };
+        Update: {
+          contract_version?: number;
+          created_at?: string;
+          created_by?: string;
+          definition?: NonNullable<Json>;
+          id?: string;
+          organization_id?: string;
+          published_at?: string | null;
+          site_id?: string;
+          state?: string;
+          template_id?: string;
+          version_number?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "result_template_versions_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "result_template_versions_organization_id_fkey";
+            columns: ["organization_id"];
+            isOneToOne: false;
+            referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "result_template_versions_site_id_fkey";
+            columns: ["site_id"];
+            isOneToOne: false;
+            referencedRelation: "sites";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "result_template_versions_template_id_fkey";
+            columns: ["template_id"];
+            isOneToOne: false;
+            referencedRelation: "result_templates";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      result_templates: {
+        Row: {
+          created_at: string;
+          created_by: string;
+          draft_version_id: string | null;
+          id: string;
+          name: string;
+          organization_id: string;
+          published_version_id: string | null;
+          site_id: string;
+          template_key: string;
+          updated_at: string;
+          vertical: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          created_by: string;
+          draft_version_id?: string | null;
+          id?: string;
+          name: string;
+          organization_id: string;
+          published_version_id?: string | null;
+          site_id: string;
+          template_key: string;
+          updated_at?: string;
+          vertical: string;
+        };
+        Update: {
+          created_at?: string;
+          created_by?: string;
+          draft_version_id?: string | null;
+          id?: string;
+          name?: string;
+          organization_id?: string;
+          published_version_id?: string | null;
+          site_id?: string;
+          template_key?: string;
+          updated_at?: string;
+          vertical?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "result_templates_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "result_templates_draft_version_fkey";
+            columns: ["draft_version_id", "id", "organization_id", "site_id"];
+            isOneToOne: false;
+            referencedRelation: "result_template_versions";
+            referencedColumns: [
+              "id",
+              "template_id",
+              "organization_id",
+              "site_id",
+            ];
+          },
+          {
+            foreignKeyName: "result_templates_organization_id_fkey";
+            columns: ["organization_id"];
+            isOneToOne: false;
+            referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "result_templates_published_version_fkey";
+            columns: [
+              "published_version_id",
+              "id",
+              "organization_id",
+              "site_id",
+            ];
+            isOneToOne: false;
+            referencedRelation: "result_template_versions";
+            referencedColumns: [
+              "id",
+              "template_id",
+              "organization_id",
+              "site_id",
+            ];
+          },
+          {
+            foreignKeyName: "result_templates_site_id_fkey";
+            columns: ["site_id"];
+            isOneToOne: false;
+            referencedRelation: "sites";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       site_keys: {
         Row: {
           created_at: string;
@@ -2160,37 +2820,46 @@ export type Database = {
       widget_sessions: {
         Row: {
           bootstrap_id: string;
+          context_updated_at: string | null;
           created_at: string;
           expires_at: string;
           id: string;
           organization_id: string;
           origin: string;
+          page_context: Json | null;
           revoked_at: string | null;
           site_id: string;
           site_key_id: string;
+          trigger_id: string | null;
         };
         ComputedFields: never;
         Insert: {
           bootstrap_id: string;
+          context_updated_at?: string | null;
           created_at?: string;
           expires_at: string;
           id?: string;
           organization_id: string;
           origin: string;
+          page_context?: Json | null;
           revoked_at?: string | null;
           site_id: string;
           site_key_id: string;
+          trigger_id?: string | null;
         };
         Update: {
           bootstrap_id?: string;
+          context_updated_at?: string | null;
           created_at?: string;
           expires_at?: string;
           id?: string;
           organization_id?: string;
           origin?: string;
+          page_context?: Json | null;
           revoked_at?: string | null;
           site_id?: string;
           site_key_id?: string;
+          trigger_id?: string | null;
         };
         Relationships: [
           {
@@ -2206,6 +2875,116 @@ export type Database = {
             isOneToOne: false;
             referencedRelation: "site_keys";
             referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "widget_sessions_trigger_id_fkey";
+            columns: ["trigger_id"];
+            isOneToOne: false;
+            referencedRelation: "widget_triggers";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      widget_triggers: {
+        Row: {
+          conversion_schema_id: string | null;
+          created_at: string;
+          cta_text: string;
+          dwell_seconds: number | null;
+          enabled: boolean;
+          id: string;
+          kind: string;
+          match_campaign: string | null;
+          match_custom_key: string | null;
+          match_custom_value: string | null;
+          match_path_prefix: string | null;
+          match_referrer_host: string | null;
+          match_utm_campaign: string | null;
+          match_utm_source: string | null;
+          max_per_window: number;
+          name: string;
+          organization_id: string;
+          priority: number;
+          quiet_end_hour: number | null;
+          quiet_start_hour: number | null;
+          result_template_key: string | null;
+          scroll_percent: number | null;
+          site_id: string;
+          time_zone: string;
+          updated_at: string;
+          window_hours: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          conversion_schema_id?: string | null;
+          created_at?: string;
+          cta_text: string;
+          dwell_seconds?: number | null;
+          enabled?: boolean;
+          id?: string;
+          kind: string;
+          match_campaign?: string | null;
+          match_custom_key?: string | null;
+          match_custom_value?: string | null;
+          match_path_prefix?: string | null;
+          match_referrer_host?: string | null;
+          match_utm_campaign?: string | null;
+          match_utm_source?: string | null;
+          max_per_window?: number;
+          name: string;
+          organization_id: string;
+          priority?: number;
+          quiet_end_hour?: number | null;
+          quiet_start_hour?: number | null;
+          result_template_key?: string | null;
+          scroll_percent?: number | null;
+          site_id: string;
+          time_zone?: string;
+          updated_at?: string;
+          window_hours?: number;
+        };
+        Update: {
+          conversion_schema_id?: string | null;
+          created_at?: string;
+          cta_text?: string;
+          dwell_seconds?: number | null;
+          enabled?: boolean;
+          id?: string;
+          kind?: string;
+          match_campaign?: string | null;
+          match_custom_key?: string | null;
+          match_custom_value?: string | null;
+          match_path_prefix?: string | null;
+          match_referrer_host?: string | null;
+          match_utm_campaign?: string | null;
+          match_utm_source?: string | null;
+          max_per_window?: number;
+          name?: string;
+          organization_id?: string;
+          priority?: number;
+          quiet_end_hour?: number | null;
+          quiet_start_hour?: number | null;
+          result_template_key?: string | null;
+          scroll_percent?: number | null;
+          site_id?: string;
+          time_zone?: string;
+          updated_at?: string;
+          window_hours?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "widget_triggers_conversion_schema_id_organization_id_site__fkey";
+            columns: ["conversion_schema_id", "organization_id", "site_id"];
+            isOneToOne: false;
+            referencedRelation: "conversion_schemas";
+            referencedColumns: ["id", "organization_id", "site_id"];
+          },
+          {
+            foreignKeyName: "widget_triggers_organization_id_site_id_fkey";
+            columns: ["organization_id", "site_id"];
+            isOneToOne: false;
+            referencedRelation: "sites";
+            referencedColumns: ["organization_id", "id"];
           },
         ];
       };
@@ -2349,6 +3128,20 @@ export type Database = {
         Args: { p_field_id: string; p_session_id: string; p_value: Json };
         Returns: boolean;
       };
+      create_instant_result: {
+        Args: {
+          p_assumptions: Json;
+          p_disclaimer: string;
+          p_inputs: Json;
+          p_narrative: string;
+          p_sections: Json;
+          p_session_id: string;
+          p_sources: Json;
+          p_structure_hash: string;
+          p_template_key: string;
+        };
+        Returns: string;
+      };
       create_organization_invitation: {
         Args: {
           p_email: string;
@@ -2438,6 +3231,10 @@ export type Database = {
           source_id: string;
           version_id: string;
         }[];
+      };
+      ensure_default_qualification_rubric: {
+        Args: { p_organization_id: string; p_site_id: string };
+        Returns: string;
       };
       fail_ingestion_job: {
         Args: {
@@ -2648,12 +3445,36 @@ export type Database = {
         Args: { p_schema_id: string; p_version_id: string };
         Returns: string;
       };
+      publish_result_template_version: {
+        Args: { p_template_id: string; p_version_id: string };
+        Returns: string;
+      };
       purge_widget_runtime: {
         Args: Record<PropertyKey, never>;
         Returns: {
           removed_counters: number;
           removed_sessions: number;
         }[];
+      };
+      record_lead_qualification: {
+        Args: {
+          p_allowed_routes: Json;
+          p_band: string;
+          p_conversation_id: string;
+          p_dossier: Json;
+          p_evidence: Json;
+          p_input_hash: string;
+          p_narrative_summary: string;
+          p_reason_codes: Json;
+          p_recommended_route: string;
+          p_rubric_version_id: string;
+          p_score: number;
+        };
+        Returns: string;
+      };
+      record_widget_page_context: {
+        Args: { p_context: Json; p_session_id: string; p_trigger_id: string };
+        Returns: undefined;
       };
       remove_organization_member: {
         Args: { p_organization_id: string; p_user_id: string };
@@ -2699,6 +3520,14 @@ export type Database = {
         Args: { p_schema_id: string; p_version_id: string };
         Returns: string;
       };
+      route_qualified_lead: {
+        Args: {
+          p_idempotency_key: string;
+          p_qualification_id: string;
+          p_route: string;
+        };
+        Returns: string;
+      };
       save_agent_draft: {
         Args: {
           p_agent_name: string;
@@ -2730,6 +3559,18 @@ export type Database = {
       save_conversion_session_fields: {
         Args: { p_fields: Json; p_session_id: string };
         Returns: number;
+      };
+      save_result_template_draft: {
+        Args: {
+          p_definition: Json;
+          p_expected_draft_id: string;
+          p_name: string;
+          p_site_id: string;
+          p_template_id: string;
+          p_template_key: string;
+          p_vertical: string;
+        };
+        Returns: string;
       };
       set_agent_emergency_stop: {
         Args: { p_agent_id: string; p_enabled: boolean };

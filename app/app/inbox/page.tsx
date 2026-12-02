@@ -5,6 +5,7 @@ import { SubmitButton } from "@/components/forms/SubmitButton";
 import { PageContainer } from "@/components/layout/PageContainer";
 import { requireAuthorization } from "@/lib/auth/guard";
 import { createClient } from "@/lib/supabase/server";
+import { ensureQualification } from "@/lib/qualification/repository";
 
 import {
   addInternalNote,
@@ -15,6 +16,7 @@ import {
   takeOverConversation,
 } from "./actions";
 import { InboxLiveRefresh } from "./_components/InboxLiveRefresh";
+import { LeadDossier } from "./_components/LeadDossier";
 
 export const metadata: Metadata = {
   title: "Conversation inbox",
@@ -163,6 +165,9 @@ export default async function InboxPage({
   const messages = detail?.[0].data ?? [];
   const notes = detail?.[1].data ?? [];
   const tools = detail?.[2].data ?? [];
+  const qualification = selected
+    ? await ensureQualification(selected.id)
+    : null;
   const notice = one(params.notice);
   const error = one(params.error);
   const input =
@@ -396,6 +401,9 @@ export default async function InboxPage({
         <aside className="space-y-4" aria-label="Conversation context">
           {!selected ? null : (
             <>
+              {qualification ? (
+                <LeadDossier qualification={qualification} />
+              ) : null}
               <section className="border-line border bg-paper p-4">
                 <h2 className="text-lg font-medium">Ownership</h2>
                 <dl className="mt-3 grid gap-2 text-sm">

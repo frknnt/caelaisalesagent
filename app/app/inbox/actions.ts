@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 
 import { requireAuthorization } from "@/lib/auth/guard";
 import { createClient } from "@/lib/supabase/server";
+import { routeKinds, type RouteKind } from "@/lib/qualification/types";
 
 const uuid =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -129,4 +130,30 @@ export async function markConversationRead(formData: FormData) {
   });
   if (error) failed(conversationId, "MARK_READ_FAILED");
   done(conversationId, "read");
+}
+
+export async function selectLeadRoute(formData: FormData) {
+  await requireAuthorization("inbox:manage");
+  const qualificationId = value(formData, "qualificationId");
+  const route = value(formData, "route") as RouteKind;
+  if (!uuid.test(qualificationId) || !routeKinds.includes(route))
+    redirect("/app/inbox?error=INVALID_ROUTE");
+  const { data: qualification } = await (
+    await createClient()
+  )
+    .from("lead_qualifications")
+    .select("conversation_id")
+    .eq("id", qualificationId)
+    .maybeSingle();
+  if (!qualification) redirect("/app/inbox?error=ROUTE_NOT_FOUND");
+  const idempotencyKey = `${qualificationId}:${route}`;
+  const { error } = await (
+    await createClient()
+  ).rpc("route_qualified_lead", {
+    p_qualification_id: qualificationId,
+    p_route: route,
+    p_idempotency_key: idempotencyKey,
+  });
+  if (error) failed(qualification.conversation_id, "ROUTE_NOT_ALLOWED");
+  done(qualification.conversation_id, `route-${route}`);
 }

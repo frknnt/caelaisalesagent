@@ -6,3 +6,5 @@ Deploy, rollback, incident, restore, connector ve production operasyonlari bu di
 - `KNOWLEDGE_INGESTION.md` (P1.1)
 - `KNOWLEDGE_RETRIEVAL.md` (P1.2)
 - `INBOX_HANDOFF.md` (P1.5)
+- `INSTANT_RESULTS.md` (P2.5)
+- `QUALIFICATION_ROUTER.md` (P2.6)

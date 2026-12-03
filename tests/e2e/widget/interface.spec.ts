@@ -166,16 +166,21 @@ test("works with the keyboard alone", async ({ page, keys }) => {
   ).toBeFocused();
   // P1.4: suggested prompts, the message box, attach, send, then the way to a
   // person and the memory choice.
-  for (const stop of [
+  const stops = [
     frame(page).locator("#prompts button").nth(0),
     frame(page).locator("#prompts button").nth(1),
     frame(page).locator("#prompts button").nth(2),
+  ];
+  const conversionToggle = frame(page).locator("#conversion-toggle:visible");
+  if ((await conversionToggle.count()) > 0) stops.push(conversionToggle);
+  stops.push(
     frame(page).getByRole("textbox", { name: "Mesajınız" }),
     frame(page).getByRole("button", { name: "Dosya ekle" }),
     frame(page).getByRole("button", { name: "Gönder" }),
     frame(page).getByRole("link", { name: "Bir kişiyle görüş" }),
     frame(page).getByRole("checkbox", { name: "Bu cihazda konuşmamı hatırla" }),
-  ]) {
+  );
+  for (const stop of stops) {
     await page.keyboard.press("Tab");
     await expect(stop).toBeFocused();
   }
@@ -235,12 +240,16 @@ test("on a phone it covers the page and keeps the focus inside", async ({
     frame(page).locator("#prompts button").nth(0),
     frame(page).locator("#prompts button").nth(1),
     frame(page).locator("#prompts button").nth(2),
+  ];
+  const conversionToggle = frame(page).locator("#conversion-toggle:visible");
+  if ((await conversionToggle.count()) > 0) stops.push(conversionToggle);
+  stops.push(
     frame(page).getByRole("textbox", { name: "Mesajınız" }),
     frame(page).getByRole("button", { name: "Dosya ekle" }),
     frame(page).getByRole("button", { name: "Gönder" }),
     person,
     remember,
-  ];
+  );
   for (const target of [...stops, close]) {
     await page.keyboard.press("Tab");
     await expect(target).toBeFocused();

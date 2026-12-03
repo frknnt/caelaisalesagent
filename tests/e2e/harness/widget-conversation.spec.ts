@@ -221,12 +221,16 @@ test("works with the keyboard alone", async ({ page, keys }) => {
     chat(page).locator("#prompts button").nth(0),
     chat(page).locator("#prompts button").nth(1),
     chat(page).locator("#prompts button").nth(2),
+  ];
+  const conversionToggle = chat(page).locator("#conversion-toggle:visible");
+  if ((await conversionToggle.count()) > 0) order.push(conversionToggle);
+  order.push(
     input(page),
     chat(page).getByRole("button", { name: "Dosya ekle" }),
     chat(page).getByRole("button", { name: "Gönder" }),
     chat(page).getByRole("link", { name: "Bir kişiyle görüş" }),
     chat(page).getByRole("checkbox", { name: "Bu cihazda konuşmamı hatırla" }),
-  ];
+  );
   for (const stop of order) {
     await page.keyboard.press("Tab");
     await expect(stop).toBeFocused();

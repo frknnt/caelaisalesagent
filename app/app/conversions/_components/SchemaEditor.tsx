@@ -118,7 +118,10 @@ export function SchemaEditor({
     });
 
   return (
-    <fieldset disabled={disabled} className="grid gap-6 disabled:opacity-70">
+    <fieldset
+      disabled={disabled}
+      className="grid min-w-0 gap-6 disabled:opacity-70"
+    >
       <input type="hidden" name="schemaJson" value={serialized} />
       <label className="grid gap-1 text-sm font-medium">
         Form title
@@ -142,11 +145,11 @@ export function SchemaEditor({
           </button>
         ))}
       </div>
-      <div className="grid gap-5">
+      <div className="grid min-w-0 gap-5">
         {schema.steps.map((step, stepIndex) => (
           <section
             key={step.id}
-            className="border border-line bg-mist p-4"
+            className="min-w-0 border border-line bg-mist p-4"
             aria-labelledby={`${step.id}-title`}
           >
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
@@ -194,7 +197,7 @@ export function SchemaEditor({
                 return (
                   <li
                     key={field.id}
-                    className="border border-line bg-paper p-4"
+                    className="min-w-0 border border-line bg-paper p-4"
                   >
                     <div className="grid gap-3 md:grid-cols-[minmax(0,1fr)_12rem]">
                       <label className="grid gap-1 text-sm font-medium">

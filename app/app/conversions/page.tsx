@@ -73,10 +73,12 @@ export default async function ConversionSchemasPage({
     .order("updated_at", { ascending: false });
   const requestedSchema =
     typeof params.schema === "string" ? params.schema : "";
-  const schema =
-    schemas?.find((item) => item.id === requestedSchema) ??
-    schemas?.[0] ??
-    null;
+  const creatingNew = params.new === "1";
+  const schema = creatingNew
+    ? null
+    : (schemas?.find((item) => item.id === requestedSchema) ??
+      schemas?.[0] ??
+      null);
   const { data: versions } = schema
     ? await client
         .from("conversion_schema_versions")
@@ -155,34 +157,49 @@ export default async function ConversionSchemasPage({
           </button>
         </form>
         {schemas?.length ? (
-          <form className="flex items-end gap-3" aria-label="Schema selector">
-            <input type="hidden" name="site" value={site.id} />
-            <label className="grid grow gap-1 text-sm font-medium">
-              Schema
-              <select className={input} name="schema" defaultValue={schema?.id}>
-                {schemas.map((item) => (
-                  <option key={item.id} value={item.id}>
-                    {item.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <button className="focus-ring min-h-11 border border-ink px-4">
-              Open
-            </button>
-          </form>
+          <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
+            <form
+              className="flex min-w-0 items-end gap-3"
+              aria-label="Schema selector"
+            >
+              <input type="hidden" name="site" value={site.id} />
+              <label className="grid grow gap-1 text-sm font-medium">
+                Schema
+                <select
+                  className={input}
+                  name="schema"
+                  defaultValue={schema?.id}
+                >
+                  {schemas.map((item) => (
+                    <option key={item.id} value={item.id}>
+                      {item.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <button className="focus-ring min-h-11 border border-ink px-4">
+                Open
+              </button>
+            </form>
+            <Link
+              href={`/app/conversions?site=${encodeURIComponent(site.id)}&new=1`}
+              className="focus-ring inline-flex min-h-11 items-center justify-center border border-ink px-4"
+            >
+              New schema
+            </Link>
+          </div>
         ) : null}
       </div>
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1.5fr)_minmax(19rem,0.7fr)]">
+      <div className="grid min-w-0 gap-6 xl:grid-cols-[minmax(0,1.5fr)_minmax(19rem,0.7fr)]">
         <form
           action={saveConversionDraft}
-          className="grid gap-6 border border-line bg-paper p-5 sm:p-7"
+          className="grid min-w-0 gap-6 border border-line bg-paper p-5 sm:p-7"
         >
           <input type="hidden" name="siteId" value={site.id} />
           <input type="hidden" name="schemaId" value={schema?.id ?? ""} />
           <input type="hidden" name="expectedDraftId" value={draft?.id ?? ""} />
           <div className="flex flex-wrap items-end justify-between gap-3">
-            <label className="grid grow gap-1 text-sm font-medium">
+            <label className="grid min-w-0 grow gap-1 text-sm font-medium">
               Schema name
               <input
                 className={input}
@@ -204,8 +221,8 @@ export default async function ConversionSchemasPage({
             <p className="text-sm text-body">Viewer access is read-only.</p>
           )}
         </form>
-        <aside className="grid content-start gap-6">
-          <section className="border border-line bg-paper p-5">
+        <aside className="grid min-w-0 content-start gap-6">
+          <section className="min-w-0 border border-line bg-paper p-5">
             <h2 className="text-xl font-medium">Release controls</h2>
             <dl className="mt-4 grid gap-3 text-sm">
               <div>
@@ -234,7 +251,7 @@ export default async function ConversionSchemasPage({
             ) : null}
           </section>
           {schema && published ? (
-            <section className="border border-line bg-paper p-5">
+            <section className="min-w-0 border border-line bg-paper p-5">
               <h2 className="text-xl font-medium">Published surfaces</h2>
               <p className="mt-2 text-sm text-body">
                 This published version powers chat, inline, modal and the
@@ -250,13 +267,19 @@ export default async function ConversionSchemasPage({
               <p className="mt-3 text-xs font-semibold uppercase tracking-wide text-body">
                 Inline embed
               </p>
-              <code className="mt-1 block overflow-x-auto bg-mist p-3 text-xs text-ink">
+              <code
+                className="focus-ring mt-1 block overflow-x-auto bg-mist p-3 text-xs text-ink"
+                tabIndex={0}
+              >
                 {`<script async src="${publicOrigin}/conversion/v1/loader.js" data-schema-id="${schema.id}" data-surface="inline"></script>`}
               </code>
               <p className="mt-3 text-xs font-semibold uppercase tracking-wide text-body">
                 Modal trigger
               </p>
-              <code className="mt-1 block overflow-x-auto bg-mist p-3 text-xs text-ink">
+              <code
+                className="focus-ring mt-1 block overflow-x-auto bg-mist p-3 text-xs text-ink"
+                tabIndex={0}
+              >
                 {`<script async src="${publicOrigin}/conversion/v1/loader.js" data-schema-id="${schema.id}" data-surface="modal" data-label="Open form"></script>`}
               </code>
               <p className="mt-3 text-xs text-body">
@@ -266,7 +289,7 @@ export default async function ConversionSchemasPage({
               </p>
             </section>
           ) : null}
-          <section className="border border-line bg-paper p-5">
+          <section className="min-w-0 border border-line bg-paper p-5">
             <h2 className="text-xl font-medium">Version history</h2>
             {versions?.length ? (
               <ol className="mt-4 grid gap-3">

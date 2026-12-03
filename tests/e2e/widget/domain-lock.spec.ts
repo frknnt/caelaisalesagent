@@ -74,8 +74,14 @@ test.describe("where the widget opens", () => {
     await expectHostUnharmed(page);
     expect(await appCookies(context)).toEqual([]);
     expect(
-      await page.evaluate(() => [localStorage.length, sessionStorage.length]),
-    ).toEqual([0, 0]);
+      await page.evaluate(() => [
+        localStorage.length,
+        sessionStorage.length,
+        Object.keys(sessionStorage).every((key) =>
+          key.startsWith("cael.prompt.v1."),
+        ),
+      ]),
+    ).toEqual([0, 1, true]);
     const embedded = page
       .frames()
       .find((candidate) => candidate.url().startsWith(appUrl));
@@ -553,7 +559,7 @@ test.describe("clickjacking", () => {
     });
     const headers = response.headers();
     expect(headers["content-security-policy"]).toMatch(
-      /^default-src 'none'; script-src 'sha256-[^']+'; style-src 'sha256-[^']+'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors http:\/\/shop-a\.localhost:3212$/,
+      /^default-src 'none'; script-src 'sha256-[^']+'; style-src 'sha256-[^']+'; connect-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors http:\/\/shop-a\.localhost:3212$/,
     );
     expect(headers["x-frame-options"]).toBeUndefined();
     expect(headers["set-cookie"]).toBeUndefined();

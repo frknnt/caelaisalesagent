@@ -6,6 +6,8 @@ import type { StoredQualification } from "@/lib/qualification/repository";
 
 vi.mock("@/app/app/inbox/actions", () => ({
   selectLeadRoute: vi.fn(),
+  retryConnectorJob: vi.fn(),
+  bookLeadAppointment: vi.fn(),
 }));
 
 const qualification: StoredQualification = {
@@ -67,5 +69,35 @@ describe("LeadDossier", () => {
     expect(screen.getByRole("status").textContent).toContain(
       "Recorded route: Send self-service",
     );
+  });
+
+  it("shows a failed connector with an accessible manual retry", () => {
+    render(
+      <LeadDossier
+        qualification={{ ...qualification, selectedRoute: "self_service" }}
+        conversationId="a0000000-0000-4000-8000-000000000099"
+        integration={{
+          jobs: [
+            {
+              id: "a0000000-0000-4000-8000-000000000098",
+              connectorName: "Pilot CRM",
+              connectorKind: "generic_crm",
+              operation: "crm_upsert",
+              status: "dead_letter",
+              attemptCount: 5,
+              maxAttempts: 5,
+              lastErrorCode: "MAPPING_FAILED",
+              externalId: null,
+            },
+          ],
+          externalIds: [],
+          appointment: null,
+          calendar: null,
+        }}
+      />,
+    );
+    expect(screen.getByText("Pilot CRM")).toBeTruthy();
+    expect(screen.getByText("Error: MAPPING_FAILED")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Retry delivery" })).toBeTruthy();
   });
 });

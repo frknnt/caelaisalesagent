@@ -19,6 +19,7 @@ const harnessMarkers = [
   "fake-model-1",
   "harness_preview",
   "HARNESS_CRASH",
+  "crm-pilot-secret-2026-connector",
 ];
 
 function markersIn(distDir: string) {
@@ -47,6 +48,10 @@ test("harness routes are 404 for a signed-in owner of the standard build", async
     const response = await page.goto(path);
     expect(response?.status(), path).toBe(404);
   }
+  const connectorFixture = await page.goto(
+    "/api/test-connectors/control/state",
+  );
+  expect(connectorFixture?.status()).toBe(404);
 });
 
 test("harness routes ask a signed-out visitor to sign in, like any /app path", async ({

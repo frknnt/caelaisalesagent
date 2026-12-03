@@ -452,6 +452,238 @@ export type Database = {
           },
         ];
       };
+      connector_configs: {
+        Row: {
+          created_at: string;
+          created_by: string | null;
+          enabled: boolean;
+          endpoint_url: string;
+          id: string;
+          kind: string;
+          mapping: NonNullable<Json>;
+          name: string;
+          organization_id: string;
+          site_id: string | null;
+          token_expires_at: string | null;
+          updated_at: string;
+          vault_secret_id: string;
+          version: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          created_by?: string | null;
+          enabled?: boolean;
+          endpoint_url: string;
+          id?: string;
+          kind: string;
+          mapping?: NonNullable<Json>;
+          name: string;
+          organization_id: string;
+          site_id?: string | null;
+          token_expires_at?: string | null;
+          updated_at?: string;
+          vault_secret_id: string;
+          version?: number;
+        };
+        Update: {
+          created_at?: string;
+          created_by?: string | null;
+          enabled?: boolean;
+          endpoint_url?: string;
+          id?: string;
+          kind?: string;
+          mapping?: NonNullable<Json>;
+          name?: string;
+          organization_id?: string;
+          site_id?: string | null;
+          token_expires_at?: string | null;
+          updated_at?: string;
+          vault_secret_id?: string;
+          version?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "connector_configs_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "connector_configs_organization_id_fkey";
+            columns: ["organization_id"];
+            isOneToOne: false;
+            referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "connector_configs_organization_id_site_id_fkey";
+            columns: ["organization_id", "site_id"];
+            isOneToOne: false;
+            referencedRelation: "sites";
+            referencedColumns: ["organization_id", "id"];
+          },
+          {
+            foreignKeyName: "connector_configs_site_id_fkey";
+            columns: ["site_id"];
+            isOneToOne: false;
+            referencedRelation: "sites";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      connector_jobs: {
+        Row: {
+          attempt_count: number;
+          completed_at: string | null;
+          connector_config_id: string;
+          created_at: string;
+          external_id: string | null;
+          id: string;
+          idempotency_key: string;
+          last_error_code: string | null;
+          locked_at: string | null;
+          max_attempts: number;
+          next_attempt_at: string;
+          operation: string;
+          organization_id: string;
+          payload: NonNullable<Json>;
+          payload_hash: string;
+          qualification_id: string;
+          route_decision_id: string | null;
+          status: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          attempt_count?: number;
+          completed_at?: string | null;
+          connector_config_id: string;
+          created_at?: string;
+          external_id?: string | null;
+          id?: string;
+          idempotency_key: string;
+          last_error_code?: string | null;
+          locked_at?: string | null;
+          max_attempts?: number;
+          next_attempt_at?: string;
+          operation: string;
+          organization_id: string;
+          payload: NonNullable<Json>;
+          payload_hash: string;
+          qualification_id: string;
+          route_decision_id?: string | null;
+          status?: string;
+          updated_at?: string;
+        };
+        Update: {
+          attempt_count?: number;
+          completed_at?: string | null;
+          connector_config_id?: string;
+          created_at?: string;
+          external_id?: string | null;
+          id?: string;
+          idempotency_key?: string;
+          last_error_code?: string | null;
+          locked_at?: string | null;
+          max_attempts?: number;
+          next_attempt_at?: string;
+          operation?: string;
+          organization_id?: string;
+          payload?: NonNullable<Json>;
+          payload_hash?: string;
+          qualification_id?: string;
+          route_decision_id?: string | null;
+          status?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "connector_jobs_connector_config_id_fkey";
+            columns: ["connector_config_id"];
+            isOneToOne: false;
+            referencedRelation: "connector_configs";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "connector_jobs_organization_id_fkey";
+            columns: ["organization_id"];
+            isOneToOne: false;
+            referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "connector_jobs_qualification_id_fkey";
+            columns: ["qualification_id"];
+            isOneToOne: false;
+            referencedRelation: "lead_qualifications";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "connector_jobs_route_decision_id_fkey";
+            columns: ["route_decision_id"];
+            isOneToOne: false;
+            referencedRelation: "lead_route_decisions";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      connector_runs: {
+        Row: {
+          attempt: number;
+          created_at: string;
+          duration_ms: number;
+          error_code: string | null;
+          external_id: string | null;
+          id: number;
+          job_id: string;
+          organization_id: string;
+          outcome: string;
+          response_status: number | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          attempt: number;
+          created_at?: string;
+          duration_ms: number;
+          error_code?: string | null;
+          external_id?: string | null;
+          id?: never;
+          job_id: string;
+          organization_id: string;
+          outcome: string;
+          response_status?: number | null;
+        };
+        Update: {
+          attempt?: number;
+          created_at?: string;
+          duration_ms?: number;
+          error_code?: string | null;
+          external_id?: string | null;
+          id?: never;
+          job_id?: string;
+          organization_id?: string;
+          outcome?: string;
+          response_status?: number | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "connector_runs_job_id_fkey";
+            columns: ["job_id"];
+            isOneToOne: false;
+            referencedRelation: "connector_jobs";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "connector_runs_organization_id_fkey";
+            columns: ["organization_id"];
+            isOneToOne: false;
+            referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       conversation_notes: {
         Row: {
           author_user_id: string | null;
@@ -1264,6 +1496,131 @@ export type Database = {
             isOneToOne: false;
             referencedRelation: "sites";
             referencedColumns: ["organization_id", "id"];
+          },
+        ];
+      };
+      external_appointments: {
+        Row: {
+          connector_config_id: string;
+          created_at: string;
+          external_id: string;
+          id: string;
+          job_id: string;
+          organization_id: string;
+          qualification_id: string;
+          slot_id: string;
+          starts_at: string;
+          status: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          connector_config_id: string;
+          created_at?: string;
+          external_id: string;
+          id?: string;
+          job_id: string;
+          organization_id: string;
+          qualification_id: string;
+          slot_id: string;
+          starts_at: string;
+          status?: string;
+        };
+        Update: {
+          connector_config_id?: string;
+          created_at?: string;
+          external_id?: string;
+          id?: string;
+          job_id?: string;
+          organization_id?: string;
+          qualification_id?: string;
+          slot_id?: string;
+          starts_at?: string;
+          status?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "external_appointments_connector_config_id_fkey";
+            columns: ["connector_config_id"];
+            isOneToOne: false;
+            referencedRelation: "connector_configs";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "external_appointments_job_id_fkey";
+            columns: ["job_id"];
+            isOneToOne: true;
+            referencedRelation: "connector_jobs";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "external_appointments_organization_id_fkey";
+            columns: ["organization_id"];
+            isOneToOne: false;
+            referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "external_appointments_qualification_id_fkey";
+            columns: ["qualification_id"];
+            isOneToOne: false;
+            referencedRelation: "lead_qualifications";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      external_lead_links: {
+        Row: {
+          connector_config_id: string;
+          created_at: string;
+          external_id: string;
+          id: string;
+          organization_id: string;
+          qualification_id: string;
+          source: string;
+          target_kind: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          connector_config_id: string;
+          created_at?: string;
+          external_id: string;
+          id?: string;
+          organization_id: string;
+          qualification_id: string;
+          source: string;
+          target_kind: string;
+        };
+        Update: {
+          connector_config_id?: string;
+          created_at?: string;
+          external_id?: string;
+          id?: string;
+          organization_id?: string;
+          qualification_id?: string;
+          source?: string;
+          target_kind?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "external_lead_links_connector_config_id_fkey";
+            columns: ["connector_config_id"];
+            isOneToOne: false;
+            referencedRelation: "connector_configs";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "external_lead_links_organization_id_fkey";
+            columns: ["organization_id"];
+            isOneToOne: false;
+            referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "external_lead_links_qualification_id_fkey";
+            columns: ["qualification_id"];
+            isOneToOne: false;
+            referencedRelation: "lead_qualifications";
+            referencedColumns: ["id"];
           },
         ];
       };
@@ -3065,6 +3422,36 @@ export type Database = {
           site_id: string;
         }[];
       };
+      claim_connector_jobs: {
+        Args: { p_limit?: number };
+        Returns: {
+          attempt_count: number;
+          completed_at: string | null;
+          connector_config_id: string;
+          created_at: string;
+          external_id: string | null;
+          id: string;
+          idempotency_key: string;
+          last_error_code: string | null;
+          locked_at: string | null;
+          max_attempts: number;
+          next_attempt_at: string;
+          operation: string;
+          organization_id: string;
+          payload: NonNullable<Json>;
+          payload_hash: string;
+          qualification_id: string;
+          route_decision_id: string | null;
+          status: string;
+          updated_at: string;
+        }[];
+        SetofOptions: {
+          from: "*";
+          to: "connector_jobs";
+          isOneToOne: false;
+          isSetofReturn: true;
+        };
+      };
       claim_expired_knowledge_files: {
         Args: { p_limit?: number };
         Returns: {
@@ -3112,6 +3499,15 @@ export type Database = {
           version_id: string;
         }[];
       };
+      complete_connector_job: {
+        Args: {
+          p_duration_ms: number;
+          p_external_id: string;
+          p_job_id: string;
+          p_response_status: number;
+        };
+        Returns: boolean;
+      };
       complete_conversion_session: {
         Args: { p_answers: Json; p_consents: Json; p_session_id: string };
         Returns: string;
@@ -3123,6 +3519,21 @@ export type Database = {
       complete_ingestion_job: {
         Args: { p_job_id: string; p_message_id: number };
         Returns: undefined;
+      };
+      configure_connector: {
+        Args: {
+          p_config_id?: string;
+          p_enabled?: boolean;
+          p_endpoint_url: string;
+          p_kind: string;
+          p_mapping: Json;
+          p_name: string;
+          p_organization_id: string;
+          p_secret: string;
+          p_site_id?: string;
+          p_token_expires_at?: string;
+        };
+        Returns: string;
       };
       confirm_conversion_session_field: {
         Args: { p_field_id: string; p_session_id: string; p_value: Json };
@@ -3209,6 +3620,16 @@ export type Database = {
           site_id: string;
         }[];
       };
+      enqueue_calendar_booking: {
+        Args: {
+          p_connector_config_id: string;
+          p_idempotency_key: string;
+          p_qualification_id: string;
+          p_slot_id: string;
+          p_starts_at: string;
+        };
+        Returns: string;
+      };
       enqueue_due_knowledge_recrawls: {
         Args: { p_limit?: number };
         Returns: number;
@@ -3236,6 +3657,16 @@ export type Database = {
         Args: { p_organization_id: string; p_site_id: string };
         Returns: string;
       };
+      fail_connector_job: {
+        Args: {
+          p_duration_ms?: number;
+          p_error_code: string;
+          p_job_id: string;
+          p_response_status?: number;
+          p_retryable: boolean;
+        };
+        Returns: string;
+      };
       fail_ingestion_job: {
         Args: {
           p_error_code: string;
@@ -3253,6 +3684,18 @@ export type Database = {
           organization_name: string;
           organization_slug: string;
           role: string;
+        }[];
+      };
+      get_connector_runtime: {
+        Args: { p_connector_config_id: string };
+        Returns: {
+          endpoint_url: string;
+          id: string;
+          kind: string;
+          mapping: Json;
+          organization_id: string;
+          secret: string;
+          token_expires_at: string;
         }[];
       };
       inbox_add_note: {
@@ -3506,6 +3949,7 @@ export type Database = {
           source_url: string;
         }[];
       };
+      retry_connector_job: { Args: { p_job_id: string }; Returns: boolean };
       retry_ingestion_job: { Args: { p_job_id: string }; Returns: number };
       revoke_organization_invitation: {
         Args: { p_invitation_id: string };

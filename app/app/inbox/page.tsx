@@ -6,6 +6,7 @@ import { PageContainer } from "@/components/layout/PageContainer";
 import { requireAuthorization } from "@/lib/auth/guard";
 import { createClient } from "@/lib/supabase/server";
 import { ensureQualification } from "@/lib/qualification/repository";
+import { loadIntegrationPanel } from "@/lib/connectors/runtime/panel";
 
 import {
   addInternalNote,
@@ -168,6 +169,9 @@ export default async function InboxPage({
   const qualification = selected
     ? await ensureQualification(selected.id)
     : null;
+  const integrationPanel = qualification
+    ? await loadIntegrationPanel(qualification.id, qualification.selectedRoute)
+    : null;
   const notice = one(params.notice);
   const error = one(params.error);
   const input =
@@ -246,7 +250,7 @@ export default async function InboxPage({
       <div className="grid min-h-[42rem] gap-4 lg:grid-cols-[22rem_minmax(0,1fr)_19rem]">
         <section
           aria-label="Conversations"
-          className="border-line overflow-hidden border bg-paper"
+          className="border-line min-w-0 overflow-hidden border bg-paper"
         >
           <div className="border-line flex items-center justify-between border-b p-4">
             <h2 className="text-lg font-medium">Queue</h2>
@@ -303,7 +307,7 @@ export default async function InboxPage({
           )}
         </section>
         <section
-          className="border-line border bg-paper"
+          className="border-line min-w-0 border bg-paper"
           aria-label="Conversation transcript"
         >
           {!selected ? (
@@ -398,11 +402,15 @@ export default async function InboxPage({
             </>
           )}
         </section>
-        <aside className="space-y-4" aria-label="Conversation context">
+        <aside className="min-w-0 space-y-4" aria-label="Conversation context">
           {!selected ? null : (
             <>
               {qualification ? (
-                <LeadDossier qualification={qualification} />
+                <LeadDossier
+                  qualification={qualification}
+                  integration={integrationPanel}
+                  conversationId={selected.id}
+                />
               ) : null}
               <section className="border-line border bg-paper p-4">
                 <h2 className="text-lg font-medium">Ownership</h2>

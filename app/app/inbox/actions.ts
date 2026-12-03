@@ -6,6 +6,8 @@ import { redirect } from "next/navigation";
 import { requireAuthorization } from "@/lib/auth/guard";
 import { createClient } from "@/lib/supabase/server";
 import { routeKinds, type RouteKind } from "@/lib/qualification/types";
+import { listCalendarSlots } from "@/lib/connectors/runtime/client";
+import { SupabaseConnectorRepository } from "@/lib/connectors/runtime/repository";
 
 const uuid =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -156,4 +158,54 @@ export async function selectLeadRoute(formData: FormData) {
   });
   if (error) failed(qualification.conversation_id, "ROUTE_NOT_ALLOWED");
   done(qualification.conversation_id, `route-${route}`);
+}
+
+export async function retryConnectorJob(formData: FormData) {
+  await requireAuthorization("inbox:manage");
+  const jobId = value(formData, "jobId");
+  const conversationId = value(formData, "conversationId");
+  if (!uuid.test(jobId) || !uuid.test(conversationId))
+    redirect("/app/inbox?error=INVALID_CONNECTOR_RETRY");
+  const { error } = await (
+    await createClient()
+  ).rpc("retry_connector_job", { p_job_id: jobId });
+  if (error) failed(conversationId, "CONNECTOR_RETRY_FAILED");
+  done(conversationId, "connector-retry-queued");
+}
+
+export async function bookLeadAppointment(formData: FormData) {
+  await requireAuthorization("inbox:manage");
+  const qualificationId = value(formData, "qualificationId");
+  const configId = value(formData, "configId");
+  const slotId = value(formData, "slotId");
+  const conversationId = value(formData, "conversationId");
+  if (
+    !uuid.test(qualificationId) ||
+    !uuid.test(configId) ||
+    !uuid.test(conversationId) ||
+    !slotId ||
+    slotId.length > 160
+  )
+    redirect("/app/inbox?error=INVALID_BOOKING");
+  const runtime = await new SupabaseConnectorRepository().runtime(configId);
+  if (!runtime) failed(conversationId, "CALENDAR_NOT_CONFIGURED");
+  let slots;
+  try {
+    slots = await listCalendarSlots(runtime, qualificationId);
+  } catch {
+    failed(conversationId, "CALENDAR_UNAVAILABLE");
+  }
+  const slot = slots.find((item) => item.id === slotId);
+  if (!slot) failed(conversationId, "SLOT_UNAVAILABLE");
+  const { error } = await (
+    await createClient()
+  ).rpc("enqueue_calendar_booking", {
+    p_qualification_id: qualificationId,
+    p_connector_config_id: configId,
+    p_slot_id: slot.id,
+    p_starts_at: slot.startsAt,
+    p_idempotency_key: `${qualificationId}:${configId}:${slot.id}`,
+  });
+  if (error) failed(conversationId, "BOOKING_QUEUE_FAILED");
+  done(conversationId, "booking-queued");
 }

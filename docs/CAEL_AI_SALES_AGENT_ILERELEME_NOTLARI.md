@@ -295,3 +295,15 @@ Baslangic anindaki durum (2026-11-20): Henuz uygulama task'i baslatilmadi; `NEXT
 - Bilinen riskler / teknik borc: Varsayilan rubric v1 idempotent kurulur; rubric yonetim UI'si kapsam disidir. Yeni field alias/agirlik ihtiyaci mevcut version'i degistirmek yerine yeni published version gerektirir. Route satiri aksiyon niyetidir; P2.7 consumer'i kendi retry/dead-letter ve permission kapilarini kurmalidir.
 - Geri alma yolu: Hosted degisiklik yok. Kod/UI normal geri alimla kapatilir; uygulanmis migration degistirilmez, yeni append-only migration ile qualification/route RPC grant'leri kapatilir ve mevcut audit snapshot'lari korunur.
 - NEXT_TASK: `P1.1` - canli roadmap'teki tek `ACTIVE` task'in kapanis kanitlarini tamamla; P2.7 bagimliligi (P2.6) tamamlandi.
+
+### 2026-12-03 - P2.7 - Randevu, webhook ve ilk CRM connector
+
+- Durum: `BLOCKED` - tum P2.7 teslimleri ve task-ozel kapilar yesil; Pilot icin zorunlu tam E2E temiz stackte 190 pass / 11 fail / 3 skip oldugundan `DONE` yazilmadi.
+- Sure: 2026-12-02–2026-12-03; devralinan yarim P2.7 uygulamasinin tamamlama, sifir DB, gercek Chrome ve Pilot kapi oturumu.
+- Degisiklik: Generic CRM upsert, signed webhook, authoritative calendar slot/booking; Vault secret, durable outbox, deterministic mapping/retry, dead-letter/manual retry, append-only run log ve tekil external ID baglantilari. Inbox dossier paneli status/attempt/error/external ID/appointment/retry gosterir. Yeni ADR, runbook ve `docs/evidence/P2.7/` eklendi.
+- Migration / env / dependency: Alti append-only P2.7 migration; config/job/run/external link/appointment, RLS/minimum grants, service-only worker RPC'leri, Vault, nullable status fixleri, endpoint/update hardening, append-only run ledger ve ayni CRM contact ID'sinin farkli qualification dossier'larina baglanmasi. Yeni server-only `CONNECTOR_WORKER_TOKEN`; dependency yok, CLI 3.4.0 pinli.
+- Kanit: Format/ESLint/typecheck/build PASS; 43 dosya/613 Vitest PASS. Taze 653xx stackte 34 migration+seed, 25 pgTAP/685 assertion ve P2.7 43/43 PASS; types exact, iki advisor temiz. P2.7 + sign-in production Chrome 2/2 PASS; 375/1440, axe, klavye, expired token, signature/replay, duplicate lead/appointment, mapping fail + panel retry kanitli. Failure-proof unit+E2E PASS.
+- Denenemeyen: Hosted Supabase, production deploy, gercek/ucretli CRM/calendar/webhook, Safari/Firefox/fiziksel cihaz/ekran okuyucu. UI referans dosyasi repository'de yoktu.
+- Risk / blocker: Zorunlu tam E2E temiz stackte P2.7 testi gecerken P0.5/P1.4/P2.1/P2.2 kapsamindaki 11 test kaldi: widget storage/rate-limit/CSP/revoke/mobile p95, conversation fixture/isolation/keyboard, conversion editor overflow ve standalone fixture. Scope buyutulmedi, expectation gevsetilmedi. Pilot kapisi ve P3.1 gecisi acik degildir.
+- Geri alma: Hosted degisiklik yok. Kod normal revert edilebilir; local uygulanmis migration degistirilmez, yeni append-only migration ile config/claim/retry grant'leri kapatilir ve config'ler disabled yapilir; audit ledger korunur.
+- NEXT_TASK: `P1.1` - canli roadmap'teki tek `ACTIVE` task. P2.7 icin ayri regresyon duzeltme oturumunda tam E2E 204/204 olmadan kapanis yapma.

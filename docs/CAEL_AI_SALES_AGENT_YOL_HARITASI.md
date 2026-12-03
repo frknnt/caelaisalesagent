@@ -70,7 +70,7 @@ Bir task blocked ise yalniz bagimliligi tamamlanmis baska bir task'a gecilebilir
 | P2.4 | F2 - Conversion Studio | Sayfa, UTM ve proaktif tetikleyiciler | DONE | 23 | 2026-12-02; minimize sayfa/kampanya baglami, consent-aware page/dwell/scroll/return/exit tetikleri ve schema/result mapping; 591 test, 587 pgTAP, P2.4+smoke Chrome 9/9 yesil. `docs/evidence/P2.4/` |
 | P2.5 | F2 - Conversion Studio | Instant Result template sistemi | DONE | 24 | 2026-12-02; uc dikeyde session-bagli deterministik guvenli sonuc, PII/risk kapilari ve download/private-share/consent-email; 600 test, 617 pgTAP ve Chrome entegrasyonu yesil. `docs/evidence/P2.5/` |
 | P2.6 | F2 - Conversion Studio | Qualification, Lead Dossier ve Action Router | DONE | 25 | 2026-12-02; deterministik rubric/score/evidence, consent ve RBAC kapili idempotent route, tek ekran dossier; 607 test, 642 pgTAP ve Chrome kapilari yesil. `docs/evidence/P2.6/` |
-| P2.7 | F2 - Conversion Studio | Randevu, webhook ve ilk CRM connector | NOT STARTED | 26 | - |
+| P2.7 | F2 - Conversion Studio | Randevu, webhook ve ilk CRM connector | BLOCKED | 26 | Teslimler, 613 Vitest, 685 pgTAP, P2.7 Chrome ve failure-proof yesil; Pilot tam E2E 190 pass / 11 fail / 3 skip ile onceki task regresyonlarini bekliyor. `docs/evidence/P2.7/` |
 | P3.1 | F3 - SaaS | Ajans workspace, multi-client ve white-label | NOT STARTED | 27 | - |
 | P3.2 | F3 - SaaS | Event modeli, funnel ve rapor | NOT STARTED | 28 | - |
 | P3.3 | F3 - SaaS | Plan, kota, usage ve billing | NOT STARTED | 29 | - |

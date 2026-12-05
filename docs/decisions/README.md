@@ -18,3 +18,4 @@ Her kayit en az baglam, karar, alternatifler, sonuclar, riskler ve geri alma yol
 - `ADR-20261205-entitlement-usage-ledger.md`
 - `ADR-20261205-kvkk-veri-haklari-retention.md`
 - `ADR-20261205-onboarding-wizard-ve-template-pack.md`
+- `ADR-20261205-shadow-mode-human-review.md`

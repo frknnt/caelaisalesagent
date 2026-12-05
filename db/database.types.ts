@@ -330,6 +330,7 @@ export type Database = {
           draft_version_id: string | null;
           emergency_stop: boolean;
           id: string;
+          operation_mode: string;
           organization_id: string;
           published_version_id: string | null;
           site_id: string;
@@ -341,6 +342,7 @@ export type Database = {
           draft_version_id?: string | null;
           emergency_stop?: boolean;
           id?: string;
+          operation_mode?: string;
           organization_id: string;
           published_version_id?: string | null;
           site_id: string;
@@ -351,6 +353,7 @@ export type Database = {
           draft_version_id?: string | null;
           emergency_stop?: boolean;
           id?: string;
+          operation_mode?: string;
           organization_id?: string;
           published_version_id?: string | null;
           site_id?: string;
@@ -3904,6 +3907,110 @@ export type Database = {
           },
         ];
       };
+      shadow_reviews: {
+        Row: {
+          citations: NonNullable<Json>;
+          conversation_id: string;
+          created_at: string;
+          decided_at: string | null;
+          decided_by: string | null;
+          decision_reason: string | null;
+          draft_body: string;
+          edit_diff: Json | null;
+          final_body: string | null;
+          id: string;
+          organization_id: string;
+          prompt_version: string | null;
+          reply_message_id: string;
+          site_id: string;
+          status: string;
+          tool_proposals: NonNullable<Json>;
+          visitor_message_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          citations?: NonNullable<Json>;
+          conversation_id: string;
+          created_at?: string;
+          decided_at?: string | null;
+          decided_by?: string | null;
+          decision_reason?: string | null;
+          draft_body: string;
+          edit_diff?: Json | null;
+          final_body?: string | null;
+          id?: string;
+          organization_id: string;
+          prompt_version?: string | null;
+          reply_message_id: string;
+          site_id: string;
+          status?: string;
+          tool_proposals?: NonNullable<Json>;
+          visitor_message_id: string;
+        };
+        Update: {
+          citations?: NonNullable<Json>;
+          conversation_id?: string;
+          created_at?: string;
+          decided_at?: string | null;
+          decided_by?: string | null;
+          decision_reason?: string | null;
+          draft_body?: string;
+          edit_diff?: Json | null;
+          final_body?: string | null;
+          id?: string;
+          organization_id?: string;
+          prompt_version?: string | null;
+          reply_message_id?: string;
+          site_id?: string;
+          status?: string;
+          tool_proposals?: NonNullable<Json>;
+          visitor_message_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "shadow_reviews_decided_by_fkey";
+            columns: ["decided_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "shadow_reviews_organization_id_conversation_id_fkey";
+            columns: ["organization_id", "conversation_id"];
+            isOneToOne: false;
+            referencedRelation: "conversations";
+            referencedColumns: ["organization_id", "id"];
+          },
+          {
+            foreignKeyName: "shadow_reviews_organization_id_fkey";
+            columns: ["organization_id"];
+            isOneToOne: false;
+            referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "shadow_reviews_reply_message_id_fkey";
+            columns: ["reply_message_id"];
+            isOneToOne: true;
+            referencedRelation: "messages";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "shadow_reviews_site_id_fkey";
+            columns: ["site_id"];
+            isOneToOne: false;
+            referencedRelation: "sites";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "shadow_reviews_visitor_message_id_fkey";
+            columns: ["visitor_message_id"];
+            isOneToOne: false;
+            referencedRelation: "messages";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       site_keys: {
         Row: {
           created_at: string;
@@ -5036,6 +5143,39 @@ export type Database = {
         Args: { p_note?: string; p_request_id: string; p_status: string };
         Returns: boolean;
       };
+      decide_shadow_review: {
+        Args: {
+          p_action: string;
+          p_final_body: string;
+          p_reason: string;
+          p_review_id: string;
+        };
+        Returns: {
+          citations: NonNullable<Json>;
+          conversation_id: string;
+          created_at: string;
+          decided_at: string | null;
+          decided_by: string | null;
+          decision_reason: string | null;
+          draft_body: string;
+          edit_diff: Json | null;
+          final_body: string | null;
+          id: string;
+          organization_id: string;
+          prompt_version: string | null;
+          reply_message_id: string;
+          site_id: string;
+          status: string;
+          tool_proposals: NonNullable<Json>;
+          visitor_message_id: string;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "shadow_reviews";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       enqueue_calendar_booking: {
         Args: {
           p_connector_config_id: string;
@@ -5522,6 +5662,10 @@ export type Database = {
         Args: { p_agent_id: string; p_enabled: boolean };
         Returns: boolean;
       };
+      set_agent_operation_mode: {
+        Args: { p_agent_id: string; p_mode: string; p_reason_code: string };
+        Returns: string;
+      };
       set_entitlement_override: {
         Args: {
           p_expires_at?: string;
@@ -5553,6 +5697,30 @@ export type Database = {
           p_widget_session_days: number;
         };
         Returns: undefined;
+      };
+      shadow_review_report: {
+        Args: { p_from: string; p_site_id: string; p_to: string };
+        Returns: {
+          acceptance_rate: number;
+          accepted: number;
+          decided: number;
+          edit_rate: number;
+          edited: number;
+          pilot_conversations: number;
+          rejected: number;
+          rejection_rate: number;
+          sample_ready: boolean;
+        }[];
+      };
+      stage_shadow_review: {
+        Args: {
+          p_citations: Json;
+          p_draft_body: string;
+          p_prompt_version: string;
+          p_reply_message_id: string;
+          p_tool_proposals: Json;
+        };
+        Returns: string;
       };
       start_onboarding: {
         Args: {

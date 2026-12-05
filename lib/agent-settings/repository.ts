@@ -58,13 +58,37 @@ export async function loadPublishedAgentSettings(
   const client = createAdminClient();
   const { data: agent } = await client
     .from("agents")
-    .select("id, emergency_stop, published_version_id")
+    .select("id, emergency_stop, operation_mode, published_version_id")
     .eq("organization_id", organizationId)
     .eq("site_id", siteId)
     .maybeSingle();
   if (!agent?.published_version_id) return null;
   const version = await loadAgentVersion(client, agent.published_version_id);
-  return version ? { ...version, emergencyStop: agent.emergency_stop } : null;
+  return version
+    ? {
+        ...version,
+        emergencyStop: agent.emergency_stop,
+        operationMode:
+          agent.operation_mode === "off" || agent.operation_mode === "shadow"
+            ? agent.operation_mode
+            : "automatic",
+      }
+    : null;
+}
+
+export async function loadAgentOperationMode(
+  organizationId: string,
+  siteId: string,
+): Promise<"off" | "shadow" | "automatic"> {
+  const { data } = await createAdminClient()
+    .from("agents")
+    .select("operation_mode")
+    .eq("organization_id", organizationId)
+    .eq("site_id", siteId)
+    .maybeSingle();
+  return data?.operation_mode === "off" || data?.operation_mode === "shadow"
+    ? data.operation_mode
+    : "automatic";
 }
 
 export async function consumeAgentRateLimit(settings: RuntimeAgentSettings) {

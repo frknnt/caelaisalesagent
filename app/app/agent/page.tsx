@@ -13,6 +13,7 @@ import {
   rollbackAgentVersion,
   saveAgentDraft,
   setAgentEmergencyStop,
+  setAgentOperationMode,
 } from "./actions";
 
 export const metadata: Metadata = {
@@ -28,6 +29,7 @@ const notices: Record<string, string> = {
   published: "Draft published. New widget turns now use this version.",
   "rolled-back": "Published agent rolled back successfully.",
   "emergency-stop-updated": "Emergency stop updated immediately.",
+  "operation-mode-updated": "Operation mode updated and audited.",
 };
 
 export default async function AgentSettingsPage({
@@ -113,6 +115,17 @@ export default async function AgentSettingsPage({
     context.activeMembership.role,
     "agent:manage",
   );
+  const canAutomatic = ["owner", "admin"].includes(
+    context.activeMembership.role,
+  );
+  const { data: reportRows } = agent
+    ? await client.rpc("shadow_review_report", {
+        p_site_id: site.id,
+        p_from: "2020-01-01T00:00:00.000Z",
+        p_to: "9999-12-31T23:59:59.999Z",
+      })
+    : { data: [] };
+  const report = reportRows?.[0] ?? null;
   const notice =
     typeof params.notice === "string" ? notices[params.notice] : null;
   const error = typeof params.error === "string" ? params.error : null;
@@ -412,6 +425,12 @@ export default async function AgentSettingsPage({
                 </dd>
               </div>
               <div>
+                <dt className="text-body">Operation mode</dt>
+                <dd className="font-medium">
+                  {agent?.operation_mode ?? "automatic"}
+                </dd>
+              </div>
+              <div>
                 <dt className="text-body">Emergency stop</dt>
                 <dd
                   className={
@@ -426,6 +445,60 @@ export default async function AgentSettingsPage({
                 </dd>
               </div>
             </dl>
+            {agent ? (
+              <div className="border-line mt-4 border p-3 text-sm">
+                <p className="font-medium">Pilot review evidence</p>
+                <p className="mt-1 text-body">
+                  {report
+                    ? `${report.pilot_conversations} conversations · ${report.decided} decisions · ${report.accepted} sent · ${report.edited} edited · ${report.rejected} rejected`
+                    : "No review decisions yet."}
+                </p>
+                <p className="mt-1 font-medium">
+                  {report?.sample_ready
+                    ? "100+ real pilot conversations available for evaluation."
+                    : "Pilot gate remains open until 100 real pilot conversations are available."}
+                </p>
+              </div>
+            ) : null}
+            {canManage && agent ? (
+              <form action={setAgentOperationMode} className="mt-4 grid gap-3">
+                <input type="hidden" name="siteId" value={site.id} />
+                <input type="hidden" name="agentId" value={agent.id} />
+                <label className="grid gap-1 text-sm font-medium">
+                  Delivery mode
+                  <select
+                    className={input}
+                    name="mode"
+                    defaultValue={agent.operation_mode}
+                  >
+                    <option value="off">Off — no model reply</option>
+                    <option value="shadow">
+                      Shadow — human review required
+                    </option>
+                    <option value="automatic" disabled={!canAutomatic}>
+                      Automatic — owner/admin only
+                    </option>
+                  </select>
+                </label>
+                <label className="grid gap-1 text-sm font-medium">
+                  Change reason
+                  <select
+                    className={input}
+                    name="reason"
+                    defaultValue="pilot_start"
+                  >
+                    <option value="pilot_start">Start pilot</option>
+                    <option value="approved_automation">
+                      Approved automation
+                    </option>
+                    <option value="pause">Pause</option>
+                    <option value="incident">Incident response</option>
+                    <option value="rollback">Rollback</option>
+                  </select>
+                </label>
+                <SubmitButton label="Update mode" pendingLabel="Updating…" />
+              </form>
+            ) : null}
             {canManage && draft && agent ? (
               <form action={publishAgentVersion} className="mt-4">
                 <input type="hidden" name="siteId" value={site.id} />

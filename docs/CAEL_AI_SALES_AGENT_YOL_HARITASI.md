@@ -5,7 +5,7 @@ Bu dosya task durumlarinin, `NEXT_TASK` alaninin ve degismez uygulama kurallarin
 ## Mevcut durum
 
 - Aktif task: `P1.1`
-- NEXT_TASK: `P1.1` (Demo kapisinin P1.4 testleri yesil; kapi P1.1 kapanis kanitini bekliyor). P3.4 DONE; P3.5 `ACTIVE`: kod tamam, Lighthouse/screen reader/yavas ag testleri bekliyor.
+- NEXT_TASK: `P1.1` (Demo kapisinin P1.4 testleri yesil; kapi P1.1 kapanis kanitini bekliyor). P3.4 DONE; P3.5 `ACTIVE`: kod tamam, Lighthouse/screen reader/yavas ag testleri bekliyor. P4.1 `BLOCKED`: uygulama/testler tamam, 100+ gercek pilot karari bekleniyor.
 - Son tamamlanan task: `P3.4`
 - Release kapisi: Demo (P1.1 kapanis kanitini bekliyor)
 - Baslangic tarihi: 2026-11-20
@@ -76,7 +76,7 @@ Bir task blocked ise yalniz bagimliligi tamamlanmis baska bir task'a gecilebilir
 | P3.3 | F3 - SaaS | Plan, kota, usage ve billing | DONE | 29 | 2026-12-05; DB seviyesinde entitlement, birikimli stok/donemsel akis ledger, kalici alert, idempotent webhook, kota handoff ve tenant cost reconciliation; 632 Vitest, 822 pgTAP ve P3.3 E2E yesil. `docs/evidence/P3.3/` |
 | P3.4 | F3 - SaaS | KVKK, guvenlik, retention ve veri haklari | DONE | 30 | 2026-12-05; hash'li 30 gunluk KVKK talep akisi, tenant-filtreli silme ve analitik anonimlestirme, fail-closed Storage silmesi, imzali 7 gun/3 indirme export linki, idempotent retention job, denetimli destek erisimi, consent ledger, taslak `/kvkk` ve `/ai-disclosure`; 650 Vitest, 938 pgTAP ve P3.4 E2E 12/12 yesil. `docs/evidence/P3.4/` |
 | P3.5 | F3 - SaaS | Onboarding, template pack, a11y ve performans | ACTIVE | 31 | kod tamam; Lighthouse/screen reader/yavas ag testleri bekliyor |
-| P4.1 | F4 - Kalite | Golge mod ve insan duzeltme dongusu | NOT STARTED | 32 | - |
+| P4.1 | F4 - Kalite | Golge mod ve insan duzeltme dongusu | BLOCKED | 32 | Kod/testler tamam; 100+ gercek pilot konusmasi kabul/duzenleme/red raporu bekleniyor. `docs/evidence/P4.1/` |
 | P4.2 | F4 - Kalite | Eval set, adversarial test ve release gate | NOT STARTED | 33 | - |
 | P4.3 | F4 - Kalite | 10 site pilotu ve donusum dogrulamasi | NOT STARTED | 34 | - |
 | P4.4 | F4 - Kalite | Production launch, backup ve support runbook | NOT STARTED | 35 | - |

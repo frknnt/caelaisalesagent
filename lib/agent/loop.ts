@@ -38,7 +38,16 @@ export type AgentTurnResult =
       steps: number;
       costMicros: number;
       /** Side-effecting tools that ran after the answer was accepted. */
-      effects: { tool: string; status: "executed" | "duplicate" }[];
+      effects: {
+        tool: string;
+        status: "executed" | "duplicate" | "dry_run";
+      }[];
+      /** Validated proposals retained for an explicit human approval path. */
+      toolProposals: {
+        tool: string;
+        idempotencyKey: string;
+        arguments: Record<string, unknown>;
+      }[];
       /** Outputs of read-only tools, e.g. the citations behind the answer. */
       toolOutputs: { tool: string; output: unknown }[];
     }
@@ -84,6 +93,8 @@ export interface AgentTurnInput {
   };
   /** Streaming answer text (display only; the result text is authoritative). */
   onTextDelta?: ((delta: string) => void) | undefined;
+  /** Widget runtime is always dry-run; only an explicit approval path executes. */
+  sideEffectPolicy?: "execute" | "dry_run";
   now?: () => Date;
   sleep?: (ms: number) => Promise<void>;
 }
@@ -217,10 +228,27 @@ export async function runAgentTurn(
 
     const completion = result.completion;
     if (completion.finish !== "tool_calls") {
-      const effects: { tool: string; status: "executed" | "duplicate" }[] = [];
+      const effects: {
+        tool: string;
+        status: "executed" | "duplicate" | "dry_run";
+      }[] = [];
+      const toolProposals: {
+        tool: string;
+        idempotencyKey: string;
+        arguments: Record<string, unknown>;
+      }[] = [];
       for (const item of deferred) {
         const tool = input.tools.get(item.name);
         if (!tool) continue;
+        if (input.sideEffectPolicy === "dry_run") {
+          effects.push({ tool: item.name, status: "dry_run" });
+          toolProposals.push({
+            tool: item.name,
+            idempotencyKey: item.key,
+            arguments: item.args,
+          });
+          continue;
+        }
         try {
           const outcome = await executeOnce(input.idempotency, {
             organizationId: input.turn.organizationId,
@@ -243,6 +271,7 @@ export async function runAgentTurn(
         steps,
         costMicros,
         effects,
+        toolProposals,
         toolOutputs,
       };
     }

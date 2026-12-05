@@ -11,6 +11,7 @@ import { loadIntegrationPanel } from "@/lib/connectors/runtime/panel";
 import {
   addInternalNote,
   closeConversation,
+  decideShadowReview,
   markConversationRead,
   releaseConversation,
   sendRepresentativeReply,
@@ -161,11 +162,21 @@ export default async function InboxPage({
           .eq("organization_id", organizationId)
           .eq("conversation_id", selected.id)
           .order("created_at"),
+        client
+          .from("shadow_reviews")
+          .select(
+            "id,draft_body,citations,tool_proposals,created_at,visitor_message_id",
+          )
+          .eq("organization_id", organizationId)
+          .eq("conversation_id", selected.id)
+          .eq("status", "pending")
+          .order("created_at"),
       ])
     : null;
   const messages = detail?.[0].data ?? [];
   const notes = detail?.[1].data ?? [];
   const tools = detail?.[2].data ?? [];
+  const reviews = detail?.[3].data ?? [];
   const qualification = selected
     ? await ensureQualification(selected.id)
     : null;
@@ -345,8 +356,9 @@ export default async function InboxPage({
                 </form>
               </div>
               <ol
-                className="max-h-[34rem] space-y-4 overflow-y-auto p-4"
+                className="focus-ring max-h-[34rem] space-y-4 overflow-y-auto p-4"
                 aria-label="Messages"
+                tabIndex={0}
               >
                 {messages.map((message) => (
                   <li
@@ -370,6 +382,170 @@ export default async function InboxPage({
                   </li>
                 ))}
               </ol>
+              {reviews.length ? (
+                <section
+                  className="border-amber-ink bg-amber-soft border-t p-4"
+                  aria-labelledby="shadow-review-title"
+                >
+                  <h3 id="shadow-review-title" className="text-lg font-medium">
+                    Shadow drafts awaiting human review
+                  </h3>
+                  <p className="mt-1 text-sm text-body">
+                    Nothing below has been sent to the visitor. Side-effecting
+                    tools remain dry-run until a separate approval path exists.
+                  </p>
+                  <div className="mt-4 grid gap-4">
+                    {reviews.map((review) => (
+                      <article
+                        key={review.id}
+                        className="border-line grid gap-3 border bg-paper p-4"
+                      >
+                        <div>
+                          <p className="text-xs font-semibold uppercase tracking-wide text-body">
+                            AI draft · {date(review.created_at)}
+                          </p>
+                          <p className="mt-2 whitespace-pre-wrap">
+                            {review.draft_body}
+                          </p>
+                        </div>
+                        {Array.isArray(review.tool_proposals) &&
+                        review.tool_proposals.length ? (
+                          <p className="border-line border p-2 text-sm font-medium">
+                            {review.tool_proposals.length} tool proposal(s) ·
+                            dry-run only
+                          </p>
+                        ) : null}
+                        <div className="grid gap-3 md:grid-cols-2">
+                          <form
+                            action={decideShadowReview}
+                            className="grid gap-2"
+                          >
+                            <input
+                              type="hidden"
+                              name="reviewId"
+                              value={review.id}
+                            />
+                            <input
+                              type="hidden"
+                              name="conversationId"
+                              value={selected.id}
+                            />
+                            <input type="hidden" name="decision" value="send" />
+                            <input
+                              type="hidden"
+                              name="finalBody"
+                              value={review.draft_body}
+                            />
+                            <input
+                              type="hidden"
+                              name="reason"
+                              value="accepted"
+                            />
+                            <SubmitButton
+                              label="Send unchanged"
+                              pendingLabel="Sending…"
+                            />
+                          </form>
+                          <form
+                            action={decideShadowReview}
+                            className="grid gap-2"
+                          >
+                            <input
+                              type="hidden"
+                              name="reviewId"
+                              value={review.id}
+                            />
+                            <input
+                              type="hidden"
+                              name="conversationId"
+                              value={selected.id}
+                            />
+                            <input
+                              type="hidden"
+                              name="decision"
+                              value="reject"
+                            />
+                            <input type="hidden" name="finalBody" value="" />
+                            <label className="grid gap-1 text-sm font-medium">
+                              Reject reason
+                              <select
+                                className={input}
+                                name="reason"
+                                defaultValue="unsafe"
+                              >
+                                <option value="unsafe">Unsafe</option>
+                                <option value="unsupported">
+                                  Unsupported claim
+                                </option>
+                                <option value="irrelevant">Irrelevant</option>
+                                <option value="duplicate">Duplicate</option>
+                                <option value="other">Other</option>
+                              </select>
+                            </label>
+                            <SubmitButton
+                              label="Reject draft"
+                              pendingLabel="Rejecting…"
+                            />
+                          </form>
+                        </div>
+                        <form
+                          action={decideShadowReview}
+                          className="grid gap-2"
+                        >
+                          <input
+                            type="hidden"
+                            name="reviewId"
+                            value={review.id}
+                          />
+                          <input
+                            type="hidden"
+                            name="conversationId"
+                            value={selected.id}
+                          />
+                          <input
+                            type="hidden"
+                            name="decision"
+                            value="edit_send"
+                          />
+                          <label className="grid gap-1 text-sm font-medium">
+                            Edit before sending
+                            <textarea
+                              className={`${input} min-h-28`}
+                              name="finalBody"
+                              maxLength={4000}
+                              defaultValue={review.draft_body}
+                              required
+                            />
+                          </label>
+                          <label className="grid gap-1 text-sm font-medium">
+                            Edit reason
+                            <select
+                              className={input}
+                              name="reason"
+                              defaultValue="corrected"
+                            >
+                              <option value="corrected">Corrected facts</option>
+                              <option value="tone">Adjusted tone</option>
+                              <option value="unsupported">
+                                Removed unsupported claim
+                              </option>
+                              <option value="other">Other</option>
+                            </select>
+                          </label>
+                          <SubmitButton
+                            label="Edit and send"
+                            pendingLabel="Sending…"
+                          />
+                        </form>
+                      </article>
+                    ))}
+                  </div>
+                </section>
+              ) : (
+                <p className="border-line border-t p-4 text-sm text-body">
+                  No shadow drafts awaiting review.
+                </p>
+              )}
               {selected.status === "open" &&
               selected.handoff_state === "human" &&
               selected.assigned_to === userId ? (

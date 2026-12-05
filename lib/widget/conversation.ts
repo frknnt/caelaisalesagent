@@ -53,7 +53,9 @@ export type AgentRunner = (input: {
   summary: string | null;
   logger: Logger;
   onTextDelta: (delta: string) => void;
-}) => Promise<AgentTurnResult>;
+}) => Promise<
+  AgentTurnResult & { deliveryMode: "off" | "shadow" | "automatic" }
+>;
 
 export interface ConversationDeps extends WidgetDeps {
   conversations: ConversationStore;
@@ -490,6 +492,37 @@ export async function handlePostMessage(
           onTextDelta: (delta) => send("delta", { text: delta }),
         });
         const { citations, handoff } = citationsOf(result);
+        if (result.deliveryMode === "off") {
+          await deps.conversations.completeReply({
+            replyId,
+            status: "failed",
+            body: "",
+            citations: [],
+            handoff: false,
+            promptVersion: result.promptVersion,
+          });
+          await deps.conversations.requestAgentHandoff(posted.conversationId);
+          logger.info("widget.reply_suppressed_for_off_mode", { replyId });
+          send("queued", { status: "human_active" });
+          return;
+        }
+        if (result.deliveryMode === "shadow") {
+          await deps.conversations.stageShadowReview({
+            replyId,
+            draftBody: result.text,
+            citations,
+            promptVersion: result.promptVersion,
+            toolProposals:
+              result.status === "answered" ? result.toolProposals : [],
+          });
+          logger.info("widget.shadow_review_staged", {
+            replyId,
+            toolProposals:
+              result.status === "answered" ? result.toolProposals.length : 0,
+          });
+          send("queued", { status: "shadow_pending" });
+          return;
+        }
         const stored = await deps.conversations.completeReply({
           replyId,
           status: "completed",
@@ -505,33 +538,47 @@ export async function handlePostMessage(
         }
         const toolOutputs =
           result.status === "answered" ? result.toolOutputs : [];
+        const dryRuns = result.status === "answered" ? result.effects : [];
         await deps.conversations.recordToolEvents({
           conversationId: posted.conversationId,
           messageId: replyId,
-          events: toolOutputs.map(({ tool, output }) => {
-            const value =
-              output && typeof output === "object"
-                ? (output as {
-                    status?: unknown;
-                    handoff?: unknown;
-                    citations?: unknown;
-                  })
-                : {};
-            return {
-              toolName: tool,
-              outcome: "success" as const,
-              summary: {
-                status:
-                  typeof value.status === "string"
-                    ? value.status.slice(0, 63)
-                    : null,
-                handoff: value.handoff === true,
-                citation_count: Array.isArray(value.citations)
-                  ? value.citations.length
-                  : 0,
-              },
-            };
-          }),
+          events: [
+            ...toolOutputs.map(({ tool, output }) => {
+              const value =
+                output && typeof output === "object"
+                  ? (output as {
+                      status?: unknown;
+                      handoff?: unknown;
+                      citations?: unknown;
+                    })
+                  : {};
+              return {
+                toolName: tool,
+                outcome: "success" as const,
+                summary: {
+                  status:
+                    typeof value.status === "string"
+                      ? value.status.slice(0, 63)
+                      : null,
+                  handoff: value.handoff === true,
+                  citation_count: Array.isArray(value.citations)
+                    ? value.citations.length
+                    : 0,
+                },
+              };
+            }),
+            ...dryRuns
+              .filter((effect) => effect.status === "dry_run")
+              .map((effect) => ({
+                toolName: effect.tool,
+                outcome: "success" as const,
+                summary: {
+                  status: "dry_run",
+                  handoff: false,
+                  citation_count: 0,
+                },
+              })),
+          ],
         });
         if (handoff) {
           await deps.conversations.requestAgentHandoff(posted.conversationId);

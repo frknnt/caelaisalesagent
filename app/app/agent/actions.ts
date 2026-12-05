@@ -154,6 +154,48 @@ export async function setAgentEmergencyStop(formData: FormData) {
   redirect(`/app/agent?site=${siteId}&notice=emergency-stop-updated`);
 }
 
+export async function setAgentOperationMode(formData: FormData) {
+  const context = await requireAuthorization("agent:manage");
+  const siteId = value(formData, "siteId");
+  const agentId = value(formData, "agentId");
+  const mode = value(formData, "mode");
+  const reason = value(formData, "reason");
+  if (
+    !uuid.test(siteId) ||
+    !uuid.test(agentId) ||
+    !["off", "shadow", "automatic"].includes(mode) ||
+    ![
+      "pilot_start",
+      "approved_automation",
+      "pause",
+      "incident",
+      "rollback",
+    ].includes(reason)
+  )
+    fail(siteId, "INVALID_AGENT_MODE");
+  const client = await createClient();
+  const { data: agent } = await client
+    .from("agents")
+    .select("id")
+    .eq("id", agentId)
+    .eq("site_id", siteId)
+    .eq("organization_id", context.activeMembership.organization_id)
+    .maybeSingle();
+  if (!agent) fail(siteId, "AGENT_NOT_FOUND");
+  const { error } = await client.rpc("set_agent_operation_mode", {
+    p_agent_id: agentId,
+    p_mode: mode,
+    p_reason_code: reason,
+  });
+  if (error)
+    fail(
+      siteId,
+      error.code === "42501" ? "MODE_PERMISSION_DENIED" : "MODE_UPDATE_FAILED",
+    );
+  revalidatePath("/app/agent");
+  redirect(`/app/agent?site=${siteId}&notice=operation-mode-updated`);
+}
+
 export type PreviewState = {
   result: PreviewResult | null;
   error: string | null;

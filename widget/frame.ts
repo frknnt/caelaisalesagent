@@ -516,6 +516,8 @@ async function readReply(response: Response, item: HTMLElement) {
           citations: (payload.citations as Citation[]) ?? [],
           handoff: payload.handoff === true,
         };
+      } else if (event === "queued") {
+        return item.remove();
       } else if (event === "error") {
         return null;
       }
@@ -572,8 +574,7 @@ async function send(
       60_000,
     );
     if (response.status === 202) {
-      if (!(await waitForReply(clientMessageId, item)))
-        failAssistant(item, copy.errors.failed, again);
+      item.remove();
     } else if (!response.ok) {
       const code = (
         (await response.json().catch(() => null)) as {

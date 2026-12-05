@@ -37,6 +37,7 @@ export type AgentVersionSettings = {
 
 export type RuntimeAgentSettings = AgentVersionSettings & {
   emergencyStop: boolean;
+  operationMode: "off" | "shadow" | "automatic";
 };
 
 const provider = /^[a-z][a-z0-9_.-]{0,39}$/;

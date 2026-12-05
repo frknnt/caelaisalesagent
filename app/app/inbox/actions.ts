@@ -107,6 +107,46 @@ export async function sendRepresentativeReply(formData: FormData) {
   done(conversationId, "reply-sent");
 }
 
+export async function decideShadowReview(formData: FormData) {
+  await requireAuthorization("inbox:manage");
+  const reviewId = value(formData, "reviewId");
+  const conversationId = value(formData, "conversationId");
+  const action = value(formData, "decision");
+  const finalBody = value(formData, "finalBody");
+  const reason = value(formData, "reason");
+  if (
+    !uuid.test(reviewId) ||
+    !uuid.test(conversationId) ||
+    !["send", "edit_send", "reject"].includes(action) ||
+    ![
+      "accepted",
+      "corrected",
+      "tone",
+      "unsafe",
+      "unsupported",
+      "irrelevant",
+      "duplicate",
+      "other",
+    ].includes(reason) ||
+    (action !== "reject" && (!finalBody || finalBody.length > 4000))
+  )
+    failed(conversationId, "INVALID_SHADOW_DECISION");
+  const { error } = await (
+    await createClient()
+  ).rpc("decide_shadow_review", {
+    p_review_id: reviewId,
+    p_action: action,
+    p_final_body: action === "reject" ? "" : finalBody,
+    p_reason: reason,
+  });
+  if (error)
+    failed(
+      conversationId,
+      error.code === "40001" ? "REVIEW_CONFLICT" : "REVIEW_DECISION_FAILED",
+    );
+  done(conversationId, `shadow-${action}`);
+}
+
 export async function addInternalNote(formData: FormData) {
   await requireAuthorization("inbox:manage");
   const { conversationId } = target(formData);

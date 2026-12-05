@@ -130,6 +130,18 @@ export const supabaseConversationStore: ConversationStore = {
     );
   },
 
+  async stageShadowReview(input) {
+    return check(
+      await createAdminClient().rpc("stage_shadow_review", {
+        p_reply_message_id: input.replyId,
+        p_draft_body: input.draftBody,
+        p_citations: input.citations as unknown as Json,
+        p_prompt_version: input.promptVersion,
+        p_tool_proposals: input.toolProposals as unknown as Json,
+      }),
+    );
+  },
+
   async recordToolEvents({ conversationId, messageId, events }) {
     for (const event of events) {
       check(

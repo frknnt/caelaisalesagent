@@ -237,6 +237,34 @@ describe("agent turn: tool hallucination and invalid schema", () => {
 });
 
 describe("agent turn: side effects are deferred and idempotent", () => {
+  it("keeps side-effect tools as deterministic dry-run proposals", async () => {
+    const { input, effects } = setup(
+      [
+        {
+          kind: "tool_call",
+          calls: [
+            { id: "c1", name: "notify_sales", arguments: { note: "geri ara" } },
+          ],
+        },
+        { kind: "answer", text: "Taslak hazir." },
+      ],
+      { sideEffectPolicy: "dry_run" },
+    );
+    const result = await runAgentTurn(input);
+    expect(result).toMatchObject({
+      status: "answered",
+      effects: [{ tool: "notify_sales", status: "dry_run" }],
+      toolProposals: [
+        {
+          tool: "notify_sales",
+          idempotencyKey: expect.stringMatching(/^turn-1:/),
+          arguments: { note: "geri ara" },
+        },
+      ],
+    });
+    expect(effects).toEqual([]);
+  });
+
   it("runs a side-effect tool once, only after the answer is accepted", async () => {
     const steps: FakeLlmStep[] = [
       {

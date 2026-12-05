@@ -107,7 +107,7 @@ const realAgent: AgentRunner = async (input) => {
   runs += 1;
   const port = new FakeLlm(scripts.shift() ?? []);
   ports.push(port);
-  return runAgentTurn({
+  const result = await runAgentTurn({
     port,
     config: llmConfig,
     breaker: new CircuitBreaker(),
@@ -128,6 +128,7 @@ const realAgent: AgentRunner = async (input) => {
     summary: input.summary,
     onTextDelta: input.onTextDelta,
   });
+  return { ...result, deliveryMode: "automatic" };
 };
 
 const answered = (text: string, chunks?: string[]): FakeLlmStep[] => [
@@ -383,6 +384,41 @@ describe("messages", () => {
         url: "https://shop-a.example/kargo",
       },
       { sourceId: "s2", title: "Gizli", url: null },
+    ]);
+  });
+
+  it("stages a shadow draft without streaming or completing it for the visitor", async () => {
+    const session = await openSession();
+    await attach(session, null);
+    deps.runAgent = async () => ({
+      status: "answered",
+      text: "This is visible only to the reviewer.",
+      promptVersion: "agent-v1",
+      steps: 1,
+      costMicros: 10,
+      effects: [{ tool: "notify_sales", status: "dry_run" }],
+      toolProposals: [
+        {
+          tool: "notify_sales",
+          idempotencyKey: "review-key",
+          arguments: { note: "follow_up" },
+        },
+      ],
+      toolOutputs: [],
+      deliveryMode: "shadow",
+    });
+    const stream = await events(await post(session, "Can someone call me?"));
+    expect(stream.map((item) => item.event)).toEqual(["accepted", "queued"]);
+    expect(stream.at(-1)?.data).toEqual({ status: "shadow_pending" });
+    expect(conversations.shadowReviews).toEqual([
+      expect.objectContaining({
+        draftBody: "This is visible only to the reviewer.",
+        toolProposals: [expect.objectContaining({ tool: "notify_sales" })],
+      }),
+    ]);
+    const refreshed = await attach(session, null);
+    expect(refreshed.messages.map((message) => message.role)).toEqual([
+      "visitor",
     ]);
   });
 

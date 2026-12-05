@@ -30,6 +30,11 @@ export function createFakeConversationStore({
   const consents: { visitorId: string; granted: boolean; version: string }[] =
     [];
   const summaries = new Map<string, { summary: string; through: string }>();
+  const shadowReviews: Array<{
+    replyId: string;
+    draftBody: string;
+    toolProposals: unknown[];
+  }> = [];
   let counter = 0;
   const id = (prefix: string) =>
     `${prefix}0000000-0000-4000-8000-${String(++counter).padStart(12, "0")}`;
@@ -151,6 +156,11 @@ export function createFakeConversationStore({
       reply.handoff = status === "completed" && handoff;
       return true;
     },
+    async stageShadowReview({ replyId, draftBody, toolProposals }) {
+      const existing = shadowReviews.find((item) => item.replyId === replyId);
+      if (!existing) shadowReviews.push({ replyId, draftBody, toolProposals });
+      return `review-${replyId}`;
+    },
     async recordToolEvents() {},
     async requestAgentHandoff() {
       return true;
@@ -160,7 +170,9 @@ export function createFakeConversationStore({
       const visitor = visitorOf(widgetSessionId);
       if (!visitor) throw new Error("session_not_bound");
       const own = messages.filter(
-        (message) => message.visitorId === visitor.id,
+        (message) =>
+          message.visitorId === visitor.id &&
+          !shadowReviews.some((review) => review.replyId === message.id),
       );
       const conversationId = own.length ? conversationOf(visitor) : null;
       const summary = conversationId
@@ -216,6 +228,7 @@ export function createFakeConversationStore({
     messages,
     consents,
     summaries,
+    shadowReviews,
     age: (ms: number) => {
       for (const visitor of visitors) visitor.lastSeen -= ms;
     },

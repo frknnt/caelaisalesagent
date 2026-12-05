@@ -3,6 +3,7 @@ import "server-only";
 import { createMemoryIdempotencyStore } from "@/lib/connectors/idempotency";
 import {
   consumeAgentRateLimit,
+  loadAgentOperationMode,
   loadPublishedAgentSettings,
 } from "@/lib/agent-settings/repository";
 import { createKnowledgeSearchTool } from "@/lib/agent/knowledge-tool";
@@ -64,14 +65,15 @@ export function createWidgetAgentRunner(context: RequestContext): AgentRunner {
     logger,
     onTextDelta,
   }) => {
-    const published = await loadPublishedAgentSettings(
-      session.organizationId,
-      session.siteId,
-    );
+    const [published, deliveryMode] = await Promise.all([
+      loadPublishedAgentSettings(session.organizationId, session.siteId),
+      loadAgentOperationMode(session.organizationId, session.siteId),
+    ]);
+    if (deliveryMode === "off") return { ...refuse(), deliveryMode };
     const config = readLlmConfig(process.env);
     if (!config.ok) {
       logger.error("agent.misconfigured", null, { field: config.field });
-      return refuse();
+      return { ...refuse(), deliveryMode };
     }
     const effectiveConfig = published
       ? {
@@ -85,7 +87,7 @@ export function createWidgetAgentRunner(context: RequestContext): AgentRunner {
       : config.value;
     if (published && !(await consumeAgentRateLimit(published))) {
       logger.warn("agent.rate_limited", { siteId: session.siteId });
-      return refuse();
+      return { ...refuse(), deliveryMode };
     }
     let port;
     try {
@@ -94,7 +96,7 @@ export function createWidgetAgentRunner(context: RequestContext): AgentRunner {
       logger.error("agent.provider_unavailable", null, {
         provider: effectiveConfig.provider,
       });
-      return refuse();
+      return { ...refuse(), deliveryMode };
     }
     const tools = new ToolRegistry([
       createKnowledgeSearchTool(
@@ -103,7 +105,7 @@ export function createWidgetAgentRunner(context: RequestContext): AgentRunner {
         published?.sourceIds,
       ),
     ]);
-    return runAgentTurn({
+    const result = await runAgentTurn({
       port,
       config: effectiveConfig,
       breaker,
@@ -134,7 +136,9 @@ export function createWidgetAgentRunner(context: RequestContext): AgentRunner {
         : null,
       history,
       summary,
-      onTextDelta,
+      onTextDelta: deliveryMode === "automatic" ? onTextDelta : undefined,
+      sideEffectPolicy: "dry_run",
     });
+    return { ...result, deliveryMode };
   };
 }

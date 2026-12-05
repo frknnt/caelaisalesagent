@@ -81,6 +81,17 @@ export interface ConversationStore {
     handoff: boolean;
     promptVersion: string | null;
   }): Promise<boolean>;
+  stageShadowReview(input: {
+    replyId: string;
+    draftBody: string;
+    citations: StoredCitation[];
+    promptVersion: string;
+    toolProposals: Array<{
+      tool: string;
+      idempotencyKey: string;
+      arguments: Record<string, unknown>;
+    }>;
+  }): Promise<string>;
   recordToolEvents(input: {
     conversationId: string;
     messageId: string;

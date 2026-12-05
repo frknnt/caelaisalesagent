@@ -3507,6 +3507,349 @@ export type Database = {
         };
         Relationships: [];
       };
+      pilot_consents: {
+        Row: {
+          granted: boolean;
+          id: string;
+          organization_id: string;
+          pilot_site_id: string;
+          purpose: string;
+          recorded_at: string;
+          recorded_by: string;
+          source: string;
+          text_version: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          granted: boolean;
+          id?: string;
+          organization_id: string;
+          pilot_site_id: string;
+          purpose: string;
+          recorded_at?: string;
+          recorded_by: string;
+          source: string;
+          text_version: string;
+        };
+        Update: {
+          granted?: boolean;
+          id?: string;
+          organization_id?: string;
+          pilot_site_id?: string;
+          purpose?: string;
+          recorded_at?: string;
+          recorded_by?: string;
+          source?: string;
+          text_version?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "pilot_consents_organization_id_pilot_site_id_fkey";
+            columns: ["organization_id", "pilot_site_id"];
+            isOneToOne: false;
+            referencedRelation: "pilot_sites";
+            referencedColumns: ["organization_id", "id"];
+          },
+          {
+            foreignKeyName: "pilot_consents_recorded_by_fkey";
+            columns: ["recorded_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      pilot_interviews: {
+        Row: {
+          ease_score: number;
+          id: string;
+          interviewed_on: string;
+          interviewer_id: string;
+          notes: string | null;
+          organization_id: string;
+          paid_continuation: string;
+          pilot_site_id: string;
+          recorded_at: string;
+          top_blocker: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          ease_score: number;
+          id?: string;
+          interviewed_on: string;
+          interviewer_id: string;
+          notes?: string | null;
+          organization_id: string;
+          paid_continuation: string;
+          pilot_site_id: string;
+          recorded_at?: string;
+          top_blocker?: string | null;
+        };
+        Update: {
+          ease_score?: number;
+          id?: string;
+          interviewed_on?: string;
+          interviewer_id?: string;
+          notes?: string | null;
+          organization_id?: string;
+          paid_continuation?: string;
+          pilot_site_id?: string;
+          recorded_at?: string;
+          top_blocker?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "pilot_interviews_interviewer_id_fkey";
+            columns: ["interviewer_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "pilot_interviews_organization_id_pilot_site_id_fkey";
+            columns: ["organization_id", "pilot_site_id"];
+            isOneToOne: false;
+            referencedRelation: "pilot_sites";
+            referencedColumns: ["organization_id", "id"];
+          },
+        ];
+      };
+      pilot_issues: {
+        Row: {
+          category: string;
+          id: string;
+          opened_at: string;
+          organization_id: string;
+          owner_id: string;
+          pilot_site_id: string;
+          resolved_at: string | null;
+          severity: string;
+          status: string;
+          title: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          category: string;
+          id?: string;
+          opened_at?: string;
+          organization_id: string;
+          owner_id: string;
+          pilot_site_id: string;
+          resolved_at?: string | null;
+          severity: string;
+          status?: string;
+          title: string;
+        };
+        Update: {
+          category?: string;
+          id?: string;
+          opened_at?: string;
+          organization_id?: string;
+          owner_id?: string;
+          pilot_site_id?: string;
+          resolved_at?: string | null;
+          severity?: string;
+          status?: string;
+          title?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "pilot_issues_organization_id_pilot_site_id_fkey";
+            columns: ["organization_id", "pilot_site_id"];
+            isOneToOne: false;
+            referencedRelation: "pilot_sites";
+            referencedColumns: ["organization_id", "id"];
+          },
+          {
+            foreignKeyName: "pilot_issues_owner_id_fkey";
+            columns: ["owner_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      pilot_lead_flags: {
+        Row: {
+          dossier_used: boolean;
+          flagged_at: string;
+          flagged_by: string;
+          id: string;
+          lead_id: string;
+          organization_id: string;
+          pilot_site_id: string;
+          sales_feedback: string;
+          verdict: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          dossier_used?: boolean;
+          flagged_at?: string;
+          flagged_by: string;
+          id?: string;
+          lead_id: string;
+          organization_id: string;
+          pilot_site_id: string;
+          sales_feedback: string;
+          verdict: string;
+        };
+        Update: {
+          dossier_used?: boolean;
+          flagged_at?: string;
+          flagged_by?: string;
+          id?: string;
+          lead_id?: string;
+          organization_id?: string;
+          pilot_site_id?: string;
+          sales_feedback?: string;
+          verdict?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "pilot_lead_flags_flagged_by_fkey";
+            columns: ["flagged_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "pilot_lead_flags_organization_id_pilot_site_id_fkey";
+            columns: ["organization_id", "pilot_site_id"];
+            isOneToOne: false;
+            referencedRelation: "pilot_sites";
+            referencedColumns: ["organization_id", "id"];
+          },
+        ];
+      };
+      pilot_sites: {
+        Row: {
+          baseline_form_completions: number | null;
+          baseline_form_starts: number | null;
+          baseline_form_views: number | null;
+          baseline_period_end: string | null;
+          baseline_period_start: string | null;
+          baseline_qualified_leads: number | null;
+          created_at: string;
+          evidence_kind: string;
+          id: string;
+          organization_id: string;
+          owner_id: string;
+          setup_completed_at: string | null;
+          setup_started_at: string | null;
+          site_id: string;
+          status: string;
+          vertical: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          baseline_form_completions?: number | null;
+          baseline_form_starts?: number | null;
+          baseline_form_views?: number | null;
+          baseline_period_end?: string | null;
+          baseline_period_start?: string | null;
+          baseline_qualified_leads?: number | null;
+          created_at?: string;
+          evidence_kind: string;
+          id?: string;
+          organization_id: string;
+          owner_id: string;
+          setup_completed_at?: string | null;
+          setup_started_at?: string | null;
+          site_id: string;
+          status?: string;
+          vertical: string;
+        };
+        Update: {
+          baseline_form_completions?: number | null;
+          baseline_form_starts?: number | null;
+          baseline_form_views?: number | null;
+          baseline_period_end?: string | null;
+          baseline_period_start?: string | null;
+          baseline_qualified_leads?: number | null;
+          created_at?: string;
+          evidence_kind?: string;
+          id?: string;
+          organization_id?: string;
+          owner_id?: string;
+          setup_completed_at?: string | null;
+          setup_started_at?: string | null;
+          site_id?: string;
+          status?: string;
+          vertical?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "pilot_sites_organization_id_fkey";
+            columns: ["organization_id"];
+            isOneToOne: false;
+            referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "pilot_sites_organization_id_site_id_fkey";
+            columns: ["organization_id", "site_id"];
+            isOneToOne: true;
+            referencedRelation: "sites";
+            referencedColumns: ["organization_id", "id"];
+          },
+          {
+            foreignKeyName: "pilot_sites_owner_id_fkey";
+            columns: ["owner_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      pilot_weekly_reviews: {
+        Row: {
+          id: string;
+          organization_id: string;
+          pilot_site_id: string;
+          reviewed_at: string;
+          reviewed_by: string;
+          snapshot: NonNullable<Json>;
+          summary: string;
+          week_start: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          id?: string;
+          organization_id: string;
+          pilot_site_id: string;
+          reviewed_at?: string;
+          reviewed_by: string;
+          snapshot: NonNullable<Json>;
+          summary: string;
+          week_start: string;
+        };
+        Update: {
+          id?: string;
+          organization_id?: string;
+          pilot_site_id?: string;
+          reviewed_at?: string;
+          reviewed_by?: string;
+          snapshot?: NonNullable<Json>;
+          summary?: string;
+          week_start?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "pilot_weekly_reviews_organization_id_pilot_site_id_fkey";
+            columns: ["organization_id", "pilot_site_id"];
+            isOneToOne: false;
+            referencedRelation: "pilot_sites";
+            referencedColumns: ["organization_id", "id"];
+          },
+          {
+            foreignKeyName: "pilot_weekly_reviews_reviewed_by_fkey";
+            columns: ["reviewed_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       plan_entitlements: {
         Row: {
           grace_amount: number;
@@ -5345,6 +5688,16 @@ export type Database = {
         };
         Returns: string;
       };
+      flag_pilot_lead: {
+        Args: {
+          p_dossier_used: boolean;
+          p_lead_id: string;
+          p_pilot_site_id: string;
+          p_sales_feedback: string;
+          p_verdict: string;
+        };
+        Returns: string;
+      };
       get_agency_portfolio: {
         Args: { p_agency_id: string };
         Returns: {
@@ -5569,6 +5922,16 @@ export type Database = {
         };
         Returns: string;
       };
+      open_pilot_issue: {
+        Args: {
+          p_category: string;
+          p_owner_id: string;
+          p_pilot_site_id: string;
+          p_severity: string;
+          p_title: string;
+        };
+        Returns: string;
+      };
       publish_agent_version: {
         Args: { p_agent_id: string; p_version_id: string };
         Returns: string;
@@ -5632,6 +5995,56 @@ export type Database = {
         };
         Returns: string;
       };
+      record_pilot_baseline: {
+        Args: {
+          p_completions: number;
+          p_period_end: string;
+          p_period_start: string;
+          p_pilot_site_id: string;
+          p_qualified: number;
+          p_starts: number;
+          p_views: number;
+        };
+        Returns: undefined;
+      };
+      record_pilot_consent: {
+        Args: {
+          p_granted: boolean;
+          p_pilot_site_id: string;
+          p_purpose: string;
+          p_source: string;
+          p_text_version: string;
+        };
+        Returns: string;
+      };
+      record_pilot_interview: {
+        Args: {
+          p_ease_score: number;
+          p_interviewed_on: string;
+          p_notes: string;
+          p_paid_continuation: string;
+          p_pilot_site_id: string;
+          p_top_blocker: string;
+        };
+        Returns: string;
+      };
+      record_pilot_setup: {
+        Args: {
+          p_completed_at: string;
+          p_pilot_site_id: string;
+          p_started_at: string;
+        };
+        Returns: number;
+      };
+      record_pilot_weekly_review: {
+        Args: {
+          p_pilot_site_id: string;
+          p_snapshot: Json;
+          p_summary: string;
+          p_week_start: string;
+        };
+        Returns: string;
+      };
       record_release_gate: {
         Args: {
           p_acceptance_threshold: number;
@@ -5660,6 +6073,15 @@ export type Database = {
       record_widget_page_context: {
         Args: { p_context: Json; p_session_id: string; p_trigger_id: string };
         Returns: undefined;
+      };
+      register_pilot_site: {
+        Args: {
+          p_evidence_kind: string;
+          p_owner_id: string;
+          p_site_id: string;
+          p_vertical: string;
+        };
+        Returns: string;
       };
       reject_data_subject_request: {
         Args: { p_reason: string; p_request_id: string };
@@ -5819,6 +6241,10 @@ export type Database = {
           source_id: string;
         }[];
       };
+      set_pilot_status: {
+        Args: { p_pilot_site_id: string; p_status: string };
+        Returns: string;
+      };
       set_retention_policy: {
         Args: {
           p_analytics_event_days: number;
@@ -5872,6 +6298,10 @@ export type Database = {
       update_ingestion_progress: {
         Args: { p_job_id: string; p_progress: number };
         Returns: undefined;
+      };
+      update_pilot_issue: {
+        Args: { p_issue_id: string; p_status: string };
+        Returns: string;
       };
       upsert_brand_kit: {
         Args: {

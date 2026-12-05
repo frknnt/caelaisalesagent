@@ -5,7 +5,7 @@ Bu dosya task durumlarinin, `NEXT_TASK` alaninin ve degismez uygulama kurallarin
 ## Mevcut durum
 
 - Aktif task: `P1.1`
-- NEXT_TASK: `P1.1` (Demo kapisinin P1.4 testleri yesil; kapi P1.1 kapanis kanitini bekliyor). P3.4 DONE; P3.5 `ACTIVE`: kod tamam, Lighthouse/screen reader/yavas ag testleri bekliyor. P4.1 `BLOCKED`: uygulama/testler tamam, 100+ gercek pilot karari bekleniyor. P4.2 `ACTIVE`: kod/testler tamam; gercek API olcumu kullanici onayi bekliyor.
+- NEXT_TASK: `P1.1` (Demo kapisinin P1.4 testleri yesil; kapi P1.1 kapanis kanitini bekliyor). P3.4 DONE; P3.5 `ACTIVE`: kod tamam, Lighthouse/screen reader/yavas ag testleri bekliyor. P4.1 `BLOCKED`: uygulama/testler tamam, 100+ gercek pilot karari bekleniyor. P4.2 `ACTIVE`: kod/testler tamam; gercek API olcumu kullanici onayi bekliyor. P4.3 `BLOCKED`: araclar ve rapor tamam; 10 gercek pilot site, 4 ucretli devam niyeti ve kurulum suresi saha kaniti bekliyor.
 - Son tamamlanan task: `P3.4`
 - Release kapisi: Demo (P1.1 kapanis kanitini bekliyor)
 - Baslangic tarihi: 2026-11-20
@@ -78,7 +78,7 @@ Bir task blocked ise yalniz bagimliligi tamamlanmis baska bir task'a gecilebilir
 | P3.5 | F3 - SaaS | Onboarding, template pack, a11y ve performans | ACTIVE | 31 | kod tamam; Lighthouse/screen reader/yavas ag testleri bekliyor |
 | P4.1 | F4 - Kalite | Golge mod ve insan duzeltme dongusu | BLOCKED | 32 | Kod/testler tamam; 100+ gercek pilot konusmasi kabul/duzenleme/red raporu bekleniyor. `docs/evidence/P4.1/` |
 | P4.2 | F4 - Kalite | Eval set, adversarial test ve release gate | ACTIVE | 33 | Kod tamam; gercek API olcumu kullanici onayi ve anonim gercek veri bekliyor. P4.1 BLOCKED yalniz saha verisi eksik oldugu icin kodlandi. `docs/evidence/P4.2/` |
-| P4.3 | F4 - Kalite | 10 site pilotu ve donusum dogrulamasi | NOT STARTED | 34 | - |
+| P4.3 | F4 - Kalite | 10 site pilotu ve donusum dogrulamasi | BLOCKED | 34 | 2026-12-05; araclar ve rapor tamam; 10 gercek pilot site, 4 ucretli devam niyeti ve kurulum suresi saha kaniti bekliyor |
 | P4.4 | F4 - Kalite | Production launch, backup ve support runbook | NOT STARTED | 35 | - |
 | P5.1 | F5 - Moat | CRM outcome, won/lost ve revenue sync | NOT STARTED | 36 | - |
 | P5.2 | F5 - Moat | Experiment engine ve question-level CRO | NOT STARTED | 37 | - |

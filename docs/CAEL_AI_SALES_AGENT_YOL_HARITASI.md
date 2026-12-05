@@ -5,8 +5,8 @@ Bu dosya task durumlarinin, `NEXT_TASK` alaninin ve degismez uygulama kurallarin
 ## Mevcut durum
 
 - Aktif task: `P1.1`
-- NEXT_TASK: `P1.1` (Demo kapisinin P1.4 testleri yesil; kapi P1.1 kapanis kanitini bekliyor). P2.7 bagimliligi (P2.6) ve P3.3 bagimliligi (P3.2) DONE.
-- Son tamamlanan task: `P3.2`
+- NEXT_TASK: `P1.1` (Demo kapisinin P1.4 testleri yesil; kapi P1.1 kapanis kanitini bekliyor). P2.7 bagimliligi (P2.6) DONE; P3.3 DONE, P3.4 bagimliligi hazir.
+- Son tamamlanan task: `P3.3`
 - Release kapisi: Demo (P1.1 kapanis kanitini bekliyor)
 - Baslangic tarihi: 2026-11-20
 
@@ -73,7 +73,7 @@ Bir task blocked ise yalniz bagimliligi tamamlanmis baska bir task'a gecilebilir
 | P2.7 | F2 - Conversion Studio | Randevu, webhook ve ilk CRM connector | BLOCKED | 26 | Teslimler, 613 Vitest, 685 pgTAP, P2.7 Chrome ve failure-proof yesil; Pilot tam E2E 190 pass / 11 fail / 3 skip ile onceki task regresyonlarini bekliyor. `docs/evidence/P2.7/` |
 | P3.1 | F3 - SaaS | Ajans workspace, multi-client ve white-label | DONE | 27 | 2026-12-04; agency→client→site, bağımsız clone, white-label, onay/readonly ve tenant-safe portfolio; 620 Vitest, 726 pgTAP ve Chrome kapıları yeşil. `docs/evidence/P3.1/` |
 | P3.2 | F3 - SaaS | Event modeli, funnel ve rapor | DONE | 28 | 2026-12-04; idempotent PII-free ledger, ayni ham veriden funnel/journey/CSV/aylik rapor; 628 Vitest, 747 pgTAP ve Chrome kapilari yesil. `docs/evidence/P3.2/` |
-| P3.3 | F3 - SaaS | Plan, kota, usage ve billing | NOT STARTED | 29 | - |
+| P3.3 | F3 - SaaS | Plan, kota, usage ve billing | DONE | 29 | 2026-12-05; DB seviyesinde entitlement, birikimli stok/donemsel akis ledger, kalici alert, idempotent webhook, kota handoff ve tenant cost reconciliation; 632 Vitest, 822 pgTAP ve P3.3 E2E yesil. `docs/evidence/P3.3/` |
 | P3.4 | F3 - SaaS | KVKK, guvenlik, retention ve veri haklari | NOT STARTED | 30 | - |
 | P3.5 | F3 - SaaS | Onboarding, template pack, a11y ve performans | NOT STARTED | 31 | - |
 | P4.1 | F4 - Kalite | Golge mod ve insan duzeltme dongusu | NOT STARTED | 32 | - |

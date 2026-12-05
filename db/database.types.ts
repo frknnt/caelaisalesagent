@@ -529,6 +529,140 @@ export type Database = {
           },
         ];
       };
+      billing_plans: {
+        Row: {
+          active: boolean;
+          billing_mode: string;
+          created_at: string;
+          id: string;
+          name: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          active?: boolean;
+          billing_mode?: string;
+          created_at?: string;
+          id: string;
+          name: string;
+        };
+        Update: {
+          active?: boolean;
+          billing_mode?: string;
+          created_at?: string;
+          id?: string;
+          name?: string;
+        };
+        Relationships: [];
+      };
+      billing_subscriptions: {
+        Row: {
+          billing_mode: string;
+          current_period_end: string;
+          current_period_start: string;
+          last_event_sequence: number;
+          organization_id: string;
+          plan_id: string;
+          provider: string | null;
+          provider_customer_ref: string | null;
+          provider_subscription_ref: string | null;
+          status: string;
+          updated_at: string;
+          version: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          billing_mode?: string;
+          current_period_end: string;
+          current_period_start: string;
+          last_event_sequence?: number;
+          organization_id: string;
+          plan_id: string;
+          provider?: string | null;
+          provider_customer_ref?: string | null;
+          provider_subscription_ref?: string | null;
+          status?: string;
+          updated_at?: string;
+          version?: number;
+        };
+        Update: {
+          billing_mode?: string;
+          current_period_end?: string;
+          current_period_start?: string;
+          last_event_sequence?: number;
+          organization_id?: string;
+          plan_id?: string;
+          provider?: string | null;
+          provider_customer_ref?: string | null;
+          provider_subscription_ref?: string | null;
+          status?: string;
+          updated_at?: string;
+          version?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "billing_subscriptions_organization_id_fkey";
+            columns: ["organization_id"];
+            isOneToOne: true;
+            referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "billing_subscriptions_plan_id_fkey";
+            columns: ["plan_id"];
+            isOneToOne: false;
+            referencedRelation: "billing_plans";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      billing_webhook_events: {
+        Row: {
+          event_id: string;
+          event_sequence: number;
+          event_type: string;
+          id: number;
+          occurred_at: string;
+          organization_id: string;
+          outcome: string;
+          payload_hash: string;
+          provider: string;
+          received_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          event_id: string;
+          event_sequence: number;
+          event_type: string;
+          id?: never;
+          occurred_at: string;
+          organization_id: string;
+          outcome: string;
+          payload_hash: string;
+          provider: string;
+          received_at?: string;
+        };
+        Update: {
+          event_id?: string;
+          event_sequence?: number;
+          event_type?: string;
+          id?: never;
+          occurred_at?: string;
+          organization_id?: string;
+          outcome?: string;
+          payload_hash?: string;
+          provider?: string;
+          received_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "billing_webhook_events_organization_id_fkey";
+            columns: ["organization_id"];
+            isOneToOne: false;
+            referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       brand_kits: {
         Row: {
           agency_id: string;
@@ -1869,6 +2003,54 @@ export type Database = {
           },
         ];
       };
+      entitlement_overrides: {
+        Row: {
+          created_at: string;
+          expires_at: string | null;
+          grace_amount: number | null;
+          hard_limit: number | null;
+          id: string;
+          metric: string;
+          organization_id: string;
+          reason_code: string;
+          revoked_at: string | null;
+          soft_limit: number | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          expires_at?: string | null;
+          grace_amount?: number | null;
+          hard_limit?: number | null;
+          id?: string;
+          metric: string;
+          organization_id: string;
+          reason_code: string;
+          revoked_at?: string | null;
+          soft_limit?: number | null;
+        };
+        Update: {
+          created_at?: string;
+          expires_at?: string | null;
+          grace_amount?: number | null;
+          hard_limit?: number | null;
+          id?: string;
+          metric?: string;
+          organization_id?: string;
+          reason_code?: string;
+          revoked_at?: string | null;
+          soft_limit?: number | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "entitlement_overrides_organization_id_fkey";
+            columns: ["organization_id"];
+            isOneToOne: false;
+            referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       external_appointments: {
         Row: {
           connector_config_id: string;
@@ -3026,6 +3208,39 @@ export type Database = {
         };
         Relationships: [];
       };
+      plan_entitlements: {
+        Row: {
+          grace_amount: number;
+          hard_limit: number | null;
+          metric: string;
+          plan_id: string;
+          soft_limit: number | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          grace_amount?: number;
+          hard_limit?: number | null;
+          metric: string;
+          plan_id: string;
+          soft_limit?: number | null;
+        };
+        Update: {
+          grace_amount?: number;
+          hard_limit?: number | null;
+          metric?: string;
+          plan_id?: string;
+          soft_limit?: number | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "plan_entitlements_plan_id_fkey";
+            columns: ["plan_id"];
+            isOneToOne: false;
+            referencedRelation: "billing_plans";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       profiles: {
         Row: {
           created_at: string;
@@ -3490,6 +3705,102 @@ export type Database = {
           },
         ];
       };
+      usage_alerts: {
+        Row: {
+          acknowledged_at: string | null;
+          created_at: string;
+          id: number;
+          kind: string;
+          metric: string;
+          organization_id: string;
+          period_start: string;
+          threshold: number;
+          used: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          acknowledged_at?: string | null;
+          created_at?: string;
+          id?: never;
+          kind: string;
+          metric: string;
+          organization_id: string;
+          period_start: string;
+          threshold: number;
+          used: number;
+        };
+        Update: {
+          acknowledged_at?: string | null;
+          created_at?: string;
+          id?: never;
+          kind?: string;
+          metric?: string;
+          organization_id?: string;
+          period_start?: string;
+          threshold?: number;
+          used?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "usage_alerts_organization_id_fkey";
+            columns: ["organization_id"];
+            isOneToOne: false;
+            referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      usage_ledger: {
+        Row: {
+          id: number;
+          idempotency_key: string;
+          metric: string;
+          occurred_at: string;
+          organization_id: string;
+          period_end: string;
+          period_start: string;
+          quantity: number;
+          recorded_at: string;
+          source: string;
+          source_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          id?: never;
+          idempotency_key: string;
+          metric: string;
+          occurred_at?: string;
+          organization_id: string;
+          period_end: string;
+          period_start: string;
+          quantity: number;
+          recorded_at?: string;
+          source: string;
+          source_id: string;
+        };
+        Update: {
+          id?: never;
+          idempotency_key?: string;
+          metric?: string;
+          occurred_at?: string;
+          organization_id?: string;
+          period_end?: string;
+          period_start?: string;
+          quantity?: number;
+          recorded_at?: string;
+          source?: string;
+          source_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "usage_ledger_organization_id_fkey";
+            columns: ["organization_id"];
+            isOneToOne: false;
+            referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       visitor_consents: {
         Row: {
           granted: boolean;
@@ -3927,6 +4238,43 @@ export type Database = {
         Args: { p_limit: number; p_site_id: string };
         Returns: number;
       };
+      apply_billing_event: {
+        Args: {
+          p_event_id: string;
+          p_event_sequence: number;
+          p_event_type: string;
+          p_occurred_at: string;
+          p_organization_id: string;
+          p_payload_hash: string;
+          p_period_end: string;
+          p_period_start: string;
+          p_plan_id: string;
+          p_provider: string;
+          p_status: string;
+        };
+        Returns: boolean;
+      };
+      billing_cost_reconciliation: {
+        Args: { p_from: string; p_organization_id?: string; p_to: string };
+        Returns: {
+          delta: number;
+          ledger_total: number;
+          metric: string;
+          organization_id: string;
+          source_total: number;
+        }[];
+      };
+      billing_usage_overview: {
+        Args: { p_organization_id: string };
+        Returns: {
+          grace_amount: number;
+          hard_limit: number;
+          metric: string;
+          overridden: boolean;
+          soft_limit: number;
+          used: number;
+        }[];
+      };
       change_organization_member_role: {
         Args: { p_organization_id: string; p_role: string; p_user_id: string };
         Returns: {
@@ -3941,6 +4289,27 @@ export type Database = {
           isOneToOne: true;
           isSetofReturn: false;
         };
+      };
+      change_subscription_plan: {
+        Args: {
+          p_organization_id: string;
+          p_plan_id: string;
+          p_reason_code: string;
+        };
+        Returns: number;
+      };
+      check_entitlement: {
+        Args: {
+          p_metric: string;
+          p_organization_id: string;
+          p_quantity?: number;
+        };
+        Returns: {
+          allowed: boolean;
+          hard_limit: number;
+          soft_limit: number;
+          used: number;
+        }[];
       };
       check_widget_session: {
         Args: {
@@ -4609,6 +4978,18 @@ export type Database = {
         Args: { p_agent_id: string; p_enabled: boolean };
         Returns: boolean;
       };
+      set_entitlement_override: {
+        Args: {
+          p_expires_at?: string;
+          p_grace_amount: number;
+          p_hard_limit: number;
+          p_metric: string;
+          p_organization_id: string;
+          p_reason_code: string;
+          p_soft_limit: number;
+        };
+        Returns: string;
+      };
       set_knowledge_source_lifecycle: {
         Args: { p_publication_status: string; p_source_id: string };
         Returns: {
@@ -4716,6 +5097,24 @@ export type Database = {
         }[];
       };
       widget_post_message: {
+        Args: {
+          p_body: string;
+          p_client_message_id: string;
+          p_widget_session_id: string;
+        };
+        Returns: {
+          conversation_id: string;
+          message_id: string;
+          outcome: string;
+          reply_body: string;
+          reply_citations: Json;
+          reply_handoff: boolean;
+          reply_id: string;
+          reply_status: string;
+          retry_after: number;
+        }[];
+      };
+      widget_post_message_metered: {
         Args: {
           p_body: string;
           p_client_message_id: string;

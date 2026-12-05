@@ -59,7 +59,7 @@ export const supabaseConversationStore: ConversationStore = {
   async postMessage({ widgetSessionId, clientMessageId, body }) {
     const row = first(
       check(
-        await createAdminClient().rpc("widget_post_message", {
+        await createAdminClient().rpc("widget_post_message_metered", {
           p_widget_session_id: widgetSessionId,
           p_client_message_id: clientMessageId,
           p_body: body,
@@ -93,6 +93,12 @@ export const supabaseConversationStore: ConversationStore = {
       case "human_active":
         return {
           outcome: "human_active",
+          conversationId: row.conversation_id,
+          messageId: row.message_id,
+        };
+      case "quota_handoff":
+        return {
+          outcome: "quota_handoff",
           conversationId: row.conversation_id,
           messageId: row.message_id,
         };

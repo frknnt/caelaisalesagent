@@ -353,6 +353,18 @@ describe("agent turn: budget and emergency stop", () => {
     expect(metrics.records.map((m) => m.outcome)).toEqual(["budget_exceeded"]);
   });
 
+  it("does not call the LLM when the plan entitlement has no spend left", async () => {
+    const plan = createMemoryBudgetLedger({}, { [tenantA.organizationId]: 0 });
+    const { port, input } = setup([{ kind: "answer", text: "x" }], {
+      budget: plan.ledger,
+    });
+    expect(await runAgentTurn(input)).toMatchObject({
+      status: "handoff",
+      reason: "budget_exceeded",
+    });
+    expect(port.calls).toHaveLength(0);
+  });
+
   it("does not call the LLM when the remaining budget is below the worst case", async () => {
     const spent = createMemoryBudgetLedger({
       [tenantA.organizationId]: 999_000,

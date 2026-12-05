@@ -5,23 +5,35 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import type { BudgetLedger } from "./budget";
 
 /**
- * Sums today's real (non-simulated) cost from `llm_call_metrics`, which the
- * guarded call writes for every attempt. Uses the
- * `(organization_id, occurred_at)` index. Errors throw so the turn fails closed.
+ * Reads the authoritative, invoice-independent usage ledger. The metrics sink
+ * appends each real LLM cost exactly once through a database trigger. Errors
+ * throw so the turn fails closed.
  */
 export const supabaseBudgetLedger: BudgetLedger = {
   async spentMicrosSince(organizationId, since) {
     const { data, error } = await createAdminClient()
-      .from("llm_call_metrics")
-      .select("cost_micros")
+      .from("usage_ledger")
+      .select("quantity")
       .eq("organization_id", organizationId)
-      .eq("is_simulated", false)
+      .eq("metric", "llm_cost_micros")
       .gte("occurred_at", since.toISOString())
-      .not("cost_micros", "is", null);
+      .gt("quantity", 0);
     if (error) throw new Error("BUDGET_LEDGER_UNAVAILABLE");
     return (data ?? []).reduce(
-      (total, row) => total + Number(row.cost_micros ?? 0),
+      (total, row) => total + Number(row.quantity ?? 0),
       0,
     );
+  },
+  async planRemainingMicros(organizationId) {
+    const { data, error } = await createAdminClient().rpc("check_entitlement", {
+      p_organization_id: organizationId,
+      p_metric: "llm_cost_micros",
+      p_quantity: 1,
+    });
+    if (error) throw new Error("BUDGET_LEDGER_UNAVAILABLE");
+    const row = data?.[0];
+    if (!row || !row.allowed) return 0;
+    if (row.hard_limit === null) return null;
+    return Math.max(0, Number(row.hard_limit) - Number(row.used ?? 0));
   },
 };

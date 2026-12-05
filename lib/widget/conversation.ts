@@ -33,6 +33,9 @@ export const MESSAGE_MAX_CHARS = 1000;
 export const WINDOW_TURNS = 12;
 export const WINDOW_CHARS = 12_000;
 const HISTORY_LIMIT = 60;
+/** Shown when the plan quota stops the model; no model call is made. */
+export const QUOTA_HANDOFF_TEXT =
+  "Su anda otomatik yanit veremiyorum. Mesajinizi ekibimize ilettim; bir temsilci size buradan donecek.";
 const MESSAGE_BODY_BYTES = 8192;
 
 const visitorKeyPattern = /^[A-Za-z0-9_-]{43}$/;
@@ -388,6 +391,20 @@ export async function handlePostMessage(
       return Response.json(
         { status: "human_active", messageId: posted.messageId },
         { status: 202, headers: baseHeaders },
+      );
+    case "quota_handoff":
+      deps.logger.warn("widget.quota_handoff", { siteId: session.siteId });
+      return new Response(
+        new Blob([
+          sse("accepted", { messageId: posted.messageId, replyId: null }),
+          sse("reply", {
+            replyId: posted.messageId,
+            text: QUOTA_HANDOFF_TEXT,
+            citations: [],
+            handoff: true,
+          }),
+        ]).stream(),
+        { headers: streamHeaders },
       );
     case "duplicate":
       return new Response(

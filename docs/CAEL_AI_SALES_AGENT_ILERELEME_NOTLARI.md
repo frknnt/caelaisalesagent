@@ -338,3 +338,13 @@ Baslangic anindaki durum (2026-11-20): Henuz uygulama task'i baslatilmadi; `NEXT
 - Bilinen riskler / teknik borc: Report sorgusu 10.000 raw event ile sinirli; yuksek hacimde raw reconciliation koruyan partition/rollup gerekir. Aylik rapor on-demand'tir, planli e-posta dagitimi yoktur. Event retention P3.4'e aittir. UI referans dosyasi repository'de yoktu.
 - Geri alma yolu: UI/API/server producer normal geri alimla kapatilir; uygulanmis migration degistirilmez, yeni append-only migration ile ingestion RPC ve read grant'leri kapatilir. Ham event kaniti silinmez.
 - NEXT_TASK: `P1.1` - canli roadmap'teki tek `ACTIVE` task'in zorunlu kapanis kanitlarini tamamla; P2.7 `BLOCKED` kalir, P3.3 bagimliligi (P3.2) hazirdir.
+
+### 2026-12-05 - P3.3 - Plan, kota, usage ve billing
+
+- Durum: `DONE`
+- Sure: 2026-12-04–2026-12-05; Codex'in yarim biraktigi uygulama devralindi, tek tamamlama oturumu.
+- Degisiklik: Append-only `20261204153000_p3_3_billing_usage.sql` (commit oncesi duzeltildi): plans/entitlements/subscriptions/overrides/usage_ledger/alerts/webhook events; red sonuc olarak donuyor ve hard-limit uyarisi kalici; stok metrikleri birikimli ve silmede negatif kayit; LLM maliyeti hep olculuyor; `check_entitlement`, `change_subscription_plan`, `billing_usage_overview`, `billing_cost_reconciliation`, `widget_post_message_metered` eklendi; upgrade icin opening balance. `/app/billing` overview RPC'sine baglandi. Widget kota/pasif abonelikte insana devrediyor, model plan tavaninda cagrilmiyor. ADR eklendi; env, secret ve dependency yok.
+- Kanit: `npm run check` PASS (48 dosya / 632 Vitest + build). Sifir DB 6552x stack'inde 28 pgTAP / 822 assertion PASS (P3.3 75/75: webhook duplicate/out-of-order/conflict, plan dusurme, override, durable alert, stok release, donem reseti, widget handoff, cost reconciliation, RLS allow+deny). P3.3 E2E + smoke 7/7 PASS (375/1440, axe, klavye, quota race). `docs/evidence/P3.3/`
+- Denenemeyen: Gercek odeme saglayicisi checkout/portal (manual invoice modu ve provider-notr webhook RPC'si teslim edildi), hosted Supabase, production deploy, Safari/Firefox. Ana yerel stack (65421) eski P3.3 surumunu uygulamissa `db:reset` gerekir; bu oturumda dokunulmadi.
+- Risk: Tenant basina abonelik satir kilidi yogun trafikte insert'leri siralar. Override yalniz alan bazinda plan degerini degistirir. Organization silme ledger FK'si nedeniyle restrict'tir (P3.4). Geri alma: yeni append-only migration ile trigger'lar dusurulur ve widget eski RPC'ye doner; ledger silinmez.
+- NEXT_TASK: `P1.1` - canli roadmap'teki tek `ACTIVE` task; P2.7 `BLOCKED` kalir, P3.4 bagimliligi (P3.3) hazir.

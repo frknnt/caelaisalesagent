@@ -86,6 +86,12 @@ export default async function WorkspacePage() {
               >
                 Build conversion forms
               </Link>
+              <Link
+                className="focus-ring text-link inline-flex min-h-11 items-center"
+                href="/app/billing"
+              >
+                Review plan and usage
+              </Link>
             </div>
           ) : null}
           <form action={logout} className="mt-8">

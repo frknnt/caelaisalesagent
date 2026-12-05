@@ -29,6 +29,7 @@ import {
   handleMemoryConsent,
   handlePostMessage,
   MEMORY_CONSENT_VERSION,
+  QUOTA_HANDOFF_TEXT,
   type AgentRunner,
   type ConversationDeps,
 } from "@/lib/widget/conversation";
@@ -542,6 +543,38 @@ describe("messages", () => {
     const limited = await post(session, "x");
     expect(limited.status).toBe(429);
     expect(limited.headers.get("retry-after")).toBe("7");
+  });
+
+  it("a plan quota hands the visitor to a human without calling the model", async () => {
+    const session = await openSession();
+    await attach(session, null);
+    const store = deps.conversations;
+    let modelCalls = 0;
+    deps.runAgent = async () => {
+      modelCalls += 1;
+      throw new Error("model must not run past the quota");
+    };
+    deps.conversations = {
+      ...store,
+      postMessage: async () => ({
+        outcome: "quota_handoff",
+        conversationId: "c0000000-0000-4000-8000-000000000531",
+        messageId: "c0000000-0000-4000-8000-000000000541",
+      }),
+    };
+    const response = await post(session, "Fiyat alabilir miyim?");
+    expect(response.status).toBe(200);
+    const stream = await events(response);
+    expect(stream.map((event) => event.event)).toEqual(["accepted", "reply"]);
+    expect(stream.at(-1)?.data).toEqual({
+      replyId: "c0000000-0000-4000-8000-000000000541",
+      text: QUOTA_HANDOFF_TEXT,
+      citations: [],
+      handoff: true,
+    });
+    expect(stream.some((event) => event.event === "error")).toBe(false);
+    expect(modelCalls).toBe(0);
+    deps.runAgent = realAgent;
   });
 
   it("feedback is stored for the visitor's own reply only", async () => {

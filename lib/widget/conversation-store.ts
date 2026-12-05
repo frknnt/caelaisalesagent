@@ -55,6 +55,8 @@ export type PostResult =
     }
   | { outcome: "in_progress"; conversationId: string; replyId: string | null }
   | { outcome: "human_active"; conversationId: string; messageId: string }
+  /** Plan quota or inactive subscription: a human took the conversation over. */
+  | { outcome: "quota_handoff"; conversationId: string; messageId: string }
   | { outcome: "rate_limited"; retryAfter: number }
   | {
       outcome: "denied" | "invalid" | "spam" | "limit_reached" | "failed";

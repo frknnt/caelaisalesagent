@@ -130,11 +130,15 @@ export async function runAgentTurn(
   if (input.config.emergencyStop) return handoff("emergency_stop");
 
   let spentToday: number;
+  let planRemaining: number | null = null;
   try {
     spentToday = await input.budget.spentMicrosSince(
       input.turn.organizationId,
       startOfUtcDay(now()),
     );
+    planRemaining =
+      (await input.budget.planRemainingMicros?.(input.turn.organizationId)) ??
+      null;
   } catch {
     return handoff("budget_unavailable");
   }
@@ -169,7 +173,13 @@ export async function runAgentTurn(
 
   while (steps < maxSteps) {
     steps += 1;
-    const remaining = input.config.dailyBudgetMicros - spentToday - costMicros;
+    // The plan entitlement caps spend alongside the daily budget.
+    const remaining = Math.min(
+      input.config.dailyBudgetMicros - spentToday - costMicros,
+      planRemaining === null
+        ? Number.POSITIVE_INFINITY
+        : planRemaining - costMicros,
+    );
     const result = await callLlmResilient(
       {
         port: input.port,

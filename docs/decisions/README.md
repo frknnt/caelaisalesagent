@@ -15,3 +15,4 @@ Her kayit en az baglam, karar, alternatifler, sonuclar, riskler ve geri alma yol
 - `ADR-20261202-deterministik-qualification-dossier-router.md`
 - `ADR-20261204-agency-client-tenant-hierarchy.md`
 - `ADR-20261204-idempotent-pii-free-analytics-ledger.md`
+- `ADR-20261205-entitlement-usage-ledger.md`

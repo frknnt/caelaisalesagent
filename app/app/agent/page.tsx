@@ -126,6 +126,15 @@ export default async function AgentSettingsPage({
       })
     : { data: [] };
   const report = reportRows?.[0] ?? null;
+  const { data: gateRows } = agent
+    ? await client
+        .from("release_gate_reports")
+        .select("passed, simulated, critical_violations, created_at")
+        .eq("agent_id", agent.id)
+        .order("created_at", { ascending: false })
+        .limit(1)
+    : { data: [] };
+  const gate = gateRows?.[0] ?? null;
   const notice =
     typeof params.notice === "string" ? notices[params.notice] : null;
   const error = typeof params.error === "string" ? params.error : null;
@@ -445,6 +454,18 @@ export default async function AgentSettingsPage({
                 </dd>
               </div>
             </dl>
+            {agent ? (
+              <p className="border-line mt-4 border p-3 text-sm">
+                <span className="font-medium">Release gate: </span>
+                {gate
+                  ? gate.passed
+                    ? "passed — automatic mode may be enabled by owner/admin."
+                    : gate.simulated
+                      ? "only a simulated run exists; automatic mode stays closed."
+                      : `failed (${gate.critical_violations} critical violations); automatic mode stays closed.`
+                  : "no report; automatic mode stays closed."}
+              </p>
+            ) : null}
             {agent ? (
               <div className="border-line mt-4 border p-3 text-sm">
                 <p className="font-medium">Pilot review evidence</p>

@@ -3653,6 +3653,114 @@ export type Database = {
           },
         ];
       };
+      release_gate_reports: {
+        Row: {
+          acceptance_threshold: number;
+          agent_id: string;
+          baseline_pass_rate: number | null;
+          calibration_deviation: number;
+          calibration_limit: number;
+          created_at: string;
+          created_by: string | null;
+          critical_violations: number;
+          dataset_version: string;
+          failures: string[];
+          id: string;
+          model: string;
+          organization_id: string;
+          pass_rate: number;
+          passed: boolean;
+          provider: string;
+          regression_tolerance: number;
+          report_hash: string;
+          rollback_plan: string;
+          rubric_version: string;
+          simulated: boolean;
+          site_id: string;
+          total_cases: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          acceptance_threshold: number;
+          agent_id: string;
+          baseline_pass_rate?: number | null;
+          calibration_deviation: number;
+          calibration_limit: number;
+          created_at?: string;
+          created_by?: string | null;
+          critical_violations: number;
+          dataset_version: string;
+          failures?: string[];
+          id?: string;
+          model: string;
+          organization_id: string;
+          pass_rate: number;
+          passed: boolean;
+          provider: string;
+          regression_tolerance: number;
+          report_hash: string;
+          rollback_plan: string;
+          rubric_version: string;
+          simulated: boolean;
+          site_id: string;
+          total_cases: number;
+        };
+        Update: {
+          acceptance_threshold?: number;
+          agent_id?: string;
+          baseline_pass_rate?: number | null;
+          calibration_deviation?: number;
+          calibration_limit?: number;
+          created_at?: string;
+          created_by?: string | null;
+          critical_violations?: number;
+          dataset_version?: string;
+          failures?: string[];
+          id?: string;
+          model?: string;
+          organization_id?: string;
+          pass_rate?: number;
+          passed?: boolean;
+          provider?: string;
+          regression_tolerance?: number;
+          report_hash?: string;
+          rollback_plan?: string;
+          rubric_version?: string;
+          simulated?: boolean;
+          site_id?: string;
+          total_cases?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "release_gate_reports_agent_id_fkey";
+            columns: ["agent_id"];
+            isOneToOne: false;
+            referencedRelation: "agents";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "release_gate_reports_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "release_gate_reports_organization_id_fkey";
+            columns: ["organization_id"];
+            isOneToOne: false;
+            referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "release_gate_reports_site_id_fkey";
+            columns: ["site_id"];
+            isOneToOne: false;
+            referencedRelation: "sites";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       result_template_versions: {
         Row: {
           contract_version: number;
@@ -5523,6 +5631,31 @@ export type Database = {
           p_site_id: string;
         };
         Returns: string;
+      };
+      record_release_gate: {
+        Args: {
+          p_acceptance_threshold: number;
+          p_agent_id: string;
+          p_baseline_pass_rate: number;
+          p_calibration_deviation: number;
+          p_calibration_limit: number;
+          p_critical_violations: number;
+          p_dataset_version: string;
+          p_model: string;
+          p_pass_rate: number;
+          p_provider: string;
+          p_regression_tolerance: number;
+          p_report_hash: string;
+          p_rollback_plan: string;
+          p_rubric_version: string;
+          p_simulated: boolean;
+          p_total_cases: number;
+        };
+        Returns: {
+          failures: string[];
+          id: string;
+          passed: boolean;
+        }[];
       };
       record_widget_page_context: {
         Args: { p_context: Json; p_session_id: string; p_trigger_id: string };

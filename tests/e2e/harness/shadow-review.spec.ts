@@ -188,6 +188,25 @@ test("human sends, edits or rejects shadow drafts with durable evidence", async 
   });
 });
 
+test("automatic mode is rejected on the server without a passing release gate", async ({
+  page,
+}) => {
+  await page.goto(`/app/agent?site=${siteId}`);
+  await expect(page.getByText(/Release gate: no report/)).toBeVisible();
+  await page.getByLabel("Delivery mode").selectOption("automatic");
+  await page.getByLabel("Change reason").selectOption("approved_automation");
+  await page.getByRole("button", { name: "Update mode" }).click();
+  await expect(page.locator('p[role="alert"]')).toContainText(
+    "MODE_GATE_REQUIRED",
+  );
+  const { data: agent } = await localDatabase()
+    .from("agents")
+    .select("operation_mode")
+    .eq("site_id", siteId)
+    .single();
+  expect(agent?.operation_mode).not.toBe("automatic");
+});
+
 test("mode and review UI cover mobile, desktop, empty and error states", async ({
   page,
 }) => {

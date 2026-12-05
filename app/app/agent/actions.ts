@@ -190,7 +190,11 @@ export async function setAgentOperationMode(formData: FormData) {
   if (error)
     fail(
       siteId,
-      error.code === "42501" ? "MODE_PERMISSION_DENIED" : "MODE_UPDATE_FAILED",
+      error.code === "42501"
+        ? "MODE_PERMISSION_DENIED"
+        : error.code === "55000"
+          ? "MODE_GATE_REQUIRED"
+          : "MODE_UPDATE_FAILED",
     );
   revalidatePath("/app/agent");
   redirect(`/app/agent?site=${siteId}&notice=operation-mode-updated`);

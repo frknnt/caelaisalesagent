@@ -71,6 +71,11 @@ select is(public.set_agent_operation_mode(
 select throws_ok($$select public.set_agent_operation_mode(
   (select id from public.agents where site_id='a0000000-0000-4000-8000-000000000101'), 'automatic', 'approved_automation')$$,
   '42501', 'permission_denied', 'editor cannot enable automatic mode');
+reset role;
+insert into public.release_gate_reports (organization_id, site_id, agent_id, dataset_version, rubric_version, provider, model, simulated, total_cases, critical_violations, pass_rate, acceptance_threshold, regression_tolerance, calibration_deviation, calibration_limit, rollback_plan, report_hash, passed)
+select organization_id, site_id, id, 'fixture-1', 'rubric-1', 'fixture', 'fixture-model', false, 40, 0, 0.97, 0.95, 0.02, 0.03, 0.05, repeat('rollback plan ', 4), repeat('a', 64), true
+from public.agents where site_id='a0000000-0000-4000-8000-000000000101';
+set local role authenticated;
 set local request.jwt.claims = '{"sub":"a1111111-1111-4111-8111-111111111111","session_id":"a1111111-0000-4000-8000-000000000701"}';
 select is(public.set_agent_operation_mode(
   (select id from public.agents where site_id='a0000000-0000-4000-8000-000000000101'), 'automatic', 'approved_automation'), 'automatic', 'owner enables automatic mode');

@@ -58,6 +58,18 @@ export default async function WorkspacePage() {
               </Link>
               <Link
                 className="focus-ring text-link inline-flex min-h-11 items-center"
+                href="/app/portfolio"
+              >
+                Open agency portfolio
+              </Link>
+              <Link
+                className="focus-ring text-link inline-flex min-h-11 items-center"
+                href="/app/analytics"
+              >
+                Open conversion analytics
+              </Link>
+              <Link
+                className="focus-ring text-link inline-flex min-h-11 items-center"
                 href="/app/knowledge"
               >
                 Manage knowledge sources

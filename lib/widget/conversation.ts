@@ -1,6 +1,7 @@
-import { createHash } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 
 import type { AgentTurnResult } from "@/lib/agent/loop";
+import type { AnalyticsEventWriter } from "@/lib/analytics/types";
 import {
   buildConversationWindow,
   type ConversationTurn,
@@ -54,6 +55,27 @@ export type AgentRunner = (input: {
 export interface ConversationDeps extends WidgetDeps {
   conversations: ConversationStore;
   runAgent: AgentRunner;
+  analytics?: AnalyticsEventWriter;
+}
+
+async function recordEvent(
+  deps: ConversationDeps,
+  session: WidgetSessionContext,
+  event: Parameters<AnalyticsEventWriter["record"]>[0]["event"],
+) {
+  if (!deps.analytics) return;
+  try {
+    await deps.analytics.record({
+      organizationId: session.organizationId,
+      siteId: session.siteId,
+      event,
+    });
+  } catch {
+    deps.logger.warn("analytics.record_failed", {
+      siteId: session.siteId,
+      type: event.type,
+    });
+  }
 }
 
 const hashKey = (key: string) =>
@@ -130,6 +152,27 @@ export async function handleAttachVisitor(
     resumed: attached.resumed,
     memoryConsent: attached.memoryConsent,
   });
+  if (!attached.resumed) {
+    const occurredAt = deps.now().toISOString();
+    await Promise.all([
+      recordEvent(deps, guard.session, {
+        id: randomUUID(),
+        type: "view",
+        sessionId: guard.session.sessionId,
+        surface: "page",
+        properties: { source: "widget" },
+        occurredAt,
+      }),
+      recordEvent(deps, guard.session, {
+        id: randomUUID(),
+        type: "open",
+        sessionId: guard.session.sessionId,
+        surface: "chat",
+        properties: { source: "launcher" },
+        occurredAt,
+      }),
+    ]);
+  }
   return Response.json(
     {
       key: attached.resumed && known ? known : fresh,
@@ -309,6 +352,16 @@ export async function handlePostMessage(
     clientMessageId,
     body,
   });
+  if (posted.outcome === "claimed") {
+    await recordEvent(deps, session, {
+      id: clientMessageId,
+      type: "message",
+      sessionId: session.sessionId,
+      surface: "chat",
+      properties: { outcome: "submitted" },
+      occurredAt: deps.now().toISOString(),
+    });
+  }
   switch (posted.outcome) {
     case "denied":
       return problem(409, "WIDGET_VISITOR_REQUIRED");

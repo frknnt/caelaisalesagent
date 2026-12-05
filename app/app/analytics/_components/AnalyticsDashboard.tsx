@@ -1,0 +1,209 @@
+import Link from "next/link";
+
+import { Panel } from "@/components/ui/Panel";
+import type { AnalyticsReport } from "@/lib/analytics/report";
+
+const percent = (value: number) =>
+  new Intl.NumberFormat("en", {
+    style: "percent",
+    maximumFractionDigits: 1,
+  }).format(value);
+const duration = (value: number | null) =>
+  value === null
+    ? "No action yet"
+    : value < 60000
+      ? `${Math.round(value / 1000)} sec`
+      : `${Math.round(value / 60000)} min`;
+
+export function AnalyticsDashboard({
+  report,
+  month,
+  timezone,
+}: {
+  report: AnalyticsReport;
+  month: string;
+  timezone: string;
+}) {
+  const metrics = [
+    ["Raw events", report.rawEventCount],
+    ["Sessions", report.sessionCount],
+    ["Qualified rate", percent(report.qualifiedRate)],
+    ["Speed to lead", duration(report.speedToLeadMs)],
+  ] as const;
+  return (
+    <div className="space-y-6">
+      <header className="flex flex-wrap items-end justify-between gap-5">
+        <div>
+          <p className="text-label text-accent">Conversion analytics</p>
+          <h1 className="display-md mt-2 font-normal">Lead journey report</h1>
+          <p className="text-body mt-3 max-w-2xl">
+            Trace the same session from page view to sales action. Aggregates
+            are calculated directly from the visible raw event ledger.
+          </p>
+        </div>
+        <Link
+          className="focus-ring text-link inline-flex min-h-11 items-center"
+          href={`/app/analytics/export?month=${encodeURIComponent(month)}&timezone=${encodeURIComponent(timezone)}`}
+        >
+          Export CSV
+        </Link>
+      </header>
+      <form
+        className="border-line bg-paper flex flex-wrap items-end gap-3 rounded-card border p-4"
+        aria-label="Report filters"
+      >
+        <label>
+          <span className="text-label block">Month</span>
+          <input
+            name="month"
+            type="month"
+            defaultValue={month}
+            className="focus-ring border-line mt-2 min-h-11 rounded-lg border px-3"
+          />
+        </label>
+        <label>
+          <span className="text-label block">Timezone</span>
+          <select
+            name="timezone"
+            defaultValue={timezone}
+            className="focus-ring border-line mt-2 min-h-11 rounded-lg border bg-white px-3"
+          >
+            <option>Europe/Istanbul</option>
+            <option>UTC</option>
+            <option>America/New_York</option>
+            <option>Europe/London</option>
+          </select>
+        </label>
+        <button
+          className="focus-ring min-h-11 rounded-full bg-black px-5 text-sm font-semibold text-white"
+          type="submit"
+        >
+          Update report
+        </button>
+      </form>
+      <section
+        aria-label="Monthly summary"
+        className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4"
+      >
+        {metrics.map(([label, value]) => (
+          <Panel key={label}>
+            <div className="rounded-card border-line bg-paper border p-5">
+              <p className="text-label">{label}</p>
+              <p className="display-sm mt-3 tabular-nums">{value}</p>
+            </div>
+          </Panel>
+        ))}
+      </section>
+      <div className="grid gap-6 xl:grid-cols-[1.25fr_0.75fr]">
+        <Panel>
+          <section
+            className="rounded-card border-line bg-paper border p-6"
+            aria-labelledby="funnel-title"
+          >
+            <p className="text-label text-accent">Funnel</p>
+            <h2 id="funnel-title" className="display-sm mt-2">
+              Unique sessions by step
+            </h2>
+            {report.rawEventCount ? (
+              <ol className="mt-6 space-y-3">
+                {report.funnel.map((step, index) => (
+                  <li
+                    key={step.type}
+                    className="grid grid-cols-[1fr_auto] items-center gap-4"
+                  >
+                    <div>
+                      <div className="flex justify-between text-sm">
+                        <span>
+                          {index + 1}. {step.type}
+                        </span>
+                        <span className="tabular-nums">{step.count}</span>
+                      </div>
+                      <div className="mt-2 h-2 overflow-hidden rounded-full bg-black/5">
+                        <div
+                          className="h-full rounded-full bg-black"
+                          style={{
+                            width: `${report.sessionCount ? Math.max(2, (step.count / report.sessionCount) * 100) : 0}%`,
+                          }}
+                        />
+                      </div>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            ) : (
+              <p className="text-body mt-5">No events in this date range.</p>
+            )}
+          </section>
+        </Panel>
+        <Panel>
+          <section
+            className="rounded-card border-line bg-paper border p-6"
+            aria-labelledby="drop-title"
+          >
+            <p className="text-label text-accent">Questions</p>
+            <h2 id="drop-title" className="display-sm mt-2">
+              Drop-off
+            </h2>
+            {report.questionDropOff.length ? (
+              <ul className="mt-5 space-y-3">
+                {report.questionDropOff.map((item) => (
+                  <li key={item.fieldKey} className="border-line border-t pt-3">
+                    <div className="flex justify-between gap-4">
+                      <span className="font-medium">{item.fieldKey}</span>
+                      <span>{percent(item.dropOffRate)}</span>
+                    </div>
+                    <p className="text-caption mt-1">
+                      {item.completed} of {item.viewed} completed
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-body mt-5">No question events yet.</p>
+            )}
+          </section>
+        </Panel>
+      </div>
+      <Panel>
+        <section
+          className="rounded-card border-line bg-paper border p-6"
+          aria-labelledby="journey-title"
+        >
+          <p className="text-label text-accent">Correlation</p>
+          <h2 id="journey-title" className="display-sm mt-2">
+            Session journeys
+          </h2>
+          {report.journeys.length ? (
+            <ul className="mt-5 space-y-4">
+              {report.journeys.slice(0, 20).map((journey) => (
+                <li
+                  key={journey.sessionId}
+                  className="border-line rounded-card border p-4"
+                >
+                  <p className="text-caption font-mono">
+                    Session {journey.sessionId.slice(0, 8)}
+                  </p>
+                  <ol className="mt-3 flex flex-wrap gap-2">
+                    {journey.events.map((event) => (
+                      <li
+                        key={event.id}
+                        className="rounded-full bg-black/5 px-3 py-1 text-sm"
+                      >
+                        {event.type} · {event.surface}
+                        {event.campaign ? ` · ${event.campaign}` : ""}
+                      </li>
+                    ))}
+                  </ol>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-body mt-5">
+              No lead journeys match this month and timezone.
+            </p>
+          )}
+        </section>
+      </Panel>
+    </div>
+  );
+}

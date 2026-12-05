@@ -8,3 +8,5 @@ Deploy, rollback, incident, restore, connector ve production operasyonlari bu di
 - `INBOX_HANDOFF.md` (P1.5)
 - `INSTANT_RESULTS.md` (P2.5)
 - `QUALIFICATION_ROUTER.md` (P2.6)
+- `AGENCY_CLIENT_ONBOARDING.md` (P3.1)
+- `ANALYTICS_EVENT_REPORTING.md` (P3.2)

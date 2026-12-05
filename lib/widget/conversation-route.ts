@@ -4,6 +4,7 @@ import {
   withApiObservability,
   type ApiRequest,
 } from "@/lib/observability/api-route";
+import { supabaseAnalyticsWriter } from "@/lib/analytics/repository";
 
 import { createWidgetAgentRunner } from "./agent-runtime";
 import { readWidgetConfig } from "./config";
@@ -23,6 +24,7 @@ export function conversationRoute(
         config: readWidgetConfig(process.env, process.env.NODE_ENV),
         store: supabaseWidgetStore,
         conversations: supabaseConversationStore,
+        analytics: supabaseAnalyticsWriter,
         runAgent: createWidgetAgentRunner(context),
         logger,
         now: () => new Date(),

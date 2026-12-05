@@ -13,3 +13,5 @@ Her kayit en az baglam, karar, alternatifler, sonuclar, riskler ve geri alma yol
 - `ADR-20261126-widget-konusma-ve-session-hafizasi.md`
 - `ADR-20261127-inbox-insan-devri-ve-canli-takip.md`
 - `ADR-20261202-deterministik-qualification-dossier-router.md`
+- `ADR-20261204-agency-client-tenant-hierarchy.md`
+- `ADR-20261204-idempotent-pii-free-analytics-ledger.md`

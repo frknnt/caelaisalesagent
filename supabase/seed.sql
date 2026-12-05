@@ -167,6 +167,38 @@ values
   ('b0000000-0000-4000-8000-000000000001', 'b1111111-1111-4111-8111-111111111111', 'owner')
 on conflict (organization_id, user_id) do nothing;
 
+-- P3.1 local fixtures mirror the migration backfill used by existing databases.
+insert into public.agencies (id, name, slug)
+select id, name, slug from public.organizations
+on conflict (id) do nothing;
+
+insert into public.agency_clients (agency_id, organization_id, display_name)
+select id, id, public_name from public.organizations
+on conflict (organization_id) do nothing;
+
+insert into public.agency_memberships (agency_id, user_id, role)
+select organization_id, user_id,
+  case role when 'owner' then 'owner' when 'admin' then 'admin'
+    when 'editor' then 'operator' else 'viewer' end
+from public.memberships
+where role in ('owner', 'admin', 'editor')
+on conflict (agency_id, user_id) do nothing;
+
+insert into public.workspace_templates (agency_id, name, current_version, created_by)
+select agency.id, 'Starter workspace', 1,
+  (select membership.user_id from public.agency_memberships membership
+   where membership.agency_id = agency.id
+   order by case membership.role when 'owner' then 0 else 1 end limit 1)
+from public.agencies agency
+on conflict (agency_id, name) do nothing;
+
+insert into public.workspace_template_versions (template_id, version, snapshot, created_by)
+select template.id, 1,
+  '{"widgetTitle":"Cael AI Assistant","locale":"tr-TR","schemaVersion":1}'::jsonb,
+  template.created_by
+from public.workspace_templates template
+on conflict (template_id, version) do nothing;
+
 insert into public.sites (
   id,
   organization_id,
@@ -226,3 +258,13 @@ values
     'operator'
   )
 on conflict (id) do nothing;
+
+-- P3.2 synthetic, PII-free analytics journey for the local dashboard.
+set local role service_role;
+select public.record_analytics_event('a0000000-0000-4000-8000-000000000801','a0000000-0000-4000-8000-000000000001','a0000000-0000-4000-8000-000000000101','view','a0000000-0000-4000-8000-000000000901',null,'page','winter-demo',null,'{"source":"pricing"}',now()-interval '8 minutes');
+select public.record_analytics_event('a0000000-0000-4000-8000-000000000802','a0000000-0000-4000-8000-000000000001','a0000000-0000-4000-8000-000000000101','open','a0000000-0000-4000-8000-000000000901',null,'chat','winter-demo',null,'{}',now()-interval '7 minutes');
+select public.record_analytics_event('a0000000-0000-4000-8000-000000000803','a0000000-0000-4000-8000-000000000001','a0000000-0000-4000-8000-000000000101','field','a0000000-0000-4000-8000-000000000901',null,'inline','winter-demo','budget','{"outcome":"completed"}',now()-interval '6 minutes');
+select public.record_analytics_event('a0000000-0000-4000-8000-000000000804','a0000000-0000-4000-8000-000000000001','a0000000-0000-4000-8000-000000000101','form','a0000000-0000-4000-8000-000000000901',null,'inline','winter-demo',null,'{"outcome":"completed"}',now()-interval '5 minutes');
+select public.record_analytics_event('a0000000-0000-4000-8000-000000000805','a0000000-0000-4000-8000-000000000001','a0000000-0000-4000-8000-000000000101','lead','a0000000-0000-4000-8000-000000000901','a0000000-0000-4000-8000-000000000701','inline','winter-demo',null,'{"qualified":true}',now()-interval '4 minutes');
+select public.record_analytics_event('a0000000-0000-4000-8000-000000000806','a0000000-0000-4000-8000-000000000001','a0000000-0000-4000-8000-000000000101','route','a0000000-0000-4000-8000-000000000901','a0000000-0000-4000-8000-000000000701','inline','winter-demo',null,'{"route":"human"}',now()-interval '2 minutes');
+reset role;

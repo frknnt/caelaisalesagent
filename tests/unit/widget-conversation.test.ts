@@ -401,6 +401,37 @@ describe("messages", () => {
     expect(first.at(-1)?.data.replyId).toBe(second.at(-1)?.data.replyId);
   });
 
+  it("records PII-free view, open and one idempotent message event", async () => {
+    const recorded: Array<{
+      id: string;
+      type: string;
+      sessionId: string;
+      properties?: Record<string, unknown>;
+    }> = [];
+    deps.analytics = {
+      async record({ event }) {
+        recorded.push(event);
+        return "inserted";
+      },
+    };
+    const session = await openSession();
+    await attach(session, null);
+    scripts.push(answered("Bir kez."));
+    const id = crypto.randomUUID();
+    await events(await post(session, "PII evente gitmez", id));
+    await events(await post(session, "PII evente gitmez", id));
+    expect(recorded.map((event) => event.type)).toEqual([
+      "view",
+      "open",
+      "message",
+    ]);
+    expect(recorded[2]).toMatchObject({
+      id,
+      properties: { outcome: "submitted" },
+    });
+    expect(JSON.stringify(recorded)).not.toContain("PII evente gitmez");
+  });
+
   it("a resend while the reply is still being written waits instead of answering twice", async () => {
     const session = await openSession();
     await attach(session, null);

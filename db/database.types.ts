@@ -9,6 +9,108 @@ export type Json =
 export type Database = {
   public: {
     Tables: {
+      agencies: {
+        Row: {
+          created_at: string;
+          id: string;
+          name: string;
+          slug: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          id?: string;
+          name: string;
+          slug: string;
+          updated_at?: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          name?: string;
+          slug?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      agency_clients: {
+        Row: {
+          agency_id: string;
+          created_at: string;
+          display_name: string;
+          organization_id: string;
+          status: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          agency_id: string;
+          created_at?: string;
+          display_name: string;
+          organization_id: string;
+          status?: string;
+        };
+        Update: {
+          agency_id?: string;
+          created_at?: string;
+          display_name?: string;
+          organization_id?: string;
+          status?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "agency_clients_agency_id_fkey";
+            columns: ["agency_id"];
+            isOneToOne: false;
+            referencedRelation: "agencies";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "agency_clients_organization_id_fkey";
+            columns: ["organization_id"];
+            isOneToOne: true;
+            referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      agency_memberships: {
+        Row: {
+          agency_id: string;
+          created_at: string;
+          role: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          agency_id: string;
+          created_at?: string;
+          role: string;
+          user_id: string;
+        };
+        Update: {
+          agency_id?: string;
+          created_at?: string;
+          role?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "agency_memberships_agency_id_fkey";
+            columns: ["agency_id"];
+            isOneToOne: false;
+            referencedRelation: "agencies";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "agency_memberships_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       agent_publication_events: {
         Row: {
           action: string;
@@ -285,6 +387,77 @@ export type Database = {
           },
         ];
       };
+      analytics_events: {
+        Row: {
+          campaign: string | null;
+          event_type: string;
+          field_key: string | null;
+          id: string;
+          lead_id: string | null;
+          occurred_at: string;
+          organization_id: string;
+          payload_hash: string;
+          properties: NonNullable<Json>;
+          recorded_at: string;
+          session_id: string;
+          site_id: string;
+          surface: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          campaign?: string | null;
+          event_type: string;
+          field_key?: string | null;
+          id: string;
+          lead_id?: string | null;
+          occurred_at: string;
+          organization_id: string;
+          payload_hash: string;
+          properties?: NonNullable<Json>;
+          recorded_at?: string;
+          session_id: string;
+          site_id: string;
+          surface: string;
+        };
+        Update: {
+          campaign?: string | null;
+          event_type?: string;
+          field_key?: string | null;
+          id?: string;
+          lead_id?: string | null;
+          occurred_at?: string;
+          organization_id?: string;
+          payload_hash?: string;
+          properties?: NonNullable<Json>;
+          recorded_at?: string;
+          session_id?: string;
+          site_id?: string;
+          surface?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "analytics_events_organization_id_fkey";
+            columns: ["organization_id"];
+            isOneToOne: false;
+            referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "analytics_events_organization_id_site_id_fkey";
+            columns: ["organization_id", "site_id"];
+            isOneToOne: false;
+            referencedRelation: "sites";
+            referencedColumns: ["organization_id", "id"];
+          },
+          {
+            foreignKeyName: "analytics_events_site_id_fkey";
+            columns: ["site_id"];
+            isOneToOne: false;
+            referencedRelation: "sites";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       audit_events: {
         Row: {
           action: string;
@@ -353,6 +526,81 @@ export type Database = {
             isOneToOne: false;
             referencedRelation: "sites";
             referencedColumns: ["organization_id", "id"];
+          },
+        ];
+      };
+      brand_kits: {
+        Row: {
+          agency_id: string;
+          created_at: string;
+          icon_path: string | null;
+          id: string;
+          logo_path: string | null;
+          name: string;
+          organization_id: string | null;
+          site_id: string | null;
+          tokens: NonNullable<Json>;
+          updated_at: string;
+          updated_by: string | null;
+          version: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          agency_id: string;
+          created_at?: string;
+          icon_path?: string | null;
+          id?: string;
+          logo_path?: string | null;
+          name: string;
+          organization_id?: string | null;
+          site_id?: string | null;
+          tokens?: NonNullable<Json>;
+          updated_at?: string;
+          updated_by?: string | null;
+          version?: number;
+        };
+        Update: {
+          agency_id?: string;
+          created_at?: string;
+          icon_path?: string | null;
+          id?: string;
+          logo_path?: string | null;
+          name?: string;
+          organization_id?: string | null;
+          site_id?: string | null;
+          tokens?: NonNullable<Json>;
+          updated_at?: string;
+          updated_by?: string | null;
+          version?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "brand_kits_agency_id_fkey";
+            columns: ["agency_id"];
+            isOneToOne: false;
+            referencedRelation: "agencies";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "brand_kits_organization_id_fkey";
+            columns: ["organization_id"];
+            isOneToOne: false;
+            referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "brand_kits_organization_id_site_id_fkey";
+            columns: ["organization_id", "site_id"];
+            isOneToOne: false;
+            referencedRelation: "sites";
+            referencedColumns: ["organization_id", "id"];
+          },
+          {
+            foreignKeyName: "brand_kits_updated_by_fkey";
+            columns: ["updated_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
           },
         ];
       };
@@ -449,6 +697,128 @@ export type Database = {
             isOneToOne: false;
             referencedRelation: "knowledge_versions";
             referencedColumns: ["organization_id", "id"];
+          },
+        ];
+      };
+      client_approval_requests: {
+        Row: {
+          agency_id: string;
+          decided_at: string | null;
+          decided_by: string | null;
+          decision_note: string | null;
+          id: string;
+          organization_id: string;
+          requested_at: string;
+          requested_by: string;
+          site_id: string | null;
+          status: string;
+          subject_id: string;
+          subject_type: string;
+          summary: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          agency_id: string;
+          decided_at?: string | null;
+          decided_by?: string | null;
+          decision_note?: string | null;
+          id?: string;
+          organization_id: string;
+          requested_at?: string;
+          requested_by: string;
+          site_id?: string | null;
+          status?: string;
+          subject_id: string;
+          subject_type: string;
+          summary: string;
+        };
+        Update: {
+          agency_id?: string;
+          decided_at?: string | null;
+          decided_by?: string | null;
+          decision_note?: string | null;
+          id?: string;
+          organization_id?: string;
+          requested_at?: string;
+          requested_by?: string;
+          site_id?: string | null;
+          status?: string;
+          subject_id?: string;
+          subject_type?: string;
+          summary?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "client_approval_requests_agency_id_fkey";
+            columns: ["agency_id"];
+            isOneToOne: false;
+            referencedRelation: "agencies";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "client_approval_requests_decided_by_fkey";
+            columns: ["decided_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "client_approval_requests_organization_id_fkey";
+            columns: ["organization_id"];
+            isOneToOne: false;
+            referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "client_approval_requests_organization_id_site_id_fkey";
+            columns: ["organization_id", "site_id"];
+            isOneToOne: false;
+            referencedRelation: "sites";
+            referencedColumns: ["organization_id", "id"];
+          },
+          {
+            foreignKeyName: "client_approval_requests_requested_by_fkey";
+            columns: ["requested_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      client_workspace_memberships: {
+        Row: {
+          created_at: string;
+          organization_id: string;
+          role: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          organization_id: string;
+          role: string;
+          user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          organization_id?: string;
+          role?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "client_workspace_memberships_organization_id_fkey";
+            columns: ["organization_id"];
+            isOneToOne: false;
+            referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "client_workspace_memberships_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
           },
         ];
       };
@@ -2987,6 +3357,85 @@ export type Database = {
           },
         ];
       };
+      site_template_clones: {
+        Row: {
+          agency_id: string;
+          clone_version: number;
+          cloned_at: string;
+          cloned_by: string | null;
+          id: string;
+          organization_id: string;
+          site_id: string;
+          snapshot: NonNullable<Json>;
+          source_template_id: string;
+          source_version: number;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          agency_id: string;
+          clone_version?: number;
+          cloned_at?: string;
+          cloned_by?: string | null;
+          id?: string;
+          organization_id: string;
+          site_id: string;
+          snapshot: NonNullable<Json>;
+          source_template_id: string;
+          source_version: number;
+          updated_at?: string;
+        };
+        Update: {
+          agency_id?: string;
+          clone_version?: number;
+          cloned_at?: string;
+          cloned_by?: string | null;
+          id?: string;
+          organization_id?: string;
+          site_id?: string;
+          snapshot?: NonNullable<Json>;
+          source_template_id?: string;
+          source_version?: number;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "site_template_clones_agency_id_fkey";
+            columns: ["agency_id"];
+            isOneToOne: false;
+            referencedRelation: "agencies";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "site_template_clones_cloned_by_fkey";
+            columns: ["cloned_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "site_template_clones_organization_id_fkey";
+            columns: ["organization_id"];
+            isOneToOne: false;
+            referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "site_template_clones_organization_id_site_id_fkey";
+            columns: ["organization_id", "site_id"];
+            isOneToOne: true;
+            referencedRelation: "sites";
+            referencedColumns: ["organization_id", "id"];
+          },
+          {
+            foreignKeyName: "site_template_clones_source_template_id_fkey";
+            columns: ["source_template_id"];
+            isOneToOne: false;
+            referencedRelation: "workspace_templates";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       sites: {
         Row: {
           created_at: string;
@@ -3345,6 +3794,92 @@ export type Database = {
           },
         ];
       };
+      workspace_template_versions: {
+        Row: {
+          created_at: string;
+          created_by: string | null;
+          id: string;
+          snapshot: NonNullable<Json>;
+          template_id: string;
+          version: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          snapshot: NonNullable<Json>;
+          template_id: string;
+          version: number;
+        };
+        Update: {
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          snapshot?: NonNullable<Json>;
+          template_id?: string;
+          version?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "workspace_template_versions_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "workspace_template_versions_template_id_fkey";
+            columns: ["template_id"];
+            isOneToOne: false;
+            referencedRelation: "workspace_templates";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      workspace_templates: {
+        Row: {
+          agency_id: string;
+          created_at: string;
+          created_by: string | null;
+          current_version: number;
+          id: string;
+          name: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          agency_id: string;
+          created_at?: string;
+          created_by?: string | null;
+          current_version?: number;
+          id?: string;
+          name: string;
+        };
+        Update: {
+          agency_id?: string;
+          created_at?: string;
+          created_by?: string | null;
+          current_version?: number;
+          id?: string;
+          name?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "workspace_templates_agency_id_fkey";
+            columns: ["agency_id"];
+            isOneToOne: false;
+            referencedRelation: "agencies";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "workspace_templates_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
     };
     Views: {
       [_ in never]: never;
@@ -3499,6 +4034,15 @@ export type Database = {
           version_id: string;
         }[];
       };
+      clone_workspace_template: {
+        Args: {
+          p_organization_id: string;
+          p_public_name: string;
+          p_site_name: string;
+          p_template_id: string;
+        };
+        Returns: string;
+      };
       complete_connector_job: {
         Args: {
           p_duration_ms: number;
@@ -3620,6 +4164,10 @@ export type Database = {
           site_id: string;
         }[];
       };
+      decide_client_approval: {
+        Args: { p_note?: string; p_request_id: string; p_status: string };
+        Returns: boolean;
+      };
       enqueue_calendar_booking: {
         Args: {
           p_connector_config_id: string;
@@ -3676,6 +4224,17 @@ export type Database = {
           p_retryable: boolean;
         };
         Returns: string;
+      };
+      get_agency_portfolio: {
+        Args: { p_agency_id: string };
+        Returns: {
+          active_client_count: number;
+          agency_id: string;
+          agency_name: string;
+          client_count: number;
+          pending_approval_count: number;
+          site_count: number;
+        }[];
       };
       get_authorization_context: {
         Args: Record<PropertyKey, never>;
@@ -3899,6 +4458,22 @@ export type Database = {
           removed_sessions: number;
         }[];
       };
+      record_analytics_event: {
+        Args: {
+          p_campaign: string;
+          p_event_type: string;
+          p_field_key: string;
+          p_id: string;
+          p_lead_id: string;
+          p_occurred_at: string;
+          p_organization_id: string;
+          p_properties: Json;
+          p_session_id: string;
+          p_site_id: string;
+          p_surface: string;
+        };
+        Returns: boolean;
+      };
       record_lead_qualification: {
         Args: {
           p_allowed_routes: Json;
@@ -3923,9 +4498,23 @@ export type Database = {
         Args: { p_organization_id: string; p_user_id: string };
         Returns: undefined;
       };
+      request_client_approval: {
+        Args: {
+          p_organization_id: string;
+          p_site_id: string;
+          p_subject_id: string;
+          p_subject_type: string;
+          p_summary: string;
+        };
+        Returns: string;
+      };
       request_knowledge_reindex: {
         Args: { p_source_id: string };
         Returns: string;
+      };
+      resolve_brand_kit: {
+        Args: { p_organization_id: string; p_site_id?: string };
+        Returns: Json;
       };
       retrieve_approved_knowledge: {
         Args: {
@@ -4031,6 +4620,18 @@ export type Database = {
       update_ingestion_progress: {
         Args: { p_job_id: string; p_progress: number };
         Returns: undefined;
+      };
+      upsert_brand_kit: {
+        Args: {
+          p_agency_id: string;
+          p_icon_path?: string;
+          p_logo_path?: string;
+          p_name: string;
+          p_organization_id: string;
+          p_site_id: string;
+          p_tokens: Json;
+        };
+        Returns: string;
       };
       widget_attach_visitor: {
         Args: {

@@ -11,3 +11,4 @@ Deploy, rollback, incident, restore, connector ve production operasyonlari bu di
 - `AGENCY_CLIENT_ONBOARDING.md` (P3.1)
 - `ANALYTICS_EVENT_REPORTING.md` (P3.2)
 - `KVKK_VERI_TALEPLERI_VE_RETENTION.md` (P3.4)
+- `ONBOARDING_LAUNCH_CHECKLIST.md` (P3.5)

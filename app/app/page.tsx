@@ -52,6 +52,12 @@ export default async function WorkspacePage() {
             <div className="mt-6 flex flex-wrap gap-5">
               <Link
                 className="focus-ring text-link inline-flex min-h-11 items-center"
+                href="/app/onboarding"
+              >
+                Open launch checklist
+              </Link>
+              <Link
+                className="focus-ring text-link inline-flex min-h-11 items-center"
                 href="/app/inbox"
               >
                 Open conversation inbox

@@ -3263,6 +3263,157 @@ export type Database = {
           },
         ];
       };
+      onboarding_preview_evidence: {
+        Row: {
+          agent_version_id: string;
+          ai_disclosed: boolean;
+          created_at: string;
+          created_by: string | null;
+          handoff_offered: boolean;
+          id: string;
+          organization_id: string;
+          passed: boolean;
+          prompt: string;
+          reply: string;
+          run_id: string;
+          site_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          agent_version_id: string;
+          ai_disclosed: boolean;
+          created_at?: string;
+          created_by?: string | null;
+          handoff_offered: boolean;
+          id?: string;
+          organization_id: string;
+          passed: boolean;
+          prompt: string;
+          reply: string;
+          run_id: string;
+          site_id: string;
+        };
+        Update: {
+          agent_version_id?: string;
+          ai_disclosed?: boolean;
+          created_at?: string;
+          created_by?: string | null;
+          handoff_offered?: boolean;
+          id?: string;
+          organization_id?: string;
+          passed?: boolean;
+          prompt?: string;
+          reply?: string;
+          run_id?: string;
+          site_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "onboarding_preview_evidence_agent_version_id_fkey";
+            columns: ["agent_version_id"];
+            isOneToOne: false;
+            referencedRelation: "agent_versions";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "onboarding_preview_evidence_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "onboarding_preview_evidence_organization_id_fkey";
+            columns: ["organization_id"];
+            isOneToOne: false;
+            referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "onboarding_preview_evidence_run_id_fkey";
+            columns: ["run_id"];
+            isOneToOne: false;
+            referencedRelation: "onboarding_runs";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "onboarding_preview_evidence_site_id_fkey";
+            columns: ["site_id"];
+            isOneToOne: false;
+            referencedRelation: "sites";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      onboarding_runs: {
+        Row: {
+          created_at: string;
+          created_by: string | null;
+          id: string;
+          organization_id: string;
+          published_agent_version_id: string | null;
+          published_at: string | null;
+          site_id: string;
+          status: string;
+          template_key: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          organization_id: string;
+          published_agent_version_id?: string | null;
+          published_at?: string | null;
+          site_id: string;
+          status?: string;
+          template_key: string;
+          updated_at?: string;
+        };
+        Update: {
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          organization_id?: string;
+          published_agent_version_id?: string | null;
+          published_at?: string | null;
+          site_id?: string;
+          status?: string;
+          template_key?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "onboarding_runs_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "onboarding_runs_organization_id_fkey";
+            columns: ["organization_id"];
+            isOneToOne: false;
+            referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "onboarding_runs_published_agent_version_id_fkey";
+            columns: ["published_agent_version_id"];
+            isOneToOne: false;
+            referencedRelation: "agent_versions";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "onboarding_runs_site_id_fkey";
+            columns: ["site_id"];
+            isOneToOne: true;
+            referencedRelation: "sites";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       organization_invitations: {
         Row: {
           accepted_at: string | null;
@@ -4751,6 +4902,10 @@ export type Database = {
         };
         Returns: string;
       };
+      configure_onboarding_route: {
+        Args: { p_handoff_url: string; p_site_id: string };
+        Returns: Json;
+      };
       confirm_conversion_session_field: {
         Args: { p_field_id: string; p_session_id: string; p_value: Json };
         Returns: boolean;
@@ -5153,6 +5308,7 @@ export type Database = {
         Args: { p_document_id: string };
         Returns: undefined;
       };
+      onboarding_status: { Args: { p_site_id: string }; Returns: Json };
       open_conversion_session: {
         Args: { p_schema_id: string };
         Returns: string;
@@ -5173,6 +5329,7 @@ export type Database = {
         Args: { p_schema_id: string; p_version_id: string };
         Returns: string;
       };
+      publish_onboarding: { Args: { p_site_id: string }; Returns: string };
       publish_result_template_version: {
         Args: { p_template_id: string; p_version_id: string };
         Returns: string;
@@ -5213,6 +5370,17 @@ export type Database = {
           p_recommended_route: string;
           p_rubric_version_id: string;
           p_score: number;
+        };
+        Returns: string;
+      };
+      record_onboarding_preview: {
+        Args: {
+          p_actor_user_id: string;
+          p_agent_version_id: string;
+          p_handoff_offered: boolean;
+          p_prompt: string;
+          p_reply: string;
+          p_site_id: string;
         };
         Returns: string;
       };
@@ -5385,6 +5553,16 @@ export type Database = {
           p_widget_session_days: number;
         };
         Returns: undefined;
+      };
+      start_onboarding: {
+        Args: {
+          p_locale?: string;
+          p_organization_id: string;
+          p_public_name: string;
+          p_site_name: string;
+          p_template_key: string;
+        };
+        Returns: string;
       };
       support_read_conversation: {
         Args: { p_conversation_id: string; p_organization_id: string };

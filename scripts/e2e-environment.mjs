@@ -27,6 +27,10 @@ export const connectorWorkerTestToken = createHash("sha256")
   .update("cael connector worker, local end-to-end tests")
   .digest("base64url");
 
+export const retentionWorkerTestToken = createHash("sha256")
+  .update("cael retention worker, local end-to-end tests")
+  .digest("base64url");
+
 export const serverUrl = (name) => `http://127.0.0.1:${e2eServers[name].port}`;
 
 /** URL and keys of a running local stack. Refuses anything that is not local. */
@@ -84,6 +88,7 @@ export function serverEnvironment(name, supabase) {
     INGESTION_MALWARE_SCANNER_URL: "",
     INGESTION_MALWARE_SCANNER_TOKEN: "",
     CONNECTOR_WORKER_TOKEN: connectorWorkerTestToken,
+    RETENTION_WORKER_TOKEN: retentionWorkerTestToken,
     // The demo adapter: no network, no cost, answers only from sources.
     LLM_PROVIDER: "demo",
     LLM_MODEL: "demo-extractive-1",

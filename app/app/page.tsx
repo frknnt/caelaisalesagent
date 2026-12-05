@@ -92,6 +92,14 @@ export default async function WorkspacePage() {
               >
                 Review plan and usage
               </Link>
+              {membership.role === "owner" || membership.role === "admin" ? (
+                <Link
+                  className="focus-ring text-link inline-flex min-h-11 items-center"
+                  href="/app/privacy"
+                >
+                  Manage privacy and data rights
+                </Link>
+              ) : null}
             </div>
           ) : null}
           <form action={logout} className="mt-8">

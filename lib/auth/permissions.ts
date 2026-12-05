@@ -14,6 +14,7 @@ export const permissions = {
     "conversion:manage",
     "conversion:preview",
     "inbox:manage",
+    "privacy:manage",
   ],
   admin: [
     "organization:update",
@@ -27,6 +28,7 @@ export const permissions = {
     "conversion:manage",
     "conversion:preview",
     "inbox:manage",
+    "privacy:manage",
   ],
   editor: [
     "content:write",

@@ -21,6 +21,11 @@ describe("organization role matrix", () => {
     ["editor", "conversion:manage", true],
     ["viewer", "conversion:manage", false],
     ["viewer", "conversion:preview", true],
+    ["owner", "privacy:manage", true],
+    ["admin", "privacy:manage", true],
+    ["editor", "privacy:manage", false],
+    ["sales", "privacy:manage", false],
+    ["viewer", "privacy:manage", false],
   ] as const)(
     "maps %s / %s deterministically",
     (role, permission, expected) => {

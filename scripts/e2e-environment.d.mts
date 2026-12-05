@@ -7,6 +7,7 @@ export function hostUrl(name: string): string;
 export const widgetTestSecrets: string;
 export const widgetTestIpHeader: string;
 export const knowledgeWorkerTestToken: string;
+export const retentionWorkerTestToken: string;
 export function serverUrl(name: ServerName): string;
 export function readLocalSupabase(): {
   NEXT_PUBLIC_SUPABASE_URL: string;

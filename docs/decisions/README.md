@@ -22,3 +22,4 @@ Her kayit en az baglam, karar, alternatifler, sonuclar, riskler ve geri alma yol
 - `ADR-20261205-eval-release-gate.md`
 - `ADR-20261206-crm-outcome-revenue-canonicalization.md`
 - `ADR-20261206-experiment-engine-sticky-assignment.md`
+- `ADR-20261206-human-approved-improvements.md`

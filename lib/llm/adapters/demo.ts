@@ -1,3 +1,6 @@
+import { buildDemoDraft } from "@/lib/improvements/demo-draft";
+import { readOperatorMessage } from "@/lib/improvements/draft";
+import { IMPROVEMENT_DRAFT_PURPOSE } from "@/lib/improvements/types";
 import type { LlmConfig } from "@/lib/llm/config";
 import type { LlmCompletion, LlmPort, LlmRequest } from "@/lib/llm/port";
 
@@ -62,6 +65,18 @@ export class DemoLlm implements LlmPort {
       cachedInputTokens: 0,
     });
     const last = request.messages.at(-1);
+
+    // Prompt-to-form drafts: a deterministic JSON draft, reviewed by a human.
+    if (request.purpose === IMPROVEMENT_DRAFT_PURPOSE) {
+      const operator =
+        last?.role === "user" ? readOperatorMessage(last.content) : null;
+      const text = operator ? JSON.stringify(buildDemoDraft(operator)) : "";
+      return {
+        finish: text ? "stop" : "refusal",
+        text,
+        usage: usage(text),
+      };
+    }
 
     if (last?.role === "tool") {
       const firstAnswer = !request.messages.some(

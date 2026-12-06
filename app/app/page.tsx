@@ -88,6 +88,12 @@ export default async function WorkspacePage() {
               </Link>
               <Link
                 className="focus-ring text-link inline-flex min-h-11 items-center"
+                href="/app/improvements"
+              >
+                Review AI improvement drafts
+              </Link>
+              <Link
+                className="focus-ring text-link inline-flex min-h-11 items-center"
                 href="/app/pilot"
               >
                 Open pilot program

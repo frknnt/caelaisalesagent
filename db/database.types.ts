@@ -3123,6 +3123,219 @@ export type Database = {
           },
         ];
       };
+      improvement_proposal_events: {
+        Row: {
+          action: string;
+          actor_user_id: string;
+          created_at: string;
+          details: NonNullable<Json>;
+          id: string;
+          note: string | null;
+          organization_id: string;
+          proposal_id: string;
+          site_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          action: string;
+          actor_user_id: string;
+          created_at?: string;
+          details?: NonNullable<Json>;
+          id?: string;
+          note?: string | null;
+          organization_id: string;
+          proposal_id: string;
+          site_id: string;
+        };
+        Update: {
+          action?: string;
+          actor_user_id?: string;
+          created_at?: string;
+          details?: NonNullable<Json>;
+          id?: string;
+          note?: string | null;
+          organization_id?: string;
+          proposal_id?: string;
+          site_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "improvement_proposal_events_actor_user_id_fkey";
+            columns: ["actor_user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "improvement_proposal_events_proposal_id_organization_id_si_fkey";
+            columns: ["proposal_id", "organization_id", "site_id"];
+            isOneToOne: false;
+            referencedRelation: "improvement_proposals";
+            referencedColumns: ["id", "organization_id", "site_id"];
+          },
+        ];
+      };
+      improvement_proposals: {
+        Row: {
+          acknowledged_risks: string[];
+          base_version_id: string | null;
+          content_hash: string;
+          created_at: string;
+          created_by: string;
+          decided_at: string | null;
+          decided_by: string | null;
+          decision_note: string | null;
+          diff: NonNullable<Json>;
+          evidence: NonNullable<Json>;
+          generator: NonNullable<Json>;
+          id: string;
+          organization_id: string;
+          origin: string;
+          previous_published_version_id: string | null;
+          prompt_text: string | null;
+          proposed_definition: NonNullable<Json>;
+          proposed_result_template: Json | null;
+          proposed_rubric: Json | null;
+          published_version_id: string | null;
+          quality: NonNullable<Json>;
+          risk_flags: NonNullable<Json>;
+          rolled_back_at: string | null;
+          rolled_back_by: string | null;
+          schema_id: string | null;
+          schema_name: string;
+          site_id: string;
+          status: string;
+          title: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          acknowledged_risks?: string[];
+          base_version_id?: string | null;
+          content_hash: string;
+          created_at?: string;
+          created_by: string;
+          decided_at?: string | null;
+          decided_by?: string | null;
+          decision_note?: string | null;
+          diff: NonNullable<Json>;
+          evidence?: NonNullable<Json>;
+          generator: NonNullable<Json>;
+          id?: string;
+          organization_id: string;
+          origin: string;
+          previous_published_version_id?: string | null;
+          prompt_text?: string | null;
+          proposed_definition: NonNullable<Json>;
+          proposed_result_template?: Json | null;
+          proposed_rubric?: Json | null;
+          published_version_id?: string | null;
+          quality: NonNullable<Json>;
+          risk_flags: NonNullable<Json>;
+          rolled_back_at?: string | null;
+          rolled_back_by?: string | null;
+          schema_id?: string | null;
+          schema_name: string;
+          site_id: string;
+          status?: string;
+          title: string;
+        };
+        Update: {
+          acknowledged_risks?: string[];
+          base_version_id?: string | null;
+          content_hash?: string;
+          created_at?: string;
+          created_by?: string;
+          decided_at?: string | null;
+          decided_by?: string | null;
+          decision_note?: string | null;
+          diff?: NonNullable<Json>;
+          evidence?: NonNullable<Json>;
+          generator?: NonNullable<Json>;
+          id?: string;
+          organization_id?: string;
+          origin?: string;
+          previous_published_version_id?: string | null;
+          prompt_text?: string | null;
+          proposed_definition?: NonNullable<Json>;
+          proposed_result_template?: Json | null;
+          proposed_rubric?: Json | null;
+          published_version_id?: string | null;
+          quality?: NonNullable<Json>;
+          risk_flags?: NonNullable<Json>;
+          rolled_back_at?: string | null;
+          rolled_back_by?: string | null;
+          schema_id?: string | null;
+          schema_name?: string;
+          site_id?: string;
+          status?: string;
+          title?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "improvement_proposals_base_version_id_fkey";
+            columns: ["base_version_id"];
+            isOneToOne: false;
+            referencedRelation: "conversion_schema_versions";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "improvement_proposals_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "improvement_proposals_decided_by_fkey";
+            columns: ["decided_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "improvement_proposals_organization_id_fkey";
+            columns: ["organization_id"];
+            isOneToOne: false;
+            referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "improvement_proposals_previous_published_version_id_fkey";
+            columns: ["previous_published_version_id"];
+            isOneToOne: false;
+            referencedRelation: "conversion_schema_versions";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "improvement_proposals_published_version_id_fkey";
+            columns: ["published_version_id"];
+            isOneToOne: false;
+            referencedRelation: "conversion_schema_versions";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "improvement_proposals_rolled_back_by_fkey";
+            columns: ["rolled_back_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "improvement_proposals_schema_id_fkey";
+            columns: ["schema_id"];
+            isOneToOne: false;
+            referencedRelation: "conversion_schemas";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "improvement_proposals_site_id_fkey";
+            columns: ["site_id"];
+            isOneToOne: false;
+            referencedRelation: "sites";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       inbox_notification_outbox: {
         Row: {
           attempt_count: number;
@@ -6340,6 +6553,25 @@ export type Database = {
         };
         Returns: string;
       };
+      create_improvement_proposal: {
+        Args: {
+          p_diff: Json;
+          p_evidence: Json;
+          p_generator: Json;
+          p_origin: string;
+          p_prompt_text: string;
+          p_proposed_definition: Json;
+          p_proposed_result_template: Json;
+          p_proposed_rubric: Json;
+          p_quality: Json;
+          p_risk_flags: Json;
+          p_schema_id: string;
+          p_schema_name: string;
+          p_site_id: string;
+          p_title: string;
+        };
+        Returns: string;
+      };
       create_instant_result: {
         Args: {
           p_assumptions: Json;
@@ -6792,6 +7024,14 @@ export type Database = {
         Args: { p_schema_id: string; p_version_id: string };
         Returns: string;
       };
+      publish_improvement_proposal: {
+        Args: {
+          p_acknowledged_risks: string[];
+          p_note: string;
+          p_proposal_id: string;
+        };
+        Returns: string;
+      };
       publish_onboarding: { Args: { p_site_id: string }; Returns: string };
       publish_result_template_version: {
         Args: { p_template_id: string; p_version_id: string };
@@ -6981,6 +7221,10 @@ export type Database = {
         Args: { p_reason: string; p_request_id: string };
         Returns: undefined;
       };
+      reject_improvement_proposal: {
+        Args: { p_note: string; p_proposal_id: string };
+        Returns: undefined;
+      };
       remove_organization_member: {
         Args: { p_organization_id: string; p_user_id: string };
         Returns: undefined;
@@ -7051,6 +7295,10 @@ export type Database = {
       rollback_experiment: {
         Args: { p_experiment_id: string; p_reason: string };
         Returns: undefined;
+      };
+      rollback_improvement_proposal: {
+        Args: { p_note: string; p_proposal_id: string };
+        Returns: string;
       };
       route_qualified_lead: {
         Args: {

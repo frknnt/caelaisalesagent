@@ -16,3 +16,4 @@ Deploy, rollback, incident, restore, connector ve production operasyonlari bu di
 - `EVAL_RELEASE_GATE.md` (P4.2)
 - `CRM_OUTCOME_REVENUE_SYNC.md` (P5.1)
 - `EXPERIMENT_ENGINE.md` (P5.2)
+- `HUMAN_APPROVED_IMPROVEMENTS.md` (P5.3)

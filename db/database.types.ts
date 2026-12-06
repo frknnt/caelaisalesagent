@@ -2625,6 +2625,379 @@ export type Database = {
           },
         ];
       };
+      experiment_assignments: {
+        Row: {
+          assigned_at: string;
+          bucket: number;
+          experiment_id: string;
+          id: string;
+          organization_id: string;
+          site_id: string;
+          subject_id: string;
+          subject_kind: string;
+          variant_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          assigned_at?: string;
+          bucket: number;
+          experiment_id: string;
+          id?: string;
+          organization_id: string;
+          site_id: string;
+          subject_id: string;
+          subject_kind: string;
+          variant_id: string;
+        };
+        Update: {
+          assigned_at?: string;
+          bucket?: number;
+          experiment_id?: string;
+          id?: string;
+          organization_id?: string;
+          site_id?: string;
+          subject_id?: string;
+          subject_kind?: string;
+          variant_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "experiment_assignments_experiment_id_organization_id_fkey";
+            columns: ["experiment_id", "organization_id"];
+            isOneToOne: false;
+            referencedRelation: "experiments";
+            referencedColumns: ["id", "organization_id"];
+          },
+          {
+            foreignKeyName: "experiment_assignments_variant_id_experiment_id_fkey";
+            columns: ["variant_id", "experiment_id"];
+            isOneToOne: false;
+            referencedRelation: "experiment_variants";
+            referencedColumns: ["id", "experiment_id"];
+          },
+        ];
+      };
+      experiment_conversions: {
+        Row: {
+          assignment_id: string;
+          currency: string | null;
+          experiment_id: string;
+          id: number;
+          metric: string;
+          occurred_at: string;
+          organization_id: string;
+          recorded_at: string;
+          source: string;
+          source_ref: string;
+          value_minor: number | null;
+          variant_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          assignment_id: string;
+          currency?: string | null;
+          experiment_id: string;
+          id?: never;
+          metric: string;
+          occurred_at: string;
+          organization_id: string;
+          recorded_at?: string;
+          source: string;
+          source_ref: string;
+          value_minor?: number | null;
+          variant_id: string;
+        };
+        Update: {
+          assignment_id?: string;
+          currency?: string | null;
+          experiment_id?: string;
+          id?: never;
+          metric?: string;
+          occurred_at?: string;
+          organization_id?: string;
+          recorded_at?: string;
+          source?: string;
+          source_ref?: string;
+          value_minor?: number | null;
+          variant_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "experiment_conversions_assignment_id_experiment_id_variant_fkey";
+            columns: ["assignment_id", "experiment_id", "variant_id"];
+            isOneToOne: false;
+            referencedRelation: "experiment_assignments";
+            referencedColumns: ["id", "experiment_id", "variant_id"];
+          },
+          {
+            foreignKeyName: "experiment_conversions_experiment_id_organization_id_fkey";
+            columns: ["experiment_id", "organization_id"];
+            isOneToOne: false;
+            referencedRelation: "experiments";
+            referencedColumns: ["id", "organization_id"];
+          },
+        ];
+      };
+      experiment_decisions: {
+        Row: {
+          action: string;
+          actor_user_id: string | null;
+          created_at: string;
+          experiment_id: string;
+          id: number;
+          note: string | null;
+          organization_id: string;
+          sample_snapshot: NonNullable<Json>;
+          variant_id: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          action: string;
+          actor_user_id?: string | null;
+          created_at?: string;
+          experiment_id: string;
+          id?: never;
+          note?: string | null;
+          organization_id: string;
+          sample_snapshot?: NonNullable<Json>;
+          variant_id?: string | null;
+        };
+        Update: {
+          action?: string;
+          actor_user_id?: string | null;
+          created_at?: string;
+          experiment_id?: string;
+          id?: never;
+          note?: string | null;
+          organization_id?: string;
+          sample_snapshot?: NonNullable<Json>;
+          variant_id?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "experiment_decisions_experiment_id_organization_id_fkey";
+            columns: ["experiment_id", "organization_id"];
+            isOneToOne: false;
+            referencedRelation: "experiments";
+            referencedColumns: ["id", "organization_id"];
+          },
+        ];
+      };
+      experiment_exposures: {
+        Row: {
+          assignment_id: string;
+          experiment_id: string;
+          exposed_at: string;
+          id: number;
+          organization_id: string;
+          session_id: string;
+          variant_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          assignment_id: string;
+          experiment_id: string;
+          exposed_at?: string;
+          id?: never;
+          organization_id: string;
+          session_id: string;
+          variant_id: string;
+        };
+        Update: {
+          assignment_id?: string;
+          experiment_id?: string;
+          exposed_at?: string;
+          id?: never;
+          organization_id?: string;
+          session_id?: string;
+          variant_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "experiment_exposures_assignment_id_experiment_id_variant_i_fkey";
+            columns: ["assignment_id", "experiment_id", "variant_id"];
+            isOneToOne: false;
+            referencedRelation: "experiment_assignments";
+            referencedColumns: ["id", "experiment_id", "variant_id"];
+          },
+          {
+            foreignKeyName: "experiment_exposures_experiment_id_organization_id_fkey";
+            columns: ["experiment_id", "organization_id"];
+            isOneToOne: false;
+            referencedRelation: "experiments";
+            referencedColumns: ["id", "organization_id"];
+          },
+        ];
+      };
+      experiment_variants: {
+        Row: {
+          config: NonNullable<Json>;
+          created_at: string;
+          experiment_id: string;
+          id: string;
+          is_control: boolean;
+          name: string;
+          organization_id: string;
+          variant_key: string;
+          weight: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          config?: NonNullable<Json>;
+          created_at?: string;
+          experiment_id: string;
+          id?: string;
+          is_control?: boolean;
+          name: string;
+          organization_id: string;
+          variant_key: string;
+          weight: number;
+        };
+        Update: {
+          config?: NonNullable<Json>;
+          created_at?: string;
+          experiment_id?: string;
+          id?: string;
+          is_control?: boolean;
+          name?: string;
+          organization_id?: string;
+          variant_key?: string;
+          weight?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "experiment_variants_experiment_id_organization_id_fkey";
+            columns: ["experiment_id", "organization_id"];
+            isOneToOne: false;
+            referencedRelation: "experiments";
+            referencedColumns: ["id", "organization_id"];
+          },
+        ];
+      };
+      experiments: {
+        Row: {
+          assignment_salt: string;
+          config_hash: string | null;
+          created_at: string;
+          created_by: string | null;
+          ended_at: string | null;
+          experiment_key: string;
+          hypothesis: string;
+          id: string;
+          min_sample_per_variant: number;
+          name: string;
+          organization_id: string;
+          paused_at: string | null;
+          primary_metric: string;
+          rollback_reason: string | null;
+          schema_id: string | null;
+          secondary_metrics: string[];
+          site_id: string;
+          started_at: string | null;
+          status: string;
+          target_field_key: string;
+          updated_at: string;
+          version: number;
+          winner_approved_at: string | null;
+          winner_approved_by: string | null;
+          winner_note: string | null;
+          winner_variant_id: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          assignment_salt?: string;
+          config_hash?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          ended_at?: string | null;
+          experiment_key: string;
+          hypothesis?: string;
+          id?: string;
+          min_sample_per_variant?: number;
+          name: string;
+          organization_id: string;
+          paused_at?: string | null;
+          primary_metric: string;
+          rollback_reason?: string | null;
+          schema_id?: string | null;
+          secondary_metrics?: string[];
+          site_id: string;
+          started_at?: string | null;
+          status?: string;
+          target_field_key: string;
+          updated_at?: string;
+          version?: number;
+          winner_approved_at?: string | null;
+          winner_approved_by?: string | null;
+          winner_note?: string | null;
+          winner_variant_id?: string | null;
+        };
+        Update: {
+          assignment_salt?: string;
+          config_hash?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          ended_at?: string | null;
+          experiment_key?: string;
+          hypothesis?: string;
+          id?: string;
+          min_sample_per_variant?: number;
+          name?: string;
+          organization_id?: string;
+          paused_at?: string | null;
+          primary_metric?: string;
+          rollback_reason?: string | null;
+          schema_id?: string | null;
+          secondary_metrics?: string[];
+          site_id?: string;
+          started_at?: string | null;
+          status?: string;
+          target_field_key?: string;
+          updated_at?: string;
+          version?: number;
+          winner_approved_at?: string | null;
+          winner_approved_by?: string | null;
+          winner_note?: string | null;
+          winner_variant_id?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "experiments_organization_id_fkey";
+            columns: ["organization_id"];
+            isOneToOne: false;
+            referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "experiments_organization_id_site_id_fkey";
+            columns: ["organization_id", "site_id"];
+            isOneToOne: false;
+            referencedRelation: "sites";
+            referencedColumns: ["organization_id", "id"];
+          },
+          {
+            foreignKeyName: "experiments_schema_id_organization_id_site_id_fkey";
+            columns: ["schema_id", "organization_id", "site_id"];
+            isOneToOne: false;
+            referencedRelation: "conversion_schemas";
+            referencedColumns: ["id", "organization_id", "site_id"];
+          },
+          {
+            foreignKeyName: "experiments_site_id_fkey";
+            columns: ["site_id"];
+            isOneToOne: false;
+            referencedRelation: "sites";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "experiments_winner_variant_id_id_fkey";
+            columns: ["winner_variant_id", "id"];
+            isOneToOne: false;
+            referencedRelation: "experiment_variants";
+            referencedColumns: ["id", "experiment_id"];
+          },
+        ];
+      };
       external_appointments: {
         Row: {
           connector_config_id: string;
@@ -5688,6 +6061,29 @@ export type Database = {
         };
         Returns: boolean;
       };
+      approve_experiment_winner: {
+        Args: {
+          p_acknowledged_uncertainty: boolean;
+          p_experiment_id: string;
+          p_note: string;
+          p_variant_id: string;
+        };
+        Returns: undefined;
+      };
+      assign_experiment_variant: {
+        Args: {
+          p_experiment_id: string;
+          p_organization_id: string;
+          p_session_id: string;
+          p_site_id: string;
+        };
+        Returns: {
+          config: Json;
+          serve_reason: string;
+          variant_id: string;
+          variant_key: string;
+        }[];
+      };
       billing_cost_reconciliation: {
         Args: { p_from: string; p_organization_id?: string; p_to: string };
         Returns: {
@@ -5928,6 +6324,22 @@ export type Database = {
         };
         Returns: string;
       };
+      create_experiment: {
+        Args: {
+          p_experiment_key: string;
+          p_hypothesis?: string;
+          p_min_sample_per_variant?: number;
+          p_name: string;
+          p_organization_id: string;
+          p_primary_metric: string;
+          p_schema_id?: string;
+          p_secondary_metrics?: string[];
+          p_site_id: string;
+          p_target_field_key: string;
+          p_variants: Json;
+        };
+        Returns: string;
+      };
       create_instant_result: {
         Args: {
           p_assumptions: Json;
@@ -6089,6 +6501,20 @@ export type Database = {
       ensure_default_qualification_rubric: {
         Args: { p_organization_id: string; p_site_id: string };
         Returns: string;
+      };
+      experiment_variant_stats: {
+        Args: { p_experiment_id: string };
+        Returns: {
+          assigned: number;
+          booking: number;
+          completion: number;
+          exposed: number;
+          is_control: boolean;
+          qualified: number;
+          revenue: Json;
+          variant_id: string;
+          variant_key: string;
+        }[];
       };
       export_data_subject_request: {
         Args: { p_request_id: string };
@@ -6622,6 +7048,10 @@ export type Database = {
         Args: { p_schema_id: string; p_version_id: string };
         Returns: string;
       };
+      rollback_experiment: {
+        Args: { p_experiment_id: string; p_reason: string };
+        Returns: undefined;
+      };
       route_qualified_lead: {
         Args: {
           p_idempotency_key: string;
@@ -6701,6 +7131,10 @@ export type Database = {
         };
         Returns: string;
       };
+      set_experiment_paused: {
+        Args: { p_experiment_id: string; p_note?: string; p_paused: boolean };
+        Returns: undefined;
+      };
       set_knowledge_source_lifecycle: {
         Args: { p_publication_status: string; p_source_id: string };
         Returns: {
@@ -6749,6 +7183,10 @@ export type Database = {
         };
         Returns: string;
       };
+      start_experiment: {
+        Args: { p_experiment_id: string };
+        Returns: undefined;
+      };
       start_onboarding: {
         Args: {
           p_locale?: string;
@@ -6762,6 +7200,10 @@ export type Database = {
       support_read_conversation: {
         Args: { p_conversation_id: string; p_organization_id: string };
         Returns: Json;
+      };
+      sync_experiment_conversions: {
+        Args: { p_experiment_id: string };
+        Returns: number;
       };
       update_ingestion_progress: {
         Args: { p_job_id: string; p_progress: number };

@@ -294,3 +294,30 @@ select public.record_crm_outcome(
   now()-interval '1 minute'
 );
 reset role;
+
+-- P5.2 synthetic question experiment. Low sample on purpose: the dashboard must
+-- warn and keep winner publishing locked.
+set local role service_role;
+select public.create_experiment(
+  'a0000000-0000-4000-8000-000000000001',
+  'a0000000-0000-4000-8000-000000000101',
+  'budget-copy',
+  'Budget question copy',
+  'budget',
+  'qualified',
+  '[{"key":"control","name":"Current question","isControl":true,"weight":5000},
+    {"key":"short","name":"Short budget copy","weight":5000,"config":{"label":"What budget do you have in mind?"}}]',
+  'Shorter budget copy raises the qualified lead rate',
+  null,
+  array['completion','booking'],
+  100
+);
+select public.start_experiment((select id from public.experiments where experiment_key = 'budget-copy'));
+select count(*) from generate_series(1, 12) i
+cross join lateral public.assign_experiment_variant(
+  'a0000000-0000-4000-8000-000000000001',
+  'a0000000-0000-4000-8000-000000000101',
+  md5('seed-p52-' || i)::uuid,
+  (select id from public.experiments where experiment_key = 'budget-copy')
+);
+reset role;

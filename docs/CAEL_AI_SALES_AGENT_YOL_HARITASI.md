@@ -5,8 +5,8 @@ Bu dosya task durumlarinin, `NEXT_TASK` alaninin ve degismez uygulama kurallarin
 ## Mevcut durum
 
 - Aktif task: `P1.1`
-- NEXT_TASK: `P1.1` (Demo kapisinin P1.4 testleri yesil; kapi P1.1 kapanis kanitini bekliyor). P5.1 DONE (P5.2 bagimliliklari P3.2 + P5.1 tamam). P3.4 DONE; P3.5 `ACTIVE`: kod tamam, Lighthouse/screen reader/yavas ag testleri bekliyor. P4.1 `BLOCKED`: uygulama/testler tamam, 100+ gercek pilot karari bekleniyor. P4.2 `ACTIVE`: kod/testler tamam; gercek API olcumu kullanici onayi bekliyor. P4.3 `BLOCKED`: araclar ve rapor tamam; 10 gercek pilot site, 4 ucretli devam niyeti ve kurulum suresi saha kaniti bekliyor.
-- Son tamamlanan task: `P5.1`
+- NEXT_TASK: `P1.1` (Demo kapisinin P1.4 testleri yesil; kapi P1.1 kapanis kanitini bekliyor). P5.1 DONE; P5.2 DONE (experiment engine ve soru duzeyi CRO; P5.3 bagimliligi hazir). P3.4 DONE; P3.5 `ACTIVE`: kod tamam, Lighthouse/screen reader/yavas ag testleri bekliyor. P4.1 `BLOCKED`: uygulama/testler tamam, 100+ gercek pilot karari bekleniyor. P4.2 `ACTIVE`: kod/testler tamam; gercek API olcumu kullanici onayi bekliyor. P4.3 `BLOCKED`: araclar ve rapor tamam; 10 gercek pilot site, 4 ucretli devam niyeti ve kurulum suresi saha kaniti bekliyor.
+- Son tamamlanan task: `P5.2`
 - Release kapisi: Demo (P1.1 kapanis kanitini bekliyor)
 - Baslangic tarihi: 2026-11-20
 
@@ -81,7 +81,7 @@ Bir task blocked ise yalniz bagimliligi tamamlanmis baska bir task'a gecilebilir
 | P4.3 | F4 - Kalite | 10 site pilotu ve donusum dogrulamasi | BLOCKED | 34 | 2026-12-05; araclar ve rapor tamam; 10 gercek pilot site, 4 ucretli devam niyeti ve kurulum suresi saha kaniti bekliyor |
 | P4.4 | F4 - Kalite | Production launch, backup ve support runbook | NOT STARTED | 35 | - |
 | P5.1 | F5 - Moat | CRM outcome, won/lost ve revenue sync | DONE | 36 | 2026-12-06; immutable CRM/manual event ledger, deterministik precedence + conflict audit, imzali webhook + pull + manuel fallback, lead/session/schema/variant atfi, qualified lead -> revenue raporu ve eksik/stale sync uyarisi; 1085 pgTAP, 721 Vitest ve P5.1 E2E yesil. `docs/evidence/P5.1/` |
-| P5.2 | F5 - Moat | Experiment engine ve question-level CRO | NOT STARTED | 37 | - |
+| P5.2 | F5 - Moat | Experiment engine ve question-level CRO | DONE | 37 | 2026-12-06; DB tarafli sticky hash assignment (visitor/session), exposure-gated ve otoriter ledger'lardan (analytics + CRM) turetilen conversion, start'ta version freeze, pause/rollback, sample guard + guven notu, owner/admin onayli kazanan; 60 pgTAP (toplam 1145), 740 Vitest ve P5.2 E2E 4/4 yesil. `docs/evidence/P5.2/` |
 | P5.3 | F5 - Moat | Insan onayli iyilestirme ve prompt-to-form | NOT STARTED | 38 | - |
 | P5.4 | F5 - Moat | Knowledge conflict ve otomatik yeniden egitim | NOT STARTED | 39 | - |
 | P6.1 | F6 - Genisleme | WhatsApp ve Instagram kanal adaptorleri | NOT STARTED | 40 | - |

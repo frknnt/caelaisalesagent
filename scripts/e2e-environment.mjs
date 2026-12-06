@@ -26,6 +26,13 @@ export const knowledgeWorkerTestToken = createHash("sha256")
 export const connectorWorkerTestToken = createHash("sha256")
   .update("cael connector worker, local end-to-end tests")
   .digest("base64url");
+export const crmWebhookConnectorId = "f5100000-0000-4000-8000-000000000501";
+export const crmWebhookTestSecret = createHash("sha256")
+  .update("cael crm inbound webhook, local end-to-end tests")
+  .digest("base64url");
+export const crmSyncWorkerTestToken = createHash("sha256")
+  .update("cael crm pull worker, local end-to-end tests")
+  .digest("base64url");
 
 export const retentionWorkerTestToken = createHash("sha256")
   .update("cael retention worker, local end-to-end tests")
@@ -88,6 +95,10 @@ export function serverEnvironment(name, supabase) {
     INGESTION_MALWARE_SCANNER_URL: "",
     INGESTION_MALWARE_SCANNER_TOKEN: "",
     CONNECTOR_WORKER_TOKEN: connectorWorkerTestToken,
+    CRM_SYNC_WORKER_TOKEN: crmSyncWorkerTestToken,
+    CRM_WEBHOOK_SECRETS: JSON.stringify({
+      [crmWebhookConnectorId]: crmWebhookTestSecret,
+    }),
     RETENTION_WORKER_TOKEN: retentionWorkerTestToken,
     // The demo adapter: no network, no cost, answers only from sources.
     LLM_PROVIDER: "demo",

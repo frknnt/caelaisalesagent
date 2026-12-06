@@ -20,3 +20,4 @@ Her kayit en az baglam, karar, alternatifler, sonuclar, riskler ve geri alma yol
 - `ADR-20261205-onboarding-wizard-ve-template-pack.md`
 - `ADR-20261205-shadow-mode-human-review.md`
 - `ADR-20261205-eval-release-gate.md`
+- `ADR-20261206-crm-outcome-revenue-canonicalization.md`

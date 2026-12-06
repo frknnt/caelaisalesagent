@@ -1866,6 +1866,432 @@ export type Database = {
           },
         ];
       };
+      crm_conflicts: {
+        Row: {
+          created_at: string;
+          field_scope: string;
+          id: number;
+          losing_event_id: string;
+          opportunity_id: string;
+          organization_id: string;
+          resolution: string;
+          winning_event_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          field_scope: string;
+          id?: never;
+          losing_event_id: string;
+          opportunity_id: string;
+          organization_id: string;
+          resolution: string;
+          winning_event_id: string;
+        };
+        Update: {
+          created_at?: string;
+          field_scope?: string;
+          id?: never;
+          losing_event_id?: string;
+          opportunity_id?: string;
+          organization_id?: string;
+          resolution?: string;
+          winning_event_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "crm_conflicts_losing_event_id_fkey";
+            columns: ["losing_event_id"];
+            isOneToOne: false;
+            referencedRelation: "crm_outcome_events";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "crm_conflicts_opportunity_id_fkey";
+            columns: ["opportunity_id"];
+            isOneToOne: false;
+            referencedRelation: "crm_opportunities";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "crm_conflicts_organization_id_fkey";
+            columns: ["organization_id"];
+            isOneToOne: false;
+            referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "crm_conflicts_winning_event_id_fkey";
+            columns: ["winning_event_id"];
+            isOneToOne: false;
+            referencedRelation: "crm_outcome_events";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      crm_lost_reasons: {
+        Row: {
+          connector_config_id: string | null;
+          connector_scope: string | null;
+          created_at: string;
+          external_code: string;
+          id: string;
+          label: string;
+          organization_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          connector_config_id?: string | null;
+          connector_scope?: never;
+          created_at?: string;
+          external_code: string;
+          id?: string;
+          label: string;
+          organization_id: string;
+        };
+        Update: {
+          connector_config_id?: string | null;
+          connector_scope?: never;
+          created_at?: string;
+          external_code?: string;
+          id?: string;
+          label?: string;
+          organization_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "crm_lost_reasons_connector_config_id_fkey";
+            columns: ["connector_config_id"];
+            isOneToOne: false;
+            referencedRelation: "connector_configs";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "crm_lost_reasons_organization_id_fkey";
+            columns: ["organization_id"];
+            isOneToOne: false;
+            referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      crm_opportunities: {
+        Row: {
+          canonical_outcome_event_id: string | null;
+          canonical_revenue_event_id: string | null;
+          canonical_stage_event_id: string | null;
+          closed_at: string | null;
+          connector_config_id: string | null;
+          connector_scope: string | null;
+          created_at: string;
+          currency: string | null;
+          current_stage_key: string | null;
+          current_stage_name: string | null;
+          external_id: string;
+          id: string;
+          last_crm_sync_at: string | null;
+          lead_id: string | null;
+          lost_reason_id: string | null;
+          opened_at: string | null;
+          organization_id: string;
+          outcome: string | null;
+          qualification_id: string | null;
+          revenue_minor: number | null;
+          schema_version_id: string | null;
+          session_id: string | null;
+          site_id: string;
+          sync_status: string;
+          updated_at: string;
+          variant_key: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          canonical_outcome_event_id?: string | null;
+          canonical_revenue_event_id?: string | null;
+          canonical_stage_event_id?: string | null;
+          closed_at?: string | null;
+          connector_config_id?: string | null;
+          connector_scope?: never;
+          created_at?: string;
+          currency?: string | null;
+          current_stage_key?: string | null;
+          current_stage_name?: string | null;
+          external_id: string;
+          id?: string;
+          last_crm_sync_at?: string | null;
+          lead_id?: string | null;
+          lost_reason_id?: string | null;
+          opened_at?: string | null;
+          organization_id: string;
+          outcome?: string | null;
+          qualification_id?: string | null;
+          revenue_minor?: number | null;
+          schema_version_id?: string | null;
+          session_id?: string | null;
+          site_id: string;
+          sync_status?: string;
+          updated_at?: string;
+          variant_key?: string | null;
+        };
+        Update: {
+          canonical_outcome_event_id?: string | null;
+          canonical_revenue_event_id?: string | null;
+          canonical_stage_event_id?: string | null;
+          closed_at?: string | null;
+          connector_config_id?: string | null;
+          connector_scope?: never;
+          created_at?: string;
+          currency?: string | null;
+          current_stage_key?: string | null;
+          current_stage_name?: string | null;
+          external_id?: string;
+          id?: string;
+          last_crm_sync_at?: string | null;
+          lead_id?: string | null;
+          lost_reason_id?: string | null;
+          opened_at?: string | null;
+          organization_id?: string;
+          outcome?: string | null;
+          qualification_id?: string | null;
+          revenue_minor?: number | null;
+          schema_version_id?: string | null;
+          session_id?: string | null;
+          site_id?: string;
+          sync_status?: string;
+          updated_at?: string;
+          variant_key?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "crm_opportunities_canonical_outcome_event_id_fkey";
+            columns: ["canonical_outcome_event_id"];
+            isOneToOne: false;
+            referencedRelation: "crm_outcome_events";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "crm_opportunities_canonical_revenue_event_id_fkey";
+            columns: ["canonical_revenue_event_id"];
+            isOneToOne: false;
+            referencedRelation: "crm_outcome_events";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "crm_opportunities_canonical_stage_event_id_fkey";
+            columns: ["canonical_stage_event_id"];
+            isOneToOne: false;
+            referencedRelation: "crm_outcome_events";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "crm_opportunities_connector_config_id_fkey";
+            columns: ["connector_config_id"];
+            isOneToOne: false;
+            referencedRelation: "connector_configs";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "crm_opportunities_lost_reason_id_organization_id_fkey";
+            columns: ["lost_reason_id", "organization_id"];
+            isOneToOne: false;
+            referencedRelation: "crm_lost_reasons";
+            referencedColumns: ["id", "organization_id"];
+          },
+          {
+            foreignKeyName: "crm_opportunities_organization_id_fkey";
+            columns: ["organization_id"];
+            isOneToOne: false;
+            referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "crm_opportunities_organization_id_site_id_fkey";
+            columns: ["organization_id", "site_id"];
+            isOneToOne: false;
+            referencedRelation: "sites";
+            referencedColumns: ["organization_id", "id"];
+          },
+          {
+            foreignKeyName: "crm_opportunities_qualification_id_fkey";
+            columns: ["qualification_id"];
+            isOneToOne: false;
+            referencedRelation: "lead_qualifications";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "crm_opportunities_schema_version_id_fkey";
+            columns: ["schema_version_id"];
+            isOneToOne: false;
+            referencedRelation: "conversion_schema_versions";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "crm_opportunities_site_id_fkey";
+            columns: ["site_id"];
+            isOneToOne: false;
+            referencedRelation: "sites";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      crm_outcome_events: {
+        Row: {
+          actor_user_id: string | null;
+          currency: string | null;
+          event_kind: string;
+          id: string;
+          ingested_at: string;
+          lost_reason_id: string | null;
+          manual_override: boolean;
+          occurred_at: string;
+          opportunity_id: string;
+          organization_id: string;
+          outcome: string | null;
+          payload_hash: string;
+          precedence: number;
+          revenue_minor: number | null;
+          source: string;
+          stage_key: string | null;
+          stage_name: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          actor_user_id?: string | null;
+          currency?: string | null;
+          event_kind: string;
+          id: string;
+          ingested_at?: string;
+          lost_reason_id?: string | null;
+          manual_override?: boolean;
+          occurred_at: string;
+          opportunity_id: string;
+          organization_id: string;
+          outcome?: string | null;
+          payload_hash: string;
+          precedence: number;
+          revenue_minor?: number | null;
+          source: string;
+          stage_key?: string | null;
+          stage_name?: string | null;
+        };
+        Update: {
+          actor_user_id?: string | null;
+          currency?: string | null;
+          event_kind?: string;
+          id?: string;
+          ingested_at?: string;
+          lost_reason_id?: string | null;
+          manual_override?: boolean;
+          occurred_at?: string;
+          opportunity_id?: string;
+          organization_id?: string;
+          outcome?: string | null;
+          payload_hash?: string;
+          precedence?: number;
+          revenue_minor?: number | null;
+          source?: string;
+          stage_key?: string | null;
+          stage_name?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "crm_outcome_events_lost_reason_id_organization_id_fkey";
+            columns: ["lost_reason_id", "organization_id"];
+            isOneToOne: false;
+            referencedRelation: "crm_lost_reasons";
+            referencedColumns: ["id", "organization_id"];
+          },
+          {
+            foreignKeyName: "crm_outcome_events_opportunity_id_organization_id_fkey";
+            columns: ["opportunity_id", "organization_id"];
+            isOneToOne: false;
+            referencedRelation: "crm_opportunities";
+            referencedColumns: ["id", "organization_id"];
+          },
+          {
+            foreignKeyName: "crm_outcome_events_organization_id_fkey";
+            columns: ["organization_id"];
+            isOneToOne: false;
+            referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      crm_sync_states: {
+        Row: {
+          connector_config_id: string | null;
+          connector_scope: string | null;
+          id: string;
+          last_attempt_at: string | null;
+          last_error_code: string | null;
+          last_event_at: string | null;
+          last_success_at: string | null;
+          organization_id: string;
+          received_count: number;
+          site_id: string;
+          status: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          connector_config_id?: string | null;
+          connector_scope?: never;
+          id?: string;
+          last_attempt_at?: string | null;
+          last_error_code?: string | null;
+          last_event_at?: string | null;
+          last_success_at?: string | null;
+          organization_id: string;
+          received_count?: number;
+          site_id: string;
+          status?: string;
+          updated_at?: string;
+        };
+        Update: {
+          connector_config_id?: string | null;
+          connector_scope?: never;
+          id?: string;
+          last_attempt_at?: string | null;
+          last_error_code?: string | null;
+          last_event_at?: string | null;
+          last_success_at?: string | null;
+          organization_id?: string;
+          received_count?: number;
+          site_id?: string;
+          status?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "crm_sync_states_connector_config_id_fkey";
+            columns: ["connector_config_id"];
+            isOneToOne: false;
+            referencedRelation: "connector_configs";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "crm_sync_states_organization_id_fkey";
+            columns: ["organization_id"];
+            isOneToOne: false;
+            referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "crm_sync_states_organization_id_site_id_fkey";
+            columns: ["organization_id", "site_id"];
+            isOneToOne: false;
+            referencedRelation: "sites";
+            referencedColumns: ["organization_id", "id"];
+          },
+          {
+            foreignKeyName: "crm_sync_states_site_id_fkey";
+            columns: ["site_id"];
+            isOneToOne: false;
+            referencedRelation: "sites";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       data_subject_export_links: {
         Row: {
           created_at: string;
@@ -5968,6 +6394,31 @@ export type Database = {
         };
         Returns: boolean;
       };
+      record_crm_outcome: {
+        Args: {
+          p_connector_config_id: string;
+          p_currency?: string;
+          p_event_id: string;
+          p_event_kind?: string;
+          p_external_id: string;
+          p_lead_id?: string;
+          p_lost_reason_code?: string;
+          p_lost_reason_label?: string;
+          p_occurred_at?: string;
+          p_organization_id: string;
+          p_outcome?: string;
+          p_qualification_id?: string;
+          p_revenue_minor?: number;
+          p_schema_version_id?: string;
+          p_session_id?: string;
+          p_site_id: string;
+          p_source?: string;
+          p_stage_key?: string;
+          p_stage_name?: string;
+          p_variant_key?: string;
+        };
+        Returns: boolean;
+      };
       record_lead_qualification: {
         Args: {
           p_allowed_routes: Json;
@@ -5983,6 +6434,23 @@ export type Database = {
           p_score: number;
         };
         Returns: string;
+      };
+      record_manual_crm_outcome: {
+        Args: {
+          p_currency?: string;
+          p_event_id: string;
+          p_event_kind: string;
+          p_lost_reason_code?: string;
+          p_lost_reason_label?: string;
+          p_occurred_at?: string;
+          p_opportunity_id: string;
+          p_outcome?: string;
+          p_override?: boolean;
+          p_revenue_minor?: number;
+          p_stage_key?: string;
+          p_stage_name?: string;
+        };
+        Returns: boolean;
       };
       record_onboarding_preview: {
         Args: {

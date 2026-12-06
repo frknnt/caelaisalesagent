@@ -14,3 +14,4 @@ Deploy, rollback, incident, restore, connector ve production operasyonlari bu di
 - `ONBOARDING_LAUNCH_CHECKLIST.md` (P3.5)
 - `SHADOW_MODE_HUMAN_REVIEW.md` (P4.1)
 - `EVAL_RELEASE_GATE.md` (P4.2)
+- `CRM_OUTCOME_REVENUE_SYNC.md` (P5.1)

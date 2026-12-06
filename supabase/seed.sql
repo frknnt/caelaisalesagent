@@ -268,3 +268,29 @@ select public.record_analytics_event('a0000000-0000-4000-8000-000000000804','a00
 select public.record_analytics_event('a0000000-0000-4000-8000-000000000805','a0000000-0000-4000-8000-000000000001','a0000000-0000-4000-8000-000000000101','lead','a0000000-0000-4000-8000-000000000901','a0000000-0000-4000-8000-000000000701','inline','winter-demo',null,'{"qualified":true}',now()-interval '4 minutes');
 select public.record_analytics_event('a0000000-0000-4000-8000-000000000806','a0000000-0000-4000-8000-000000000001','a0000000-0000-4000-8000-000000000101','route','a0000000-0000-4000-8000-000000000901','a0000000-0000-4000-8000-000000000701','inline','winter-demo',null,'{"route":"human"}',now()-interval '2 minutes');
 reset role;
+
+-- P5.1 synthetic CRM snapshot. No real CRM account or secret is used.
+set local role service_role;
+select public.record_crm_outcome(
+  'a0000000-0000-4000-8000-000000000851',
+  'a0000000-0000-4000-8000-000000000001',
+  'a0000000-0000-4000-8000-000000000101',
+  null,
+  'demo-opportunity-1',
+  null,
+  'a0000000-0000-4000-8000-000000000701',
+  'a0000000-0000-4000-8000-000000000901',
+  null,
+  'baseline',
+  'crm_pull',
+  'snapshot',
+  'closed-won',
+  'Closed won',
+  'won',
+  null,
+  null,
+  125000,
+  'TRY',
+  now()-interval '1 minute'
+);
+reset role;

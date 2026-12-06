@@ -19,3 +19,18 @@ export function inspectSensitiveLines(text: string): SensitiveLine[] {
     return { line: index + 1, piiTypes, hasPrice: pricePattern.test(line) };
   });
 }
+
+const redactions = [
+  /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi,
+  /\bTR\d{2}(?:\s?\d{4}){5}\s?\d{2}\b/gi,
+  /(?:\+?90\s*)?0?5\d{2}[\s.-]*\d{3}[\s.-]*\d{2}[\s.-]*\d{2}\b/g,
+  /\b\d[\d\s-]{6,}\d\b/g,
+];
+
+/** Masks contact details and long numbers before a visitor's words are shown in reports. */
+export function redactSensitiveText(text: string) {
+  return redactions.reduce(
+    (value, pattern) => value.replace(pattern, "[gizli]"),
+    text,
+  );
+}

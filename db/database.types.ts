@@ -3747,10 +3747,167 @@ export type Database = {
           },
         ];
       };
+      knowledge_change_review_events: {
+        Row: {
+          action: string;
+          actor_user_id: string | null;
+          created_at: string;
+          details: NonNullable<Json>;
+          id: string;
+          note: string | null;
+          organization_id: string;
+          review_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          action: string;
+          actor_user_id?: string | null;
+          created_at?: string;
+          details?: NonNullable<Json>;
+          id?: string;
+          note?: string | null;
+          organization_id: string;
+          review_id: string;
+        };
+        Update: {
+          action?: string;
+          actor_user_id?: string | null;
+          created_at?: string;
+          details?: NonNullable<Json>;
+          id?: string;
+          note?: string | null;
+          organization_id?: string;
+          review_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "knowledge_change_review_events_actor_user_id_fkey";
+            columns: ["actor_user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "knowledge_change_review_events_organization_id_review_id_fkey";
+            columns: ["organization_id", "review_id"];
+            isOneToOne: false;
+            referencedRelation: "knowledge_change_reviews";
+            referencedColumns: ["organization_id", "id"];
+          },
+        ];
+      };
+      knowledge_change_reviews: {
+        Row: {
+          acknowledged_risks: string[];
+          base_version_id: string | null;
+          candidate_version_id: string | null;
+          created_at: string;
+          decided_at: string | null;
+          decided_by: string | null;
+          decision_note: string | null;
+          error_code: string | null;
+          id: string;
+          impact: NonNullable<Json>;
+          kind: string;
+          organization_id: string;
+          risk_flags: string[];
+          rolled_back_at: string | null;
+          rolled_back_by: string | null;
+          site_id: string;
+          source_id: string;
+          status: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          acknowledged_risks?: string[];
+          base_version_id?: string | null;
+          candidate_version_id?: string | null;
+          created_at?: string;
+          decided_at?: string | null;
+          decided_by?: string | null;
+          decision_note?: string | null;
+          error_code?: string | null;
+          id?: string;
+          impact: NonNullable<Json>;
+          kind: string;
+          organization_id: string;
+          risk_flags?: string[];
+          rolled_back_at?: string | null;
+          rolled_back_by?: string | null;
+          site_id: string;
+          source_id: string;
+          status?: string;
+        };
+        Update: {
+          acknowledged_risks?: string[];
+          base_version_id?: string | null;
+          candidate_version_id?: string | null;
+          created_at?: string;
+          decided_at?: string | null;
+          decided_by?: string | null;
+          decision_note?: string | null;
+          error_code?: string | null;
+          id?: string;
+          impact?: NonNullable<Json>;
+          kind?: string;
+          organization_id?: string;
+          risk_flags?: string[];
+          rolled_back_at?: string | null;
+          rolled_back_by?: string | null;
+          site_id?: string;
+          source_id?: string;
+          status?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "knowledge_change_reviews_decided_by_fkey";
+            columns: ["decided_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "knowledge_change_reviews_organization_id_base_version_id_fkey";
+            columns: ["organization_id", "base_version_id"];
+            isOneToOne: false;
+            referencedRelation: "knowledge_versions";
+            referencedColumns: ["organization_id", "id"];
+          },
+          {
+            foreignKeyName: "knowledge_change_reviews_organization_id_candidate_version_fkey";
+            columns: ["organization_id", "candidate_version_id"];
+            isOneToOne: false;
+            referencedRelation: "knowledge_versions";
+            referencedColumns: ["organization_id", "id"];
+          },
+          {
+            foreignKeyName: "knowledge_change_reviews_organization_id_site_id_fkey";
+            columns: ["organization_id", "site_id"];
+            isOneToOne: false;
+            referencedRelation: "sites";
+            referencedColumns: ["organization_id", "id"];
+          },
+          {
+            foreignKeyName: "knowledge_change_reviews_organization_id_source_id_fkey";
+            columns: ["organization_id", "source_id"];
+            isOneToOne: false;
+            referencedRelation: "knowledge_sources";
+            referencedColumns: ["organization_id", "id"];
+          },
+          {
+            foreignKeyName: "knowledge_change_reviews_rolled_back_by_fkey";
+            columns: ["rolled_back_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       knowledge_sources: {
         Row: {
           approved_at: string | null;
           approved_by: string | null;
+          approved_version_id: string | null;
           canonical_url: string | null;
           created_at: string;
           created_by: string;
@@ -3779,6 +3936,7 @@ export type Database = {
         Insert: {
           approved_at?: string | null;
           approved_by?: string | null;
+          approved_version_id?: string | null;
           canonical_url?: string | null;
           created_at?: string;
           created_by: string;
@@ -3806,6 +3964,7 @@ export type Database = {
         Update: {
           approved_at?: string | null;
           approved_by?: string | null;
+          approved_version_id?: string | null;
           canonical_url?: string | null;
           created_at?: string;
           created_by?: string;
@@ -3837,6 +3996,13 @@ export type Database = {
             isOneToOne: false;
             referencedRelation: "profiles";
             referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "knowledge_sources_approved_version_fkey";
+            columns: ["organization_id", "approved_version_id"];
+            isOneToOne: false;
+            referencedRelation: "knowledge_versions";
+            referencedColumns: ["organization_id", "id"];
           },
           {
             foreignKeyName: "knowledge_sources_created_by_fkey";
@@ -6283,6 +6449,14 @@ export type Database = {
         };
         Returns: undefined;
       };
+      approve_knowledge_change: {
+        Args: {
+          p_acknowledged_risks: string[];
+          p_note: string;
+          p_review_id: string;
+        };
+        Returns: string;
+      };
       assign_experiment_variant: {
         Args: {
           p_experiment_id: string;
@@ -7225,6 +7399,10 @@ export type Database = {
         Args: { p_note: string; p_proposal_id: string };
         Returns: undefined;
       };
+      reject_knowledge_change: {
+        Args: { p_note: string; p_review_id: string };
+        Returns: string;
+      };
       remove_organization_member: {
         Args: { p_organization_id: string; p_user_id: string };
         Returns: undefined;
@@ -7298,6 +7476,10 @@ export type Database = {
       };
       rollback_improvement_proposal: {
         Args: { p_note: string; p_proposal_id: string };
+        Returns: string;
+      };
+      rollback_knowledge_change: {
+        Args: { p_note: string; p_review_id: string };
         Returns: string;
       };
       route_qualified_lead: {
@@ -7382,6 +7564,10 @@ export type Database = {
       set_experiment_paused: {
         Args: { p_experiment_id: string; p_note?: string; p_paused: boolean };
         Returns: undefined;
+      };
+      set_knowledge_source_freshness: {
+        Args: { p_source_id: string; p_ttl_hours: number };
+        Returns: string;
       };
       set_knowledge_source_lifecycle: {
         Args: { p_publication_status: string; p_source_id: string };

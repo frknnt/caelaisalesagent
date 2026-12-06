@@ -1,3 +1,4 @@
+import { findContradictions } from "./conflicts";
 import type { EmbeddingProvider } from "./types";
 
 export type RetrievalHit = {
@@ -42,34 +43,21 @@ const safeFallback = (answer: string): GroundedAnswer => ({
   handoff: true,
 });
 
-const atomicValues = (value: string) =>
-  new Set(
-    value
-      .match(
-        /\b\d+(?:[.,]\d+)?\s*(?:%|gün|gun|saat|ay|yıl|yil|TL|TRY|USD|EUR|₺|\$|€)?\b/giu,
-      )
-      ?.map((item) => item.replace(/\s+/g, " ").toLocaleLowerCase("tr")) ?? [],
-  );
-
+/**
+ * Approved sources that state different prices, percentages or durations for
+ * the same thing (P5.4 detector). Different numbers about different things are
+ * not a conflict; an unclear subject is, so a price is never chosen at random.
+ */
 export function hasConflictingEvidence(hits: RetrievalHit[]) {
-  const bySource = new Map<string, Set<string>>();
-  for (const hit of hits) {
-    const values = atomicValues(hit.snippet);
-    if (values.size) bySource.set(hit.sourceId, values);
-  }
-  const entries = [...bySource.entries()];
-  for (let left = 0; left < entries.length; left += 1) {
-    for (let right = left + 1; right < entries.length; right += 1) {
-      const leftValues = entries[left]?.[1] ?? new Set<string>();
-      const rightValues = entries[right]?.[1] ?? new Set<string>();
-      if (
-        [...leftValues].some((value) => !rightValues.has(value)) &&
-        [...rightValues].some((value) => !leftValues.has(value))
-      )
-        return true;
-    }
-  }
-  return false;
+  return (
+    findContradictions(
+      hits.map((hit) => ({
+        sourceId: hit.sourceId,
+        sourceTitle: hit.title,
+        content: hit.snippet,
+      })),
+    ).length > 0
+  );
 }
 
 export async function answerKnowledgeQuestion(

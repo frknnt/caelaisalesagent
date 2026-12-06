@@ -90,9 +90,14 @@ export default async function KnowledgePage({
             Extracted PII and price lines are flagged for review.
           </p>
         </div>
-        <Link className="focus-ring text-link" href="/app">
-          Back to workspace
-        </Link>
+        <div className="flex flex-wrap gap-4">
+          <Link className="focus-ring text-link" href="/app/knowledge/review">
+            Review changes and gaps
+          </Link>
+          <Link className="focus-ring text-link" href="/app">
+            Back to workspace
+          </Link>
+        </div>
       </header>
 
       {notice ? (

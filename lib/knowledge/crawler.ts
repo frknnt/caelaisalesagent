@@ -94,6 +94,9 @@ async function fetchBounded(
     await assertPublicHost(redirected, allowedHosts, deps.resolve);
     return fetchBounded(redirected, deps, allowedHosts, maxBytes);
   }
+  // A deleted page is its own outcome: P5.4 opens a removal review for it.
+  if (response.status === 404 || response.status === 410)
+    throw new IngestionError("CRAWL_PAGE_GONE", false);
   if (!response.ok)
     throw new IngestionError(
       response.status >= 500 ? "CRAWL_UPSTREAM_ERROR" : "CRAWL_HTTP_ERROR",
@@ -149,12 +152,26 @@ export async function crawlSite(
     visited.add(canonical);
     if (!allowedByRobots(robots, current.url.pathname)) continue;
 
-    const { response, bytes } = await fetchBounded(
-      current.url,
-      deps,
-      allowedHosts,
-      limits.maxBytesPerPage,
-    );
+    let fetched: Awaited<ReturnType<typeof fetchBounded>>;
+    try {
+      fetched = await fetchBounded(
+        current.url,
+        deps,
+        allowedHosts,
+        limits.maxBytesPerPage,
+      );
+    } catch (error) {
+      // A deleted linked page drops out of the new version (the change review
+      // reports it as a removed page); a deleted start page fails the crawl.
+      if (
+        current.depth > 0 &&
+        error instanceof IngestionError &&
+        error.code === "CRAWL_PAGE_GONE"
+      )
+        continue;
+      throw error;
+    }
+    const { response, bytes } = fetched;
     if (
       !(response.headers.get("content-type") ?? "")
         .toLowerCase()

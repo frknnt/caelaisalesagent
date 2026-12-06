@@ -7,6 +7,9 @@ import {
   loadPublishedAgentSettings,
 } from "@/lib/agent-settings/repository";
 import { createKnowledgeSearchTool } from "@/lib/agent/knowledge-tool";
+import { commerceProviderForWidget } from "@/lib/commerce/registry";
+import { supabaseCommerceRepository } from "@/lib/commerce/supabase-repository";
+import { createCommerceTools, guardCommerceTurn } from "@/lib/commerce/tools";
 import {
   HANDOFF_TEXT,
   runAgentTurn,
@@ -98,12 +101,21 @@ export function createWidgetAgentRunner(context: RequestContext): AgentRunner {
       });
       return { ...refuse(), deliveryMode };
     }
+    // P6.2: commerce tools only where a commerce provider is registered.
+    const commerce = commerceProviderForWidget(session.siteId);
     const tools = new ToolRegistry([
       createKnowledgeSearchTool(
         new SupabaseRetrievalRepository(createAdminClient()),
         lazyEmbeddings,
         published?.sourceIds,
       ),
+      ...(commerce
+        ? createCommerceTools({
+            provider: commerce,
+            repository: supabaseCommerceRepository,
+            widgetSessionId: session.sessionId,
+          })
+        : []),
     ]);
     const result = await runAgentTurn({
       port,
@@ -136,9 +148,12 @@ export function createWidgetAgentRunner(context: RequestContext): AgentRunner {
         : null,
       history,
       summary,
-      onTextDelta: deliveryMode === "automatic" ? onTextDelta : undefined,
+      // With commerce the price guard must see the whole answer before the
+      // visitor does, so the answer is not streamed.
+      onTextDelta:
+        deliveryMode === "automatic" && !commerce ? onTextDelta : undefined,
       sideEffectPolicy: "dry_run",
     });
-    return { ...result, deliveryMode };
+    return { ...(commerce ? guardCommerceTurn(result) : result), deliveryMode };
   };
 }

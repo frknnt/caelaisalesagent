@@ -41,6 +41,9 @@ const publicFormHeaders = [
 const nextConfig: NextConfig = {
   agentRules: false,
   distDir,
+  // Inlined at build time: fake providers (P6.2 commerce) exist only in a
+  // harness build, whatever the run-time environment says.
+  env: { CAEL_HARNESS_BUILD: isHarnessBuild ? "1" : "0" },
   async headers() {
     return [
       { source: "/forms/:path*", headers: publicFormHeaders },

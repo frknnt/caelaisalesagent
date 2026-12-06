@@ -959,6 +959,267 @@ export type Database = {
           },
         ];
       };
+      commerce_checkouts: {
+        Row: {
+          confirmed_at: string | null;
+          created_at: string;
+          currency: string;
+          expires_at: string;
+          id: string;
+          idempotency_key: string;
+          lines: NonNullable<Json>;
+          organization_id: string;
+          paid_at: string | null;
+          provider: string;
+          provider_checkout_ref: string | null;
+          quote_hash: string;
+          redirect_url: string | null;
+          site_id: string;
+          status: string;
+          total_minor: number;
+          widget_session_id: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          confirmed_at?: string | null;
+          created_at?: string;
+          currency: string;
+          expires_at: string;
+          id?: string;
+          idempotency_key: string;
+          lines: NonNullable<Json>;
+          organization_id: string;
+          paid_at?: string | null;
+          provider: string;
+          provider_checkout_ref?: string | null;
+          quote_hash: string;
+          redirect_url?: string | null;
+          site_id: string;
+          status?: string;
+          total_minor: number;
+          widget_session_id?: string | null;
+        };
+        Update: {
+          confirmed_at?: string | null;
+          created_at?: string;
+          currency?: string;
+          expires_at?: string;
+          id?: string;
+          idempotency_key?: string;
+          lines?: NonNullable<Json>;
+          organization_id?: string;
+          paid_at?: string | null;
+          provider?: string;
+          provider_checkout_ref?: string | null;
+          quote_hash?: string;
+          redirect_url?: string | null;
+          site_id?: string;
+          status?: string;
+          total_minor?: number;
+          widget_session_id?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "commerce_checkouts_organization_id_fkey";
+            columns: ["organization_id"];
+            isOneToOne: false;
+            referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "commerce_checkouts_organization_id_site_id_fkey";
+            columns: ["organization_id", "site_id"];
+            isOneToOne: false;
+            referencedRelation: "sites";
+            referencedColumns: ["organization_id", "id"];
+          },
+          {
+            foreignKeyName: "commerce_checkouts_widget_session_id_fkey";
+            columns: ["widget_session_id"];
+            isOneToOne: false;
+            referencedRelation: "widget_sessions";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      commerce_identity_challenges: {
+        Row: {
+          attempts: number;
+          code_hash: string;
+          contact_hash: string;
+          created_at: string;
+          expires_at: string;
+          id: string;
+          organization_id: string;
+          site_id: string;
+          verified_at: string | null;
+          widget_session_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          attempts?: number;
+          code_hash: string;
+          contact_hash: string;
+          created_at?: string;
+          expires_at: string;
+          id?: string;
+          organization_id: string;
+          site_id: string;
+          verified_at?: string | null;
+          widget_session_id: string;
+        };
+        Update: {
+          attempts?: number;
+          code_hash?: string;
+          contact_hash?: string;
+          created_at?: string;
+          expires_at?: string;
+          id?: string;
+          organization_id?: string;
+          site_id?: string;
+          verified_at?: string | null;
+          widget_session_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "commerce_identity_challenges_organization_id_fkey";
+            columns: ["organization_id"];
+            isOneToOne: false;
+            referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "commerce_identity_challenges_organization_id_site_id_fkey";
+            columns: ["organization_id", "site_id"];
+            isOneToOne: false;
+            referencedRelation: "sites";
+            referencedColumns: ["organization_id", "id"];
+          },
+          {
+            foreignKeyName: "commerce_identity_challenges_widget_session_id_fkey";
+            columns: ["widget_session_id"];
+            isOneToOne: false;
+            referencedRelation: "widget_sessions";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      commerce_orders: {
+        Row: {
+          checkout_id: string | null;
+          created_at: string;
+          currency: string;
+          customer_contact_hash: string;
+          id: string;
+          order_ref: string;
+          organization_id: string;
+          provider: string;
+          site_id: string;
+          status: string;
+          total_minor: number;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          checkout_id?: string | null;
+          created_at?: string;
+          currency: string;
+          customer_contact_hash: string;
+          id?: string;
+          order_ref: string;
+          organization_id: string;
+          provider: string;
+          site_id: string;
+          status: string;
+          total_minor: number;
+          updated_at?: string;
+        };
+        Update: {
+          checkout_id?: string | null;
+          created_at?: string;
+          currency?: string;
+          customer_contact_hash?: string;
+          id?: string;
+          order_ref?: string;
+          organization_id?: string;
+          provider?: string;
+          site_id?: string;
+          status?: string;
+          total_minor?: number;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "commerce_orders_organization_id_checkout_id_fkey";
+            columns: ["organization_id", "checkout_id"];
+            isOneToOne: false;
+            referencedRelation: "commerce_checkouts";
+            referencedColumns: ["organization_id", "id"];
+          },
+          {
+            foreignKeyName: "commerce_orders_organization_id_fkey";
+            columns: ["organization_id"];
+            isOneToOne: false;
+            referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "commerce_orders_organization_id_site_id_fkey";
+            columns: ["organization_id", "site_id"];
+            isOneToOne: false;
+            referencedRelation: "sites";
+            referencedColumns: ["organization_id", "id"];
+          },
+        ];
+      };
+      commerce_payment_events: {
+        Row: {
+          amount_minor: number;
+          applied: string;
+          checkout_id: string;
+          currency: string;
+          event_id: string;
+          id: string;
+          organization_id: string;
+          outcome: string;
+          provider: string;
+          received_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          amount_minor: number;
+          applied: string;
+          checkout_id: string;
+          currency: string;
+          event_id: string;
+          id?: string;
+          organization_id: string;
+          outcome: string;
+          provider: string;
+          received_at?: string;
+        };
+        Update: {
+          amount_minor?: number;
+          applied?: string;
+          checkout_id?: string;
+          currency?: string;
+          event_id?: string;
+          id?: string;
+          organization_id?: string;
+          outcome?: string;
+          provider?: string;
+          received_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "commerce_payment_events_organization_id_checkout_id_fkey";
+            columns: ["organization_id", "checkout_id"];
+            isOneToOne: false;
+            referencedRelation: "commerce_checkouts";
+            referencedColumns: ["organization_id", "id"];
+          },
+        ];
+      };
       connector_configs: {
         Row: {
           created_at: string;
@@ -6120,6 +6381,133 @@ export type Database = {
           },
         ];
       };
+      voice_sessions: {
+        Row: {
+          ai_disclosure_version: string;
+          call_ref_hash: string;
+          consent_purpose: string | null;
+          consent_recorded_at: string | null;
+          consent_source: string | null;
+          consent_text_version: string | null;
+          created_at: string;
+          ended_at: string | null;
+          id: string;
+          interruption_count: number;
+          max_first_audio_ms: number | null;
+          organization_id: string;
+          provider: string;
+          recording_consent: string;
+          site_id: string;
+          status: string;
+          transfer_reason: string | null;
+          transferred_at: string | null;
+          turn_count: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          ai_disclosure_version: string;
+          call_ref_hash: string;
+          consent_purpose?: string | null;
+          consent_recorded_at?: string | null;
+          consent_source?: string | null;
+          consent_text_version?: string | null;
+          created_at?: string;
+          ended_at?: string | null;
+          id?: string;
+          interruption_count?: number;
+          max_first_audio_ms?: number | null;
+          organization_id: string;
+          provider: string;
+          recording_consent?: string;
+          site_id: string;
+          status?: string;
+          transfer_reason?: string | null;
+          transferred_at?: string | null;
+          turn_count?: number;
+        };
+        Update: {
+          ai_disclosure_version?: string;
+          call_ref_hash?: string;
+          consent_purpose?: string | null;
+          consent_recorded_at?: string | null;
+          consent_source?: string | null;
+          consent_text_version?: string | null;
+          created_at?: string;
+          ended_at?: string | null;
+          id?: string;
+          interruption_count?: number;
+          max_first_audio_ms?: number | null;
+          organization_id?: string;
+          provider?: string;
+          recording_consent?: string;
+          site_id?: string;
+          status?: string;
+          transfer_reason?: string | null;
+          transferred_at?: string | null;
+          turn_count?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "voice_sessions_organization_id_fkey";
+            columns: ["organization_id"];
+            isOneToOne: false;
+            referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "voice_sessions_organization_id_site_id_fkey";
+            columns: ["organization_id", "site_id"];
+            isOneToOne: false;
+            referencedRelation: "sites";
+            referencedColumns: ["organization_id", "id"];
+          },
+        ];
+      };
+      voice_transcript_segments: {
+        Row: {
+          body: string;
+          created_at: string;
+          first_audio_ms: number | null;
+          id: string;
+          interrupted: boolean;
+          organization_id: string;
+          seq: number;
+          session_id: string;
+          speaker: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          body: string;
+          created_at?: string;
+          first_audio_ms?: number | null;
+          id?: string;
+          interrupted?: boolean;
+          organization_id: string;
+          seq: number;
+          session_id: string;
+          speaker: string;
+        };
+        Update: {
+          body?: string;
+          created_at?: string;
+          first_audio_ms?: number | null;
+          id?: string;
+          interrupted?: boolean;
+          organization_id?: string;
+          seq?: number;
+          session_id?: string;
+          speaker?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "voice_transcript_segments_organization_id_session_id_fkey";
+            columns: ["organization_id", "session_id"];
+            isOneToOne: false;
+            referencedRelation: "voice_sessions";
+            referencedColumns: ["organization_id", "id"];
+          },
+        ];
+      };
       widget_sessions: {
         Row: {
           bootstrap_id: string;
@@ -6628,6 +7016,88 @@ export type Database = {
           p_template_id: string;
         };
         Returns: string;
+      };
+      commerce_apply_payment_event: {
+        Args: {
+          p_amount_minor: number;
+          p_currency: string;
+          p_customer_contact_hash: string;
+          p_event_id: string;
+          p_order_ref: string;
+          p_outcome: string;
+          p_provider: string;
+          p_provider_ref: string;
+        };
+        Returns: string;
+      };
+      commerce_confirm_checkout: {
+        Args: {
+          p_checkout_id: string;
+          p_organization_id: string;
+          p_provider_ref: string;
+          p_quote_hash: string;
+          p_redirect_url: string;
+          p_widget_session_id: string;
+        };
+        Returns: string;
+      };
+      commerce_create_checkout: {
+        Args: {
+          p_currency: string;
+          p_idempotency_key: string;
+          p_lines: Json;
+          p_organization_id: string;
+          p_provider: string;
+          p_quote_hash: string;
+          p_site_id: string;
+          p_ttl_seconds?: number;
+          p_widget_session_id: string;
+        };
+        Returns: string;
+      };
+      commerce_start_identity_challenge: {
+        Args: {
+          p_code_hash: string;
+          p_contact_hash: string;
+          p_organization_id: string;
+          p_site_id: string;
+          p_ttl_seconds?: number;
+          p_widget_session_id: string;
+        };
+        Returns: string;
+      };
+      commerce_update_order_status: {
+        Args: {
+          p_order_ref: string;
+          p_organization_id: string;
+          p_provider: string;
+          p_status: string;
+        };
+        Returns: string;
+      };
+      commerce_verified_order_status: {
+        Args: {
+          p_challenge_id: string;
+          p_order_ref: string;
+          p_organization_id: string;
+          p_widget_session_id: string;
+        };
+        Returns: {
+          currency: string;
+          order_ref: string;
+          status: string;
+          total_minor: number;
+          updated_at: string;
+        }[];
+      };
+      commerce_verify_identity_challenge: {
+        Args: {
+          p_challenge_id: string;
+          p_code_hash: string;
+          p_organization_id: string;
+          p_widget_session_id: string;
+        };
+        Returns: boolean;
       };
       complete_connector_job: {
         Args: {
@@ -7662,6 +8132,48 @@ export type Database = {
       verify_data_subject_request: {
         Args: { p_method: string; p_request_id: string };
         Returns: undefined;
+      };
+      voice_append_segment: {
+        Args: {
+          p_body: string;
+          p_first_audio_ms?: number;
+          p_interrupted?: boolean;
+          p_organization_id: string;
+          p_session_id: string;
+          p_speaker: string;
+        };
+        Returns: number;
+      };
+      voice_end_session: {
+        Args: { p_organization_id: string; p_session_id: string };
+        Returns: string;
+      };
+      voice_record_consent: {
+        Args: {
+          p_granted: boolean;
+          p_organization_id: string;
+          p_session_id: string;
+          p_text_version: string;
+        };
+        Returns: string;
+      };
+      voice_start_session: {
+        Args: {
+          p_call_ref_hash: string;
+          p_disclosure_version: string;
+          p_organization_id: string;
+          p_provider: string;
+          p_site_id: string;
+        };
+        Returns: string;
+      };
+      voice_transfer_session: {
+        Args: {
+          p_organization_id: string;
+          p_reason: string;
+          p_session_id: string;
+        };
+        Returns: string;
       };
       widget_attach_visitor: {
         Args: {

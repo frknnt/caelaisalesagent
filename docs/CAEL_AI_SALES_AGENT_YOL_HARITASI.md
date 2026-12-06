@@ -5,8 +5,8 @@ Bu dosya task durumlarinin, `NEXT_TASK` alaninin ve degismez uygulama kurallarin
 ## Mevcut durum
 
 - Aktif task: `P1.1`
-- NEXT_TASK: `P1.1` (Demo kapisinin P1.4 testleri yesil; kapi P1.1 kapanis kanitini bekliyor). P5.1 DONE; P5.2 DONE (experiment engine ve soru duzeyi CRO; P5.3 bagimliligi hazir). P5.3 DONE (insan onayli iyilestirme ve prompt-to-form; P5.4 bagimliligi hazir). P5.4 DONE (knowledge conflict/bosluk raporu ve insan onayli yeniden egitim; Moat kapisi task'lari tamam). P3.4 DONE; P3.5 `ACTIVE`: kod tamam, Lighthouse/screen reader/yavas ag testleri bekliyor. P4.1 `BLOCKED`: uygulama/testler tamam, 100+ gercek pilot karari bekleniyor. P4.2 `ACTIVE`: kod/testler tamam; gercek API olcumu kullanici onayi bekliyor. P4.3 `BLOCKED`: araclar ve rapor tamam; 10 gercek pilot site, 4 ucretli devam niyeti ve kurulum suresi saha kaniti bekliyor.
-- Son tamamlanan task: `P5.4`
+- NEXT_TASK: `P1.1` (Demo kapisinin P1.4 testleri yesil; kapi P1.1 kapanis kanitini bekliyor). P5.1 DONE; P5.2 DONE (experiment engine ve soru duzeyi CRO; P5.3 bagimliligi hazir). P5.3 DONE (insan onayli iyilestirme ve prompt-to-form; P5.4 bagimliligi hazir). P5.4 DONE (knowledge conflict/bosluk raporu ve insan onayli yeniden egitim; Moat kapisi task'lari tamam). P3.4 DONE; P3.5 `ACTIVE`: kod tamam, Lighthouse/screen reader/yavas ag testleri bekliyor. P4.1 `BLOCKED`: uygulama/testler tamam, 100+ gercek pilot karari bekleniyor. P4.2 `ACTIVE`: kod/testler tamam; gercek API olcumu kullanici onayi bekliyor. P4.3 `BLOCKED`: araclar ve rapor tamam; 10 gercek pilot site, 4 ucretli devam niyeti ve kurulum suresi saha kaniti bekliyor. P6.2 DONE (voice/e-ticaret adaptorleri fake saglayiciyla; gercek telefon/odeme/magaza saglayicisi yok; P6.1 Meta onayi bekledigi icin kullanici talimatiyla once yapildi).
+- Son tamamlanan task: `P6.2`
 - Release kapisi: Demo (P1.1 kapanis kanitini bekliyor)
 - Baslangic tarihi: 2026-11-20
 
@@ -85,7 +85,7 @@ Bir task blocked ise yalniz bagimliligi tamamlanmis baska bir task'a gecilebilir
 | P5.3 | F5 - Moat | Insan onayli iyilestirme ve prompt-to-form | DONE | 38 | 2026-12-06; prompt -> dogrulanmis taslak schema/rubric/result template (guarded LLM, demo adaptor), analytics darbogazi -> kanitli oneri (min 30 sample), degismez proposal + diff + DB tarafli otoriter risk, insan onayli publish (risk onayi + not, high risk owner/admin) mevcut schema versioning ile, template kalite eval'i ve rollback; 52 pgTAP, 764 Vitest ve P5.3 E2E 3/3 yesil. `docs/evidence/P5.3/` |
 | P5.4 | F5 - Moat | Knowledge conflict ve otomatik yeniden egitim | DONE | 39 | 2026-12-06; per-source tazelik takvimi, recrawl/reindex'te onayli versiyon sabit kalir (degisen icerik candidate + change review + etki onizlemesi), silinmis sayfa fail-closed kaldirma review'i, insan onayli (high risk owner/admin + risk onayi + not) yeniden egitim ve rollback; deterministik fiyat/celiski tespiti (runtime handoff + rapor), cevapsiz soru konu kumeleri ve bilgi boslugu raporu; 61 pgTAP (knowledge ile 133), 780 Vitest ve P5.4 E2E 3/3 yesil. `docs/evidence/P5.4/` |
 | P6.1 | F6 - Genisleme | WhatsApp ve Instagram kanal adaptorleri | NOT STARTED | 40 | - |
-| P6.2 | F6 - Genisleme | Voice/phone ve e-ticaret aksiyonlari | NOT STARTED | 41 | - |
+| P6.2 | F6 - Genisleme | Voice/phone ve e-ticaret aksiyonlari | DONE | 41 | 2026-12-06; saglayicidan bagimsiz voice/commerce adaptorleri ve deterministik harness saglayicisi; AI aciklamasi + consent'li transcript + insana devir, sanal saatle latency/barge-in; katalog/oneri/fiyat-stok tool'lari server truth, cevap fiyat guard'i, iki adimli onay + yalniz provider redirect (kart verisi yok), imzali/idempotent odeme olayi, dogrulanmis kimlikle siparis durumu; 58 pgTAP, 805 Vitest ve P6.2 E2E yesil; gercek saglayici yok. `docs/evidence/P6.2/` |
 | P6.3 | F6 - Genisleme | Advanced flow canvas ve template marketplace | NOT STARTED | 42 | - |
 
 ## Degismez kurallar

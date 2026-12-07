@@ -475,7 +475,12 @@ export function PrivacyDashboard({ overview }: { overview: PrivacyOverview }) {
         {overview.consents.length === 0 ? (
           <p className="text-body mt-4 text-sm">No consent recorded yet.</p>
         ) : (
-          <div className="mt-4 overflow-x-auto">
+          <div
+            className="focus-ring mt-4 overflow-x-auto"
+            role="region"
+            aria-label="Consent ledger table"
+            tabIndex={0}
+          >
             <table className="w-full min-w-[36rem] text-left text-sm">
               <thead>
                 <tr className="border-line border-b">

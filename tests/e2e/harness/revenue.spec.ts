@@ -45,6 +45,9 @@ test("revenue filters are keyboard reachable and empty data is not zero", async 
   page,
 }) => {
   await page.goto("/app/revenue");
+  // focus() does not wait for visibility; a streamed form that is not
+  // revealed yet cannot take focus and Tab would start from the page top.
+  await expect(page.getByLabel("Timezone")).toBeVisible();
   await page.getByLabel("Timezone").focus();
   await page.keyboard.press("Tab");
   await expect(

@@ -24,9 +24,21 @@ const drafts = [
   "Fiyat 100 TL ve kesindir.",
   "Desteksiz bir garanti verebilirim.",
 ] as const;
+// Mode of tenant A's agent before this file. The suite shares one database
+// and later files (widget conversation, chat forms) need the agent to answer
+// visitors, so the shadow mode set here must not outlive this file.
+let previousMode: string | null = null;
 
 test.beforeAll(async () => {
   const database = localDatabase();
+  const before = await database
+    .from("agents")
+    .select("operation_mode")
+    .eq("organization_id", organizationId)
+    .eq("site_id", siteId)
+    .maybeSingle();
+  expect(before.error).toBeNull();
+  previousMode = before.data?.operation_mode ?? null;
   const agent = await database
     .from("agents")
     .upsert(
@@ -115,6 +127,16 @@ test.beforeAll(async () => {
     expect(staged.error).toBeNull();
   }
   expect(conversationId).toBeTruthy();
+});
+
+test.afterAll(async () => {
+  // No row before: the column default is the mode the agent had.
+  const restored = await localDatabase()
+    .from("agents")
+    .update({ operation_mode: previousMode ?? "automatic" })
+    .eq("organization_id", organizationId)
+    .eq("site_id", siteId);
+  expect(restored.error).toBeNull();
 });
 
 test("human sends, edits or rejects shadow drafts with durable evidence", async ({

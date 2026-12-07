@@ -81,7 +81,21 @@ export function lastTurn(page: Page, term: string) {
     .locator("dd");
 }
 
+/**
+ * Waits until every streamed Suspense boundary is on screen. React holds
+ * streamed content in a hidden `<div id="S:n">` and reveals it in batches up
+ * to ~300 ms (2.3 s early in a page load) after it arrives, so the load event
+ * and text assertions (which also match hidden nodes) can come first. An audit
+ * then sees the loading skeleton instead of the page.
+ */
+export async function waitForStreamedContent(page: Page) {
+  await page.waitForFunction(
+    () => !document.querySelector('div[hidden][id^="S:"], template[id^="B:"]'),
+  );
+}
+
 export async function expectAccessible(page: Page) {
+  await waitForStreamedContent(page);
   const { violations } = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa", "best-practice"])
     .analyze();

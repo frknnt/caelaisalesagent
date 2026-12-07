@@ -55,11 +55,24 @@ async function completeForm(
 }
 
 test("publishes one schema for all P2.2 surfaces", async ({ page }) => {
-  await page.goto("/app/conversions");
+  // A new schema on the shop-a widget's site. Without these parameters the
+  // page opens the first site by name (other files add sites to tenant A) and
+  // edits the latest schema there, which another file may have changed.
+  await page.goto(
+    "/app/conversions?site=a0000000-0000-4000-8000-000000000101&new=1",
+  );
   await page.getByLabel("Schema name").fill(schemaName);
   await page.getByLabel("Form title").fill("Talk to the Cael team");
   await page.getByRole("button", { name: "Save new draft" }).click();
+  // Until the save lands, the release controls still belong to the schema an
+  // earlier file left on this page; publishing then would miss this schema.
+  await expect(
+    page.getByText("Draft saved. Published forms are unchanged."),
+  ).toBeVisible();
   await page.getByRole("button", { name: /Publish draft v\d+/ }).click();
+  await expect(
+    page.getByText("Draft published for new sessions."),
+  ).toBeVisible();
   const { data } = await localDatabase()
     .from("conversion_schemas")
     .select("id")

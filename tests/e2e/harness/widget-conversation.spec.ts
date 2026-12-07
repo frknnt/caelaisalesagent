@@ -18,6 +18,9 @@ import {
 // adapter (no network, no cost). Together this is the Demo gate journey.
 const app = serverUrl("harness");
 const tenantA = "a0000000-0000-4000-8000-000000000001";
+// The site of the shop-a widget. Other files add sites to tenant A, and the
+// form preselects the first by name, so the source must name its site.
+const siteA = "a0000000-0000-4000-8000-000000000101";
 const question = "Teslimat süresi ne kadar?";
 const sourceText =
   "Teslimat süresi 2 iş günüdür. Siparişler aynı gün kargoya verilir.";
@@ -39,6 +42,7 @@ async function addApprovedSource(page: Page) {
     .eq("organization_id", tenantA);
   await page.goto(`${app}/app/knowledge`);
   const form = page.locator("form").filter({ hasText: "Manual text or FAQ" });
+  await form.locator('select[name="siteId"]').selectOption(siteA);
   await form.getByLabel("Name").fill("Teslimat SSS");
   await form.getByLabel("Content").fill(sourceText);
   await form.getByRole("button", { name: "Add source" }).click();
@@ -71,8 +75,41 @@ async function openChat(page: Page, key: string) {
   );
 }
 
+// Rows the tenant already had before a test. The reset above cannot always
+// remove them: a conversation whose lead reached a connector keeps its
+// delivery ledger (connector_runs is append-only, even for service_role) and
+// so the delete fails. Counts below look only at rows the test itself made.
+let existing = { messages: new Set<string>(), consents: new Set<string>() };
+
+async function rowIds(table: "messages" | "visitor_consents") {
+  const { data, error } = await localDatabase()
+    .from(table)
+    .select("id")
+    .eq("organization_id", tenantA);
+  expect(error).toBeNull();
+  return new Set((data ?? []).map(({ id }) => id));
+}
+
+/** Rows made after the test started, without their id. */
+function madeByTest<T extends { id: string }>(
+  rows: T[] | null,
+  before: Set<string>,
+): Omit<T, "id">[] {
+  return (rows ?? [])
+    .filter((row) => !before.has(row.id))
+    .map((row) => {
+      const rest: Partial<T> = { ...row };
+      delete rest.id;
+      return rest as Omit<T, "id">;
+    });
+}
+
 test.beforeEach(async () => {
   await resetConversations();
+  existing = {
+    messages: await rowIds("messages"),
+    consents: await rowIds("visitor_consents"),
+  };
 });
 
 test.afterAll(async () => {
@@ -133,11 +170,12 @@ test("a visitor gets a sourced, streamed answer and keeps it across a refresh", 
     replies(page).first().getByRole("button", { name: "Faydalı", exact: true }),
   ).toHaveAttribute("aria-pressed", "true");
 
-  const { data } = await localDatabase()
+  const { data: rows } = await localDatabase()
     .from("messages")
-    .select("role, status, feedback, citations")
+    .select("id, role, status, feedback, citations")
     .eq("organization_id", tenantA);
-  expect(data?.map((row) => `${row.role}:${row.status}`).sort()).toEqual([
+  const data = madeByTest(rows, existing.messages);
+  expect(data.map((row) => `${row.role}:${row.status}`).sort()).toEqual([
     "assistant:completed",
     "visitor:completed",
   ]);
@@ -157,12 +195,13 @@ test("a second Enter while the answer is coming adds nothing", async ({
     timeout: 15_000,
   });
   await page.waitForTimeout(300);
-  const { data } = await localDatabase()
+  const { data: rows } = await localDatabase()
     .from("messages")
-    .select("role")
+    .select("id, role")
     .eq("organization_id", tenantA);
-  expect(data?.filter((row) => row.role === "visitor")).toHaveLength(1);
-  expect(data?.filter((row) => row.role === "assistant")).toHaveLength(1);
+  const data = madeByTest(rows, existing.messages);
+  expect(data.filter((row) => row.role === "visitor")).toHaveLength(1);
+  expect(data.filter((row) => row.role === "assistant")).toHaveLength(1);
 });
 
 test("a dropped answer is found again, and a failed send can be sent again", async ({
@@ -200,13 +239,14 @@ test("a dropped answer is found again, and a failed send can be sent again", asy
   });
   await expect(replies(page).last()).not.toHaveAttribute("aria-busy", "true");
 
-  const { data } = await localDatabase()
+  const { data: rows } = await localDatabase()
     .from("messages")
-    .select("role, status")
+    .select("id, role, status")
     .eq("organization_id", tenantA);
-  expect(data?.filter((row) => row.role === "visitor")).toHaveLength(2);
+  const data = madeByTest(rows, existing.messages);
+  expect(data.filter((row) => row.role === "visitor")).toHaveLength(2);
   expect(
-    data?.filter(
+    data.filter(
       (row) => row.role === "assistant" && row.status === "completed",
     ),
   ).toHaveLength(2);
@@ -275,12 +315,12 @@ test("memory consent is asked, recorded and can be withdrawn", async ({
   await expect(chat(page).locator("#announce")).toHaveText(
     "Konuşmanız sonraki ziyarette hatırlanmayacak.",
   );
-  const { data } = await localDatabase()
+  const { data: rows } = await localDatabase()
     .from("visitor_consents")
-    .select("granted, purpose, text_version, source")
+    .select("id, granted, purpose, text_version, source")
     .eq("organization_id", tenantA)
     .order("recorded_at");
-  expect(data).toEqual([
+  expect(madeByTest(rows, existing.consents)).toEqual([
     {
       granted: true,
       purpose: "conversation_memory",

@@ -33,6 +33,13 @@
   --color-rose-ink: #b4232f;
   --color-rose-soft: #fdecee;
 
+  /* Workspace: brand signal on a near-black rail */
+  --color-cael: #093efe;
+  --color-cael-soft: #e8edff;
+  --color-cael-ink: #0832d0;
+  --color-night: #141517;
+  --color-night-2: #1f2024;
+
   --radius-panel: 2rem;
   --radius-card: 1.625rem;
 
@@ -50,6 +57,12 @@
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
 
   --breakpoint-xs: 26rem;
+}
+
+/* The workspace brings its own chrome; hide the marketing header and footer. */
+body:has([data-app-shell]) > header,
+body:has([data-app-shell]) > footer {
+  display: none;
 }
 
 /* Public conversion URLs are self-contained surfaces, including in iframes. */

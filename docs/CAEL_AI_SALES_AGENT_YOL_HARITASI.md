@@ -87,6 +87,7 @@ Bir task blocked ise yalniz bagimliligi tamamlanmis baska bir task'a gecilebilir
 | P6.1 | F6 - Genisleme | WhatsApp ve Instagram kanal adaptorleri | NOT STARTED | 40 | - |
 | P6.2 | F6 - Genisleme | Voice/phone ve e-ticaret aksiyonlari | DONE | 41 | 2026-12-06; saglayicidan bagimsiz voice/commerce adaptorleri ve deterministik harness saglayicisi; AI aciklamasi + consent'li transcript + insana devir, sanal saatle latency/barge-in; katalog/oneri/fiyat-stok tool'lari server truth, cevap fiyat guard'i, iki adimli onay + yalniz provider redirect (kart verisi yok), imzali/idempotent odeme olayi, dogrulanmis kimlikle siparis durumu; 58 pgTAP, 805 Vitest ve P6.2 E2E yesil; gercek saglayici yok. `docs/evidence/P6.2/` |
 | P6.3 | F6 - Genisleme | Advanced flow canvas ve template marketplace | DONE | 42 | 2026-12-07; mevcut conversion schema uzerinde deterministik canvas/simulator/diff, tenant-safe clone/update ve scan + bagimsiz review kapili marketplace; 75 pgTAP, 820 Vitest ve P6.3 E2E yesil. `docs/evidence/P6.3/` |
+| P7.1 | F7 - Operasyon | Cael yonetim paneli (platform admin) | NOT STARTED | - | Taslak, kullanici onayi bekliyor; kapsam ve guvenlik modeli `docs/decisions/ADR-20261207-musteri-paneli-ve-cael-yonetim-paneli.md` |
 
 ## Degismez kurallar
 

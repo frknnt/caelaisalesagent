@@ -3384,6 +3384,345 @@ export type Database = {
           },
         ];
       };
+      flow_canvas_overlays: {
+        Row: {
+          created_at: string;
+          created_by: string;
+          layout: NonNullable<Json>;
+          organization_id: string;
+          schema_id: string;
+          site_id: string;
+          version_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          created_by: string;
+          layout: NonNullable<Json>;
+          organization_id: string;
+          schema_id: string;
+          site_id: string;
+          version_id: string;
+        };
+        Update: {
+          created_at?: string;
+          created_by?: string;
+          layout?: NonNullable<Json>;
+          organization_id?: string;
+          schema_id?: string;
+          site_id?: string;
+          version_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "flow_canvas_overlays_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "flow_canvas_overlays_organization_id_fkey";
+            columns: ["organization_id"];
+            isOneToOne: false;
+            referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "flow_canvas_overlays_site_id_fkey";
+            columns: ["site_id"];
+            isOneToOne: false;
+            referencedRelation: "sites";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "flow_canvas_overlays_version_id_schema_id_organization_id__fkey";
+            columns: ["version_id", "schema_id", "organization_id", "site_id"];
+            isOneToOne: false;
+            referencedRelation: "conversion_schema_versions";
+            referencedColumns: [
+              "id",
+              "schema_id",
+              "organization_id",
+              "site_id",
+            ];
+          },
+        ];
+      };
+      flow_template_clones: {
+        Row: {
+          created_at: string;
+          created_by: string;
+          id: string;
+          organization_id: string;
+          schema_id: string;
+          site_id: string;
+          template_id: string;
+          template_version: number;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          created_by: string;
+          id?: string;
+          organization_id: string;
+          schema_id: string;
+          site_id: string;
+          template_id: string;
+          template_version: number;
+          updated_at?: string;
+        };
+        Update: {
+          created_at?: string;
+          created_by?: string;
+          id?: string;
+          organization_id?: string;
+          schema_id?: string;
+          site_id?: string;
+          template_id?: string;
+          template_version?: number;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "flow_template_clones_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "flow_template_clones_organization_id_fkey";
+            columns: ["organization_id"];
+            isOneToOne: false;
+            referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "flow_template_clones_schema_id_fkey";
+            columns: ["schema_id"];
+            isOneToOne: true;
+            referencedRelation: "conversion_schemas";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "flow_template_clones_site_id_fkey";
+            columns: ["site_id"];
+            isOneToOne: false;
+            referencedRelation: "sites";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "flow_template_clones_template_id_fkey";
+            columns: ["template_id"];
+            isOneToOne: false;
+            referencedRelation: "flow_templates";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      flow_template_events: {
+        Row: {
+          action: string;
+          actor_user_id: string;
+          created_at: string;
+          id: string;
+          organization_id: string | null;
+          template_id: string;
+          version: number | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          action: string;
+          actor_user_id: string;
+          created_at?: string;
+          id?: string;
+          organization_id?: string | null;
+          template_id: string;
+          version?: number | null;
+        };
+        Update: {
+          action?: string;
+          actor_user_id?: string;
+          created_at?: string;
+          id?: string;
+          organization_id?: string | null;
+          template_id?: string;
+          version?: number | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "flow_template_events_actor_user_id_fkey";
+            columns: ["actor_user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "flow_template_events_organization_id_fkey";
+            columns: ["organization_id"];
+            isOneToOne: false;
+            referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "flow_template_events_template_id_fkey";
+            columns: ["template_id"];
+            isOneToOne: false;
+            referencedRelation: "flow_templates";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      flow_template_versions: {
+        Row: {
+          content_hash: string;
+          created_at: string;
+          created_by: string;
+          definition: NonNullable<Json>;
+          id: string;
+          layout: NonNullable<Json>;
+          owner_organization_id: string;
+          published_at: string | null;
+          review_note: string | null;
+          review_status: string;
+          reviewed_at: string | null;
+          reviewed_by: string | null;
+          scan_findings: NonNullable<Json>;
+          scan_status: string;
+          template_id: string;
+          version: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          content_hash: string;
+          created_at?: string;
+          created_by: string;
+          definition: NonNullable<Json>;
+          id?: string;
+          layout: NonNullable<Json>;
+          owner_organization_id: string;
+          published_at?: string | null;
+          review_note?: string | null;
+          review_status: string;
+          reviewed_at?: string | null;
+          reviewed_by?: string | null;
+          scan_findings?: NonNullable<Json>;
+          scan_status: string;
+          template_id: string;
+          version: number;
+        };
+        Update: {
+          content_hash?: string;
+          created_at?: string;
+          created_by?: string;
+          definition?: NonNullable<Json>;
+          id?: string;
+          layout?: NonNullable<Json>;
+          owner_organization_id?: string;
+          published_at?: string | null;
+          review_note?: string | null;
+          review_status?: string;
+          reviewed_at?: string | null;
+          reviewed_by?: string | null;
+          scan_findings?: NonNullable<Json>;
+          scan_status?: string;
+          template_id?: string;
+          version?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "flow_template_versions_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "flow_template_versions_owner_organization_id_fkey";
+            columns: ["owner_organization_id"];
+            isOneToOne: false;
+            referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "flow_template_versions_reviewed_by_fkey";
+            columns: ["reviewed_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "flow_template_versions_template_id_fkey";
+            columns: ["template_id"];
+            isOneToOne: false;
+            referencedRelation: "flow_templates";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      flow_templates: {
+        Row: {
+          created_at: string;
+          created_by: string;
+          description: string;
+          id: string;
+          latest_version: number;
+          name: string;
+          owner_organization_id: string;
+          partner_name: string | null;
+          partner_url: string | null;
+          published_version: number | null;
+          updated_at: string;
+          visibility: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          created_by: string;
+          description?: string;
+          id?: string;
+          latest_version?: number;
+          name: string;
+          owner_organization_id: string;
+          partner_name?: string | null;
+          partner_url?: string | null;
+          published_version?: number | null;
+          updated_at?: string;
+          visibility: string;
+        };
+        Update: {
+          created_at?: string;
+          created_by?: string;
+          description?: string;
+          id?: string;
+          latest_version?: number;
+          name?: string;
+          owner_organization_id?: string;
+          partner_name?: string | null;
+          partner_url?: string | null;
+          published_version?: number | null;
+          updated_at?: string;
+          visibility?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "flow_templates_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "flow_templates_owner_organization_id_fkey";
+            columns: ["owner_organization_id"];
+            isOneToOne: false;
+            referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       improvement_proposal_events: {
         Row: {
           action: string;
@@ -4582,6 +4921,30 @@ export type Database = {
             isOneToOne: false;
             referencedRelation: "sites";
             referencedColumns: ["organization_id", "id"];
+          },
+        ];
+      };
+      marketplace_reviewers: {
+        Row: {
+          created_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "marketplace_reviewers_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: true;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
           },
         ];
       };
@@ -6812,6 +7175,10 @@ export type Database = {
         Args: { p_limit: number; p_site_id: string };
         Returns: number;
       };
+      am_marketplace_reviewer: {
+        Args: Record<PropertyKey, never>;
+        Returns: boolean;
+      };
       apply_billing_event: {
         Args: {
           p_event_id: string;
@@ -6827,6 +7194,10 @@ export type Database = {
           p_status: string;
         };
         Returns: boolean;
+      };
+      apply_flow_template_update: {
+        Args: { p_clone_id: string; p_version_id: string };
+        Returns: string;
       };
       approve_experiment_winner: {
         Args: {
@@ -7007,6 +7378,14 @@ export type Database = {
           source_type: string;
           version_id: string;
         }[];
+      };
+      clone_flow_template: {
+        Args: {
+          p_schema_name: string;
+          p_site_id: string;
+          p_version_id: string;
+        };
+        Returns: string;
       };
       clone_workspace_template: {
         Args: {
@@ -7194,6 +7573,17 @@ export type Database = {
           p_site_id: string;
           p_target_field_key: string;
           p_variants: Json;
+        };
+        Returns: string;
+      };
+      create_flow_template: {
+        Args: {
+          p_description: string;
+          p_name: string;
+          p_partner_name: string;
+          p_partner_url: string;
+          p_schema_version_id: string;
+          p_visibility: string;
         };
         Returns: string;
       };
@@ -7668,6 +8058,10 @@ export type Database = {
         Args: { p_schema_id: string; p_version_id: string };
         Returns: string;
       };
+      publish_flow_canvas_version: {
+        Args: { p_schema_id: string; p_version_id: string };
+        Returns: string;
+      };
       publish_improvement_proposal: {
         Args: {
           p_acknowledged_risks: string[];
@@ -7919,6 +8313,10 @@ export type Database = {
       };
       retry_connector_job: { Args: { p_job_id: string }; Returns: boolean };
       retry_ingestion_job: { Args: { p_job_id: string }; Returns: number };
+      review_flow_template_version: {
+        Args: { p_decision: string; p_note: string; p_version_id: string };
+        Returns: string;
+      };
       revoke_data_subject_export_link: {
         Args: { p_link_id: string };
         Returns: undefined;
@@ -7998,6 +8396,17 @@ export type Database = {
       save_conversion_session_fields: {
         Args: { p_fields: Json; p_session_id: string };
         Returns: number;
+      };
+      save_flow_canvas_draft: {
+        Args: {
+          p_definition: Json;
+          p_expected_draft_id: string;
+          p_layout: Json;
+          p_name: string;
+          p_schema_id: string;
+          p_site_id: string;
+        };
+        Returns: string;
       };
       save_result_template_draft: {
         Args: {
@@ -8099,6 +8508,10 @@ export type Database = {
           p_site_name: string;
           p_template_key: string;
         };
+        Returns: string;
+      };
+      submit_flow_template_version: {
+        Args: { p_schema_version_id: string; p_template_id: string };
         Returns: string;
       };
       support_read_conversation: {

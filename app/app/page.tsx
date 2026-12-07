@@ -118,6 +118,12 @@ export default async function WorkspacePage() {
               </Link>
               <Link
                 className="focus-ring text-link inline-flex min-h-11 items-center"
+                href="/app/flows"
+              >
+                Design flows and templates
+              </Link>
+              <Link
+                className="focus-ring text-link inline-flex min-h-11 items-center"
                 href="/app/billing"
               >
                 Review plan and usage

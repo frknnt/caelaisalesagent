@@ -467,3 +467,21 @@ Baslangic anindaki durum (2026-11-20): Henuz uygulama task'i baslatilmadi; `NEXT
 - Denenemeyen: Hosted Supabase, Safari/Firefox, fiziksel ekran okuyucu, gercek marketplace reviewer operasyonu ve gercek connector delivery. UI referans dosyasi repository'de yoktu; mevcut tasarim sistemi kullanildi. Tum repo E2E yerine task + mevcut smoke profili kosuldu.
 - Risk: Scan kural tabanlidir; yeni secret/malware kaliplari yeni append-only kural ister. Canvas tool node'lari runtime otomasyon motoru degil, mevcut connector'a guvenli referanstir. Geri alma: form version rollback; template reject/yeni version; acil durumda yeni append-only migration ile RPC grant'lerini geri cekme, ledger'i silmeme.
 - NEXT_TASK: `P1.1` - canli roadmap onceligi; Expansion sirasinda `P6.1` Meta hesabi ve hukuki hazirlik icin dis onay bekliyor.
+
+### 2026-12-07 - CI e2e duzeltmesi
+
+- Durum: `DONE` - CI "CI" workflow'u 3/3 yesil (quality, database, e2e); test atlanmadi, beklenti gevsetilmedi, timeout artirilmadi. Roadmap task durumlari degismedi.
+- Sure: 2026-12-07; tek oturum (ayri worktree + ayri Supabase stack ile CI sirasinda tam E2E tekrari).
+- Kok nedenler:
+  - shadow-review tenant A agent'ini `shadow` modunda birakiyordu; sonraki widget dosyalarinda cevaplar staged kaliyor, gonderilmiyordu (`widget.shadow_review_staged`).
+  - Streaming SSR'da Suspense icerigi `hidden` div'den gec aciliyordu; axe yukleme iskeletini gorup inbox sayfalarinda `page-has-heading-one` veriyordu (connectors, qualification, shadow-review).
+  - revenue/analytics `focus()` henuz gorunmeyen alana yapiliyordu; `focus()` gorunurlugu beklemez.
+  - Privacy consent ledger'in yatay kayan sarmalayicisi klavyeyle odaklanamiyordu (axe `scrollable-region-focusable`) - urun hatasi.
+  - widget-conversation reset'i FK RESTRICT zinciri (connector_jobs -> connector_runs, service_role DELETE yok) nedeniyle sessizce basarisiz oluyor, onceki dosyalarin satirlari sayimlara giriyordu.
+  - Diger dosyalar tenant A'ya site ekledigi icin knowledge formu ve conversions sayfasi ilk siteyi/son schema'yi aciyordu; kaynak ve schema yanlis siteye gidiyordu.
+  - domain-lock rate limit testi 62 istek atiyordu; sabit 60 sn penceredeki 60 sinirinin pencere siniri dongu icine dusunce hic 429 donmuyordu (nadir flake).
+- Degisiklik: `tests/e2e/support.ts` (axe oncesi streamed icerik bekleme), `tests/e2e/harness/{analytics,revenue}.spec.ts` (focus oncesi gorunurluk), `shadow-review.spec.ts` (onceki operation_mode afterAll ile geri yuklenir), `conversion-renderers.spec.ts` (acik site + yeni schema, kaydet/yayinla sonucu beklenir), `widget-conversation.spec.ts` (acik site secimi, sayimlar yalniz testin olusturdugu satirlara), `tests/e2e/widget/domain-lock.spec.ts` (2x60+1 istek), `app/app/privacy/_components/PrivacyDashboard.tsx` (tablo sarmalayicisi `role="region"`, `aria-label`, `tabIndex=0`). Migration/env/secret/dependency yok.
+- Kanit: `CAEL_NEXT_DIST_DIR=.next-check npm run check` PASS (60 dosya / 816 test + build); CI run 47809928635 (64fb127) 246 PASS / 1 FAIL (domain-lock flake); CI run 47811863303 (4279c45) 3/3 success.
+- Denenemeyen: Yerel tam E2E tekrarinda standart sunucu (3211) ortam kaynakli durdu; kanit CI kosusudur. Yerelde widget/performance mobil p95 makine yukuyle butceyi asabiliyor (CI'da gecti).
+- Risk: E2E dosyalari hala tek paylasilan DB'de sirayla kosuyor; yeni dosyalar paylasilan tenant durumunu degistirirse benzer sira bagimliliklari dogabilir. Geri alma: commit'ler revert edilebilir; urun degisikligi yalniz erisilebilirlik niteligidir.
+- NEXT_TASK: `P1.1` - degismedi.

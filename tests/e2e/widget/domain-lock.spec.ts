@@ -483,14 +483,16 @@ test.describe("a client outside a browser", () => {
   }) => {
     const address = ip();
     const statuses: number[] = [];
-    for (let attempt = 0; attempt < 62; attempt += 1) {
+    // The limit is 60 per site and client in a fixed 60 s window. A window
+    // boundary can fall inside the loop and split it in two, so 2 x 60 + 1
+    // requests are needed before one window is sure to go over the limit.
+    for (let attempt = 0; attempt < 121; attempt += 1) {
       const response = await request.post(bootstrapUrl, {
         headers: { ...address, origin: shopA },
         data: JSON.stringify({ key: keys.a }),
       });
       statuses.push(response.status());
     }
-    // A minute boundary may fall inside the loop, so the limit is a floor.
     expect(statuses[0]).toBe(200);
     expect(statuses.filter((status) => status === 429).length).toBeGreaterThan(
       0,

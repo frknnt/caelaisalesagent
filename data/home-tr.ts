@@ -3,7 +3,6 @@ import type { FaqItem } from "@/types/content";
 /** Turkish home page copy. Every number below is a product rule, not a metric. */
 
 export const heroCopy = {
-  eyebrow: ["Yapay zekâ satış temsilcisi", "Web · WhatsApp · E-posta · CRM"],
   title: "Kendi Yapay Zekâ Satış Temsilcinizi Kurun",
   description:
     "Her ziyaretçiyle anında konuşan, ihtiyacı nitelendiren ve toplantıyı takviminize yazan güvenli bir satış ajanı. Yalnızca onayladığınız bilgilerle.",
@@ -110,7 +109,6 @@ export const systemCopy = {
 };
 
 export const faqCopy = {
-  eyebrow: "Sık sorulanlar",
   description:
     "Cael'in ne yaptığı, kontrolün kimde kaldığı ve mevcut araçlarınıza nasıl uyduğu hakkında net yanıtlar.",
   title: "Cael hakkında bilmeniz gereken her şey.",

@@ -171,7 +171,7 @@ export function AppShell({
           aria-label="Cael, genel bakış"
           className="mb-8 rounded-xl"
         >
-          <LogoMark className="size-10" />
+          <LogoMark tone="dark" className="size-10" />
         </Link>
         <RailNav />
         {user ? (
@@ -188,7 +188,7 @@ export function AppShell({
             aria-label="Cael, genel bakış"
             className="rounded-xl"
           >
-            <LogoMark className="size-9" />
+            <LogoMark tone="dark" className="size-9" />
           </Link>
           {user ? <UserMenu user={user} placement="bar" /> : null}
         </div>

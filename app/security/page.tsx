@@ -109,7 +109,6 @@ export default function SecurityPage() {
   return (
     <>
       <PageHero
-        eyebrow="Güvenlik"
         before="Sizin Konuşmalarınız,"
         after="Sizin Kontrolünüz"
         description="Cael’de verilerinizi neyin koruduğu, bugün hangi kontrolleri kullanabileceğiniz ve hangilerinin hâlâ geliştirildiği."
@@ -117,7 +116,6 @@ export default function SecurityPage() {
 
       <Block labelledBy="controls-heading">
         <BlockHeader
-          eyebrow="01 · Kontroller"
           id="controls-heading"
           title="Bugün neler hazır, neler yolda"
           description="Her kontrol güncel durumunu gösterir. Geliştirilenleri hazırmış gibi sunmayız."
@@ -132,7 +130,7 @@ export default function SecurityPage() {
                   </span>
                   <span
                     className={cn(
-                      "flex items-center gap-2 font-mono text-xs tracking-[0.08em] uppercase",
+                      "flex items-center gap-2 text-[0.8125rem] font-medium",
                       ready ? "text-[#141517]" : "text-[#9a9ea6]",
                     )}
                   >
@@ -159,7 +157,6 @@ export default function SecurityPage() {
       <Block tone="dark" labelledBy="principles-heading">
         <BlockHeader
           tone="dark"
-          eyebrow="02 · İlkeler"
           id="principles-heading"
           title="Ajanın çiğneyemeyeceği kurallar"
           description="Bunlar ayarla kapatılamaz; her modda ve her kanalda geçerlidir."

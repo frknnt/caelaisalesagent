@@ -2,6 +2,7 @@ import { Bot, UserRoundCheck } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { FeaturesToc } from "@/components/features/FeaturesToc";
+import { PageIntro } from "@/components/landing/automation/Kit";
 import { Reveal } from "@/components/motion/Reveal";
 import { AnalyticsCard } from "@/components/product/AnalyticsCard";
 import { Avatar } from "@/components/product/Avatar";
@@ -191,17 +192,9 @@ export default function FeaturesPage() {
 
   return (
     <>
-      <div className="mx-auto max-w-[86rem] px-6 sm:px-10 lg:px-12">
-        <header className="pt-12 pb-10 sm:pt-16 lg:pt-20 lg:pb-14">
-          <h1 className="text-[clamp(2.5rem,1.8rem+2.6vw,4rem)] leading-none font-medium tracking-[-0.04em]">
-            Özellikler
-          </h1>
-          <p className="text-body mt-6 max-w-[46rem] text-[1.0625rem] leading-relaxed sm:text-lg">
-            {featuresIntro}
-          </p>
-        </header>
-
-        <div className="grid grid-cols-[minmax(0,1fr)] gap-10 pb-16 lg:grid-cols-[11rem_minmax(0,1fr)] lg:gap-16 lg:pb-24">
+      <PageIntro title="Özellikler" description={featuresIntro} />
+      <div className="mx-auto w-full max-w-[70rem] px-5 sm:px-8">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-10 pt-12 pb-16 sm:pt-16 lg:grid-cols-[10rem_minmax(0,1fr)] lg:gap-14 lg:pb-24">
           <aside>
             <FeaturesToc items={toc} />
           </aside>

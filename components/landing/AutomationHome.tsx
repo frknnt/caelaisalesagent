@@ -1,4 +1,4 @@
-import { Check, ChevronRight } from "lucide-react";
+import { Check } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -17,6 +17,12 @@ import {
   WorkflowVisual,
 } from "@/components/landing/automation/Visuals";
 import {
+  CenterHeading,
+  PillLink,
+  siteContainer,
+  SplitHeading,
+} from "@/components/landing/automation/Kit";
+import {
   PrinciplesCarousel,
   type Principle,
 } from "@/components/landing/automation/PrinciplesCarousel";
@@ -25,62 +31,7 @@ import { routes } from "@/data/navigation";
 import { pricingPlans } from "@/data/pricing";
 import { cn } from "@/lib/cn";
 
-const container = "mx-auto w-full max-w-[70rem] px-5 sm:px-8";
-
-/** Dark pill with a chevron, the page's one button style. */
-function PillLink({
-  href,
-  children,
-  tone = "dark",
-}: {
-  href: string;
-  children: ReactNode;
-  tone?: "dark" | "light";
-}) {
-  return (
-    <Link
-      href={href}
-      className={cn(
-        "group inline-flex min-h-11 items-center gap-2 rounded-full py-1.5 pr-4 pl-5 text-[0.9375rem] font-medium transition-colors",
-        tone === "dark"
-          ? "bg-[#14161a] text-white hover:bg-[#2a2d33]"
-          : "bg-white text-[#14161a] ring-1 ring-black/[0.08] hover:bg-[#f4f4f5]",
-      )}
-    >
-      {children}
-      <ChevronRight
-        className="size-4 transition-transform duration-200 group-hover:translate-x-0.5"
-        aria-hidden="true"
-      />
-    </Link>
-  );
-}
-
-function SplitHeading({ title, text }: { title: string; text: string }) {
-  return (
-    <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
-      <h2 className="max-w-[16ch] text-[clamp(1.75rem,1.3rem+1.5vw,2.5rem)] leading-[1.12] font-medium tracking-[-0.03em]">
-        {title}
-      </h2>
-      <p className="max-w-[24rem] text-[0.9375rem] leading-relaxed text-[#5d6168]">
-        {text}
-      </p>
-    </div>
-  );
-}
-
-function CenterHeading({ title, text }: { title: string; text: string }) {
-  return (
-    <div className="mx-auto max-w-[34rem] text-center">
-      <h2 className="text-[clamp(1.75rem,1.3rem+1.5vw,2.5rem)] leading-[1.12] font-medium tracking-[-0.03em]">
-        {title}
-      </h2>
-      <p className="mt-3 text-[0.9375rem] leading-relaxed text-[#5d6168]">
-        {text}
-      </p>
-    </div>
-  );
-}
+const container = siteContainer;
 
 /* Hero ----------------------------------------------------------------- */
 

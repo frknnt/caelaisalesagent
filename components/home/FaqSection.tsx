@@ -17,7 +17,6 @@ export function FaqSection({
   return (
     <LandingFaq
       items={items}
-      eyebrow="SSS"
       title={title}
       description={description}
       cta="Ekiple konuşun"

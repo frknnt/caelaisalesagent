@@ -9,7 +9,7 @@ interface PageContainerProps {
 }
 
 const widths = {
-  wide: "max-w-[86rem]",
+  wide: "max-w-[70rem]",
   text: "max-w-[50rem]",
   faq: "max-w-[57rem]",
 };
@@ -21,11 +21,7 @@ export function PageContainer({
 }: PageContainerProps) {
   return (
     <div
-      className={cn(
-        "mx-auto w-full px-[1.125rem] sm:px-7 lg:px-10",
-        widths[width],
-        className,
-      )}
+      className={cn("mx-auto w-full px-5 sm:px-8", widths[width], className)}
     >
       {children}
     </div>

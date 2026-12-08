@@ -2,7 +2,7 @@ import { Clock, MessageCircle, ShieldCheck } from "lucide-react";
 
 import { ContactForm } from "@/components/forms/ContactForm";
 import { PageContainer } from "@/components/layout/PageContainer";
-import { Eyebrow } from "@/components/spartan/Spartan";
+
 import { isContactTopic } from "@/lib/leads/validation";
 import { pageMetadata } from "@/lib/site/metadata";
 
@@ -40,36 +40,37 @@ export default async function ContactPage({ searchParams }: ContactPageProps) {
   const initialTopic = isContactTopic(topic) ? topic : "";
 
   return (
-    <PageContainer className="pt-10 pb-16 sm:pt-14">
-      <Eyebrow>{initialTopic === "demo" ? "Demo" : "İletişim"}</Eyebrow>
-      <div className="mt-12 grid gap-14 lg:mt-16 lg:grid-cols-[1fr_1.3fr] lg:gap-20">
+    <PageContainer className="pt-10 pb-16 sm:pt-14 lg:pb-24">
+      <div className="mt-6 grid gap-10 lg:grid-cols-[1fr_1.25fr] lg:gap-14">
         <div>
-          <h1 className="max-w-[12ch] text-[clamp(2.75rem,1.6rem+4.4vw,5.5rem)] leading-[1] font-medium tracking-[-0.05em] text-balance text-[#141517]">
+          <h1 className="max-w-[14ch] text-[clamp(2.25rem,1.3rem+3vw,3.75rem)] leading-[1.08] font-medium tracking-[-0.035em] text-balance text-[#14161a]">
             {initialTopic === "demo" ? "Demo planlayın" : "Ekiple konuşun"}
           </h1>
-          <p className="text-body mt-6 max-w-[30rem] text-[1.0625rem] leading-relaxed sm:text-lg">
+          <p className="mt-5 max-w-[30rem] text-[0.9375rem] leading-relaxed text-[#5d6168] sm:text-base">
             {initialTopic === "demo"
               ? "Cael’in sizinkine benzer bir konuşmayı nasıl yönettiğini görün, sonra karar verin."
               : "Planlar, entegrasyonlar, güvenlik veya hesabınızla ilgili sorular."}
           </p>
-          <ul className="mt-12 border-t border-[#d5d7db]">
+          <ul className="mt-10 space-y-3">
             {notes.map(({ icon: Icon, title, description }) => (
               <li
                 key={title}
-                className="flex gap-4 border-b border-[#d5d7db] py-5"
+                className="flex gap-4 rounded-[1.25rem] bg-[#f6f6f7] p-4"
               >
-                <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#141517] text-white">
+                <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-white text-[#14161a] ring-1 ring-black/[0.06]">
                   <Icon className="size-[1.125rem]" strokeWidth={1.9} />
                 </span>
                 <span>
                   <span className="block font-medium">{title}</span>
-                  <span className="text-body block">{description}</span>
+                  <span className="block text-[0.875rem] text-[#5d6168]">
+                    {description}
+                  </span>
                 </span>
               </li>
             ))}
           </ul>
         </div>
-        <div className="border-t-2 border-[#141517] pt-8">
+        <div className="rounded-[1.5rem] bg-white p-6 shadow-[0_24px_48px_-32px_rgb(16_18_20/0.35)] ring-1 ring-black/[0.06] sm:p-8">
           <ContactForm
             key={initialTopic || "none"}
             initialTopic={initialTopic}

@@ -6,7 +6,6 @@ import {
   Block,
   BlockHeader,
   BlockTitle,
-  Eyebrow,
   Index,
 } from "@/components/spartan/Spartan";
 import { pageMetadata } from "@/lib/site/metadata";
@@ -45,13 +44,11 @@ export default function AboutPage() {
   return (
     <>
       <PageHero
-        eyebrow="Hakkımızda"
         before="Sınırlarını Bilen"
         after="Satış Yardımı"
         description="Cael, satışı bir soruyla başlayan ekipler için geliştirilmiş bağımsız, web öncelikli bir üründür."
       />
       <Block labelledBy="why-heading">
-        <Eyebrow>01 · Neden</Eyebrow>
         <div className="mt-12 grid items-center gap-12 lg:grid-cols-2 lg:gap-20">
           <Reveal>
             <BlockTitle id="why-heading">Bunu neden geliştiriyoruz</BlockTitle>
@@ -86,7 +83,6 @@ export default function AboutPage() {
       </Block>
       <Block labelledBy="beliefs-heading">
         <BlockHeader
-          eyebrow="02 · İlkeler"
           id="beliefs-heading"
           title="Kendimize koyduğumuz kurallar"
           description="Ürünü bu sınırların içinde geliştiriyoruz; hiçbiri ayarla kapatılamaz."

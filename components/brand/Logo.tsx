@@ -1,28 +1,31 @@
 import Link from "next/link";
 
+import {
+  markBlue,
+  markC,
+  markD,
+  markGray,
+  markViewBox,
+} from "@/components/brand/mark";
 import { cn } from "@/lib/cn";
 
 interface LogoMarkProps {
   className?: string;
+  /** "dark" draws the gray half in white, for dark surfaces. */
+  tone?: "light" | "dark";
 }
 
-/** Cael mark: an open conversation ring with a signal at its opening. */
-export function LogoMark({ className }: LogoMarkProps) {
+/** Cael mark: a gray C and a blue D hooked into each other. */
+export function LogoMark({ className, tone = "light" }: LogoMarkProps) {
   return (
     <svg
-      viewBox="0 0 40 40"
+      viewBox={markViewBox}
       aria-hidden="true"
       focusable="false"
       className={cn("shrink-0", className)}
     >
-      <rect width="40" height="40" rx="12" fill="#093efe" />
-      <path
-        d="M27.4 13.2A10 10 0 1 0 27.4 26.8"
-        fill="none"
-        stroke="#ffffff"
-        strokeWidth="4.6"
-        strokeLinecap="round"
-      />
+      <path d={markC} fill={tone === "dark" ? "#ffffff" : markGray} />
+      <path d={markD} fill={markBlue} />
     </svg>
   );
 }

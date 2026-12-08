@@ -11,7 +11,6 @@ import type { FaqItem } from "@/types/content";
 
 interface LandingFaqProps {
   items?: FaqItem[];
-  eyebrow?: string;
   title?: string;
   description?: string;
   cta?: string;
@@ -21,7 +20,6 @@ interface LandingFaqProps {
 
 export function LandingFaq({
   items = homeFaqTr,
-  eyebrow = faqCopy.eyebrow,
   title = faqCopy.title,
   description = faqCopy.description,
   cta = faqCopy.cta,
@@ -34,28 +32,16 @@ export function LandingFaq({
   const baseId = useId();
 
   return (
-    <section aria-labelledby="faq-title" className="mt-2 px-2 sm:mt-3 sm:px-3">
-      <div className="mx-auto grid max-w-[86rem] gap-12 px-6 py-16 sm:px-10 sm:py-24 lg:grid-cols-[1fr_1.15fr] lg:gap-16 lg:px-12">
+    <section aria-labelledby="faq-title" className="px-5 sm:px-8">
+      <div className="mx-auto grid max-w-[66rem] gap-10 py-16 sm:py-20 lg:grid-cols-[1fr_1.15fr] lg:gap-16">
         <div className="flex flex-col">
-          <div className="flex items-center gap-4">
-            <span
-              aria-hidden="true"
-              className="inline-flex h-5 w-9 items-center rounded-full border-2 border-[#141517] px-0.5"
-            >
-              <span className="size-2.5 rounded-full bg-[#141517]" />
-            </span>
-            <span aria-hidden="true" className="h-px flex-1 bg-[#cfd1d6]" />
-            <p className="font-mono text-xs tracking-[0.08em] text-[#3c3f46] uppercase">
-              {eyebrow}
-            </p>
-          </div>
-          <p className="text-body mt-8 max-w-sm text-[1.0625rem] leading-relaxed">
+          <p className="max-w-sm text-[0.9375rem] leading-relaxed text-[#5d6168]">
             {description}
           </p>
-          <div className="mt-16 lg:mt-auto">
+          <div className="mt-8 lg:mt-auto">
             <h2
               id="faq-title"
-              className="max-w-[16ch] text-[clamp(2rem,1.3rem+2.4vw,3.5rem)] leading-[1.06] font-medium tracking-[-0.04em]"
+              className="max-w-[16ch] text-[clamp(1.75rem,1.3rem+1.5vw,2.5rem)] leading-[1.12] font-medium tracking-[-0.03em]"
             >
               {title}
             </h2>

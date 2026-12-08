@@ -17,7 +17,7 @@ export function ArticleCard({
   const Heading = headingLevel === 2 ? "h2" : "h3";
   return (
     <article className="group relative flex h-full flex-col border-t border-[#d5d7db] pt-6 pb-2 transition-colors duration-300 hover:border-[#141517]">
-      <div className="flex items-center justify-between gap-3 font-mono text-xs tracking-[0.08em] text-[#7b7f87] uppercase">
+      <div className="flex items-center justify-between gap-3 text-[0.8125rem] font-medium text-[#7b7f87]">
         <span className="text-[#3c3f46]">{article.category}</span>
         <span>{article.readingTime}</span>
       </div>

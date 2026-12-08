@@ -5,7 +5,7 @@ import { ArticleCard } from "@/components/content/ArticleCard";
 import { Dunes } from "@/components/landing/GlassCards";
 import { PageHero } from "@/components/layout/PageHero";
 import { StaggerGrid } from "@/components/motion/StaggerGrid";
-import { Block, BlockHeader, Eyebrow } from "@/components/spartan/Spartan";
+import { Block, BlockHeader } from "@/components/spartan/Spartan";
 import { guides } from "@/data/articles";
 import { pageMetadata } from "@/lib/site/metadata";
 
@@ -36,14 +36,12 @@ export default function ResourcesPage() {
   return (
     <>
       <PageHero
-        eyebrow="Kaynaklar"
         before="İyi Bir Başlangıç İçin"
         after="Gereken Her Şey"
         description="Gerçek müşterilerin karşısına yapay zekâ ajanı koyan ekipler için pratik rehberler."
       />
 
       <Block label="Başlangıç noktaları" innerClassName="pt-0 sm:pt-0 lg:pt-0">
-        <Eyebrow>01 · Başlangıç</Eyebrow>
         <div className="mt-10 grid gap-10 lg:grid-cols-[1.5fr_1fr] lg:gap-16">
           <Link
             href="/resources/documentation"
@@ -95,7 +93,6 @@ export default function ResourcesPage() {
 
       <Block labelledBy="guides-heading">
         <BlockHeader
-          eyebrow="02 · Rehberler"
           id="guides-heading"
           title="Rehberler"
           description="Sırayla okuyun ya da takıldığınız yerden başlayın."

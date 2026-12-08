@@ -9,7 +9,6 @@ export default function NotFound() {
   return (
     <div className="pb-20 sm:pb-32">
       <PageHero
-        eyebrow="404"
         before="Bu Sayfa"
         after="Burada Değil"
         description="Adres yanlış olabilir ya da sayfa taşınmış olabilir. Devam etmek için iyi yerler şunlar."

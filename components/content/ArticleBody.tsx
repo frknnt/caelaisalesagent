@@ -2,7 +2,7 @@ import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 
 import { PageContainer } from "@/components/layout/PageContainer";
-import { Block, BlockHeader, Eyebrow } from "@/components/spartan/Spartan";
+import { Block, BlockHeader } from "@/components/spartan/Spartan";
 import type { Article } from "@/types/content";
 
 import { ArticleCard } from "./ArticleCard";
@@ -23,10 +23,7 @@ export function ArticleBody({
   return (
     <>
       <article>
-        <header className="mx-auto max-w-[86rem] px-6 pt-10 pb-12 sm:px-10 sm:pt-14 sm:pb-16 lg:px-16 xl:px-20">
-          <Eyebrow className="animate-[rise_0.8s_var(--ease-out-soft)_both]">
-            {article.category}
-          </Eyebrow>
+        <header className="mx-auto max-w-[70rem] px-5 pt-10 pb-12 sm:px-8 sm:pt-14 sm:pb-16">
           <div className="mx-auto mt-10 max-w-3xl animate-[rise_0.9s_var(--ease-out-soft)_0.1s_both]">
             <Link
               href={basePath}
@@ -35,20 +32,20 @@ export function ArticleBody({
               <ArrowLeft className="size-4" aria-hidden="true" />
               {backLabel}
             </Link>
-            <p className="mt-6 font-mono text-xs tracking-[0.08em] text-[#7b7f87] uppercase">
+            <p className="mt-6 text-[0.8125rem] text-[#8a8e95]">
               {article.readingTime}
             </p>
-            <h1 className="mt-4 text-[clamp(2.25rem,1.5rem+3vw,4rem)] leading-[1.05] font-medium tracking-[-0.045em] text-balance text-[#141517]">
+            <h1 className="mt-3 text-[clamp(2rem,1.3rem+2.4vw,3.25rem)] leading-[1.1] font-medium tracking-[-0.035em] text-balance text-[#14161a]">
               {article.title}
             </h1>
-            <p className="text-body mt-6 text-lg leading-relaxed sm:text-xl">
+            <p className="mt-5 text-[1.0625rem] leading-relaxed text-[#5d6168]">
               {article.intro}
             </p>
           </div>
         </header>
         <PageContainer
           width="text"
-          className="border-t border-[#d5d7db] pt-6 pb-14 sm:pb-20"
+          className="border-t border-[#ececee] pt-6 pb-14 sm:pb-20"
         >
           <div className="prose-cael">
             {article.sections.map((section) => (
@@ -70,11 +67,7 @@ export function ArticleBody({
         </PageContainer>
       </article>
       <Block labelledBy="related-heading" className="pb-10">
-        <BlockHeader
-          eyebrow="Devamı"
-          id="related-heading"
-          title="Okumaya devam edin"
-        />
+        <BlockHeader id="related-heading" title="Okumaya devam edin" />
         <div className="mt-12 grid gap-x-8 gap-y-12 md:grid-cols-3">
           {related.map((item) => (
             <ArticleCard key={item.slug} article={item} basePath={basePath} />

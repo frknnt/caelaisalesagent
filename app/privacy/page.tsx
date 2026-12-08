@@ -16,7 +16,6 @@ export default function PrivacyPage() {
   return (
     <>
       <PageHero
-        eyebrow="Gizlilik"
         before="Gizlilik"
         description="Bu sayfa, Cael AI Sales Agent web sitesinin kişisel verilerle ne yaptığını açıklar. Müşteri çalışma alanlarının koşulları ayrıca belirlenir."
       />

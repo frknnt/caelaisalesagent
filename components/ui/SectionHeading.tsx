@@ -7,7 +7,6 @@ interface SectionHeadingProps {
   before: string;
   icon?: LucideIcon;
   after?: string;
-  eyebrow?: string;
   description?: string;
   align?: "center" | "left";
   level?: 1 | 2;
@@ -18,9 +17,7 @@ interface SectionHeadingProps {
 
 export function SectionHeading({
   before,
-  icon: Icon,
   after,
-  eyebrow,
   description,
   align = "center",
   level = 2,
@@ -39,23 +36,11 @@ export function SectionHeading({
         className,
       )}
     >
-      {eyebrow ? (
-        <p
-          className={cn(
-            "flex items-center gap-2.5 font-mono text-xs tracking-[0.08em] text-[#3c3f46] uppercase",
-            centered && "justify-center",
-          )}
-        >
-          {Icon ? <Icon className="size-4" aria-hidden="true" /> : null}
-          {eyebrow}
-        </p>
-      ) : null}
       <Heading
         id={id}
         className={cn(
           "font-medium tracking-[-0.04em] text-balance",
           level === 1 ? "display-lg" : "display-md",
-          eyebrow && "mt-4",
         )}
       >
         {after ? `${before} ${after}` : before}

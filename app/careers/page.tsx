@@ -38,7 +38,6 @@ export default function CareersPage() {
   return (
     <>
       <PageHero
-        eyebrow="Kariyer"
         before="Önemli Konuşmalar"
         after="Üzerinde Çalışın"
         description="Şu an listelenmiş açık pozisyon yok. Çalışma şeklimiz size uygunsa yine de kendinizi tanıtın."
@@ -49,7 +48,6 @@ export default function CareersPage() {
       </PageHero>
       <Block labelledBy="ways-heading" className="pb-16">
         <BlockHeader
-          eyebrow="Nasıl çalışıyoruz"
           id="ways-heading"
           title="İlk haftanızda fark edeceğiniz üç alışkanlık"
         />

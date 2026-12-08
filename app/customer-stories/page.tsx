@@ -44,14 +44,12 @@ export default function CustomerStoriesPage() {
   return (
     <>
       <PageHero
-        eyebrow="Müşteri hikâyeleri"
         before="İnanmaya Değer"
         after="Hikâyeler"
         description="Bir müşteri hikâyesini yalnız müşteri onayladığında ve rakamlar doğrulanabildiğinde yayınlarız. Henüz yayınlanmış hikâye yok; bunun yerine örnek senaryolar var."
       />
       <Block labelledBy="scenarios-heading">
         <BlockHeader
-          eyebrow="Örnek senaryolar"
           id="scenarios-heading"
           title="Cael’in nasıl kullanılmak üzere tasarlandığı"
           description="Müşteri sonuçları değil, ürünün tasarım amacını gösteren örnekler."
@@ -62,7 +60,7 @@ export default function CustomerStoriesPage() {
               key={scenario.title}
               className="flex h-full flex-col border-t border-[#d5d7db] pt-6"
             >
-              <div className="flex items-center justify-between gap-3 font-mono text-xs tracking-[0.08em] text-[#7b7f87] uppercase">
+              <div className="flex items-center justify-between gap-3 text-[0.8125rem] font-medium text-[#7b7f87]">
                 <span className="text-[#3c3f46]">{scenario.audience}</span>
                 <span className="flex items-center gap-3">
                   Örnek
@@ -74,7 +72,7 @@ export default function CustomerStoriesPage() {
               </h3>
               <dl className="mt-8 space-y-6">
                 <div>
-                  <dt className="font-mono text-xs tracking-[0.08em] text-[#3c3f46] uppercase">
+                  <dt className="text-[0.8125rem] font-medium text-[#3c3f46]">
                     Durum
                   </dt>
                   <dd className="text-body mt-1.5 leading-relaxed">
@@ -82,7 +80,7 @@ export default function CustomerStoriesPage() {
                   </dd>
                 </div>
                 <div>
-                  <dt className="font-mono text-xs tracking-[0.08em] text-[#3c3f46] uppercase">
+                  <dt className="text-[0.8125rem] font-medium text-[#3c3f46]">
                     Ajanın yaptığı
                   </dt>
                   <dd className="text-body mt-1.5 leading-relaxed">
@@ -90,7 +88,7 @@ export default function CustomerStoriesPage() {
                   </dd>
                 </div>
                 <div className="rounded-[1.25rem] bg-[#141517] p-5 text-white">
-                  <dt className="font-mono text-xs tracking-[0.08em] text-white/60 uppercase">
+                  <dt className="text-[0.8125rem] font-medium text-white/60">
                     İnsanın karar verdiği
                   </dt>
                   <dd className="mt-1.5 leading-relaxed">{scenario.handoff}</dd>

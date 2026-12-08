@@ -1,13 +1,7 @@
 "use client";
 
 import { ArrowRight, Check, UserCheck } from "lucide-react";
-import {
-  useEffect,
-  useId,
-  useRef,
-  useState,
-  type KeyboardEvent,
-} from "react";
+import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 
 import { agentModes } from "@/data/home-content";
 import { cn } from "@/lib/cn";
@@ -90,7 +84,7 @@ export function AgentModeTabs() {
             >
               <span
                 className={cn(
-                  "font-mono text-xs tracking-[0.08em]",
+                  "text-[0.8125rem] font-medium",
                   selected ? "text-white/60" : "text-[#7b7f87]",
                   "lg:text-[#7b7f87]",
                 )}
@@ -133,7 +127,7 @@ export function AgentModeTabs() {
               <p className="text-body mt-2">{mode.summary}</p>
             </div>
             <div>
-              <p className="font-mono text-xs tracking-[0.08em] text-[#3c3f46] uppercase">
+              <p className="text-[0.8125rem] font-medium text-[#3c3f46]">
                 Neleri üstlenir
               </p>
               <ul className="mt-3 space-y-2.5">
@@ -149,7 +143,7 @@ export function AgentModeTabs() {
               </ul>
             </div>
             <div className="rounded-[1.25rem] bg-[#141517] p-6 text-white">
-              <p className="flex items-center gap-2 font-mono text-xs tracking-[0.08em] text-white/70 uppercase">
+              <p className="flex items-center gap-2 text-[0.8125rem] font-medium text-white/70">
                 <UserCheck className="size-5" aria-hidden="true" />
                 Devrettiği an
               </p>

@@ -14,7 +14,7 @@ export function PlanExplorer() {
   return (
     <div>
       <fieldset>
-        <legend className="font-mono text-xs tracking-[0.08em] text-[#3c3f46] uppercase">
+        <legend className="text-[0.8125rem] font-medium text-[#3c3f46]">
           Cael’i kim kullanacak?
         </legend>
         <div className="mt-4 flex flex-wrap gap-x-8 gap-y-1">
@@ -65,7 +65,7 @@ export function PlanExplorer() {
                   {plan.name}
                 </h2>
                 {active ? (
-                  <span className="font-mono text-xs tracking-[0.08em] text-white/70 uppercase">
+                  <span className="text-[0.8125rem] font-medium text-white/70">
                     Size uygun
                   </span>
                 ) : null}

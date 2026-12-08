@@ -46,7 +46,7 @@ export default function BlogPage() {
           {lead ? (
             <article className="group relative mt-10 grid min-w-0 items-center gap-10 xl:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] xl:gap-14">
               <div>
-                <div className="flex flex-wrap items-center gap-4 font-mono text-xs tracking-[0.08em] text-[#7b7f87] uppercase">
+                <div className="flex flex-wrap items-center gap-4 text-[0.8125rem] font-medium text-[#7b7f87]">
                   <span className="text-[#3c3f46]">{lead.category}</span>
                   <span>{lead.readingTime}</span>
                 </div>

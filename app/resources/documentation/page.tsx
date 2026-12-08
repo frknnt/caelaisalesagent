@@ -92,7 +92,6 @@ export default function DocumentationPage() {
   return (
     <>
       <PageHero
-        eyebrow="Kaynaklar · Dokümantasyon"
         before="Dokümantasyon"
         description="Cael’in ardındaki fikirler ve kurallar, ve bugün neleri kullanabileceğiniz."
       >
@@ -110,7 +109,7 @@ export default function DocumentationPage() {
             aria-label="Bu sayfada"
             className="h-fit border-t-2 border-[#141517] pt-4 lg:sticky lg:top-28"
           >
-            <p className="font-mono text-xs tracking-[0.08em] text-[#7b7f87] uppercase">
+            <p className="text-[0.8125rem] font-medium text-[#7b7f87]">
               Bu sayfada
             </p>
             <ul className="mt-3">
@@ -272,8 +271,8 @@ export default function DocumentationPage() {
                     <span
                       className={
                         item.ready
-                          ? "flex items-center gap-2 font-mono text-xs tracking-[0.08em] text-[#141517] uppercase"
-                          : "flex items-center gap-2 font-mono text-xs tracking-[0.08em] text-[#9a9ea6] uppercase"
+                          ? "flex items-center gap-2 text-[0.8125rem] font-medium text-[#141517]"
+                          : "flex items-center gap-2 text-[0.8125rem] font-medium text-[#9a9ea6]"
                       }
                     >
                       <span

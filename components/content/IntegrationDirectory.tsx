@@ -40,7 +40,7 @@ const statusDot: Record<IntegrationStatus, string> = {
 
 function StatusMark({ status }: { status: IntegrationStatus }) {
   return (
-    <span className="flex items-center gap-2 font-mono text-xs tracking-[0.08em] text-[#3c3f46] uppercase">
+    <span className="flex items-center gap-2 text-[0.8125rem] font-medium text-[#3c3f46]">
       <span
         aria-hidden="true"
         className={cn("size-2 shrink-0 rounded-full", statusDot[status])}
@@ -82,7 +82,7 @@ export function IntegrationDirectory() {
       </div>
       <p
         role="status"
-        className="mt-6 font-mono text-xs tracking-[0.08em] text-[#7b7f87] uppercase"
+        className="mt-6 text-[0.8125rem] font-medium text-[#7b7f87]"
       >
         {integrations.length} entegrasyondan {visible.length} tanesi
         gösteriliyor

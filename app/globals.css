@@ -251,7 +251,7 @@ body:has([data-conversion-public]) > a[href="#main"] {
   }
 
   .prose-cael li::marker {
-    color: var(--color-amber-ink);
+    color: var(--color-cael);
   }
 }
 

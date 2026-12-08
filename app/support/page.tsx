@@ -14,7 +14,6 @@ import {
   Block,
   BlockTitle,
   ChevronLink,
-  Eyebrow,
   Index,
 } from "@/components/spartan/Spartan";
 import { supportFaq } from "@/data/faq";
@@ -58,13 +57,11 @@ export default function SupportPage() {
   return (
     <>
       <PageHero
-        eyebrow="Destek"
         before="Size Nasıl"
         after="Yardımcı Olabiliriz?"
         description="Bir konuyla ya da sık sorulan bir soruyla başlayın. İkisi de yardımcı olmazsa bize yazın."
       />
       <Block labelledBy="topics-heading" innerClassName="pt-0 sm:pt-0 lg:pt-0">
-        <Eyebrow>Yardım konuları</Eyebrow>
         <h2 id="topics-heading" className="sr-only">
           Yardım konuları
         </h2>
@@ -105,7 +102,6 @@ export default function SupportPage() {
       />
 
       <Block tone="dark" labelledBy="support-contact-heading">
-        <Eyebrow tone="dark">Destek</Eyebrow>
         <div className="mt-12 grid gap-8 lg:grid-cols-[1.2fr_1fr] lg:items-end lg:gap-16">
           <BlockTitle id="support-contact-heading">
             Hâlâ takıldınız mı?

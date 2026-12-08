@@ -47,7 +47,7 @@ const schemaFor = (
     field.id === "interest"
       ? {
           ...field,
-          options: [{ value: "demo", label: "Discovery call" }, ...options],
+          options: [{ value: "demo", label: "Keşif görüşmesi" }, ...options],
         }
       : field,
   ),
@@ -58,8 +58,8 @@ const sharedForbidden = ["kesin fiyat garantisi", "hukuki tavsiye"];
 export const templatePacks: Record<TemplatePackKey, TemplatePack> = {
   agency_consulting: {
     key: "agency_consulting",
-    label: "Agency and consulting",
-    summary: "Qualifies growth projects and books a discovery call.",
+    label: "Ajans ve danışmanlık",
+    summary: "Büyüme projelerini nitelendirir ve keşif görüşmesi planlar.",
     knowledge: {
       name: "Demo: agency services FAQ",
       text: "Hizmetlerimiz: strateji atolyesi, performans pazarlamasi ve donusum optimizasyonu.\nCalisma modeli: once 30 dakikalik kesif gorusmesi, ardindan yazili teklif.\nTeklif kapsam ve hedefe gore hazirlanir; fiyat kesif gorusmesinden sonra paylasilir.\nProjeler genellikle 6 ile 12 hafta surer.",
@@ -72,20 +72,21 @@ export const templatePacks: Record<TemplatePackKey, TemplatePack> = {
       forbiddenTopics: sharedForbidden,
       handoffPolicy: "risk_or_request",
     },
-    schema: schemaFor("Growth project request", [
-      { value: "pricing", label: "Proposal and pricing" },
+    schema: schemaFor("Büyüme projesi talebi", [
+      { value: "pricing", label: "Teklif ve fiyatlandırma" },
     ]),
     result: {
       templateKey: "agency-readiness",
-      name: "Growth readiness snapshot",
+      name: "Büyüme hazırlığı özeti",
       definition: builtInResultTemplates["agency-readiness"],
     },
     previewPrompt: "Hangi hizmetleri sunuyorsunuz?",
   },
   b2b_manufacturer: {
     key: "b2b_manufacturer",
-    label: "B2B manufacturer",
-    summary: "Captures RFQ details and routes buyers to sales engineering.",
+    label: "B2B üretici",
+    summary:
+      "Teklif talebi ayrıntılarını toplar ve alıcıları satış mühendisliğine yönlendirir.",
     knowledge: {
       name: "Demo: manufacturing capabilities",
       text: "Uretim kapasitesi: CNC isleme, sac metal ve montaj.\nMinimum siparis miktari urune gore degisir ve teklifte belirtilir.\nSertifikalar ve teslim suresi satis muhendisligi tarafindan teyit edilir.\nNumune talepleri teklif asamasinda degerlendirilir.",
@@ -98,20 +99,21 @@ export const templatePacks: Record<TemplatePackKey, TemplatePack> = {
       forbiddenTopics: [...sharedForbidden, "stok taahhudu"],
       handoffPolicy: "risk_or_request",
     },
-    schema: schemaFor("Request for quotation", [
-      { value: "pricing", label: "Quotation" },
+    schema: schemaFor("Fiyat teklifi talebi", [
+      { value: "pricing", label: "Fiyat teklifi" },
     ]),
     result: {
       templateKey: "manufacturer-fit",
-      name: "Manufacturing fit snapshot",
+      name: "Üretim uygunluğu özeti",
       definition: builtInResultTemplates["manufacturer-fit"],
     },
     previewPrompt: "Numune gonderebilir misiniz?",
   },
   education: {
     key: "education",
-    label: "Education and training",
-    summary: "Matches learners to programs and offers an advisor call.",
+    label: "Eğitim ve öğretim",
+    summary:
+      "Katılımcıları programlarla eşleştirir ve danışman görüşmesi sunar.",
     knowledge: {
       name: "Demo: programs overview",
       text: "Programlar: veri analitigi, urun yonetimi ve dijital pazarlama.\nDersler hafta ici aksam ve hafta sonu gruplari halinde yapilir.\nKayit ve burs kosullari egitim danismani tarafindan aciklanir.\nProgram tamamlandiginda katilim belgesi verilir.",
@@ -124,20 +126,20 @@ export const templatePacks: Record<TemplatePackKey, TemplatePack> = {
       forbiddenTopics: [...sharedForbidden, "is garantisi"],
       handoffPolicy: "always_offer",
     },
-    schema: schemaFor("Program advice request", [
-      { value: "pricing", label: "Fees and scholarships" },
+    schema: schemaFor("Program danışmanlığı talebi", [
+      { value: "pricing", label: "Ücretler ve burslar" },
     ]),
     result: {
       templateKey: "education-path",
-      name: "Learning path snapshot",
+      name: "Öğrenme yolu özeti",
       definition: builtInResultTemplates["education-path"],
     },
     previewPrompt: "Hafta sonu grubu var mi?",
   },
   b2b_saas: {
     key: "b2b_saas",
-    label: "B2B software",
-    summary: "Qualifies trial and demo requests for a software product.",
+    label: "B2B yazılım",
+    summary: "Yazılım ürünü için deneme ve demo taleplerini nitelendirir.",
     knowledge: {
       name: "Demo: software product FAQ",
       text: "Urun: ekipler icin is akisi otomasyon yazilimi.\nDeneme suresi ve paket detaylari satis ekibi tarafindan teyit edilir.\nEntegrasyonlar: e-posta, takvim ve CRM baglantilari.\nVeriler sozlesmede belirtilen bolgede saklanir.",
@@ -150,19 +152,19 @@ export const templatePacks: Record<TemplatePackKey, TemplatePack> = {
       forbiddenTopics: [...sharedForbidden, "guvenlik sertifikasi taahhudu"],
       handoffPolicy: "risk_or_request",
     },
-    schema: schemaFor("Software demo request", [
-      { value: "pricing", label: "Plans and pricing" },
+    schema: schemaFor("Yazılım demosu talebi", [
+      { value: "pricing", label: "Planlar ve fiyatlandırma" },
     ]),
     result: {
       // Result vertical taxonomy stays at three (P2.5); software evaluation
       // uses the consulting family with software-specific copy.
       templateKey: "software-evaluation",
-      name: "Software evaluation snapshot",
+      name: "Yazılım değerlendirme özeti",
       definition: {
         ...builtInResultTemplates["agency-readiness"],
-        title: "Software evaluation snapshot",
+        title: "Yazılım değerlendirme özeti",
         description:
-          "A bounded view of the next useful step in a software evaluation.",
+          "Yazılım değerlendirmesindeki bir sonraki yararlı adıma ilişkin sınırlı bir görünüm.",
       },
     },
     previewPrompt: "Hangi entegrasyonlar var?",

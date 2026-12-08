@@ -2,97 +2,105 @@ import type { PricingPlan, PricingRow } from "@/types/content";
 
 import { routes } from "./navigation";
 
+export const INCLUDED = "Dahil";
+export const NOT_INCLUDED = "Dahil değil";
+
 export const pricingPlans: PricingPlan[] = [
   {
     id: "build",
     name: "Build",
-    audience: "One site, one agent",
-    price: "Free",
-    priceNote: "No credit card required",
-    description: "Set up an agent, teach it, and test it before you publish.",
+    audience: "Tek site, tek ajan",
+    price: "Ücretsiz",
+    priceNote: "Kredi kartı gerekmez",
+    description: "Yayınlamadan önce bir ajan kurun, eğitin ve test edin.",
     features: [
-      "One agent in any mode",
-      "Approved knowledge sources",
-      "Preview conversations",
-      "Human handoff",
+      "Herhangi bir modda tek ajan",
+      "Onaylı bilgi kaynakları",
+      "Önizleme konuşmaları",
+      "İnsana devretme",
     ],
-    cta: { label: "Start Free", href: routes.startFree },
+    cta: { label: "Ücretsiz Başla", href: routes.startFree },
   },
   {
     id: "team",
     name: "Team",
-    audience: "A sales team with one brand",
-    price: "Custom quote",
-    priceNote: "Based on channels and conversations",
-    description: "Run several agents across channels with a shared inbox.",
+    audience: "Tek markalı bir satış ekibi",
+    price: "Özel teklif",
+    priceNote: "Kanal ve konuşma sayısına göre",
+    description:
+      "Ortak gelen kutusuyla birden çok kanalda birkaç ajan çalıştırın.",
     features: [
-      "Everything in Build",
-      "Several agents and channels",
-      "Shared inbox with roles",
-      "CRM and calendar connections",
-      "Qualification rules and routing",
+      "Build’deki her şey",
+      "Birden çok ajan ve kanal",
+      "Rollere sahip ortak gelen kutusu",
+      "CRM ve takvim bağlantıları",
+      "Nitelendirme kuralları ve yönlendirme",
     ],
-    cta: { label: "Request a Quote", href: "/contact?topic=sales" },
+    cta: { label: "Teklif İste", href: "/contact?topic=sales" },
   },
   {
     id: "scale",
     name: "Scale",
-    audience: "Agencies and multi-site companies",
-    price: "Custom quote",
-    priceNote: "Scoped with your team",
-    description: "Keep many sites separate under one account.",
+    audience: "Ajanslar ve çok siteli şirketler",
+    price: "Özel teklif",
+    priceNote: "Ekibinizle birlikte kapsamlanır",
+    description: "Birçok siteyi tek hesap altında ayrı tutun.",
     features: [
-      "Everything in Team",
-      "Separate workspaces per client or site",
-      "Retention settings per workspace",
-      "Activity history export",
-      "Guided rollout",
+      "Team’deki her şey",
+      "Müşteri veya site başına ayrı çalışma alanları",
+      "Çalışma alanı başına saklama ayarları",
+      "Etkinlik geçmişi dışa aktarımı",
+      "Rehberli kurulum",
     ],
-    cta: { label: "Book a Demo", href: routes.bookDemo },
+    cta: { label: "Demo Planla", href: routes.bookDemo },
   },
 ];
 
 export const pricingRows: PricingRow[] = [
   {
-    label: "Agents",
-    values: { build: "1", team: "Several", scale: "Per workspace" },
+    label: "Ajanlar",
+    values: { build: "1", team: "Birden çok", scale: "Çalışma alanı başına" },
   },
   {
-    label: "Channels",
-    values: { build: "Web preview", team: "Multiple", scale: "Multiple" },
+    label: "Kanallar",
+    values: { build: "Web önizleme", team: "Birden çok", scale: "Birden çok" },
   },
   {
-    label: "Approved knowledge sources",
-    values: { build: "Included", team: "Included", scale: "Included" },
+    label: "Onaylı bilgi kaynakları",
+    values: { build: INCLUDED, team: INCLUDED, scale: INCLUDED },
   },
   {
-    label: "Human handoff",
-    values: { build: "Included", team: "Included", scale: "Included" },
+    label: "İnsana devretme",
+    values: { build: INCLUDED, team: INCLUDED, scale: INCLUDED },
   },
   {
-    label: "Team roles",
+    label: "Ekip rolleri",
     values: {
-      build: "Owner only",
-      team: "All five roles",
-      scale: "All five roles",
+      build: "Yalnız sahip",
+      team: "Beş rolün tümü",
+      scale: "Beş rolün tümü",
     },
   },
   {
-    label: "CRM and calendar connections",
-    values: { build: "Not included", team: "Included", scale: "Included" },
+    label: "CRM ve takvim bağlantıları",
+    values: { build: NOT_INCLUDED, team: INCLUDED, scale: INCLUDED },
   },
   {
-    label: "Separate client workspaces",
-    values: { build: "Not included", team: "Not included", scale: "Included" },
+    label: "Ayrı müşteri çalışma alanları",
+    values: { build: NOT_INCLUDED, team: NOT_INCLUDED, scale: INCLUDED },
   },
   {
-    label: "Retention settings",
-    values: { build: "Default", team: "Configurable", scale: "Per workspace" },
+    label: "Saklama ayarları",
+    values: {
+      build: "Varsayılan",
+      team: "Yapılandırılabilir",
+      scale: "Çalışma alanı başına",
+    },
   },
 ];
 
 export const teamShapes = [
-  { id: "build", label: "Just me" },
-  { id: "team", label: "A sales team" },
-  { id: "scale", label: "Several brands" },
+  { id: "build", label: "Yalnız ben" },
+  { id: "team", label: "Bir satış ekibi" },
+  { id: "scale", label: "Birkaç marka" },
 ] as const;

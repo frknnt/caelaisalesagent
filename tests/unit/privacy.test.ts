@@ -89,9 +89,9 @@ describe("retention and error mapping", () => {
   it("maps database refusals to messages without echoing input", () => {
     expect(
       privacyErrorMessage({ message: "privacy_officer_required" }),
-    ).toMatch(/owners and admins/);
+    ).toMatch(/sahipler ve yöneticiler/);
     expect(privacyErrorMessage({ code: "23505", message: "dup" })).toMatch(
-      /already exists/,
+      /zaten var/,
     );
     expect(
       privacyErrorMessage({ message: "ali@example.com violates something" }),

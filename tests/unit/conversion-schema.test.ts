@@ -34,7 +34,7 @@ describe("P2.1 conversion schema contract", () => {
     );
     expect(missing).toMatchObject({
       ok: false,
-      errors: { details: "This field is required." },
+      errors: { details: "Bu alan zorunludur." },
     });
 
     const manipulated = validateSubmission(
@@ -50,7 +50,7 @@ describe("P2.1 conversion schema contract", () => {
     );
     expect(manipulated).toMatchObject({
       ok: false,
-      errors: { details: "Hidden field must not be submitted." },
+      errors: { details: "Gizli alan gönderilmemelidir." },
     });
   });
 
@@ -105,12 +105,12 @@ describe("P2.1 conversion schema contract", () => {
     expect(result).toMatchObject({
       ok: false,
       errors: {
-        full_name: "Value is too short.",
-        work_email: "Invalid email.",
-        interest: "Invalid option.",
-        attachment: "File is not allowed.",
-        marketing_consent: "Consent must be explicitly accepted.",
-        is_admin: "Unknown field.",
+        full_name: "Değer çok kısa.",
+        work_email: "Geçersiz e-posta adresi.",
+        interest: "Geçersiz seçenek.",
+        attachment: "Bu dosyaya izin verilmiyor.",
+        marketing_consent: "İzin açıkça kabul edilmelidir.",
+        is_admin: "Bilinmeyen alan.",
       },
     });
   });
@@ -139,7 +139,8 @@ describe("P2.1 conversion schema contract", () => {
     ];
     const result = validateSchemaDefinition(invalid);
     expect(result).toMatchObject({ ok: false });
-    if (!result.ok) expect(result.errors.join(" ")).toContain("earlier field");
+    if (!result.ok)
+      expect(result.errors.join(" ")).toContain("daha önceki bir alana");
   });
 
   it("returns validation errors for manipulated nested schema values", () => {
@@ -155,10 +156,10 @@ describe("P2.1 conversion schema contract", () => {
     const result = validateSchemaDefinition(malformed);
     expect(result).toMatchObject({ ok: false });
     if (!result.ok) {
-      expect(result.errors).toContain("Every field must be an object.");
-      expect(result.errors).toContain("Every step must be an object.");
+      expect(result.errors).toContain("Her alan bir nesne olmalıdır.");
+      expect(result.errors).toContain("Her adım bir nesne olmalıdır.");
       expect(result.errors).toContain(
-        "Field full_name has invalid validations.",
+        "full_name alanında geçersiz doğrulama kuralları var.",
       );
     }
   });

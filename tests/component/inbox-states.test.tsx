@@ -11,7 +11,7 @@ describe("P1.5 inbox route states", () => {
   it("announces a busy loading state without relying on motion", () => {
     const { container } = render(<InboxLoading />);
     expect(container.querySelector('[aria-busy="true"]')).not.toBeNull();
-    expect(screen.getByText("Loading conversation inbox")).toBeDefined();
+    expect(screen.getByText("Konuşma gelen kutusu yükleniyor")).toBeDefined();
   });
 
   it("shows a safe error and lets the operator retry", async () => {
@@ -29,7 +29,7 @@ describe("P1.5 inbox route states", () => {
 
     expect(screen.getByRole("alert")).toBeDefined();
     expect(container.textContent).not.toContain("secret failure detail");
-    await user.click(screen.getByRole("button", { name: "Try again" }));
+    await user.click(screen.getByRole("button", { name: "Tekrar dene" }));
     expect(reset).toHaveBeenCalledOnce();
   });
 });

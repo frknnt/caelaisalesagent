@@ -15,7 +15,7 @@ export async function cloneTemplateAction(formData: FormData) {
     siteName.length > 120
   ) {
     throw new Error(
-      "Choose a client and enter a site name between 2 and 120 characters.",
+      "Bir müşteri seçin ve 2–120 karakter arasında bir site adı girin.",
     );
   }
   const client = await createClient();
@@ -25,7 +25,6 @@ export async function cloneTemplateAction(formData: FormData) {
     p_site_name: siteName,
     p_public_name: siteName,
   });
-  if (error)
-    throw new Error("The workspace could not be cloned for this client.");
+  if (error) throw new Error("Çalışma alanı bu müşteri için kopyalanamadı.");
   revalidatePath("/app/portfolio");
 }

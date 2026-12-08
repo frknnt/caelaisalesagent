@@ -55,7 +55,7 @@ export function FormStatus({
           ) : null}
           {state.status === "invalid" ? (
             <>
-              <p className="font-semibold">Check these fields</p>
+              <p className="font-semibold">Şu alanları kontrol edin</p>
               <ul className="mt-1 list-disc pl-5">
                 {errors.map(([field, message]) => (
                   <li key={field}>
@@ -72,23 +72,23 @@ export function FormStatus({
           ) : null}
           {state.status === "unavailable" ? (
             <>
-              <p className="font-semibold">This form is not connected yet</p>
+              <p className="font-semibold">Bu form henüz bağlı değil</p>
               <p className="mt-1">
-                Nothing was sent or stored. Your answers are still in the form.
-                Please try again later.
+                Hiçbir şey gönderilmedi veya saklanmadı. Yanıtlarınız formda
+                duruyor. Lütfen daha sonra tekrar deneyin.
               </p>
             </>
           ) : null}
           {state.status === "failed" ? (
             <>
-              <p className="font-semibold">Your request was not delivered</p>
+              <p className="font-semibold">Talebiniz iletilemedi</p>
               <p className="mt-1">
-                Your answers are still in the form, so you can send them again.
-                If it keeps happening, see{" "}
+                Yanıtlarınız formda duruyor, tekrar gönderebilirsiniz. Sorun
+                devam ederse{" "}
                 <Link href="/support" className="underline underline-offset-2">
-                  Support
-                </Link>
-                .
+                  Destek
+                </Link>{" "}
+                sayfasına bakın.
               </p>
             </>
           ) : null}

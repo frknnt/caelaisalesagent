@@ -1,83 +1,139 @@
-import { ArrowUpRight, Globe, Mail, MessageCircle } from "lucide-react";
+import { ArrowUpRight, Mail } from "lucide-react";
 import Link from "next/link";
 
-import { Logo } from "@/components/brand/Logo";
-import { CornerDots } from "@/components/ui/CornerDots";
-import { Disc } from "@/components/ui/Disc";
-import { footerDescription, footerGroups } from "@/data/footer";
+import { LogoMark } from "@/components/brand/Logo";
+import { footerGroups } from "@/data/footer";
 import { routes } from "@/data/navigation";
 
-import { PageContainer } from "./PageContainer";
+/** Ways to reach the team. Only pages that exist; no invented addresses. */
+const reach = [
+  {
+    label: "Satış",
+    text: "Demo planlayın, ekibinize uygun kurulumu konuşalım.",
+    href: routes.bookDemo,
+  },
+  {
+    label: "Destek",
+    text: "Kurulum ve kullanım soruları için destek merkezi.",
+    href: "/support",
+  },
+  {
+    label: "İletişim",
+    text: "Her konuda bize yazın; ilgili ekibe iletilir.",
+    href: "/contact",
+  },
+  {
+    label: "Güvenlik",
+    text: "Verinin nasıl ayrı tutulduğu ve korunduğu.",
+    href: "/security",
+  },
+];
+
+const accountLinks = [
+  { label: "Ücretsiz başla", href: routes.startFree },
+  { label: "Giriş yap", href: routes.signIn },
+  { label: "Demo planla", href: routes.bookDemo },
+  { label: "Dokümantasyon", href: routes.documentation },
+];
 
 export function Footer() {
   return (
-    <footer className="pt-10 pb-10 sm:pb-14">
-      <PageContainer>
-        <div className="border-line rounded-panel border bg-[#f2f3f6] p-1.5 sm:p-2">
-          <div className="flex flex-col gap-6 px-5 py-8 sm:flex-row sm:items-center sm:justify-between sm:px-9 sm:py-9">
-            <div>
-              <h2 className="text-2xl font-medium">Deploy your first agent</h2>
-              <p className="text-body mt-2">
-                Choose a job, add approved knowledge, and test before you
-                publish.{" "}
-                <Link
-                  href={routes.startFree}
-                  className="text-ink inline-flex min-h-11 items-center font-semibold underline decoration-edge decoration-2 underline-offset-4 hover:decoration-ink"
-                >
-                  Start building free
+    <footer className="bg-white">
+      <div className="mx-auto w-full max-w-[70rem] px-5 sm:px-8">
+        <div className="grid gap-12 border-t border-[#ececee] pt-14 pb-12 lg:grid-cols-[1fr_1fr] lg:gap-20">
+          <div>
+            <Link
+              href="/"
+              aria-label="Cael AI Sales Agent, ana sayfa"
+              className="inline-flex min-h-11 items-center gap-2.5"
+            >
+              <LogoMark className="size-8" />
+              <span className="text-[1.0625rem] font-semibold">Cael</span>
+            </Link>
+            <p className="mt-4 max-w-[18ch] text-[clamp(1.5rem,1.25rem+0.8vw,1.875rem)] leading-[1.15] font-medium tracking-[-0.025em]">
+              Satış akışınızı yapay zekâyla sadeleştirin
+            </p>
+            <Link
+              href={routes.startFree}
+              className="group mt-6 flex max-w-[24rem] items-center gap-3 rounded-full bg-white p-1.5 pl-2 ring-1 ring-[#e4e5e8] transition-shadow hover:shadow-[0_10px_24px_-16px_rgb(16_18_20/0.45)]"
+            >
+              <span className="grid size-8 place-items-center rounded-full bg-[#f4f4f5]">
+                <Mail className="size-4" aria-hidden="true" />
+              </span>
+              <span className="text-[0.875rem] text-[#5d6168]">
+                Ücretsiz hesabınızı açın
+              </span>
+              <span className="ml-auto inline-flex min-h-9 items-center rounded-full bg-[#14161a] px-4 text-[0.8125rem] font-medium text-white transition-colors group-hover:bg-[#2a2d33]">
+                Başla
+              </span>
+            </Link>
+            <p className="mt-3 text-[0.75rem] text-[#8a8e95]">
+              Kredi kartı gerekmez. Verilerinizi nasıl işlediğimiz{" "}
+              <Link
+                href="/privacy"
+                className="underline underline-offset-2 hover:text-[#14161a]"
+              >
+                gizlilik sayfasında
+              </Link>
+              .
+            </p>
+          </div>
+
+          <ul className="grid gap-x-10 gap-y-8 sm:grid-cols-2">
+            {reach.map((item) => (
+              <li key={item.label}>
+                <Link href={item.href} className="group block">
+                  <p className="flex items-center gap-1 text-[0.875rem] font-semibold">
+                    {item.label}
+                    <ArrowUpRight
+                      className="size-3.5 opacity-0 transition-opacity group-hover:opacity-100"
+                      aria-hidden="true"
+                    />
+                  </p>
+                  <p className="mt-1.5 max-w-[16rem] text-[0.8125rem] leading-snug text-[#6b6f76]">
+                    {item.text}
+                  </p>
                 </Link>
-              </p>
-            </div>
-            <div className="flex gap-3" aria-hidden="true">
-              <Disc size="lg" className="sm:size-[5.5rem]">
-                <Globe className="text-cyan-ink size-7 sm:size-8" />
-              </Disc>
-              <Disc size="lg" className="bg-none! bg-paper! sm:size-[5.5rem]">
-                <MessageCircle className="size-7 sm:size-8" />
-              </Disc>
-              <Disc size="lg" className="sm:size-[5.5rem]">
-                <Mail className="text-violet size-7 sm:size-8" />
-              </Disc>
-            </div>
-          </div>
+              </li>
+            ))}
+          </ul>
+        </div>
 
-          <div className="rounded-card bg-paper relative grid gap-12 px-6 py-12 sm:px-9 sm:py-16 lg:grid-cols-[1fr_2.2fr] lg:gap-10 xl:grid-cols-[1.25fr_2fr] xl:gap-16">
-            <CornerDots />
-            <div>
-              <Logo size="lg" />
-              <p className="text-body mt-5 max-w-sm">{footerDescription}</p>
-            </div>
-            <div className="grid gap-10 sm:grid-cols-3 sm:gap-8 xl:gap-12">
-              {footerGroups.map((group) => (
-                <nav key={group.title} aria-label={group.title}>
-                  <h3 className="text-lg font-medium">{group.title}</h3>
-                  <ul className="divide-line mt-3 divide-y">
-                    {group.links.map((link) => (
-                      <li key={link.href}>
-                        <Link
-                          href={link.href}
-                          className="group hover:text-violet-ink flex min-h-12 items-center justify-between gap-3 font-medium transition-colors"
-                        >
-                          {link.label}
-                          <ArrowUpRight
-                            aria-hidden="true"
-                            className="size-4 text-[#7b828d] transition-[translate] duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                          />
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                </nav>
-              ))}
-            </div>
-          </div>
+        <div className="grid grid-cols-2 gap-10 border-t border-[#ececee] py-12 sm:grid-cols-4">
+          {[...footerGroups, { title: "Hesap", links: accountLinks }].map(
+            (group) => (
+              <nav key={group.title} aria-label={group.title}>
+                <h2 className="text-[0.875rem] font-semibold">{group.title}</h2>
+                <ul className="mt-3">
+                  {group.links.map((link) => (
+                    <li key={link.href}>
+                      <Link
+                        href={link.href}
+                        className="inline-flex min-h-9 items-center text-[0.8125rem] text-[#6b6f76] transition-colors hover:text-[#14161a]"
+                      >
+                        {link.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            ),
+          )}
+        </div>
 
-          <div className="text-body flex flex-col gap-2 px-5 py-7 text-[0.9375rem] sm:flex-row sm:items-center sm:justify-between sm:px-9">
-            <p>© 2026 Cael AI Sales Agent. All rights reserved.</p>
-            <p>Product visuals use example data.</p>
+        <div className="flex flex-col gap-2 border-t border-[#ececee] py-6 text-[0.75rem] text-[#8a8e95] sm:flex-row sm:items-center sm:justify-between">
+          <p>© 2026 Cael AI Sales Agent. Tüm hakları saklıdır.</p>
+          <div className="flex flex-wrap gap-x-5 gap-y-1">
+            <Link href="/privacy" className="hover:text-[#14161a]">
+              Gizlilik
+            </Link>
+            <Link href="/security" className="hover:text-[#14161a]">
+              Güvenlik
+            </Link>
+            <span>Ürün görselleri örnek veri kullanır.</span>
           </div>
         </div>
-      </PageContainer>
+      </div>
     </footer>
   );
 }

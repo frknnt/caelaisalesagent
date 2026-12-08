@@ -1,39 +1,43 @@
-import { Handshake } from "lucide-react";
-
-import { FinalCta } from "@/components/home/FinalCta";
-import { PageContainer } from "@/components/layout/PageContainer";
+import { Dunes } from "@/components/landing/GlassCards";
 import { PageHero } from "@/components/layout/PageHero";
-import { Section } from "@/components/layout/Section";
+import { Reveal } from "@/components/motion/Reveal";
 import { MessageBubble } from "@/components/product/MessageBubble";
+import {
+  Block,
+  BlockHeader,
+  BlockTitle,
+  Eyebrow,
+  Index,
+} from "@/components/spartan/Spartan";
 import { pageMetadata } from "@/lib/site/metadata";
 
 export const metadata = pageMetadata({
-  title: "About",
+  title: "Hakkımızda",
   description:
-    "Why we are building Cael AI Sales Agent, and the rules we hold ourselves to.",
+    "Cael AI Sales Agent’ı neden geliştirdiğimiz ve kendimize koyduğumuz kurallar.",
   path: "/about",
 });
 
 const beliefs = [
   {
-    title: "An agent should introduce itself",
+    title: "Bir ajan kendini tanıtmalı",
     description:
-      "People deserve to know when they are talking to software. Cael says so in its first message.",
+      "İnsanlar bir yazılımla konuştuklarını bilmeyi hak eder. Cael bunu ilk mesajında söyler.",
   },
   {
-    title: "Commercial facts need an owner",
+    title: "Ticari bilgilerin bir sahibi olmalı",
     description:
-      "Prices, discounts, and availability belong to your systems and your team. The agent reads them or stays quiet.",
+      "Fiyat, iskonto ve uygunluk sizin sistemlerinize ve ekibinize aittir. Ajan bunları okur ya da susar.",
   },
   {
-    title: "The best answer is sometimes a person",
+    title: "En iyi yanıt bazen bir insandır",
     description:
-      "Handoff is not a failure state. It is the point where a conversation becomes a relationship.",
+      "Devretmek bir başarısızlık değildir. Bir konuşmanın ilişkiye dönüştüğü andır.",
   },
   {
-    title: "Status should be honest",
+    title: "Durum dürüstçe gösterilmeli",
     description:
-      "If something is still being built, we write that it is still being built.",
+      "Bir şey hâlâ geliştiriliyorsa, hâlâ geliştirildiğini yazarız.",
   },
 ];
 
@@ -41,61 +45,69 @@ export default function AboutPage() {
   return (
     <>
       <PageHero
-        before="Sales Help That"
-        icon={Handshake}
-        after="Knows Its Limits"
-        description="Cael is an independent, web-first product for teams whose sales start with a question."
+        eyebrow="Hakkımızda"
+        before="Sınırlarını Bilen"
+        after="Satış Yardımı"
+        description="Cael, satışı bir soruyla başlayan ekipler için geliştirilmiş bağımsız, web öncelikli bir üründür."
       />
-      <PageContainer className="pb-8">
-        <div className="rounded-panel border-line grid overflow-hidden border lg:grid-cols-2">
-          <div className="p-8 sm:p-14">
-            <h2 className="display-md font-normal">Why we are building this</h2>
-            <p className="text-body mt-5 text-[1.0625rem]">
-              Good prospects leave when nobody answers. Reps lose hours to
-              questions that have already been answered somewhere. Most chat
-              tools solve the first problem by making the second one worse.
+      <Block labelledBy="why-heading">
+        <Eyebrow>01 · Neden</Eyebrow>
+        <div className="mt-12 grid items-center gap-12 lg:grid-cols-2 lg:gap-20">
+          <Reveal>
+            <BlockTitle id="why-heading">Bunu neden geliştiriyoruz</BlockTitle>
+            <p className="text-body mt-6 max-w-[32rem] text-[1.0625rem] leading-relaxed">
+              İyi adaylar kimse yanıt vermeyince gider. Temsilciler, bir yerde
+              zaten yanıtlanmış sorulara saatler harcar. Çoğu sohbet aracı ilk
+              sorunu, ikincisini büyüterek çözer.
             </p>
-            <p className="text-body mt-4 text-[1.0625rem]">
-              Cael takes the first reply, shows its source, and passes the
-              conversation on with its context intact. The decision stays with
-              your team.
+            <p className="text-body mt-4 max-w-[32rem] text-[1.0625rem] leading-relaxed">
+              Cael ilk yanıtı verir, kaynağını gösterir ve konuşmayı bağlamıyla
+              birlikte devreder. Karar her zaman ekibinizde kalır.
             </p>
-          </div>
+          </Reveal>
           <div
             role="img"
-            aria-label="Example: a visitor asks for a discount, and the agent says a person decides that and brings in a rep, who replies."
-            className="flex flex-col justify-center gap-3 bg-[radial-gradient(60%_80%_at_100%_100%,rgb(251_160_11/0.4),transparent),radial-gradient(50%_70%_at_0%_0%,rgb(51_195_222/0.4),transparent)] bg-[#eceef1] p-8 sm:p-14"
+            aria-label="Örnek: bir ziyaretçi indirim ister; ajan buna bir insanın karar verdiğini söyleyip bir temsilciyi dahil eder, temsilci yanıt verir."
+            className="relative isolate flex flex-col justify-center gap-3 overflow-hidden rounded-[1.5rem] bg-[#141517] px-5 py-12 sm:px-12 sm:py-16"
           >
+            <Dunes variant={1} />
             <MessageBubble from="visitor">
-              Can you give us a discount?
+              Bize indirim yapabilir misiniz?
             </MessageBubble>
             <MessageBubble from="agent" className="[&>div]:bg-paper">
-              I’m an AI agent, so that is not my decision. I can bring in Jonas,
-              who can answer.
+              Ben bir yapay zekâ ajanıyım, bu benim vereceğim bir karar değil.
+              Yanıtlayabilecek olan Deniz’i dahil edebilirim.
             </MessageBubble>
             <MessageBubble from="rep">
-              Hi, Jonas here. Happy to talk it through.
+              Merhaba, ben Deniz. Seve seve konuşalım.
             </MessageBubble>
           </div>
         </div>
-      </PageContainer>
-      <Section labelledBy="beliefs-heading">
-        <h2 id="beliefs-heading" className="display-md font-normal">
-          What we hold ourselves to
-        </h2>
-        <dl className="divide-line border-line mt-8 divide-y border-y">
-          {beliefs.map((item) => (
+      </Block>
+      <Block labelledBy="beliefs-heading">
+        <BlockHeader
+          eyebrow="02 · İlkeler"
+          id="beliefs-heading"
+          title="Kendimize koyduğumuz kurallar"
+          description="Ürünü bu sınırların içinde geliştiriyoruz; hiçbiri ayarla kapatılamaz."
+        />
+        <dl className="mt-14 border-t border-[#d5d7db]">
+          {beliefs.map((item, index) => (
             <div
               key={item.title}
-              className="grid gap-2 py-7 lg:grid-cols-[1fr_1.4fr] lg:gap-16"
+              className="grid gap-3 border-b border-[#d5d7db] py-8 lg:grid-cols-[4rem_1fr_1.3fr] lg:gap-10"
             >
-              <dt className="font-display text-xl font-medium">{item.title}</dt>
-              <dd className="text-body text-[1.0625rem]">{item.description}</dd>
+              <Index value={index + 1} />
+              <dt className="text-xl font-medium tracking-[-0.02em]">
+                {item.title}
+              </dt>
+              <dd className="text-body text-[1.0625rem] leading-relaxed">
+                {item.description}
+              </dd>
             </div>
           ))}
         </dl>
-      </Section>
-      <FinalCta />
+      </Block>
     </>
   );
 }

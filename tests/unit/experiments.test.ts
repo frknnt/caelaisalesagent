@@ -110,7 +110,7 @@ describe("P5.2 results without false certainty", () => {
     expect(analysis.lowSampleVariants).toEqual(["control", "short"]);
     expect(analysis.comparisons[0]!.signal).toBe("insufficient_sample");
     expect(analysis.comparisons[0]!.pValue).toBeNull();
-    expect(analysis.confidenceNote).toContain("no winner can be published");
+    expect(analysis.confidenceNote).toContain("kazanan yayınlanamaz");
   });
 
   it("needs enough conversions even when exposures pass the guard", () => {
@@ -134,7 +134,7 @@ describe("P5.2 results without false certainty", () => {
     expect(comparison.difference).toBeCloseTo(0.05, 6);
     expect(comparison.interval![0]).toBeGreaterThan(0);
     expect(comparison.pValue!).toBeLessThan(0.05);
-    expect(analysis.confidenceNote).toMatch(/estimate, not certainty/);
+    expect(analysis.confidenceNote).toMatch(/tahmindir, kesinlik değildir/);
     expect(analysis.confidenceNote).not.toMatch(
       /proven|guaranteed|certain to/i,
     );
@@ -181,7 +181,7 @@ describe("P5.2 results without false certainty", () => {
       { variantKey: "control", currency: "USD", minorPerExposed: 5 },
       { variantKey: "short", currency: "TRY", minorPerExposed: 2000 },
     ]);
-    expect(analysis.confidenceNote).toMatch(/directional/);
+    expect(analysis.confidenceNote).toMatch(/yön göstergesi/);
   });
 
   it("returns p=1 when both arms have identical zero variance", () => {

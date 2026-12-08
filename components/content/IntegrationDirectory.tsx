@@ -2,8 +2,6 @@
 
 import { useState } from "react";
 
-import { Badge } from "@/components/ui/Badge";
-import { Disc } from "@/components/ui/Disc";
 import {
   integrationCategories,
   integrations,
@@ -18,11 +16,39 @@ type Filter = IntegrationCategory | "All";
 
 const filters: Filter[] = ["All", ...integrationCategories];
 
-const statusTone: Record<IntegrationStatus, "mint" | "cyan" | "neutral"> = {
-  "In development": "mint",
-  Planned: "cyan",
-  Considering: "neutral",
+const filterLabel: Record<Filter, string> = {
+  All: "Tümü",
+  CRM: "CRM",
+  Messaging: "Mesajlaşma",
+  Email: "E-posta",
+  Calendar: "Takvim",
+  Commerce: "E-ticaret",
+  Support: "Destek",
 };
+
+const statusLabel: Record<IntegrationStatus, string> = {
+  "In development": "Geliştiriliyor",
+  Planned: "Planlandı",
+  Considering: "Değerlendiriliyor",
+};
+
+const statusDot: Record<IntegrationStatus, string> = {
+  "In development": "bg-[#141517]",
+  Planned: "bg-[#9a9ea6]",
+  Considering: "border border-[#9a9ea6]",
+};
+
+function StatusMark({ status }: { status: IntegrationStatus }) {
+  return (
+    <span className="flex items-center gap-2 font-mono text-xs tracking-[0.08em] text-[#3c3f46] uppercase">
+      <span
+        aria-hidden="true"
+        className={cn("size-2 shrink-0 rounded-full", statusDot[status])}
+      />
+      {statusLabel[status]}
+    </span>
+  );
+}
 
 export function IntegrationDirectory() {
   const [filter, setFilter] = useState<Filter>("All");
@@ -34,8 +60,8 @@ export function IntegrationDirectory() {
     <div>
       <div
         role="group"
-        aria-label="Filter integrations by category"
-        className="flex flex-wrap justify-center gap-2"
+        aria-label="Entegrasyonları kategoriye göre filtrele"
+        className="flex flex-wrap gap-x-7 gap-y-1"
       >
         {filters.map((item) => (
           <button
@@ -44,37 +70,43 @@ export function IntegrationDirectory() {
             aria-pressed={filter === item}
             onClick={() => setFilter(item)}
             className={cn(
-              "min-h-12 rounded-full border px-5 text-[0.9375rem] font-semibold transition-colors duration-200",
+              "min-h-12 border-b-2 text-lg font-medium transition-colors duration-200",
               filter === item
-                ? "border-ink bg-ink text-paper"
-                : "border-line bg-paper hover:bg-mist hover:border-edge",
+                ? "border-[#141517] text-[#141517]"
+                : "border-transparent text-[#9a9ea6] hover:text-[#141517]",
             )}
           >
-            {item}
+            {filterLabel[item]}
           </button>
         ))}
       </div>
-      <p role="status" className="text-body mt-5 text-center">
-        Showing {visible.length} of {integrations.length}
+      <p
+        role="status"
+        className="mt-6 font-mono text-xs tracking-[0.08em] text-[#7b7f87] uppercase"
+      >
+        {integrations.length} entegrasyondan {visible.length} tanesi
+        gösteriliyor
       </p>
-      <ul className="mt-6 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+      <ul className="mt-10 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
         {visible.map((item) => (
           <li
             key={item.name}
-            className="card-lift rounded-card border-line flex flex-col border bg-linear-to-b from-[#f6f7f9] to-white p-6"
+            className="flex flex-col border-t border-[#d5d7db] pt-6"
           >
             <div className="flex items-start justify-between gap-3">
-              <Disc>
-                <IntegrationGlyph category={item.category} className="size-6" />
-              </Disc>
-              <Badge tone={statusTone[item.status]}>{item.status}</Badge>
+              <span className="inline-flex size-11 items-center justify-center rounded-xl bg-[#141517] text-white">
+                <IntegrationGlyph category={item.category} className="size-5" />
+              </span>
+              <StatusMark status={item.status} />
             </div>
-            <h3 className="mt-5 text-xl font-medium">{item.name}</h3>
-            <p className="text-body mt-1.5">{item.description}</p>
+            <h3 className="mt-8 text-xl font-medium tracking-[-0.02em]">
+              {item.name}
+            </h3>
+            <p className="text-body mt-2 leading-relaxed">{item.description}</p>
           </li>
         ))}
       </ul>
-      <dl className="mt-8 flex flex-col justify-center gap-x-8 gap-y-3 sm:flex-row sm:flex-wrap">
+      <dl className="mt-14 grid gap-x-8 gap-y-4 border-t border-[#d5d7db] pt-6 lg:grid-cols-3">
         {(
           Object.entries(integrationStatusNotes) as [
             IntegrationStatus,
@@ -85,11 +117,11 @@ export function IntegrationDirectory() {
             integrations.some((item) => item.status === status),
           )
           .map(([status, note]) => (
-            <div key={status} className="flex flex-wrap items-center gap-2.5">
+            <div key={status}>
               <dt>
-                <Badge tone={statusTone[status]}>{status}</Badge>
+                <StatusMark status={status} />
               </dt>
-              <dd className="text-body text-[0.9375rem]">{note}</dd>
+              <dd className="text-body mt-2 text-[0.9375rem]">{note}</dd>
             </div>
           ))}
       </dl>

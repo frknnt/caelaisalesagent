@@ -39,7 +39,7 @@ export function WebChatScreen() {
       </div>
       <div className="mt-5 space-y-3">
         <MessageBubble from="visitor">Do you work with agencies?</MessageBubble>
-        <div className="bg-paper rounded-[1.25rem] rounded-bl-md px-4 py-3 text-[0.9375rem] leading-snug">
+        <div className="bg-paper ml-auto w-fit max-w-[88%] rounded-[1.25rem] rounded-br-md px-4 py-3 text-[0.9375rem] leading-snug">
           Yes. Each client gets a separate workspace.
         </div>
         <span className="border-cyan-ink/30 text-cyan-ink flex w-fit items-center gap-2 rounded-full border px-4 py-2 text-[0.9375rem] font-semibold">

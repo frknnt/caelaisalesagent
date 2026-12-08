@@ -4,19 +4,26 @@ import { Panel } from "@/components/ui/Panel";
 import type { BillingOverview, BillingUsage } from "@/lib/billing/types";
 
 const LABELS: Record<string, string> = {
-  agent: "Agents",
-  site: "Sites",
-  message: "Messages",
-  ingestion: "Ingestion jobs",
-  storage: "Storage",
-  seat: "Seats",
-  connector: "Connectors",
+  agent: "AI temsilcileri",
+  site: "Siteler",
+  message: "Mesajlar",
+  ingestion: "İçeri aktarma işleri",
+  storage: "Depolama",
+  seat: "Kullanıcılar",
+  connector: "Bağlayıcılar",
+};
+
+const STATUS_LABELS: Record<string, string> = {
+  active: "Aktif",
+  grace: "Ek süre",
+  paused: "Duraklatıldı",
+  cancelled: "İptal edildi",
 };
 
 function amount(item: BillingUsage, value: number) {
   if (item.metric !== "storage")
-    return new Intl.NumberFormat("en").format(value);
-  return new Intl.NumberFormat("en", {
+    return new Intl.NumberFormat("tr-TR").format(value);
+  return new Intl.NumberFormat("tr-TR", {
     style: "unit",
     unit: "megabyte",
     maximumFractionDigits: 1,
@@ -24,19 +31,26 @@ function amount(item: BillingUsage, value: number) {
 }
 
 export function BillingDashboard({ overview }: { overview: BillingOverview }) {
+  const planName =
+    overview.planName === "Manual invoice"
+      ? "Manuel fatura"
+      : overview.planName;
   return (
     <div className="space-y-6">
       <header className="flex flex-wrap items-end justify-between gap-5">
         <div>
-          <p className="text-label text-accent">Plan and usage</p>
-          <h1 className="display-md mt-2 font-normal">Billing controls</h1>
+          <p className="text-label text-accent">Plan ve kullanım</p>
+          <h1 className="display-md mt-2 font-normal">
+            Faturalandırma kontrolleri
+          </h1>
           <p className="text-body mt-3 max-w-2xl">
-            Every metered action is checked before it runs. Usage remains
-            authoritative even when invoicing is handled outside Cael.
+            Ölçümlenen her işlem çalışmadan önce kontrol edilir. Faturalandırma
+            Cael dışında yürütülse bile kullanım verisi belirleyici olmaya devam
+            eder.
           </p>
         </div>
         <Link className="focus-ring text-link min-h-11" href="/app">
-          Back to workspace
+          Çalışma alanına dön
         </Link>
       </header>
 
@@ -45,40 +59,40 @@ export function BillingDashboard({ overview }: { overview: BillingOverview }) {
           className="rounded-card border-line bg-paper border p-6"
           aria-labelledby="subscription-title"
         >
-          <p className="text-label text-accent">Current subscription</p>
+          <p className="text-label text-accent">Mevcut abonelik</p>
           <h2 id="subscription-title" className="display-sm mt-2">
-            {overview.planName}
+            {planName}
           </h2>
           <dl className="mt-5 grid gap-4 sm:grid-cols-3">
             <div>
-              <dt className="text-label">Status</dt>
-              <dd className="mt-1 capitalize">{overview.status}</dd>
+              <dt className="text-label">Durum</dt>
+              <dd className="mt-1">{STATUS_LABELS[overview.status]}</dd>
             </div>
             <div>
-              <dt className="text-label">Billing mode</dt>
+              <dt className="text-label">Faturalandırma modu</dt>
               <dd className="mt-1">
                 {overview.billingMode === "manual_invoice"
-                  ? "Manual invoice"
-                  : "Billing provider"}
+                  ? "Manuel fatura"
+                  : "Faturalandırma sağlayıcısı"}
               </dd>
             </div>
             <div>
-              <dt className="text-label">Ledger entries</dt>
+              <dt className="text-label">Defter kayıtları</dt>
               <dd className="mt-1 tabular-nums">{overview.ledgerEntries}</dd>
             </div>
           </dl>
           {overview.billingMode === "manual_invoice" ? (
             <p className="text-caption border-line mt-5 border-t pt-4">
-              Checkout and portal are intentionally unavailable in manual
-              invoice mode. Payment status is confirmed by an authorized billing
-              operator; Cael never guesses it.
+              Manuel fatura modunda ödeme ve portal bilinçli olarak
+              kullanılamaz. Ödeme durumu yetkili faturalandırma operatörü
+              tarafından doğrulanır; Cael bunu hiçbir zaman tahmin etmez.
             </p>
           ) : null}
         </section>
       </Panel>
 
       <section
-        aria-label="Usage by entitlement"
+        aria-label="Hakka göre kullanım"
         className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4"
       >
         {overview.usage.map((item) => {
@@ -96,7 +110,9 @@ export function BillingDashboard({ overview }: { overview: BillingOverview }) {
                   {amount(item, item.used)}
                   <span className="text-caption ml-2 font-normal">
                     /{" "}
-                    {ceiling === null ? "No hard limit" : amount(item, ceiling)}
+                    {ceiling === null
+                      ? "Kesin sınır yok"
+                      : amount(item, ceiling)}
                   </span>
                 </p>
                 <div
@@ -110,8 +126,8 @@ export function BillingDashboard({ overview }: { overview: BillingOverview }) {
                 </div>
                 <p className="text-caption mt-3">
                   {item.softLimit === null
-                    ? "No soft alert threshold"
-                    : `Alert at ${amount(item, item.softLimit)}`}
+                    ? "Uyarı eşiği yok"
+                    : `${amount(item, item.softLimit)} değerinde uyar`}
                 </p>
               </article>
             </Panel>
@@ -124,20 +140,20 @@ export function BillingDashboard({ overview }: { overview: BillingOverview }) {
           className="rounded-card border-line bg-paper border p-6"
           aria-labelledby="alerts-title"
         >
-          <p className="text-label text-accent">Usage alerts</p>
+          <p className="text-label text-accent">Kullanım uyarıları</p>
           <h2 id="alerts-title" className="display-sm mt-2">
-            Open alerts
+            Açık uyarılar
           </h2>
           {overview.alerts.length ? (
             <ul className="mt-5 space-y-3">
               {overview.alerts.map((alert) => (
                 <li key={alert.id} className="border-line border-t pt-3">
-                  {`${LABELS[alert.metric] ?? alert.metric} reached ${alert.used} of ${alert.threshold} (${alert.kind === "hard_limit" ? "hard limit" : "soft limit"}).`}
+                  {`${LABELS[alert.metric] ?? alert.metric}, ${alert.threshold} sınırının ${alert.used} değerine ulaştı (${alert.kind === "hard_limit" ? "kesin sınır" : "uyarı sınırı"}).`}
                 </li>
               ))}
             </ul>
           ) : (
-            <p className="text-body mt-4">No open usage alerts.</p>
+            <p className="text-body mt-4">Açık kullanım uyarısı yok.</p>
           )}
         </section>
       </Panel>

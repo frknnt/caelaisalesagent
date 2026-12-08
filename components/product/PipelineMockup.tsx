@@ -4,23 +4,23 @@ import { Avatar } from "./Avatar";
 
 const stages = [
   {
-    name: "New",
+    name: "Yeni",
     deals: [
-      { company: "Orrin Labs", owner: "Agent", next: "Asked about pricing" },
-      { company: "Tavo Retail", owner: "Agent", next: "First reply sent" },
+      { company: "Orrin Labs", owner: "Agent", next: "Fiyat sordu" },
+      { company: "Tavo Retail", owner: "Agent", next: "İlk yanıt gönderildi" },
     ],
   },
   {
-    name: "Qualified",
+    name: "Nitelikli",
     deals: [
-      { company: "Halden Studio", owner: "JO", next: "Call Thu, 2:00 PM" },
+      { company: "Halden Studio", owner: "JO", next: "Görüşme Per, 14:00" },
     ],
   },
   {
-    name: "With a rep",
+    name: "Temsilcide",
     deals: [
-      { company: "Brightwell", owner: "AK", next: "Security review" },
-      { company: "Mara & Finch", owner: "JO", next: "Custom terms" },
+      { company: "Brightwell", owner: "AK", next: "Güvenlik incelemesi" },
+      { company: "Mara & Finch", owner: "JO", next: "Özel koşullar" },
     ],
   },
 ];
@@ -46,7 +46,7 @@ export function PipelineMockup() {
                 <p className="text-body mt-0.5 text-sm">{deal.next}</p>
                 <span className="mt-3 flex items-center gap-2">
                   {deal.owner === "Agent" ? (
-                    <Badge tone="cyan">AI agent</Badge>
+                    <Badge tone="cyan">YZ ajanı</Badge>
                   ) : (
                     <>
                       <Avatar
@@ -54,7 +54,7 @@ export function PipelineMockup() {
                         tone={deal.owner === "JO" ? "amber" : "violet"}
                         className="size-8"
                       />
-                      <span className="text-body text-sm">Rep owns it</span>
+                      <span className="text-body text-sm">Temsilcide</span>
                     </>
                   )}
                 </span>

@@ -1,32 +1,33 @@
-import { Rocket } from "lucide-react";
-
 import { StartFreeForm } from "@/components/forms/StartFreeForm";
-import { PageContainer } from "@/components/layout/PageContainer";
 import { PageHero } from "@/components/layout/PageHero";
-import { Section } from "@/components/layout/Section";
-import { Panel } from "@/components/ui/Panel";
-import { SectionHeading } from "@/components/ui/SectionHeading";
+import {
+  Block,
+  BlockHeader,
+  Eyebrow,
+  Index,
+} from "@/components/spartan/Spartan";
 import { pageMetadata } from "@/lib/site/metadata";
 
 export const metadata = pageMetadata({
-  title: "Start Free",
+  title: "Ücretsiz Başla",
   description:
-    "Choose what your first AI sales agent should do, where it should start, and request your workspace.",
+    "İlk yapay zekâ satış ajanınızın ne yapacağını ve nerede başlayacağını seçin, çalışma alanınızı talep edin.",
   path: "/start-free",
 });
 
 const nextSteps = [
   {
-    title: "We review your request",
-    description: "Access is by invitation while Cael is in early access.",
+    title: "Talebinizi inceleriz",
+    description: "Cael erken erişimdeyken erişim davetle verilir.",
   },
   {
-    title: "You get a workspace invitation",
-    description: "It goes to your work email and is valid for seven days.",
+    title: "Çalışma alanı daveti alırsınız",
+    description: "Davet iş e-postanıza gider ve yedi gün geçerlidir.",
   },
   {
-    title: "You build and test",
-    description: "Add approved sources and try real questions in preview.",
+    title: "Kurar ve test edersiniz",
+    description:
+      "Onaylı kaynaklar ekleyin ve önizlemede gerçek soruları deneyin.",
   },
 ];
 
@@ -34,30 +35,37 @@ export default function StartFreePage() {
   return (
     <>
       <PageHero
-        before="Build Your First"
-        icon={Rocket}
-        after="Sales Agent"
-        description="Pick a job and a channel. No credit card required."
+        eyebrow="Ücretsiz başla"
+        before="İlk Satış Ajanınızı"
+        after="Kurun"
+        description="Bir görev ve bir kanal seçin. Kredi kartı gerekmez."
       />
-      <PageContainer className="pb-8">
-        <Panel>
+      <Block label="Kayıt formu" innerClassName="pt-0 sm:pt-0 lg:pt-0">
+        <Eyebrow>01 · Kurulum</Eyebrow>
+        <div className="mx-auto mt-10 max-w-4xl">
           <StartFreeForm />
-        </Panel>
-      </PageContainer>
-      <Section labelledBy="next-heading">
-        <SectionHeading id="next-heading" before="What happens next" />
-        <ol className="mt-9 grid gap-2.5 md:grid-cols-3">
-          {nextSteps.map((step) => (
-            <li
-              key={step.title}
-              className="rounded-card border-line border bg-linear-to-b from-[#f4f5f8] to-white p-8"
-            >
-              <h3 className="text-xl font-medium">{step.title}</h3>
-              <p className="text-body mt-2">{step.description}</p>
+        </div>
+      </Block>
+      <Block labelledBy="next-heading">
+        <BlockHeader
+          id="next-heading"
+          eyebrow="02 · Sonraki adımlar"
+          title="Sırada ne var"
+        />
+        <ol className="mt-14 grid gap-x-8 gap-y-12 md:grid-cols-3">
+          {nextSteps.map((step, index) => (
+            <li key={step.title} className="border-t border-[#d5d7db] pt-6">
+              <Index value={index + 1} />
+              <h3 className="mt-8 text-xl font-medium tracking-[-0.02em]">
+                {step.title}
+              </h3>
+              <p className="text-body mt-2 leading-relaxed">
+                {step.description}
+              </p>
             </li>
           ))}
         </ol>
-      </Section>
+      </Block>
     </>
   );
 }

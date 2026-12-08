@@ -1,6 +1,7 @@
 "use client";
 
 import { ErrorFallback } from "@/components/feedback/ErrorFallback";
+import { panelErrorLabels } from "@/components/feedback/errorLabels";
 
 export default function PortfolioError({
   error,
@@ -12,8 +13,9 @@ export default function PortfolioError({
   return (
     <ErrorFallback
       error={error}
-      title="Portfolio unavailable"
-      description="Client workspace data could not be loaded. No changes were made."
+      title="Portföy kullanılamıyor"
+      description="Müşteri çalışma alanı verileri yüklenemedi. Hiçbir değişiklik yapılmadı."
+      labels={panelErrorLabels}
       retry={reset}
     />
   );

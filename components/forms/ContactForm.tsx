@@ -33,12 +33,12 @@ export function ContactForm({ initialTopic }: ContactFormProps) {
       <FormStatus
         ref={statusRef}
         state={state}
-        successTitle="Thanks. Your message is on its way."
-        successText="Someone from the team will reply to the address you gave."
+        successTitle="Teşekkürler. Mesajınız yola çıktı."
+        successText="Ekipten biri verdiğiniz adrese yanıt verecek."
       />
       <ChoiceGroup
         name="topic"
-        legend="What would you like to talk about?"
+        legend="Ne hakkında konuşmak istersiniz?"
         choices={contactTopics}
         value={topic}
         onChange={setTopic}
@@ -49,7 +49,7 @@ export function ContactForm({ initialTopic }: ContactFormProps) {
         <TextField
           id="name"
           name="name"
-          label="Name"
+          label="Ad soyad"
           autoComplete="name"
           required
           error={errors.name}
@@ -58,7 +58,7 @@ export function ContactForm({ initialTopic }: ContactFormProps) {
           id="email"
           name="email"
           type="email"
-          label="Work email"
+          label="İş e-postası"
           autoComplete="email"
           required
           error={errors.email}
@@ -67,7 +67,7 @@ export function ContactForm({ initialTopic }: ContactFormProps) {
       <TextField
         id="company"
         name="company"
-        label="Company"
+        label="Şirket"
         autoComplete="organization"
         optional
         error={errors.company}
@@ -75,14 +75,14 @@ export function ContactForm({ initialTopic }: ContactFormProps) {
       <TextAreaField
         id="message"
         name="message"
-        label={isDemo ? "What should the demo cover?" : "Message"}
+        label={isDemo ? "Demoda neler olsun?" : "Mesaj"}
         optional={isDemo}
         required={!isDemo}
         error={errors.message}
       />
       <ConsentFields />
       <Button type="submit" size="lg" disabled={pending}>
-        {pending ? "Sending…" : isDemo ? "Request a Demo" : "Send Message"}
+        {pending ? "Gönderiliyor…" : isDemo ? "Demo iste" : "Mesaj gönder"}
       </Button>
     </form>
   );

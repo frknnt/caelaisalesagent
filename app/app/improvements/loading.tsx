@@ -4,7 +4,7 @@ export default function ImprovementsLoading() {
   return (
     <PageContainer width="wide" className="pt-8 pb-16">
       <div aria-busy="true">
-        <p className="text-label text-accent">Human-approved improvement</p>
+        <p className="text-label text-accent">İnsan onaylı iyileştirme</p>
         <div className="mt-5 grid gap-3">
           {[0, 1].map((item) => (
             <div
@@ -13,7 +13,7 @@ export default function ImprovementsLoading() {
             />
           ))}
         </div>
-        <span className="sr-only">Loading improvements</span>
+        <span className="sr-only">İyileştirmeler yükleniyor</span>
       </div>
     </PageContainer>
   );

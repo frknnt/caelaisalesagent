@@ -19,7 +19,7 @@ import { ImprovementsDashboard } from "./_components/ImprovementsDashboard";
 import { analysisWindow } from "./window";
 
 export const metadata: Metadata = {
-  title: "Improvements",
+  title: "İyileştirmeler",
   robots: { index: false, follow: false },
 };
 export const dynamic = "force-dynamic";
@@ -54,9 +54,9 @@ export default async function ImprovementsPage({
   if (!site)
     return (
       <PageContainer width="wide" className="pt-8 pb-16 sm:pt-12">
-        <h1 className="display-md">Improvements</h1>
+        <h1 className="display-md">İyileştirmeler</h1>
         <p className="text-body mt-4">
-          Create an active site before drafting improvements.
+          İyileştirme taslağı oluşturmadan önce aktif bir site oluşturun.
         </p>
       </PageContainer>
     );

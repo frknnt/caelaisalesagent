@@ -1,37 +1,48 @@
-import { Check, Minus, Wallet } from "lucide-react";
+import { Check, Minus } from "lucide-react";
 import Link from "next/link";
 
 import { PlanExplorer } from "@/components/content/PlanExplorer";
-import { FaqSection } from "@/components/home/FaqSection";
-import { FinalCta } from "@/components/home/FinalCta";
-import { PageContainer } from "@/components/layout/PageContainer";
-import { PageHero } from "@/components/layout/PageHero";
-import { Section } from "@/components/layout/Section";
-import { SectionHeading } from "@/components/ui/SectionHeading";
+import {
+  IndexedPageHeader,
+  IndexedPageIntro,
+  IndexedPageLayout,
+  IndexedPageSection,
+} from "@/components/layout/IndexedPage";
 import { pricingFaq } from "@/data/faq";
-import { pricingPlans, pricingRows } from "@/data/pricing";
+import {
+  INCLUDED,
+  NOT_INCLUDED,
+  pricingPlans,
+  pricingRows,
+} from "@/data/pricing";
 import { pageMetadata } from "@/lib/site/metadata";
 
 export const metadata = pageMetadata({
-  title: "Pricing",
+  title: "Fiyatlar",
   description:
-    "Build your first agent free. Team and Scale plans are quoted by agents, channels, and conversations.",
+    "İlk ajanınızı ücretsiz kurun. Team ve Scale planları ajan, kanal ve konuşma sayısına göre fiyatlandırılır.",
   path: "/pricing",
 });
 
+const toc = [
+  { id: "planlar", nav: "Planlar" },
+  { id: "karsilastirma", nav: "Karşılaştırma" },
+  { id: "sorular", nav: "Sık sorulanlar" },
+];
+
 function CellValue({ value }: { value: string }) {
-  if (value === "Included")
+  if (value === INCLUDED)
     return (
       <span className="inline-flex items-center gap-2 font-medium">
-        <Check className="text-mint-ink size-5" aria-hidden="true" />
-        Included
+        <Check className="size-5 text-[#141517]" aria-hidden="true" />
+        {INCLUDED}
       </span>
     );
-  if (value === "Not included")
+  if (value === NOT_INCLUDED)
     return (
-      <span className="text-body inline-flex items-center gap-2">
+      <span className="inline-flex items-center gap-2 text-[#8a8f98]">
         <Minus className="size-5" aria-hidden="true" />
-        Not included
+        {NOT_INCLUDED}
       </span>
     );
   return <span className="font-medium">{value}</span>;
@@ -40,103 +51,131 @@ function CellValue({ value }: { value: string }) {
 export default function PricingPage() {
   return (
     <>
-      <PageHero
-        before="Start Free."
-        icon={Wallet}
-        after="Grow When Ready."
-        description="Build and test without a card. When you are ready to publish, we quote by agents, channels, and monthly conversations."
+      <IndexedPageHeader
+        title="Fiyatlar"
+        description="Kart olmadan kurun ve test edin. Yayına hazır olduğunuzda ajan, kanal ve aylık konuşma sayısına göre teklif veririz."
       />
 
-      <PageContainer className="pb-10">
-        <PlanExplorer />
-        <p className="text-body mx-auto mt-6 max-w-2xl text-center text-[0.9375rem]">
-          Cael is in early access and some plan features are still being built.
-          The{" "}
-          <Link
-            href="/resources/documentation"
-            className="text-ink font-medium underline underline-offset-2"
-          >
-            documentation
-          </Link>{" "}
-          lists what is available today.
-        </p>
-      </PageContainer>
+      <IndexedPageLayout items={toc}>
+        <IndexedPageSection id="planlar" first>
+          <IndexedPageIntro
+            id="planlar"
+            title="Size uyan yerden başlayın"
+            description="Tek bir ajanla deneyin; ekip, kanal ve çalışma alanı ihtiyacınız büyüdüğünde planı birlikte genişletin."
+          />
+          <div className="mt-10">
+            <PlanExplorer />
+          </div>
+          <p className="text-body mt-10 max-w-2xl text-[0.9375rem] leading-relaxed">
+            Cael erken erişimde ve bazı plan özellikleri hâlâ geliştiriliyor.
+            Bugün nelerin kullanılabildiğini{" "}
+            <Link
+              href="/resources/documentation"
+              className="text-ink font-medium underline underline-offset-2"
+            >
+              dokümantasyon
+            </Link>{" "}
+            listeler.
+          </p>
+        </IndexedPageSection>
 
-      <Section labelledBy="compare-heading">
-        <SectionHeading id="compare-heading" before="Compare plans" />
-        <div className="rounded-panel border-line mt-9 hidden overflow-hidden border md:block">
-          <table className="w-full text-left">
-            <caption className="sr-only">
-              What each plan includes: Build, Team, and Scale
-            </caption>
-            <thead className="bg-fog">
-              <tr>
-                <td className="w-[34%] px-8 py-5" />
-                {pricingPlans.map((plan) => (
-                  <th
-                    key={plan.id}
-                    scope="col"
-                    className="font-display px-6 py-5 text-lg font-medium"
-                  >
-                    {plan.name}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody className="divide-line divide-y">
-              {pricingRows.map((row) => (
-                <tr key={row.label}>
-                  <th scope="row" className="px-8 py-5 font-medium">
-                    {row.label}
-                  </th>
+        <IndexedPageSection id="karsilastirma">
+          <IndexedPageIntro
+            id="karsilastirma"
+            title="Planları yan yana görün"
+            description="Her planda neyin dahil olduğunu tek tabloda karşılaştırın."
+          />
+
+          <div className="mt-10 hidden md:block">
+            <table className="w-full text-left">
+              <caption className="sr-only">
+                Her planın içeriği: Build, Team ve Scale
+              </caption>
+              <thead>
+                <tr className="border-b-2 border-[#141517]">
+                  <td className="w-[34%] py-5" />
                   {pricingPlans.map((plan) => (
-                    <td key={plan.id} className="px-6 py-5">
-                      <CellValue
-                        value={row.values[plan.id] ?? "Not included"}
-                      />
-                    </td>
+                    <th
+                      key={plan.id}
+                      scope="col"
+                      className="px-5 py-5 text-xl font-medium tracking-[-0.02em]"
+                    >
+                      {plan.name}
+                    </th>
                   ))}
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        <div className="mt-8 space-y-3 md:hidden">
-          {pricingRows.map((row) => (
-            <section
-              key={row.label}
-              className="rounded-card border-line border p-5"
-            >
-              <h3 className="text-lg font-medium">{row.label}</h3>
-              <dl className="divide-line mt-2 divide-y">
-                {pricingPlans.map((plan) => (
-                  <div
-                    key={plan.id}
-                    className="flex items-center justify-between gap-4 py-2.5"
-                  >
-                    <dt className="text-body">{plan.name}</dt>
-                    <dd className="text-right">
-                      <CellValue
-                        value={row.values[plan.id] ?? "Not included"}
-                      />
-                    </dd>
-                  </div>
+              </thead>
+              <tbody className="divide-y divide-[#d5d7db]">
+                {pricingRows.map((row) => (
+                  <tr key={row.label}>
+                    <th scope="row" className="py-5 pr-5 font-medium">
+                      {row.label}
+                    </th>
+                    {pricingPlans.map((plan) => (
+                      <td key={plan.id} className="px-5 py-5">
+                        <CellValue value={row.values[plan.id] ?? NOT_INCLUDED} />
+                      </td>
+                    ))}
+                  </tr>
                 ))}
-              </dl>
-            </section>
-          ))}
-        </div>
-      </Section>
+              </tbody>
+            </table>
+          </div>
 
-      <FaqSection
-        items={pricingFaq}
-        defaultOpen="why-no-prices"
-        description="How quotes, usage, and limits work."
-      />
-      <FinalCta
-        title="Build the Agent Before You Budget for It"
-        description="Set up one agent, test it with real questions, and decide from what you see."
-      />
+          <div className="mt-8 space-y-8 md:hidden">
+            {pricingRows.map((row) => {
+              const headingId = `pricing-${row.label
+                .toLocaleLowerCase("tr-TR")
+                .replaceAll(" ", "-")}`;
+              return (
+                <section
+                  key={row.label}
+                  aria-labelledby={headingId}
+                  className="border-t-2 border-[#141517] pt-4"
+                >
+                  <h3 id={headingId} className="text-lg font-medium">
+                    {row.label}
+                  </h3>
+                  <dl className="mt-2 divide-y divide-[#d5d7db]">
+                    {pricingPlans.map((plan) => (
+                      <div
+                        key={plan.id}
+                        className="flex items-center justify-between gap-4 py-3"
+                      >
+                        <dt className="text-body">{plan.name}</dt>
+                        <dd className="text-right text-sm">
+                          <CellValue
+                            value={row.values[plan.id] ?? NOT_INCLUDED}
+                          />
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                </section>
+              );
+            })}
+          </div>
+        </IndexedPageSection>
+
+        <IndexedPageSection id="sorular">
+          <IndexedPageIntro
+            id="sorular"
+            title="Fiyatlandırma hakkında"
+            description="Tekliflerin, kullanımın ve plan limitlerinin nasıl işlediğine dair kısa yanıtlar."
+          />
+          <dl className="mt-10 border-t border-[#e4e5e8]">
+            {pricingFaq.map((item) => (
+              <div
+                key={item.id}
+                className="grid gap-3 border-b border-[#e4e5e8] py-6 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-10"
+              >
+                <dt className="font-medium">{item.question}</dt>
+                <dd className="text-body leading-relaxed">{item.answer}</dd>
+              </div>
+            ))}
+          </dl>
+        </IndexedPageSection>
+      </IndexedPageLayout>
     </>
   );
 }

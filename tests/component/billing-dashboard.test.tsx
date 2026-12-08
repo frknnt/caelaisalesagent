@@ -63,10 +63,10 @@ describe("BillingDashboard", () => {
   it("renders manual invoice usage and the empty alert state", () => {
     render(<BillingDashboard overview={overview} />);
     expect(
-      screen.getByRole("heading", { name: "Billing controls" }),
+      screen.getByRole("heading", { name: "Faturalandırma kontrolleri" }),
     ).toBeTruthy();
-    expect(screen.getByText("Manual invoice", { selector: "dd" })).toBeTruthy();
-    expect(screen.getByText("No open usage alerts.")).toBeTruthy();
+    expect(screen.getByText("Manuel fatura", { selector: "dd" })).toBeTruthy();
+    expect(screen.getByText("Açık kullanım uyarısı yok.")).toBeTruthy();
     expect(screen.getByText("1 MB", { exact: false })).toBeTruthy();
   });
 
@@ -88,6 +88,8 @@ describe("BillingDashboard", () => {
         }}
       />,
     );
-    expect(screen.getByText(/Messages reached 8 of 8/)).toBeTruthy();
+    expect(
+      screen.getByText(/Mesajlar, 8 sınırının 8 değerine ulaştı/),
+    ).toBeTruthy();
   });
 });

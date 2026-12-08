@@ -1,7 +1,13 @@
 "use client";
 
 import { ArrowRight, Check, UserCheck } from "lucide-react";
-import { useId, useRef, useState, type KeyboardEvent } from "react";
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type KeyboardEvent,
+} from "react";
 
 import { agentModes } from "@/data/home-content";
 import { cn } from "@/lib/cn";
@@ -10,8 +16,21 @@ import { cn } from "@/lib/cn";
 export function AgentModeTabs() {
   const [activeId, setActiveId] = useState("meeting-booker");
   const tabRefs = useRef(new Map<string, HTMLButtonElement>());
+  const listRef = useRef<HTMLDivElement>(null);
   const baseId = useId();
   const activeIndex = agentModes.findIndex((mode) => mode.id === activeId);
+
+  // Mobile chip row scrolls sideways: keep the active chip in view without moving the page.
+  useEffect(() => {
+    const list = listRef.current;
+    const tab = tabRefs.current.get(activeId);
+    if (!list || !tab || list.scrollWidth <= list.clientWidth) return;
+    const left = tab.offsetLeft - list.offsetLeft;
+    const right = left + tab.offsetWidth;
+    if (left < list.scrollLeft) list.scrollLeft = left;
+    else if (right > list.scrollLeft + list.clientWidth)
+      list.scrollLeft = right - list.clientWidth;
+  }, [activeId]);
 
   const focusMode = (index: number) => {
     const wrapped = (index + agentModes.length) % agentModes.length;
@@ -37,12 +56,13 @@ export function AgentModeTabs() {
   };
 
   return (
-    <div className="border-line rounded-panel border bg-[#f7f8fa] p-2 sm:p-4">
+    <div>
       <div
+        ref={listRef}
         role="tablist"
-        aria-label="Agent modes"
+        aria-label="Ajan modları"
         onKeyDown={onKeyDown}
-        className="grid gap-2 sm:grid-cols-2 lg:grid-cols-5"
+        className="flex snap-x gap-2 overflow-x-auto pb-1 [scrollbar-width:none] lg:grid lg:grid-cols-5 lg:gap-x-6 lg:gap-y-2 lg:overflow-visible lg:pb-0 [&::-webkit-scrollbar]:hidden"
       >
         {agentModes.map((mode, index) => {
           const selected = mode.id === activeId;
@@ -61,29 +81,34 @@ export function AgentModeTabs() {
               tabIndex={selected ? 0 : -1}
               onClick={() => setActiveId(mode.id)}
               className={cn(
-                "group flex flex-col rounded-[1.75rem] p-2 text-center transition-colors duration-200 max-lg:flex-row max-lg:items-center max-lg:gap-4 max-lg:rounded-[1.4rem] max-lg:text-left",
-                index === agentModes.length - 1 &&
-                  "sm:max-lg:col-span-2 sm:max-lg:justify-center",
+                "group flex min-h-11 shrink-0 snap-start items-center gap-2 rounded-full border px-4 text-left transition-colors duration-300",
+                "lg:min-h-24 lg:flex-col lg:items-stretch lg:justify-between lg:gap-0 lg:rounded-none lg:border-0 lg:border-t-2 lg:px-0 lg:pt-4 lg:pb-5",
                 selected
-                  ? "bg-[linear-gradient(180deg,transparent_48%,#e6e8ed_92%),linear-gradient(95deg,#fba00b_0%,#ffd79a_20%,#5bcde4_44%,#8a7cf5_92%)]"
-                  : "bg-linear-to-b from-[#e6e8ec] to-[#dcdfe5] hover:from-[#e0e3e8] hover:to-[#d3d7de]",
+                  ? "border-[#141517] bg-[#141517] text-white lg:bg-transparent lg:text-[#141517]"
+                  : "border-[#d5d7db] text-[#3c3f46] hover:border-[#7b7f87] hover:text-[#141517] lg:text-[#7b7f87]",
               )}
             >
               <span
                 className={cn(
-                  "font-display flex min-h-12 items-center justify-center rounded-[1.1rem] px-3 text-lg leading-tight font-medium shadow-[0_10px_16px_-10px_rgb(20_28_45/0.4)] lg:min-h-[5.25rem] lg:rounded-[1.35rem] lg:text-xl",
-                  selected ? "bg-paper" : "bg-[#f1f3f5]",
+                  "font-mono text-xs tracking-[0.08em]",
+                  selected ? "text-white/60" : "text-[#7b7f87]",
+                  "lg:text-[#7b7f87]",
                 )}
               >
-                {mode.name}
+                {String(index + 1).padStart(2, "0")}
               </span>
-              <span
-                className={cn(
-                  "px-2 text-[0.9375rem] lg:pt-4 lg:pb-3.5",
-                  selected ? "text-ink font-semibold" : "text-[#474d57]",
-                )}
-              >
-                {mode.tagline}
+              <span className="block lg:mt-6">
+                <span className="block text-[0.9375rem] leading-tight font-medium tracking-[-0.02em] whitespace-nowrap lg:text-lg lg:whitespace-normal">
+                  {mode.name}
+                </span>
+                <span
+                  className={cn(
+                    "mt-1 hidden text-[0.9375rem] lg:block",
+                    selected ? "text-body" : "text-[#9a9ea6]",
+                  )}
+                >
+                  {mode.tagline}
+                </span>
               </span>
             </button>
           );
@@ -98,35 +123,39 @@ export function AgentModeTabs() {
           aria-labelledby={`${baseId}-${mode.id}-tab`}
           hidden={mode.id !== activeId}
           tabIndex={0}
-          className="bg-paper border-line mt-2 rounded-[1.75rem] border sm:mt-3"
+          className="mt-8 sm:mt-10"
         >
-          <div className="grid gap-8 p-6 sm:p-9 lg:grid-cols-[1.1fr_1fr_0.9fr] lg:gap-12">
+          <div className="grid gap-8 lg:grid-cols-[1.1fr_1fr_0.9fr] lg:gap-12">
             <div>
-              <p className="font-display text-2xl font-medium">{mode.name}</p>
+              <p className="text-2xl font-medium tracking-[-0.03em]">
+                {mode.name}
+              </p>
               <p className="text-body mt-2">{mode.summary}</p>
             </div>
             <div>
-              <p className="font-semibold">What it handles</p>
+              <p className="font-mono text-xs tracking-[0.08em] text-[#3c3f46] uppercase">
+                Neleri üstlenir
+              </p>
               <ul className="mt-3 space-y-2.5">
                 {mode.handles.map((item) => (
                   <li key={item} className="flex gap-2.5 leading-snug">
                     <Check
                       aria-hidden="true"
-                      className="text-mint-ink mt-0.5 size-5 shrink-0"
+                      className="mt-0.5 size-5 shrink-0 text-[#141517]"
                     />
                     {item}
                   </li>
                 ))}
               </ul>
             </div>
-            <div className="bg-amber-soft rounded-[1.4rem] p-5">
-              <p className="text-amber-ink flex items-center gap-2 font-semibold">
+            <div className="rounded-[1.25rem] bg-[#141517] p-6 text-white">
+              <p className="flex items-center gap-2 font-mono text-xs tracking-[0.08em] text-white/70 uppercase">
                 <UserCheck className="size-5" aria-hidden="true" />
-                Hands over
+                Devrettiği an
               </p>
-              <p className="mt-2 leading-snug">{mode.handsOver}</p>
-              <p className="text-amber-ink mt-4 flex items-center gap-1.5 text-[0.9375rem] font-medium">
-                To a person, with full context
+              <p className="mt-4 text-lg leading-snug">{mode.handsOver}</p>
+              <p className="mt-6 flex items-center gap-1.5 text-[0.9375rem] text-white/70">
+                Tüm bağlamıyla bir insana
                 <ArrowRight className="size-4" aria-hidden="true" />
               </p>
             </div>

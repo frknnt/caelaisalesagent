@@ -103,7 +103,7 @@ export function analyzeBottlenecks(input: {
           kind: "insufficient_sample",
           fieldKey: field.id,
           label: field.label,
-          summary: `Only ${row.viewed} visitors saw this question (need ${minSample}). No change is suggested yet.`,
+          summary: `Bu soruyu yalnızca ${row.viewed} ziyaretçi gördü (${minSample} gerekli). Henüz değişiklik önerilmiyor.`,
           evidence,
         });
       continue;
@@ -128,10 +128,10 @@ export function analyzeBottlenecks(input: {
       action: proposedDefinition ? action : "review_copy",
       summary:
         proposedDefinition && action === "make_optional"
-          ? `${rate} of ${row.viewed} visitors stop at this required question. Make it optional.`
+          ? `${row.viewed} ziyaretçinin ${rate} kadarı bu zorunlu soruda ayrılıyor. Soruyu isteğe bağlı yapın.`
           : proposedDefinition && action === "move_later"
-            ? `${rate} of ${row.viewed} visitors stop at this early question. Ask it in the last step.`
-            : `${rate} of ${row.viewed} visitors stop here. Review the wording; this question is not changed automatically.`,
+            ? `${row.viewed} ziyaretçinin ${rate} kadarı bu erken soruda ayrılıyor. Soruyu son adımda sorun.`
+            : `${row.viewed} ziyaretçinin ${rate} kadarı burada ayrılıyor. Metni inceleyin; bu soru otomatik değiştirilmez.`,
       evidence,
       proposedDefinition,
     });
@@ -151,7 +151,7 @@ export function analyzeBottlenecks(input: {
       worst = {
         kind: "funnel",
         stage: `${from.type}->${to.type}`,
-        summary: `${Math.round(rate * 100)}% of ${from.count} sessions do not move from ${from.type} to ${to.type}.`,
+        summary: `${from.count} oturumun %${Math.round(rate * 100)} kadarı ${from.type} adımından ${to.type} adımına geçmiyor.`,
         evidence: {
           metric: "funnel_step_drop",
           stage: `${from.type}->${to.type}`,

@@ -2,15 +2,14 @@ import { Clock, MessageCircle, ShieldCheck } from "lucide-react";
 
 import { ContactForm } from "@/components/forms/ContactForm";
 import { PageContainer } from "@/components/layout/PageContainer";
-import { Disc } from "@/components/ui/Disc";
-import { Panel } from "@/components/ui/Panel";
+import { Eyebrow } from "@/components/spartan/Spartan";
 import { isContactTopic } from "@/lib/leads/validation";
 import { pageMetadata } from "@/lib/site/metadata";
 
 export const metadata = pageMetadata({
-  title: "Contact",
+  title: "İletişim",
   description:
-    "Book a demo or ask about plans, integrations, security, or support for Cael AI Sales Agent.",
+    "Demo planlayın ya da Cael AI Sales Agent planları, entegrasyonları, güvenliği veya desteği hakkında soru sorun.",
   path: "/contact",
 });
 
@@ -21,18 +20,18 @@ interface ContactPageProps {
 const notes = [
   {
     icon: MessageCircle,
-    title: "A person replies",
-    description: "This form goes to the team, not to an agent.",
+    title: "Bir insan yanıtlar",
+    description: "Bu form bir ajana değil, ekibe gider.",
   },
   {
     icon: Clock,
-    title: "Demos follow your case",
-    description: "Tell us one conversation you would like to improve.",
+    title: "Demolar sizin senaryonuza göre",
+    description: "İyileştirmek istediğiniz bir konuşmayı bize anlatın.",
   },
   {
     icon: ShieldCheck,
-    title: "Only what we need",
-    description: "Please leave passwords and customer records out.",
+    title: "Yalnız gerekenler",
+    description: "Lütfen şifre ve müşteri kayıtlarını eklemeyin.",
   },
 ];
 
@@ -41,38 +40,42 @@ export default async function ContactPage({ searchParams }: ContactPageProps) {
   const initialTopic = isContactTopic(topic) ? topic : "";
 
   return (
-    <PageContainer className="pt-8 pb-14 sm:pt-12">
-      <Panel className="grid gap-1.5 sm:gap-2 lg:grid-cols-[1fr_1.5fr]">
-        <div className="px-5 pt-8 pb-8 sm:px-9 sm:pt-11">
-          <h1 className="display-lg font-normal">
-            {initialTopic === "demo" ? "Book a demo" : "Talk to the team"}
+    <PageContainer className="pt-10 pb-16 sm:pt-14">
+      <Eyebrow>{initialTopic === "demo" ? "Demo" : "İletişim"}</Eyebrow>
+      <div className="mt-12 grid gap-14 lg:mt-16 lg:grid-cols-[1fr_1.3fr] lg:gap-20">
+        <div>
+          <h1 className="max-w-[12ch] text-[clamp(2.75rem,1.6rem+4.4vw,5.5rem)] leading-[1] font-medium tracking-[-0.05em] text-balance text-[#141517]">
+            {initialTopic === "demo" ? "Demo planlayın" : "Ekiple konuşun"}
           </h1>
-          <p className="mt-4 text-[1.0625rem] text-[#454b55]">
+          <p className="text-body mt-6 max-w-[30rem] text-[1.0625rem] leading-relaxed sm:text-lg">
             {initialTopic === "demo"
-              ? "See Cael handle a conversation like yours, then decide."
-              : "Questions about plans, integrations, security, or your account."}
+              ? "Cael’in sizinkine benzer bir konuşmayı nasıl yönettiğini görün, sonra karar verin."
+              : "Planlar, entegrasyonlar, güvenlik veya hesabınızla ilgili sorular."}
           </p>
-          <ul className="mt-9 space-y-6">
+          <ul className="mt-12 border-t border-[#d5d7db]">
             {notes.map(({ icon: Icon, title, description }) => (
-              <li key={title} className="flex gap-4">
-                <Disc size="sm">
-                  <Icon className="size-5" strokeWidth={1.9} />
-                </Disc>
+              <li
+                key={title}
+                className="flex gap-4 border-b border-[#d5d7db] py-5"
+              >
+                <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#141517] text-white">
+                  <Icon className="size-[1.125rem]" strokeWidth={1.9} />
+                </span>
                 <span>
-                  <span className="block font-semibold">{title}</span>
-                  <span className="block text-[#454b55]">{description}</span>
+                  <span className="block font-medium">{title}</span>
+                  <span className="text-body block">{description}</span>
                 </span>
               </li>
             ))}
           </ul>
         </div>
-        <div className="rounded-card border-line bg-paper border p-5 sm:p-9">
+        <div className="border-t-2 border-[#141517] pt-8">
           <ContactForm
             key={initialTopic || "none"}
             initialTopic={initialTopic}
           />
         </div>
-      </Panel>
+      </div>
     </PageContainer>
   );
 }

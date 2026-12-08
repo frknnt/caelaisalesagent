@@ -13,6 +13,19 @@ import {
 const input =
   "focus-ring border-edge min-h-11 w-full border bg-paper px-3 py-2";
 
+const fieldTypeLabels: Record<FieldType, string> = {
+  text: "metin",
+  textarea: "uzun metin",
+  email: "e-posta",
+  phone: "telefon",
+  number: "sayı",
+  select: "seçim",
+  multi: "çoklu seçim",
+  date: "tarih",
+  file: "dosya",
+  consent: "onay",
+};
+
 function cloneTemplate() {
   return structuredClone(leadTemplate);
 }
@@ -27,11 +40,11 @@ function newField(type: FieldType, fields: ConversionField[]): ConversionField {
   const common = {
     id: nextId(type, fields),
     type,
-    label: `New ${type} field`,
+    label: `Yeni ${fieldTypeLabels[type]} alanı`,
     required: false,
   } as ConversionField;
   if (type === "select" || type === "multi")
-    return { ...common, options: [{ value: "option_1", label: "Option 1" }] };
+    return { ...common, options: [{ value: "option_1", label: "Seçenek 1" }] };
   if (type === "file")
     return {
       ...common,
@@ -46,7 +59,7 @@ function newField(type: FieldType, fields: ConversionField[]): ConversionField {
       required: true,
       consent: {
         purpose: "marketing",
-        text: "I agree to the stated purpose.",
+        text: "Belirtilen amacı kabul ediyorum.",
         textVersion: "v1",
       },
     };
@@ -124,7 +137,7 @@ export function SchemaEditor({
     >
       <input type="hidden" name="schemaJson" value={serialized} />
       <label className="grid gap-1 text-sm font-medium">
-        Form title
+        Form başlığı
         <input
           className={input}
           value={schema.title}
@@ -133,7 +146,7 @@ export function SchemaEditor({
           }
         />
       </label>
-      <div className="flex flex-wrap gap-2" aria-label="Add field">
+      <div className="flex flex-wrap gap-2" aria-label="Alan ekle">
         {FIELD_TYPES.map((type) => (
           <button
             key={type}
@@ -141,7 +154,7 @@ export function SchemaEditor({
             className="focus-ring min-h-11 border border-line bg-mist px-3 text-sm"
             onClick={() => addField(type)}
           >
-            + {type}
+            + {fieldTypeLabels[type]}
           </button>
         ))}
       </div>
@@ -154,7 +167,7 @@ export function SchemaEditor({
           >
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <label className="font-medium">
-                Step {stepIndex + 1}
+                Adım {stepIndex + 1}
                 <input
                   id={`${step.id}-title`}
                   className={`${input} mt-1`}
@@ -185,7 +198,7 @@ export function SchemaEditor({
                     })
                   }
                 >
-                  Remove step
+                  Adımı kaldır
                 </button>
               ) : null}
             </div>
@@ -201,7 +214,7 @@ export function SchemaEditor({
                   >
                     <div className="grid gap-3 md:grid-cols-[minmax(0,1fr)_12rem]">
                       <label className="grid gap-1 text-sm font-medium">
-                        Label
+                        Etiket
                         <input
                           className={input}
                           value={field.label}
@@ -211,7 +224,7 @@ export function SchemaEditor({
                         />
                       </label>
                       <label className="grid gap-1 text-sm font-medium">
-                        Field id
+                        Alan kimliği
                         <input
                           className={input}
                           value={field.id}
@@ -222,7 +235,7 @@ export function SchemaEditor({
                     </div>
                     <div className="mt-3 flex flex-wrap items-center gap-4 text-sm">
                       <span className="rounded-full bg-violet-soft px-3 py-1 text-violet-ink">
-                        {field.type}
+                        {fieldTypeLabels[field.type]}
                       </span>
                       <label className="flex min-h-11 items-center gap-2">
                         <input
@@ -234,7 +247,7 @@ export function SchemaEditor({
                             })
                           }
                         />
-                        Required
+                        Zorunlu
                       </label>
                       <button
                         type="button"
@@ -242,7 +255,7 @@ export function SchemaEditor({
                         disabled={fieldIndex === 0}
                         onClick={() => move(step.id, field.id, -1)}
                       >
-                        Move up
+                        Yukarı taşı
                       </button>
                       <button
                         type="button"
@@ -250,10 +263,10 @@ export function SchemaEditor({
                         disabled={fieldIndex === step.fieldIds.length - 1}
                         onClick={() => move(step.id, field.id, 1)}
                       >
-                        Move down
+                        Aşağı taşı
                       </button>
                       <label className="flex min-h-11 items-center gap-2">
-                        Step
+                        Adım
                         <select
                           className="focus-ring min-h-11 border border-line bg-paper px-2"
                           value={step.id}
@@ -297,12 +310,12 @@ export function SchemaEditor({
                           })
                         }
                       >
-                        Remove
+                        Kaldır
                       </button>
                     </div>
                     {field.type === "select" || field.type === "multi" ? (
                       <label className="mt-3 grid gap-1 text-sm font-medium">
-                        Options (one per line: value | label)
+                        Seçenekler (her satıra bir tane: değer | etiket)
                         <textarea
                           className={`${input} min-h-24`}
                           value={(field.options ?? [])
@@ -334,7 +347,7 @@ export function SchemaEditor({
                     ) ? (
                       <div className="mt-3 grid gap-3 md:grid-cols-3">
                         <label className="grid gap-1 text-sm font-medium">
-                          Minimum length
+                          En az uzunluk
                           <input
                             className={input}
                             type="number"
@@ -352,7 +365,7 @@ export function SchemaEditor({
                           />
                         </label>
                         <label className="grid gap-1 text-sm font-medium">
-                          Maximum length
+                          En fazla uzunluk
                           <input
                             className={input}
                             type="number"
@@ -370,7 +383,7 @@ export function SchemaEditor({
                           />
                         </label>
                         <label className="grid gap-1 text-sm font-medium">
-                          Pattern (optional)
+                          Desen (isteğe bağlı)
                           <input
                             className={input}
                             value={field.validations?.pattern ?? ""}
@@ -390,7 +403,7 @@ export function SchemaEditor({
                     {field.type === "number" ? (
                       <div className="mt-3 grid gap-3 md:grid-cols-2">
                         <label className="grid gap-1 text-sm font-medium">
-                          Minimum value
+                          En az değer
                           <input
                             className={input}
                             type="number"
@@ -407,7 +420,7 @@ export function SchemaEditor({
                           />
                         </label>
                         <label className="grid gap-1 text-sm font-medium">
-                          Maximum value
+                          En fazla değer
                           <input
                             className={input}
                             type="number"
@@ -428,7 +441,7 @@ export function SchemaEditor({
                     {field.type === "file" ? (
                       <div className="mt-3 grid gap-3 md:grid-cols-2">
                         <label className="grid gap-1 text-sm font-medium">
-                          Maximum file bytes
+                          En fazla dosya baytı
                           <input
                             className={input}
                             type="number"
@@ -447,7 +460,7 @@ export function SchemaEditor({
                           />
                         </label>
                         <label className="grid gap-1 text-sm font-medium">
-                          Allowed MIME types (comma separated)
+                          İzin verilen MIME türleri (virgülle ayırın)
                           <input
                             className={input}
                             value={
@@ -473,7 +486,7 @@ export function SchemaEditor({
                     {field.type === "consent" ? (
                       <div className="mt-3 grid gap-3 md:grid-cols-2">
                         <label className="grid gap-1 text-sm font-medium">
-                          Purpose
+                          Amaç
                           <input
                             className={input}
                             value={field.consent?.purpose ?? ""}
@@ -490,7 +503,7 @@ export function SchemaEditor({
                           />
                         </label>
                         <label className="grid gap-1 text-sm font-medium">
-                          Text version
+                          Metin sürümü
                           <input
                             className={input}
                             value={field.consent?.textVersion ?? ""}
@@ -506,7 +519,7 @@ export function SchemaEditor({
                           />
                         </label>
                         <label className="grid gap-1 text-sm font-medium md:col-span-2">
-                          Consent text
+                          Onay metni
                           <textarea
                             className={`${input} min-h-20`}
                             value={field.consent?.text ?? ""}
@@ -529,7 +542,7 @@ export function SchemaEditor({
                       0 ? (
                       <div className="mt-3 grid gap-3 md:grid-cols-2">
                         <label className="grid gap-1 text-sm font-medium">
-                          Show when
+                          Gösterme koşulu
                           <select
                             className={input}
                             value={field.conditions?.[0]?.fieldId ?? ""}
@@ -547,7 +560,7 @@ export function SchemaEditor({
                               })
                             }
                           >
-                            <option value="">Always visible</option>
+                            <option value="">Her zaman görünür</option>
                             {schema.fields
                               .slice(
                                 0,
@@ -565,7 +578,7 @@ export function SchemaEditor({
                         {field.conditions?.[0] ? (
                           <>
                             <label className="grid gap-1 text-sm font-medium">
-                              Condition
+                              Koşul
                               <select
                                 className={input}
                                 value={field.conditions[0].operator}
@@ -593,17 +606,17 @@ export function SchemaEditor({
                                   });
                                 }}
                               >
-                                <option value="equals">Equals</option>
+                                <option value="equals">Eşittir</option>
                                 <option value="not_equals">
-                                  Does not equal
+                                  Eşit değildir
                                 </option>
-                                <option value="contains">Contains</option>
-                                <option value="is_set">Is set</option>
+                                <option value="contains">İçerir</option>
+                                <option value="is_set">Yanıtlandı</option>
                               </select>
                             </label>
                             {field.conditions[0].operator !== "is_set" ? (
                               <label className="grid gap-1 text-sm font-medium">
-                                Comparison value
+                                Karşılaştırma değeri
                                 <input
                                   className={input}
                                   value={field.conditions[0].value ?? ""}
@@ -643,21 +656,21 @@ export function SchemaEditor({
               ...schema.steps,
               {
                 id: `step_${schema.steps.length + 1}`,
-                title: `Step ${schema.steps.length + 1}`,
+                title: `Adım ${schema.steps.length + 1}`,
                 fieldIds: [],
               },
             ],
           })
         }
       >
-        Add step
+        Adım ekle
       </button>
       <section className="border border-line p-4">
-        <h2 className="font-medium">Success action</h2>
+        <h2 className="font-medium">Başarı aksiyonu</h2>
         <div className="mt-3 grid gap-3 md:grid-cols-[12rem_1fr]">
           <select
             className={input}
-            aria-label="Success action"
+            aria-label="Başarı aksiyonu"
             value={schema.successAction.type}
             onChange={(event) =>
               setSchema({
@@ -667,18 +680,18 @@ export function SchemaEditor({
                     ? { type: "redirect", url: "https://" }
                     : {
                         type: event.target.value as "message" | "handoff",
-                        message: "Thank you.",
+                        message: "Teşekkürler.",
                       },
               })
             }
           >
-            <option value="message">Message</option>
-            <option value="redirect">Redirect</option>
-            <option value="handoff">Handoff</option>
+            <option value="message">Mesaj</option>
+            <option value="redirect">Yönlendir</option>
+            <option value="handoff">İnsan devri</option>
           </select>
           <input
             className={input}
-            aria-label="Success action value"
+            aria-label="Başarı aksiyonu değeri"
             value={
               schema.successAction.type === "redirect"
                 ? schema.successAction.url
@@ -701,15 +714,15 @@ export function SchemaEditor({
         className="focus-ring min-h-11 border border-violet-ink px-4 text-violet-ink"
         onClick={() => setPreview((value) => !value)}
       >
-        {preview ? "Close preview" : "Preview form"}
+        {preview ? "Önizlemeyi kapat" : "Formu önizle"}
       </button>
       {preview ? (
         <section
           className="border-2 border-violet-ink bg-paper p-5"
-          aria-label="Form preview"
+          aria-label="Form önizlemesi"
         >
           <p className="text-xs font-semibold uppercase tracking-wide text-violet-ink">
-            Preview · draft only
+            Önizleme · yalnızca taslak
           </p>
           <h2 className="mt-1 text-xl font-medium">{schema.title}</h2>
           {schema.steps.map((step) => (
@@ -725,7 +738,7 @@ export function SchemaEditor({
                       <input
                         disabled
                         className={input}
-                        placeholder={field.type}
+                        placeholder={fieldTypeLabels[field.type]}
                       />
                     </label>
                   );

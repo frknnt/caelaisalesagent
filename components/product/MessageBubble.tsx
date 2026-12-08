@@ -10,7 +10,11 @@ interface MessageBubbleProps {
   className?: string;
 }
 
-/** One conversation turn. Agent answers can carry the approved source used. */
+/**
+ * One conversation turn, seen from the business side: the visitor writes on
+ * the left, the agent and the team answer on the right. Agent answers can
+ * carry the approved source used.
+ */
 export function MessageBubble({
   from,
   children,
@@ -19,13 +23,13 @@ export function MessageBubble({
 }: MessageBubbleProps) {
   const isVisitor = from === "visitor";
   return (
-    <div className={cn("flex", isVisitor && "justify-end", className)}>
+    <div className={cn("flex", !isVisitor && "justify-end", className)}>
       <div
         className={cn(
           "max-w-[88%] rounded-[1.25rem] px-4 py-2.5 text-[0.9375rem] leading-snug",
-          isVisitor && "bg-ink text-paper rounded-br-md",
-          from === "agent" && "bg-fog text-ink rounded-bl-md",
-          from === "rep" && "bg-amber-soft text-ink rounded-bl-md",
+          isVisitor && "bg-ink text-paper rounded-bl-md",
+          from === "agent" && "bg-fog text-ink rounded-br-md",
+          from === "rep" && "bg-amber-soft text-ink rounded-br-md",
         )}
       >
         {children}

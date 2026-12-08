@@ -37,7 +37,7 @@ import {
 } from "./actions";
 
 export const metadata: Metadata = {
-  title: "Onboarding",
+  title: "Kurulum",
   robots: { index: false, follow: false },
 };
 export const dynamic = "force-dynamic";
@@ -62,7 +62,7 @@ function StepSection({
   children: ReactNode;
 }) {
   const open = canWorkOn(status, step);
-  const state = status[step] ? "Complete" : open ? "To do" : "Locked";
+  const state = status[step] ? "Tamamlandı" : open ? "Yapılacak" : "Kilitli";
   return (
     <section
       aria-labelledby={`step-${step}`}
@@ -88,7 +88,7 @@ function StepSection({
         <div className="mt-4 grid gap-4">{children}</div>
       ) : (
         <p className="text-body mt-3 text-sm">
-          Locked until every earlier step is complete.
+          Önceki adımların tümü tamamlanana kadar kilitli.
         </p>
       )}
     </section>
@@ -128,18 +128,18 @@ export default async function OnboardingPage({
     <PageContainer width="wide" className="py-10">
       <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="display-sm">Launch checklist</h1>
+          <h1 className="display-sm">Yayına alma kontrol listesi</h1>
           <p className="text-body mt-2 max-w-2xl">
-            Eight ordered steps take a new site from empty to a published agent.
-            A step opens only when the steps before it are complete, and
-            publishing re-checks every step.
+            Sıralı sekiz adım, yeni bir siteyi boş durumdan yayınlanmış bir AI
+            temsilcisine taşır. Her adım yalnızca önceki adımlar tamamlandığında
+            açılır; yayınlama sırasında tüm adımlar yeniden kontrol edilir.
           </p>
         </div>
         <Link
           href="/app"
           className="focus-ring text-link inline-flex min-h-11 items-center"
         >
-          Back to workspace
+          Çalışma alanına dön
         </Link>
       </header>
       {notice ? (
@@ -173,13 +173,13 @@ export default async function OnboardingPage({
             className="border-line border bg-paper p-5 sm:p-7"
           >
             <h2 id="new-run-title" className="text-2xl font-medium">
-              Start a new site
+              Yeni site başlat
             </h2>
             {canStart ? (
               <form action={startOnboarding} className="mt-5 grid gap-5">
                 <fieldset className="grid gap-3">
                   <legend className="mb-2 text-sm font-medium">
-                    Template pack
+                    Şablon paketi
                   </legend>
                   {templatePackKeys.map((key, index) => (
                     <label
@@ -206,7 +206,7 @@ export default async function OnboardingPage({
                 </fieldset>
                 <div className="grid gap-4 md:grid-cols-2">
                   <label className={label}>
-                    Site name
+                    Site adı
                     <input
                       className={input}
                       name="siteName"
@@ -217,7 +217,7 @@ export default async function OnboardingPage({
                     />
                   </label>
                   <label className={label}>
-                    Public name (shown in the widget)
+                    Görünen ad (widget’ta gösterilir)
                     <input
                       className={input}
                       name="publicName"
@@ -225,7 +225,7 @@ export default async function OnboardingPage({
                     />
                   </label>
                   <label className={`${label} md:col-span-2`}>
-                    Website hostname
+                    Web sitesi alan adı
                     <input
                       className={input}
                       name="hostname"
@@ -235,17 +235,21 @@ export default async function OnboardingPage({
                       aria-describedby="hostname-help"
                     />
                     <span id="hostname-help" className="text-body text-xs">
-                      A 30-day preview domain and install key are created.
-                      Production domain verification follows the install
-                      runbook.
+                      30 günlük önizleme alan adı ve kurulum anahtarı
+                      oluşturulur. Canlı ortam alan adı doğrulaması kurulum
+                      kılavuzuna göre yapılır.
                     </span>
                   </label>
                 </div>
-                <SubmitButton label="Create site" pendingLabel="Creating…" />
+                <SubmitButton
+                  label="Site oluştur"
+                  pendingLabel="Oluşturuluyor…"
+                />
               </form>
             ) : (
               <p className="text-body mt-3">
-                Only an owner or admin can start a new site.
+                Yalnızca çalışma alanı sahibi veya yöneticisi yeni site
+                başlatabilir.
               </p>
             )}
           </section>
@@ -254,7 +258,7 @@ export default async function OnboardingPage({
             className="border-line border bg-paper p-5 sm:p-7"
           >
             <h2 id="runs-title" className="text-2xl font-medium">
-              Checklists
+              Kontrol listeleri
             </h2>
             {runs && runs.length > 0 ? (
               <ul className="mt-4 grid gap-2">
@@ -266,14 +270,16 @@ export default async function OnboardingPage({
                     >
                       {item.sites?.name ?? "Site"} ·{" "}
                       {item.status === "published"
-                        ? "Published"
-                        : "In progress"}
+                        ? "Yayınlandı"
+                        : "Devam ediyor"}
                     </Link>
                   </li>
                 ))}
               </ul>
             ) : (
-              <p className="text-body mt-3">No onboarding checklist yet.</p>
+              <p className="text-body mt-3">
+                Henüz kurulum kontrol listesi yok.
+              </p>
             )}
           </section>
         </div>
@@ -324,20 +330,23 @@ async function RunChecklist({
     canEdit ? (
       node
     ) : (
-      <p className="text-body text-sm">Your role can view this checklist.</p>
+      <p className="text-body text-sm">
+        Rolünüz bu kontrol listesini yalnızca görüntüleyebilir.
+      </p>
     );
 
   return (
     <div className="grid gap-6 lg:grid-cols-[16rem_minmax(0,1fr)]">
       <nav
-        aria-label="Checklist progress"
+        aria-label="Kontrol listesi ilerlemesi"
         className="lg:sticky lg:top-6 lg:self-start"
       >
         <p className="text-sm font-medium">
           {siteName} · {pack.label}
         </p>
         <p className="text-body mt-1 text-sm">
-          {completedCount(status)} of {onboardingSteps.length} complete
+          {onboardingSteps.length} adımın {completedCount(status)} tanesi
+          tamamlandı
         </p>
         <ol className="mt-3 grid gap-1">
           {onboardingSteps.map((step, index) => (
@@ -352,7 +361,7 @@ async function RunChecklist({
                 <span aria-hidden="true">{status[step] ? "✓" : index + 1}</span>
                 <span>{stepLabels[step]}</span>
                 <span className="sr-only">
-                  {status[step] ? "complete" : "not complete"}
+                  {status[step] ? "tamamlandı" : "tamamlanmadı"}
                 </span>
               </a>
             </li>
@@ -362,22 +371,22 @@ async function RunChecklist({
           href="/app/onboarding"
           className="focus-ring text-link mt-3 inline-flex min-h-11 items-center"
         >
-          All checklists
+          Tüm kontrol listeleri
         </Link>
       </nav>
       <div className="grid gap-4">
         <StepSection step="site" index={0} status={status}>
           {status.site ? (
             <p className="text-sm">
-              Preview domain:{" "}
+              Önizleme alan adı:{" "}
               {(domains.data ?? []).map((item) => item.hostname).join(", ")}.
-              Install instructions are in the widget install runbook.
+              Kurulum talimatları widget kurulum runbook’unda yer alır.
             </p>
           ) : canStart ? (
             <form action={retrySiteInstall} className="grid gap-3 sm:max-w-md">
               <SiteField siteId={siteId} />
               <label className={label}>
-                Website hostname
+                Web sitesi alan adı
                 <input
                   className={input}
                   name="hostname"
@@ -386,13 +395,13 @@ async function RunChecklist({
                 />
               </label>
               <SubmitButton
-                label="Create install key"
-                pendingLabel="Creating…"
+                label="Kurulum anahtarı oluştur"
+                pendingLabel="Oluşturuluyor…"
               />
             </form>
           ) : (
             <p className="text-body text-sm">
-              An owner or admin finishes this step.
+              Bu adımı çalışma alanı sahibi veya yöneticisi tamamlar.
             </p>
           )}
         </StepSection>
@@ -408,7 +417,21 @@ async function RunChecklist({
                   <span>
                     {source.name}{" "}
                     <span className="text-body text-sm">
-                      ({source.status}, {source.publication_status})
+                      (
+                      {source.status === "ready"
+                        ? "hazır"
+                        : source.status === "processing"
+                          ? "işleniyor"
+                          : source.status === "failed"
+                            ? "başarısız"
+                            : source.status}
+                      ,{" "}
+                      {source.publication_status === "approved"
+                        ? "onaylandı"
+                        : source.publication_status === "draft"
+                          ? "taslak"
+                          : source.publication_status}
+                      )
                     </span>
                   </span>
                   {canEdit &&
@@ -417,21 +440,24 @@ async function RunChecklist({
                     <form action={approvePackKnowledge}>
                       <SiteField siteId={siteId} />
                       <input type="hidden" name="sourceId" value={source.id} />
-                      <SubmitButton label="Approve" pendingLabel="Approving…" />
+                      <SubmitButton
+                        label="Onayla"
+                        pendingLabel="Onaylanıyor…"
+                      />
                     </form>
                   ) : null}
                 </li>
               ))}
             </ul>
           ) : (
-            <p className="text-body text-sm">No knowledge source yet.</p>
+            <p className="text-body text-sm">Henüz bilgi kaynağı yok.</p>
           )}
           {!status.knowledge
             ? editable(
                 <form action={addPackKnowledge} className="grid gap-3">
                   <SiteField siteId={siteId} />
                   <label className={label}>
-                    Demo knowledge (edit before adding)
+                    Demo bilgisi (eklemeden önce düzenleyin)
                     <textarea
                       className={`${input} min-h-32`}
                       name="text"
@@ -439,7 +465,10 @@ async function RunChecklist({
                       defaultValue={pack.knowledge.text}
                     />
                   </label>
-                  <SubmitButton label="Add knowledge" pendingLabel="Queuing…" />
+                  <SubmitButton
+                    label="Bilgi ekle"
+                    pendingLabel="Kuyruğa alınıyor…"
+                  />
                 </form>,
               )
             : null}
@@ -450,7 +479,7 @@ async function RunChecklist({
             <form action={savePackAgent} className="grid gap-3 md:grid-cols-2">
               <SiteField siteId={siteId} />
               <label className={label}>
-                Agent name
+                AI temsilcisi adı
                 <input
                   className={input}
                   name="agentName"
@@ -459,7 +488,7 @@ async function RunChecklist({
                 />
               </label>
               <label className={`${label} md:col-span-2`}>
-                Welcome message (must say it is an AI)
+                Karşılama mesajı (AI olduğunu belirtmelidir)
                 <textarea
                   className={`${input} min-h-20`}
                   name="welcomeMessage"
@@ -469,35 +498,39 @@ async function RunChecklist({
               </label>
               <div className="md:col-span-2">
                 <SubmitButton
-                  label={status.agent ? "Save new draft" : "Save agent draft"}
-                  pendingLabel="Saving…"
+                  label={
+                    status.agent
+                      ? "Yeni taslağı kaydet"
+                      : "AI temsilcisi taslağını kaydet"
+                  }
+                  pendingLabel="Kaydediliyor…"
                 />
               </div>
             </form>,
           )}
           <p className="text-body text-sm">
-            Advanced settings stay in{" "}
+            Gelişmiş ayarlar{" "}
             <Link
               className="focus-ring text-link"
               href={`/app/agent?site=${siteId}`}
             >
-              agent settings
+              AI temsilcisi ayarlarında
             </Link>
-            . A new draft needs a new preview test.
+            bulunur. Yeni taslak için yeni bir önizleme testi gerekir.
           </p>
         </StepSection>
 
         <StepSection step="schema" index={3} status={status}>
           <p className="text-sm">
-            Pack form: {pack.schema.title} ({pack.schema.fields.length} fields).
+            Paket formu: {pack.schema.title} ({pack.schema.fields.length} alan).
           </p>
           {!status.schema
             ? editable(
                 <form action={publishPackSchema}>
                   <SiteField siteId={siteId} />
                   <SubmitButton
-                    label="Publish lead form"
-                    pendingLabel="Publishing…"
+                    label="Müşteri formunu yayınla"
+                    pendingLabel="Yayınlanıyor…"
                   />
                 </form>,
               )
@@ -505,14 +538,14 @@ async function RunChecklist({
         </StepSection>
 
         <StepSection step="result" index={4} status={status}>
-          <p className="text-sm">Pack result: {pack.result.name}.</p>
+          <p className="text-sm">Paket sonucu: {pack.result.name}.</p>
           {!status.result
             ? editable(
                 <form action={publishPackResult}>
                   <SiteField siteId={siteId} />
                   <SubmitButton
-                    label="Publish instant result"
-                    pendingLabel="Publishing…"
+                    label="Anlık sonucu yayınla"
+                    pendingLabel="Yayınlanıyor…"
                   />
                 </form>,
               )
@@ -524,7 +557,7 @@ async function RunChecklist({
             <form action={configureRoute} className="grid gap-3 sm:max-w-md">
               <SiteField siteId={siteId} />
               <label className={label}>
-                Human handoff page (https)
+                İnsan devri sayfası (https)
                 <input
                   className={input}
                   name="handoffUrl"
@@ -533,7 +566,10 @@ async function RunChecklist({
                   placeholder="https://www.example.com/contact"
                 />
               </label>
-              <SubmitButton label="Save routing" pendingLabel="Saving…" />
+              <SubmitButton
+                label="Yönlendirmeyi kaydet"
+                pendingLabel="Kaydediliyor…"
+              />
             </form>,
           )}
         </StepSection>
@@ -543,7 +579,7 @@ async function RunChecklist({
             <form action={runOnboardingPreview} className="grid gap-3">
               <SiteField siteId={siteId} />
               <label className={label}>
-                Test message
+                Test mesajı
                 <input
                   className={input}
                   name="message"
@@ -552,56 +588,62 @@ async function RunChecklist({
                   defaultValue={pack.previewPrompt}
                 />
               </label>
-              <SubmitButton label="Run preview" pendingLabel="Running…" />
+              <SubmitButton
+                label="Önizlemeyi çalıştır"
+                pendingLabel="Çalıştırılıyor…"
+              />
             </form>,
           )}
           {(evidence.data ?? []).length > 0 ? (
             <div>
-              <h3 className="text-base font-medium">Stored preview evidence</h3>
+              <h3 className="text-base font-medium">
+                Kaydedilmiş önizleme kanıtı
+              </h3>
               <ul className="mt-2 grid gap-2">
                 {(evidence.data ?? []).map((item) => (
                   <li key={item.id} className="border-line border p-3 text-sm">
                     <p>
                       <span className="font-medium">
-                        {item.passed ? "Passed" : "Failed"}
+                        {item.passed ? "Geçti" : "Başarısız"}
                       </span>{" "}
                       ·{" "}
                       {item.agent_version_id ===
                       (agent.data?.draft_version_id ??
                         agent.data?.published_version_id)
-                        ? "current version"
-                        : "earlier version"}
+                        ? "mevcut sürüm"
+                        : "önceki sürüm"}
                     </p>
-                    <p className="mt-1">Q: {item.prompt}</p>
-                    <p className="text-body mt-1">A: {item.reply}</p>
+                    <p className="mt-1">S: {item.prompt}</p>
+                    <p className="text-body mt-1">Y: {item.reply}</p>
                   </li>
                 ))}
               </ul>
             </div>
           ) : (
-            <p className="text-body text-sm">No preview evidence yet.</p>
+            <p className="text-body text-sm">Henüz önizleme kanıtı yok.</p>
           )}
         </StepSection>
 
         <StepSection step="publish" index={7} status={status}>
           {status.publish ? (
             <p className="text-sm">
-              Published. Live agent changes now go through{" "}
+              Yayınlandı. Canlı AI temsilcisi değişiklikleri artık geri alma
+              desteğiyle{" "}
               <Link
                 className="focus-ring text-link"
                 href={`/app/agent?site=${siteId}`}
               >
-                agent settings
+                AI temsilcisi ayarlarından
               </Link>{" "}
-              with rollback.
+              yapılır.
             </p>
           ) : (
             editable(
               <form action={publishOnboarding}>
                 <SiteField siteId={siteId} />
                 <SubmitButton
-                  label="Publish agent"
-                  pendingLabel="Publishing…"
+                  label="AI temsilcisini yayınla"
+                  pendingLabel="Yayınlanıyor…"
                 />
               </form>,
             )

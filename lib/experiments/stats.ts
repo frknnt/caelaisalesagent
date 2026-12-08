@@ -171,8 +171,8 @@ function confidenceNote(
 ) {
   const level = `${Math.round((1 - alpha) * 1000) / 10}%`;
   if (!sampleReady)
-    return "Sample is below the minimum for at least one variant. Any difference shown is noise until the guard is met; no winner can be published.";
+    return "En az bir varyant için örneklem minimumun altında. Eşik karşılanana kadar görünen farklar gürültüdür; kazanan yayınlanamaz.";
   if (metric === "revenue")
-    return "Revenue is heavy-tailed and reported per currency without a significance test. Treat differences as directional and confirm with CRM outcomes before publishing.";
-  return `Qualified rate uses a two-sided two-proportion test at ${level} confidence per comparison. A signal is an estimate, not certainty: it can be wrong, and it says nothing about segments that were not tested.`;
+    return "Gelir ağır kuyruklu bir dağılıma sahiptir ve anlamlılık testi olmadan para birimi başına raporlanır. Farkları yön göstergesi olarak değerlendirin ve yayınlamadan önce CRM sonuçlarıyla doğrulayın.";
+  return `Nitelikli müşteri oranı, karşılaştırma başına %${level.replace("%", "")} güven düzeyinde iki taraflı iki oran testi kullanır. Sinyal bir tahmindir, kesinlik değildir; yanlış olabilir ve test edilmeyen segmentler hakkında bilgi vermez.`;
 }

@@ -4,7 +4,7 @@
   "private": true,
   "description": "Cael AI Sales Agent web-first SaaS foundation",
   "engines": {
-    "node": ">=20 <26"
+    "node": ">=22 <26"
   },
   "scripts": {
     "dev": "next dev",
@@ -20,6 +20,10 @@
     "test:e2e": "node scripts/run-e2e.mjs",
     "test:paid": "node scripts/run-paid-tests.mjs",
     "test:failure-proof": "node scripts/prove-ci-failure.mjs",
+    "test:operations": "vitest run tests/unit/production-operations.test.ts tests/unit/agent-loop.test.ts tests/unit/widget-handlers.test.ts",
+    "ops:restore-drill": "node scripts/verify-restore-drill.mjs",
+    "ops:migration-check": "node scripts/check-migration-safety.mjs",
+    "ops:load-drill": "node scripts/run-local-load-drill.mjs",
     "db:start": "supabase start -x studio,imgproxy,edge-runtime,logflare,vector,supavisor,realtime,storage-api,postgres-meta",
     "db:stop": "supabase stop",
     "db:reset": "supabase db reset",

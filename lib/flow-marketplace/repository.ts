@@ -155,7 +155,7 @@ export async function loadClones(
     return {
       id: row.id,
       templateId: row.template_id,
-      templateName: template?.name ?? "Template no longer listed",
+      templateName: template?.name ?? "Şablon artık listelenmiyor",
       templateVersion: row.template_version,
       schemaId: row.schema_id,
       schemaName:

@@ -10,20 +10,39 @@ import {
 } from "../actions";
 
 const labels: Record<RouteKind, string> = {
-  human: "Human follow-up",
-  booking: "Offer booking",
-  quote_request: "Request a quote",
-  nurture: "Add to nurture",
-  self_service: "Send self-service",
+  human: "İnsan takibi",
+  booking: "Randevu sun",
+  quote_request: "Teklif iste",
+  nurture: "Takip akışına ekle",
+  self_service: "Self servis gönder",
 };
 
 const dossierLabels = {
-  need: "Need",
-  budget: "Budget",
-  timeline: "Timeline",
-  authority: "Authority",
-  source: "Source",
+  need: "İhtiyaç",
+  budget: "Bütçe",
+  timeline: "Zaman çizelgesi",
+  authority: "Yetki",
+  source: "Kaynak",
 } as const;
+
+const bandLabels: Record<string, string> = {
+  qualified: "Nitelikli",
+  promising: "Umut verici",
+  developing: "Gelişiyor",
+};
+const jobStatusLabels: Record<string, string> = {
+  queued: "Kuyrukta",
+  running: "Çalışıyor",
+  retry_wait: "Yeniden deneme bekliyor",
+  delivered: "Teslim edildi",
+  failed: "Başarısız",
+  dead_letter: "İşlem dışı kuyruğunda",
+};
+const appointmentStatusLabels: Record<string, string> = {
+  booked: "rezerve edildi",
+  pending: "bekliyor",
+  cancelled: "iptal edildi",
+};
 
 export function LeadDossier({
   qualification,
@@ -48,24 +67,26 @@ export function LeadDossier({
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[.12em] text-violet-ink">
-            Lead dossier
+            Müşteri dosyası
           </p>
           <h2 id="lead-dossier-title" className="mt-1 text-lg font-medium">
-            Next best action
+            En iyi sonraki aksiyon
           </h2>
         </div>
         <div className={`min-w-16 border px-3 py-2 text-center ${scoreTone}`}>
           <strong className="block text-2xl leading-none">
             {qualification.score}
           </strong>
-          <span className="text-xs capitalize">{qualification.band}</span>
+          <span className="text-xs">
+            {bandLabels[qualification.band] ?? qualification.band}
+          </span>
         </div>
       </div>
       <p className="mt-3 text-sm">
-        Recommended: <strong>{labels[qualification.recommendedRoute]}</strong>
+        Önerilen: <strong>{labels[qualification.recommendedRoute]}</strong>
       </p>
       <p className="mt-1 text-xs text-body">
-        Rubric {qualification.rubricKey} v{qualification.rubricVersion}
+        Ölçüt {qualification.rubricKey} v{qualification.rubricVersion}
       </p>
 
       <dl className="border-line mt-4 grid gap-3 border-y py-4 text-sm">
@@ -74,28 +95,28 @@ export function LeadDossier({
             <dt className="text-body">{label}</dt>
             <dd className="mt-0.5 font-medium">
               {qualification.dossier[key as keyof typeof dossierLabels] ??
-                "Not captured"}
+                "Yakalanmadı"}
             </dd>
           </div>
         ))}
         <div>
-          <dt className="text-body">Objections</dt>
+          <dt className="text-body">İtirazlar</dt>
           <dd className="mt-0.5 font-medium">
-            {qualification.dossier.objections.join(", ") || "None captured"}
+            {qualification.dossier.objections.join(", ") || "Yakalanmadı"}
           </dd>
         </div>
         <div>
-          <dt className="text-body">Consent</dt>
+          <dt className="text-body">Onay</dt>
           <dd className="mt-0.5 font-medium">
             {qualification.dossier.consent.purposes.join(", ") ||
-              "No recorded consent"}
+              "Kaydedilmiş onay yok"}
           </dd>
         </div>
       </dl>
 
       <details className="border-line mt-4 border-b pb-4">
         <summary className="focus-ring min-h-11 cursor-pointer py-2 font-medium">
-          Reasons and evidence ({qualification.evidence.length})
+          Nedenler ve kanıtlar ({qualification.evidence.length})
         </summary>
         <ul className="mt-2 space-y-2 text-sm">
           {qualification.reasonCodes.map((reason) => (
@@ -121,22 +142,25 @@ export function LeadDossier({
           </ul>
         ) : (
           <p className="mt-2 text-sm text-body">
-            No qualifying evidence captured.
+            Nitelendirme kanıtı yakalanmadı.
           </p>
         )}
       </details>
 
       {qualification.narrativeSummary ? (
         <div className="mt-4 border border-violet bg-violet-soft p-3 text-sm">
-          <p className="font-medium">AI summary — context only</p>
+          <p className="font-medium">AI özeti — yalnızca bağlam</p>
           <p className="mt-1 text-body">{qualification.narrativeSummary}</p>
           <p className="mt-2 text-xs text-body">
-            This text is not scoring evidence.
+            Bu metin puanlama kanıtı değildir.
           </p>
         </div>
       ) : null}
 
-      <div className="mt-4 grid gap-2" aria-label="Allowed lead routes">
+      <div
+        className="mt-4 grid gap-2"
+        aria-label="İzin verilen müşteri yönlendirmeleri"
+      >
         {qualification.allowedRoutes.map((route) => (
           <form action={selectLeadRoute} key={route}>
             <input
@@ -146,8 +170,8 @@ export function LeadDossier({
             />
             <input type="hidden" name="route" value={route} />
             <SubmitButton
-              label={`${route === qualification.recommendedRoute ? "Recommended · " : ""}${labels[route]}`}
-              pendingLabel="Recording…"
+              label={`${route === qualification.recommendedRoute ? "Önerilen · " : ""}${labels[route]}`}
+              pendingLabel="Kaydediliyor…"
               className="w-full"
             />
           </form>
@@ -158,7 +182,7 @@ export function LeadDossier({
           role="status"
           className="mt-3 border border-mint bg-mint-soft px-3 py-2 text-sm"
         >
-          Recorded route: {labels[qualification.selectedRoute]}
+          Kaydedilen yönlendirme: {labels[qualification.selectedRoute]}
         </p>
       ) : null}
 
@@ -167,12 +191,13 @@ export function LeadDossier({
         aria-labelledby="delivery-title"
       >
         <h3 id="delivery-title" className="font-medium">
-          External delivery
+          Harici teslimat
         </h3>
         {!integration?.jobs.length && !integration?.appointment ? (
           <p className="mt-2 text-sm text-body">
-            No connector jobs yet. Recording an allowed route queues configured
-            CRM and webhook destinations.
+            Henüz bağlayıcı işi yok. İzin verilen bir yönlendirme
+            kaydedildiğinde yapılandırılmış CRM ve webhook hedefleri kuyruğa
+            alınır.
           </p>
         ) : null}
         {integration?.externalIds.length ? (
@@ -187,7 +212,10 @@ export function LeadDossier({
         ) : null}
         {integration?.appointment ? (
           <p className="mt-3 border border-mint bg-mint-soft p-3 text-sm">
-            Appointment {integration.appointment.status}:{" "}
+            Randevu{" "}
+            {appointmentStatusLabels[integration.appointment.status] ??
+              integration.appointment.status}
+            :{" "}
             {new Intl.DateTimeFormat("tr-TR", {
               dateStyle: "medium",
               timeStyle: "short",
@@ -199,21 +227,22 @@ export function LeadDossier({
           </p>
         ) : null}
         {integration?.jobs.length ? (
-          <ul className="mt-3 space-y-2" aria-label="Connector run status">
+          <ul className="mt-3 space-y-2" aria-label="Bağlayıcı çalışma durumu">
             {integration.jobs.map((job) => (
               <li key={job.id} className="border-line border p-3 text-sm">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="font-medium">{job.connectorName}</span>
                   <span className="rounded-full bg-mist px-2 py-1 text-xs">
-                    {job.status.replaceAll("_", " ")}
+                    {jobStatusLabels[job.status] ??
+                      job.status.replaceAll("_", " ")}
                   </span>
                 </div>
                 <p className="mt-1 text-xs text-body">
-                  {job.operation} · attempt {job.attemptCount}/{job.maxAttempts}
+                  {job.operation} · deneme {job.attemptCount}/{job.maxAttempts}
                 </p>
                 {job.lastErrorCode ? (
                   <p className="mt-2 text-xs text-rose-ink">
-                    Error: {job.lastErrorCode}
+                    Hata: {job.lastErrorCode}
                   </p>
                 ) : null}
                 {job.externalId ? (
@@ -228,8 +257,8 @@ export function LeadDossier({
                       value={conversationId}
                     />
                     <SubmitButton
-                      label="Retry delivery"
-                      pendingLabel="Queueing retry…"
+                      label="Teslimatı yeniden dene"
+                      pendingLabel="Yeniden deneme kuyruğa alınıyor…"
                     />
                   </form>
                 ) : null}
@@ -246,18 +275,18 @@ export function LeadDossier({
           aria-labelledby="booking-title"
         >
           <h3 id="booking-title" className="font-medium">
-            Calendar booking
+            Takvim randevusu
           </h3>
           {!integration?.calendar ? (
             <p className="mt-2 text-sm text-body">
-              No calendar connector is configured for this lead.
+              Bu müşteri için takvim bağlayıcısı yapılandırılmamış.
             </p>
           ) : integration.calendar.errorCode ? (
             <p
               role="alert"
               className="mt-2 border border-rose-ink bg-rose-soft p-3 text-sm"
             >
-              Calendar unavailable: {integration.calendar.errorCode}
+              Takvim kullanılamıyor: {integration.calendar.errorCode}
             </p>
           ) : integration.calendar.slots.length ? (
             <form action={bookLeadAppointment} className="mt-3 grid gap-2">
@@ -277,7 +306,7 @@ export function LeadDossier({
                 value={conversationId}
               />
               <label className="grid gap-1 text-sm font-medium">
-                Available time
+                Uygun saat
                 <select
                   name="slotId"
                   className="border-line focus-ring min-h-11 w-full border bg-white px-3 py-2"
@@ -290,12 +319,12 @@ export function LeadDossier({
                 </select>
               </label>
               <SubmitButton
-                label="Book appointment"
-                pendingLabel="Queueing booking…"
+                label="Randevu oluştur"
+                pendingLabel="Randevu kuyruğa alınıyor…"
               />
             </form>
           ) : (
-            <p className="mt-2 text-sm text-body">No available slots.</p>
+            <p className="mt-2 text-sm text-body">Uygun saat yok.</p>
           )}
         </section>
       ) : null}

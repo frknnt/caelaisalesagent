@@ -10,14 +10,20 @@ const leaky = Object.assign(
   { digest: "3052117482" },
 );
 
+const turkish = {
+  reference: "Hata referansı",
+  retry: "Tekrar dene",
+  support: "Destek sayfası",
+};
+
 describe.each([
-  ["public pages", PageError, "Something went wrong"],
-  ["workspace", WorkspaceError, "Your workspace could not be loaded"],
-])("error boundary for %s", (_name, Boundary, title) => {
+  ["public pages", PageError, "Bir şeyler ters gitti", turkish],
+  ["workspace", WorkspaceError, "Çalışma alanınız yüklenemedi", turkish],
+])("error boundary for %s", (_name, Boundary, title, labels) => {
   it("shows the reference and never the error message", () => {
     const { container } = render(<Boundary error={leaky} retry={vi.fn()} />);
     expect(screen.getByRole("alert").textContent).toContain(title);
-    expect(screen.getByText("Error reference: 3052117482")).toBeDefined();
+    expect(screen.getByText(`${labels.reference}: 3052117482`)).toBeDefined();
     expect(container.innerHTML).not.toMatch(/example\.test|sb_secret|select/);
   });
 
@@ -30,7 +36,7 @@ describe.each([
     );
     await user.tab();
     expect(document.activeElement).toBe(
-      screen.getByRole("button", { name: "Try Again" }),
+      screen.getByRole("button", { name: labels.retry }),
     );
     await user.keyboard("{Enter}");
     expect(retry).toHaveBeenCalledTimes(1);
@@ -40,10 +46,11 @@ describe.each([
     "works without a digest: %s",
     (error) => {
       render(<Boundary error={error} retry={vi.fn()} />);
-      expect(screen.queryByText(/Error reference/)).toBeNull();
-      expect(
-        screen.getByRole("link", { name: "Visit Support" }),
-      ).toHaveProperty("pathname", "/support");
+      expect(screen.queryByText(new RegExp(labels.reference))).toBeNull();
+      expect(screen.getByRole("link", { name: labels.support })).toHaveProperty(
+        "pathname",
+        "/support",
+      );
     },
   );
 });

@@ -12,32 +12,47 @@ import {
 
 const percent = (value: number | null) =>
   value === null
-    ? "No data"
-    : new Intl.NumberFormat("en", {
+    ? "Veri yok"
+    : new Intl.NumberFormat("tr-TR", {
         style: "percent",
         maximumFractionDigits: 1,
       }).format(value);
 const signed = (value: number) =>
-  `${value >= 0 ? "+" : ""}${(value * 100).toFixed(1)} pts`;
+  `${value >= 0 ? "+" : ""}${(value * 100).toFixed(1)} puan`;
 const money = (minor: number, currency: string) =>
-  new Intl.NumberFormat("en", { style: "currency", currency }).format(
+  new Intl.NumberFormat("tr-TR", { style: "currency", currency }).format(
     minor / 100,
   );
 
 const statusLabel: Record<Experiment["status"], string> = {
-  draft: "Draft",
-  running: "Running",
-  paused: "Paused – visitors see the current question",
-  rolled_back: "Rolled back – visitors see the current question",
-  completed: "Winner published",
+  draft: "Taslak",
+  running: "Çalışıyor",
+  paused: "Duraklatıldı – ziyaretçiler mevcut soruyu görür",
+  rolled_back: "Geri alındı – ziyaretçiler mevcut soruyu görür",
+  completed: "Kazanan yayınlandı",
 };
 const signalLabel = {
-  insufficient_sample: "Not enough data to compare yet",
-  no_clear_difference: "No clear difference from control",
-  likely_better: "Likely better than control",
-  likely_worse: "Likely worse than control",
-  directional_only: "Directional only (revenue)",
+  insufficient_sample: "Karşılaştırma için henüz yeterli veri yok",
+  no_clear_difference: "Kontrole göre belirgin fark yok",
+  likely_better: "Kontrolden muhtemelen daha iyi",
+  likely_worse: "Kontrolden muhtemelen daha kötü",
+  directional_only: "Yalnızca yön göstergesi (gelir)",
 } as const;
+const metricLabels: Record<string, string> = {
+  qualified: "nitelikli müşteri oranı",
+  revenue: "kazanılan gelir",
+  completion: "tamamlama",
+  booking: "randevu",
+};
+const decisionLabels: Record<string, string> = {
+  created: "oluşturuldu",
+  started: "başlatıldı",
+  paused: "duraklatıldı",
+  resumed: "devam ettirildi",
+  refreshed: "sonuçlar yenilendi",
+  winner_approved: "kazanan onaylandı",
+  rolled_back: "geri alındı",
+};
 
 const button =
   "focus-ring min-h-11 rounded-full border border-black px-4 text-sm font-semibold";
@@ -58,12 +73,12 @@ export function ExperimentsDashboard({
   return (
     <div className="space-y-6">
       <header>
-        <p className="text-label text-accent">Question-level CRO</p>
-        <h1 className="display-md mt-2 font-normal">Experiments</h1>
+        <p className="text-label text-accent">Soru düzeyinde CRO</p>
+        <h1 className="display-md mt-2 font-normal">Deneyler</h1>
         <p className="text-body mt-3 max-w-2xl">
-          Test one question at a time. Each visitor keeps one variant, results
-          count only after exposure, and a winner is published by an owner or
-          admin, never automatically.
+          Aynı anda tek bir soruyu test edin. Her ziyaretçi aynı varyantı görür,
+          sonuçlar yalnızca gösterimden sonra sayılır ve kazanan otomatik olarak
+          değil, çalışma alanı sahibi veya yöneticisi tarafından yayınlanır.
         </p>
       </header>
       {experiments.length ? (
@@ -79,10 +94,10 @@ export function ExperimentsDashboard({
       ) : (
         <Panel>
           <div className="rounded-card border-line bg-paper border p-6">
-            <h2 className="display-sm">No experiments yet</h2>
+            <h2 className="display-sm">Henüz deney yok</h2>
             <p className="text-body mt-2">
-              Create a draft below. Nothing changes for visitors until you start
-              it.
+              Aşağıdan taslak oluşturun. Deneyi başlatana kadar ziyaretçiler
+              için hiçbir şey değişmez.
             </p>
           </div>
         </Panel>
@@ -118,7 +133,7 @@ function ExperimentCard({
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <p className="text-caption">
-              {experiment.key} · version {experiment.version} · question{" "}
+              {experiment.key} · sürüm {experiment.version} · soru{" "}
               <code>{experiment.targetFieldKey}</code>
             </p>
             <h2 id={headingId} className="display-sm mt-1">
@@ -133,25 +148,28 @@ function ExperimentCard({
           </p>
         </div>
         <p className="text-sm">
-          Primary metric:{" "}
+          Birincil metrik:{" "}
           <strong>
             {experiment.primaryMetric === "qualified"
-              ? "qualified lead rate"
-              : "won revenue"}
+              ? "nitelikli müşteri oranı"
+              : "kazanılan gelir"}
           </strong>
-          . Secondary: {experiment.secondaryMetrics.join(", ") || "none"}.
-          Minimum sample: {experiment.minSamplePerVariant} exposed visitors per
-          variant.
+          . İkincil:{" "}
+          {experiment.secondaryMetrics
+            .map((metric) => metricLabels[metric] ?? metric)
+            .join(", ") || "yok"}
+          . Minimum örneklem: varyant başına {experiment.minSamplePerVariant}{" "}
+          gösterim alan ziyaretçi.
         </p>
         {live && !analysis.sampleReady ? (
           <div
             role="status"
             className="rounded-card border border-amber-300 bg-amber-50 p-4 text-sm"
           >
-            <strong>Low sample.</strong> {analysis.lowSampleVariants.join(", ")}{" "}
-            {analysis.lowSampleVariants.length === 1 ? "is" : "are"} below{" "}
-            {experiment.minSamplePerVariant} exposed visitors. Differences are
-            not reliable yet and no winner can be published.
+            <strong>Düşük örneklem.</strong>{" "}
+            {analysis.lowSampleVariants.join(", ")} varyantları
+            {experiment.minSamplePerVariant} gösterim alan ziyaretçi eşiğinin
+            altında. Farklar henüz güvenilir değil ve kazanan yayınlanamaz.
           </div>
         ) : null}
         {experiment.status === "draft" ? (
@@ -160,7 +178,7 @@ function ExperimentCard({
               <li key={variant.id}>
                 {variant.name} ({variant.weight / 100}%):{" "}
                 {variant.isControl
-                  ? "current question"
+                  ? "mevcut soru"
                   : `“${variant.config.label ?? variant.config.helpText ?? variant.config.placeholder ?? ""}”`}
               </li>
             ))}
@@ -170,18 +188,18 @@ function ExperimentCard({
         )}
         {experiment.status !== "draft" ? (
           <p className="text-caption max-w-3xl">
-            <strong>Confidence note:</strong> {analysis.confidenceNote}
+            <strong>Güven notu:</strong> {analysis.confidenceNote}
           </p>
         ) : null}
         {experiment.status === "completed" && winner ? (
           <p className="text-sm">
-            Published winner: <strong>{winner.name}</strong>
+            Yayınlanan kazanan: <strong>{winner.name}</strong>
             {experiment.winnerNote ? ` — ${experiment.winnerNote}` : ""}
           </p>
         ) : null}
         {experiment.status === "rolled_back" && experiment.rollbackReason ? (
           <p className="text-sm">
-            Rollback reason: {experiment.rollbackReason}
+            Geri alma nedeni: {experiment.rollbackReason}
           </p>
         ) : null}
         {canManage ? (
@@ -194,7 +212,7 @@ function ExperimentCard({
         {experiment.decisions.length ? (
           <details>
             <summary className="focus-ring inline-flex min-h-11 cursor-pointer items-center text-sm font-semibold">
-              Decision history ({experiment.decisions.length})
+              Karar geçmişi ({experiment.decisions.length})
             </summary>
             <ol className="mt-2 space-y-1 text-sm">
               {experiment.decisions.map((decision) => (
@@ -202,7 +220,8 @@ function ExperimentCard({
                   <time dateTime={decision.createdAt}>
                     {new Date(decision.createdAt).toISOString().slice(0, 16)}Z
                   </time>{" "}
-                  {decision.action.replace("_", " ")}
+                  {decisionLabels[decision.action] ??
+                    decision.action.replace("_", " ")}
                   {decision.note ? `: ${decision.note}` : ""}
                 </li>
               ))}
@@ -225,35 +244,35 @@ function ResultsTable({
     <div
       className="overflow-x-auto"
       role="region"
-      aria-label={`${experiment.name} results`}
+      aria-label={`${experiment.name} sonuçları`}
       tabIndex={0}
     >
       <table className="w-full min-w-[40rem] text-left text-sm">
         <caption className="sr-only">
-          Results per variant, counted per exposed visitor
+          Varyant başına sonuçlar; gösterim alan ziyaretçi başına sayılır
         </caption>
         <thead>
           <tr className="border-line border-b">
             <th scope="col" className="py-2 pr-3">
-              Variant
+              Varyant
             </th>
             <th scope="col" className="py-2 pr-3">
-              Exposed
+              Gösterim
             </th>
             <th scope="col" className="py-2 pr-3">
-              Qualified rate
+              Nitelikli oranı
             </th>
             <th scope="col" className="py-2 pr-3">
-              Completion
+              Tamamlama
             </th>
             <th scope="col" className="py-2 pr-3">
-              Booking
+              Randevu
             </th>
             <th scope="col" className="py-2 pr-3">
-              Revenue / exposed
+              Gelir / gösterim
             </th>
             <th scope="col" className="py-2">
-              Signal vs control
+              Kontrole göre sinyal
             </th>
           </tr>
         </thead>
@@ -269,7 +288,7 @@ function ResultsTable({
               <tr key={row.variantId} className="border-line border-b">
                 <th scope="row" className="py-2 pr-3 font-semibold">
                   {row.variantKey}
-                  {row.isControl ? " (control)" : ""}
+                  {row.isControl ? " (kontrol)" : ""}
                 </th>
                 <td className="py-2 pr-3 tabular-nums">{row.exposed}</td>
                 <td className="py-2 pr-3 tabular-nums">
@@ -288,18 +307,18 @@ function ResultsTable({
                           money(item.minorPerExposed, item.currency),
                         )
                         .join(" · ")
-                    : "No data"}
+                    : "Veri yok"}
                 </td>
                 <td className="py-2">
                   {row.isControl
-                    ? "Baseline"
+                    ? "Temel değer"
                     : comparison
                       ? `${signalLabel[comparison.signal]}${
                           comparison.difference !== null && comparison.interval
-                            ? ` (${signed(comparison.difference)}, interval ${signed(comparison.interval[0])} to ${signed(comparison.interval[1])})`
+                            ? ` (${signed(comparison.difference)}, aralık ${signed(comparison.interval[0])} – ${signed(comparison.interval[1])})`
                             : ""
                         }`
-                      : "No data"}
+                      : "Veri yok"}
                 </td>
               </tr>
             );
@@ -326,7 +345,7 @@ function Actions({
       <form action={startExperiment}>
         <input type="hidden" name="experimentId" value={experiment.id} />
         <button className={button} type="submit">
-          Start experiment
+          Deneyi başlat
         </button>
       </form>
     );
@@ -343,14 +362,14 @@ function Actions({
           />
           <button className={button} type="submit">
             {experiment.status === "running"
-              ? "Pause experiment"
-              : "Resume experiment"}
+              ? "Deneyi duraklat"
+              : "Deneye devam et"}
           </button>
         </form>
         <form action={refreshExperimentResults}>
           <input type="hidden" name="experimentId" value={experiment.id} />
           <button className={button} type="submit">
-            Refresh results
+            Sonuçları yenile
           </button>
         </form>
       </div>
@@ -360,7 +379,7 @@ function Actions({
       >
         <input type="hidden" name="experimentId" value={experiment.id} />
         <label className="min-w-64 flex-1">
-          <span className="text-label block">Rollback reason</span>
+          <span className="text-label block">Geri alma nedeni</span>
           <input
             className={input}
             name="reason"
@@ -370,7 +389,7 @@ function Actions({
           />
         </label>
         <button className={button} type="submit">
-          Roll back to current question
+          Mevcut soruya geri dön
         </button>
       </form>
       {canApprove ? (
@@ -378,11 +397,11 @@ function Actions({
           <form
             action={approveExperimentWinner}
             className="grid gap-3 md:grid-cols-2"
-            aria-label={`Publish a winner for ${experiment.name}`}
+            aria-label={`${experiment.name} için kazananı yayınla`}
           >
             <input type="hidden" name="experimentId" value={experiment.id} />
             <label>
-              <span className="text-label block">Winner to publish</span>
+              <span className="text-label block">Yayınlanacak kazanan</span>
               <select className={input} name="variantId" required>
                 {experiment.variants.map((variant) => (
                   <option key={variant.id} value={variant.id}>
@@ -392,7 +411,7 @@ function Actions({
               </select>
             </label>
             <label>
-              <span className="text-label block">Decision note</span>
+              <span className="text-label block">Karar notu</span>
               <input
                 className={input}
                 name="note"
@@ -402,26 +421,28 @@ function Actions({
               />
             </label>
             <label className="flex min-h-11 items-center gap-2 text-sm md:col-span-2">
-              <input type="checkbox" name="acknowledge" required />I read the
-              confidence note and accept that this result is an estimate.
+              <input type="checkbox" name="acknowledge" required /> Güven notunu
+              okudum ve bu sonucun bir tahmin olduğunu kabul ediyorum.
             </label>
             <div>
               <button
                 className="focus-ring min-h-11 rounded-full bg-black px-5 text-sm font-semibold text-white"
                 type="submit"
               >
-                Publish winner
+                Kazananı yayınla
               </button>
             </div>
           </form>
         ) : (
           <p className="text-sm">
-            Publishing a winner unlocks when every variant reaches{" "}
-            {experiment.minSamplePerVariant} exposed visitors.
+            Her varyant {experiment.minSamplePerVariant} gösterim alan
+            ziyaretçiye ulaştığında kazanan yayınlanabilir.
           </p>
         )
       ) : (
-        <p className="text-sm">Only an owner or admin can publish a winner.</p>
+        <p className="text-sm">
+          Kazananı yalnızca çalışma alanı sahibi veya yöneticisi yayınlayabilir.
+        </p>
       )}
     </div>
   );
@@ -438,13 +459,13 @@ function CreateDraftForm({
         aria-labelledby="create-experiment-title"
         className="rounded-card border-line bg-paper border p-6"
       >
-        <p className="text-label text-accent">New draft</p>
+        <p className="text-label text-accent">Yeni taslak</p>
         <h2 id="create-experiment-title" className="display-sm mt-2">
-          Test new copy for one question
+          Tek soru için yeni metni test et
         </h2>
         <p className="text-body mt-2">
-          Control keeps the published question. A started version is frozen;
-          changes create a new version.
+          Kontrol varyantı yayındaki soruyu korur. Başlatılan sürüm dondurulur;
+          değişiklikler yeni sürüm oluşturur.
         </p>
         <form
           action={createExperimentDraft}
@@ -461,7 +482,7 @@ function CreateDraftForm({
             </select>
           </label>
           <label>
-            <span className="text-label block">Experiment key</span>
+            <span className="text-label block">Deney anahtarı</span>
             <input
               className={input}
               name="experimentKey"
@@ -470,7 +491,7 @@ function CreateDraftForm({
             />
           </label>
           <label>
-            <span className="text-label block">Name</span>
+            <span className="text-label block">Ad</span>
             <input
               className={input}
               name="name"
@@ -480,7 +501,7 @@ function CreateDraftForm({
             />
           </label>
           <label>
-            <span className="text-label block">Question key</span>
+            <span className="text-label block">Soru anahtarı</span>
             <input
               className={input}
               name="targetFieldKey"
@@ -489,14 +510,14 @@ function CreateDraftForm({
             />
           </label>
           <label>
-            <span className="text-label block">Primary metric</span>
+            <span className="text-label block">Birincil metrik</span>
             <select className={input} name="primaryMetric">
-              <option value="qualified">Qualified lead rate</option>
-              <option value="revenue">Won revenue</option>
+              <option value="qualified">Nitelikli müşteri oranı</option>
+              <option value="revenue">Kazanılan gelir</option>
             </select>
           </label>
           <label>
-            <span className="text-label block">New question label</span>
+            <span className="text-label block">Yeni soru etiketi</span>
             <input
               className={input}
               name="variantLabel"
@@ -505,12 +526,12 @@ function CreateDraftForm({
             />
           </label>
           <label className="md:col-span-2 xl:col-span-3">
-            <span className="text-label block">Hypothesis</span>
+            <span className="text-label block">Hipotez</span>
             <input className={input} name="hypothesis" maxLength={500} />
           </label>
           <div>
             <button className={button} type="submit">
-              Create draft
+              Taslak oluştur
             </button>
           </div>
         </form>

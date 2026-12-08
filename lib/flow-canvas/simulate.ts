@@ -26,6 +26,18 @@ export type SimulationResult = {
   errors: Record<string, string>;
 };
 
+const bindingKindLabel: Record<string, string> = {
+  tool: "Araç",
+  result: "Sonuç",
+  route: "Yönlendirme",
+};
+
+const successActionLabel: Record<string, string> = {
+  message: "Mesaj",
+  redirect: "Yönlendirme",
+  handoff: "Temsilciye aktarım",
+};
+
 /**
  * Walks the draft with sample answers using the same visibility and
  * validation rules as the live renderers. Tool, result and route nodes are a
@@ -53,7 +65,7 @@ export function simulateFlow(
         trace.push({
           nodeId: conditionNodeId(field.id),
           outcome: visible ? "passed" : "hidden",
-          note: visible ? "Condition met" : "Condition not met; field skipped",
+          note: visible ? "Koşul sağlandı" : "Koşul sağlanmadı; alan atlandı",
         });
       if (!visible) continue;
       trace.push({
@@ -61,8 +73,8 @@ export function simulateFlow(
         outcome: "shown",
         note:
           sample[field.id] === undefined
-            ? "No sample answer"
-            : `Answer: ${JSON.stringify(sample[field.id]).slice(0, 80)}`,
+            ? "Örnek yanıt yok"
+            : `Yanıt: ${JSON.stringify(sample[field.id]).slice(0, 80)}`,
       });
       if (sample[field.id] !== undefined) answers[field.id] = sample[field.id]!;
     }
@@ -70,7 +82,7 @@ export function simulateFlow(
       trace.push({
         nodeId: bindingNodeId(binding),
         outcome: "dry_run",
-        note: `Would run ${binding.kind} (dry run, no side effect)`,
+        note: `${bindingKindLabel[binding.kind] ?? binding.kind} çalıştırılırdı (deneme; yan etki yok)`,
       });
   }
   const result = validateSubmission(definition, answers, {
@@ -81,8 +93,8 @@ export function simulateFlow(
     nodeId: END_NODE_ID,
     outcome: result.ok ? "finished" : "blocked",
     note: result.ok
-      ? `Finish: ${definition.successAction.type}`
-      : "Submission would be rejected",
+      ? `Tamamlandı: ${successActionLabel[definition.successAction.type] ?? definition.successAction.type}`
+      : "Gönderim reddedilirdi",
   });
   return { trace, ok: result.ok, errors: result.ok ? {} : result.errors };
 }

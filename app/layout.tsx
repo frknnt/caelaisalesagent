@@ -1,21 +1,28 @@
 import type { Metadata, Viewport } from "next";
-import { DM_Sans, Space_Grotesk } from "next/font/google";
+import { DM_Sans, Geist_Mono, Inter_Tight } from "next/font/google";
 import type { ReactNode } from "react";
 
+import { CaelWidget } from "@/components/layout/CaelWidget";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import { getSiteOrigin, siteConfig } from "@/lib/site/config";
 
 import "./globals.css";
 
-const spaceGrotesk = Space_Grotesk({
-  subsets: ["latin"],
-  variable: "--font-space-grotesk",
+const interTight = Inter_Tight({
+  subsets: ["latin", "latin-ext"],
+  variable: "--font-display-face",
+  display: "swap",
+});
+
+const geistMono = Geist_Mono({
+  subsets: ["latin", "latin-ext"],
+  variable: "--font-mono-face",
   display: "swap",
 });
 
 const dmSans = DM_Sans({
-  subsets: ["latin"],
+  subsets: ["latin", "latin-ext"],
   variable: "--font-dm-sans",
   display: "swap",
 });
@@ -23,7 +30,7 @@ const dmSans = DM_Sans({
 export const metadata: Metadata = {
   metadataBase: new URL(getSiteOrigin()),
   title: {
-    default: "Cael AI Sales Agent — Turn Conversations Into Revenue",
+    default: "Cael AI Sales Agent — Konuşmaları Satışa Dönüştürün",
     template: `%s | ${siteConfig.name}`,
   },
   description: siteConfig.description,
@@ -38,19 +45,23 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={`${spaceGrotesk.variable} ${dmSans.variable}`}>
+    <html
+      lang="tr"
+      className={`${interTight.variable} ${dmSans.variable} ${geistMono.variable}`}
+    >
       <body>
         <a
           href="#main"
           className="bg-ink text-paper sr-only z-50 rounded-full px-6 py-3 font-semibold focus:not-sr-only focus:fixed focus:top-4 focus:left-4"
         >
-          Skip to main content
+          Ana içeriğe geç
         </a>
         <Header />
         <main id="main" tabIndex={-1} className="outline-none">
           {children}
         </main>
         <Footer />
+        <CaelWidget />
       </body>
     </html>
   );

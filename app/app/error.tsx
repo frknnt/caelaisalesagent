@@ -12,8 +12,13 @@ export default function WorkspaceError({ error, retry }: WorkspaceErrorProps) {
     <ErrorFallback
       error={error}
       retry={retry}
-      title="Your workspace could not be loaded"
-      description="Try again, or visit support if it keeps happening."
+      title="Çalışma alanınız yüklenemedi"
+      description="Yeniden deneyin; sorun sürerse destek ekibine başvurun."
+      labels={{
+        retry: "Tekrar dene",
+        support: "Destek sayfası",
+        reference: "Hata referansı",
+      }}
     />
   );
 }

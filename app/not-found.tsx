@@ -1,26 +1,21 @@
-import { Search } from "lucide-react";
 import type { Metadata } from "next";
 
 import { PageHero } from "@/components/layout/PageHero";
-import { ButtonLink } from "@/components/ui/Button";
+import { ChevronLink, TextLink } from "@/components/spartan/Spartan";
 
-export const metadata: Metadata = { title: "Page not found" };
+export const metadata: Metadata = { title: "Sayfa bulunamadı" };
 
 export default function NotFound() {
   return (
-    <div className="pt-10 pb-20 sm:pt-20 sm:pb-32">
+    <div className="pb-20 sm:pb-32">
       <PageHero
-        before="This Page Is"
-        icon={Search}
-        after="Not Here"
-        description="The address may be wrong, or the page may have moved. These are good places to continue."
+        eyebrow="404"
+        before="Bu Sayfa"
+        after="Burada Değil"
+        description="Adres yanlış olabilir ya da sayfa taşınmış olabilir. Devam etmek için iyi yerler şunlar."
       >
-        <ButtonLink href="/" size="lg">
-          Go to Home
-        </ButtonLink>
-        <ButtonLink href="/support" variant="quiet">
-          Visit Support
-        </ButtonLink>
+        <ChevronLink href="/">Ana sayfaya git</ChevronLink>
+        <TextLink href="/support">Destek sayfası</TextLink>
       </PageHero>
     </div>
   );

@@ -62,12 +62,14 @@ export async function createRequestAction(
   const kind = oneOf(REQUEST_KINDS, text(formData, "kind"));
   const contact = text(formData, "contact");
   const conversationId = text(formData, "conversationId");
-  if (!kind) return fail("Choose a request type.");
+  if (!kind) return fail("Bir talep türü seçin.");
   if (!contact && !conversationId)
-    return fail("Enter the requester's email, phone or a conversation ID.");
-  if (contact.length > 254) return fail("The contact is too long.");
+    return fail(
+      "Talep sahibinin e-posta adresini, telefonunu veya konuşma kimliğini girin.",
+    );
+  if (contact.length > 254) return fail("İletişim bilgisi çok uzun.");
   if (conversationId && !UUID.test(conversationId))
-    return fail("The conversation ID is not valid.");
+    return fail("Konuşma kimliği geçersiz.");
   return run(async () => {
     const organizationId = await officer();
     const client = await createClient();
@@ -81,7 +83,7 @@ export async function createRequestAction(
     return {
       status: "success",
       message:
-        "Request recorded with a 30 day deadline. Verify the requester before acting.",
+        "Talep 30 günlük süreyle kaydedildi. İşlem yapmadan önce talep sahibini doğrulayın.",
     };
   });
 }
@@ -93,7 +95,7 @@ export async function verifyRequestAction(
   const requestId = text(formData, "requestId");
   const method = oneOf(VERIFICATION_METHODS, text(formData, "method"));
   if (!UUID.test(requestId) || !method)
-    return fail("Choose a verification method.");
+    return fail("Bir doğrulama yöntemi seçin.");
   return run(async () => {
     await officer();
     const client = await createClient();
@@ -102,7 +104,7 @@ export async function verifyRequestAction(
       p_method: method,
     });
     if (error) throw error;
-    return { status: "success", message: "Identity verification recorded." };
+    return { status: "success", message: "Kimlik doğrulaması kaydedildi." };
   });
 }
 
@@ -112,8 +114,7 @@ export async function rejectRequestAction(
 ) {
   const requestId = text(formData, "requestId");
   const reason = oneOf(REJECTION_REASONS, text(formData, "reason"));
-  if (!UUID.test(requestId) || !reason)
-    return fail("Choose a rejection reason.");
+  if (!UUID.test(requestId) || !reason) return fail("Bir ret nedeni seçin.");
   return run(async () => {
     await officer();
     const client = await createClient();
@@ -122,7 +123,10 @@ export async function rejectRequestAction(
       p_reason: reason,
     });
     if (error) throw error;
-    return { status: "success", message: "Request rejected with a reason." };
+    return {
+      status: "success",
+      message: "Talep gerekçesiyle birlikte reddedildi.",
+    };
   });
 }
 
@@ -131,15 +135,15 @@ export async function completeErasureAction(
   formData: FormData,
 ) {
   const requestId = text(formData, "requestId");
-  if (!UUID.test(requestId)) return fail("The request is not valid.");
+  if (!UUID.test(requestId)) return fail("Talep geçersiz.");
   if (text(formData, "confirm") !== "ERASE")
-    return fail("Type ERASE to confirm the permanent erasure.");
+    return fail("Kalıcı silmeyi onaylamak için ERASE yazın.");
   return run(async () => {
     await officer();
     const { files } = await eraseDataSubject(requestId);
     return {
       status: "success",
-      message: `Erasure completed. ${files} stored file(s) removed; the evidence record keeps only counts.`,
+      message: `Silme tamamlandı. Saklanan ${files} dosya kaldırıldı; kanıt kaydında yalnızca sayılar tutuluyor.`,
     };
   });
 }
@@ -150,7 +154,7 @@ export async function createExportLinkAction(
 ) {
   const requestId = text(formData, "requestId");
   const days = Number(text(formData, "days"));
-  if (!UUID.test(requestId)) return fail("The request is not valid.");
+  if (!UUID.test(requestId)) return fail("Talep geçersiz.");
   let expiresAt: Date;
   try {
     expiresAt = exportLinkExpiry(days);
@@ -170,7 +174,7 @@ export async function createExportLinkAction(
     return {
       status: "success",
       message:
-        "Share this link only with the verified requester. It is shown once.",
+        "Bu bağlantıyı yalnızca doğrulanmış talep sahibiyle paylaşın. Bağlantı yalnızca bir kez gösterilir.",
       // The token sits in the fragment, which browsers never send to a server.
       link: `/privacy-export#${token}`,
     };
@@ -182,7 +186,7 @@ export async function revokeExportLinkAction(
   formData: FormData,
 ) {
   const linkId = text(formData, "linkId");
-  if (!UUID.test(linkId)) return fail("The link is not valid.");
+  if (!UUID.test(linkId)) return fail("Bağlantı geçersiz.");
   return run(async () => {
     await officer();
     const client = await createClient();
@@ -190,7 +194,7 @@ export async function revokeExportLinkAction(
       p_link_id: linkId,
     });
     if (error) throw error;
-    return { status: "success", message: "Download link revoked." };
+    return { status: "success", message: "İndirme bağlantısı iptal edildi." };
   });
 }
 
@@ -203,7 +207,7 @@ export async function saveRetentionAction(
     const value = Number(text(formData, field.key));
     if (!Number.isInteger(value) || value < field.min || value > field.max)
       return fail(
-        `${field.label} must be between ${field.min} and ${field.max} days.`,
+        `${field.label} ${field.min}–${field.max} gün arasında olmalıdır.`,
       );
     values[field.key] = value;
   }
@@ -222,7 +226,8 @@ export async function saveRetentionAction(
     if (error) throw error;
     return {
       status: "success",
-      message: "Retention policy saved. The next daily run applies it.",
+      message:
+        "Saklama politikası kaydedildi. Bir sonraki günlük çalışma bunu uygulayacak.",
     };
   });
 }
@@ -234,10 +239,11 @@ export async function grantSupportAction(
   const supportUserId = text(formData, "supportUserId");
   const reason = oneOf(SUPPORT_REASONS, text(formData, "reason"));
   const hours = Number(text(formData, "hours"));
-  if (!UUID.test(supportUserId)) return fail("Enter the support user ID.");
-  if (!reason) return fail("Choose a reason.");
+  if (!UUID.test(supportUserId))
+    return fail("Destek kullanıcısının kimliğini girin.");
+  if (!reason) return fail("Bir neden seçin.");
   if (!Number.isInteger(hours) || hours < 1 || hours > 72)
-    return fail("Support access must last between 1 and 72 hours.");
+    return fail("Destek erişimi 1–72 saat sürmelidir.");
   return run(async () => {
     const organizationId = await officer();
     const client = await createClient();
@@ -250,8 +256,7 @@ export async function grantSupportAction(
     if (error) throw error;
     return {
       status: "success",
-      message:
-        "Support access granted. Every read is written to the audit log.",
+      message: "Destek erişimi verildi. Her okuma denetim günlüğüne yazılır.",
     };
   });
 }
@@ -261,7 +266,7 @@ export async function revokeSupportAction(
   formData: FormData,
 ) {
   const grantId = text(formData, "grantId");
-  if (!UUID.test(grantId)) return fail("The grant is not valid.");
+  if (!UUID.test(grantId)) return fail("Erişim izni geçersiz.");
   return run(async () => {
     await officer();
     const client = await createClient();
@@ -269,6 +274,6 @@ export async function revokeSupportAction(
       p_grant_id: grantId,
     });
     if (error) throw error;
-    return { status: "success", message: "Support access revoked." };
+    return { status: "success", message: "Destek erişimi iptal edildi." };
   });
 }

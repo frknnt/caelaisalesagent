@@ -23,14 +23,14 @@ export function buildDemoDraft(request: string): GeneratedDraft {
     {
       id: "full_name",
       type: "text",
-      label: "Full name",
+      label: "Ad soyad",
       required: true,
       validations: { minLength: 2, maxLength: 120 },
     },
     {
       id: "work_email",
       type: "email",
-      label: "Work email",
+      label: "İş e-postası",
       required: true,
       validations: { maxLength: 254 },
     },
@@ -39,7 +39,7 @@ export function buildDemoDraft(request: string): GeneratedDraft {
     contact.push({
       id: "phone",
       type: "phone",
-      label: "Phone",
+      label: "Telefon",
       required: false,
     });
 
@@ -47,7 +47,7 @@ export function buildDemoDraft(request: string): GeneratedDraft {
     {
       id: "need",
       type: "textarea",
-      label: "What do you need help with?",
+      label: "Hangi konuda yardıma ihtiyacınız var?",
       required: true,
       validations: { maxLength: 1000 },
     },
@@ -56,24 +56,24 @@ export function buildDemoDraft(request: string): GeneratedDraft {
     needs.push({
       id: "budget",
       type: "select",
-      label: "Approximate budget",
+      label: "Yaklaşık bütçe",
       required: false,
       options: [
-        { value: "under_10k", label: "Under 10k" },
-        { value: "from_10k_to_50k", label: "10k to 50k" },
-        { value: "over_50k", label: "Over 50k" },
+        { value: "under_10k", label: "10 bin altı" },
+        { value: "from_10k_to_50k", label: "10–50 bin" },
+        { value: "over_50k", label: "50 bin üzeri" },
       ],
     });
   if (has(/zaman|timeline|takvim|when/))
     needs.push({
       id: "timeline",
       type: "select",
-      label: "When do you want to start?",
+      label: "Ne zaman başlamak istiyorsunuz?",
       required: false,
       options: [
-        { value: "this_month", label: "This month" },
-        { value: "this_quarter", label: "This quarter" },
-        { value: "later", label: "Later" },
+        { value: "this_month", label: "Bu ay" },
+        { value: "this_quarter", label: "Bu çeyrek" },
+        { value: "later", label: "Daha sonra" },
       ],
     });
   if (has(/kimlik|national id|identity/))
@@ -87,7 +87,7 @@ export function buildDemoDraft(request: string): GeneratedDraft {
     needs.push({
       id: "attachment",
       type: "file",
-      label: "Brief (optional)",
+      label: "Özet dosya (isteğe bağlı)",
       required: false,
       validations: {
         maxFileBytes: 5_000_000,
@@ -98,11 +98,11 @@ export function buildDemoDraft(request: string): GeneratedDraft {
     needs.push({
       id: "marketing_consent",
       type: "consent",
-      label: "Marketing permission",
+      label: "Pazarlama izni",
       required: false,
       consent: {
         purpose: "marketing",
-        text: "I agree to receive relevant product updates.",
+        text: "İlgili ürün güncellemelerini almayı kabul ediyorum.",
         textVersion: "marketing-v1",
       },
     });
@@ -115,23 +115,23 @@ export function buildDemoDraft(request: string): GeneratedDraft {
   const fields = [...contact, ...needs];
   const schema: ConversionSchemaDefinition = {
     contractVersion: 1,
-    title: "Drafted lead form",
+    title: "Taslak müşteri formu",
     steps: [
       {
         id: "contact_step",
-        title: "Contact",
+        title: "İletişim",
         fieldIds: contact.map((field) => field.id),
       },
       {
         id: "needs_step",
-        title: "Your needs",
+        title: "İhtiyaçlarınız",
         fieldIds: needs.map((field) => field.id),
       },
     ],
     fields,
     successAction: {
       type: "message",
-      message: "Thank you. A person from our team will review your request.",
+      message: "Teşekkürler. Ekibimizden bir kişi talebinizi inceleyecek.",
     },
   };
   const ids = new Set(fields.map((field) => field.id));
@@ -169,25 +169,25 @@ export function buildDemoDraft(request: string): GeneratedDraft {
     thresholds: { qualified: 70, promising: 40 },
   };
   const second = ids.has("budget")
-    ? { key: "budget", label: "Approximate budget" }
+    ? { key: "budget", label: "Yaklaşık bütçe" }
     : ids.has("timeline")
-      ? { key: "timeline", label: "Start time" }
-      : { key: "full_name", label: "Name" };
+      ? { key: "timeline", label: "Başlangıç zamanı" }
+      : { key: "full_name", label: "Ad" };
   const resultTemplate: ResultTemplateDefinition = {
     contractVersion: 1,
     vertical,
-    title: "Request summary",
-    description: "A bounded summary of the request for the first conversation.",
+    title: "Talep özeti",
+    description: "İlk görüşme için talebin sınırlı özeti.",
     inputs: [
-      { key: "need", label: "Need", required: true, maxLength: 200 },
+      { key: "need", label: "İhtiyaç", required: true, maxLength: 200 },
       { ...second, required: false, maxLength: 80 },
     ],
     sections: [
-      { id: "snapshot", title: "Your request" },
-      { id: "next", title: "Safe next steps" },
+      { id: "snapshot", title: "Talebiniz" },
+      { id: "next", title: "Güvenli sonraki adımlar" },
     ],
     disclaimer:
-      "This summary is informational and based only on the answers shown. It is not a quote or a promise.",
+      "Bu özet yalnızca gösterilen yanıtlara dayanır ve bilgilendirme amaçlıdır. Teklif veya taahhüt değildir.",
   };
-  return { title: "Drafted lead form", schema, rubric, resultTemplate };
+  return { title: "Taslak müşteri formu", schema, rubric, resultTemplate };
 }

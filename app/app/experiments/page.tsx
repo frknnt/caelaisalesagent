@@ -10,7 +10,7 @@ import { createClient } from "@/lib/supabase/server";
 import { ExperimentsDashboard } from "./_components/ExperimentsDashboard";
 
 export const metadata: Metadata = {
-  title: "Experiments",
+  title: "Deneyler",
   robots: { index: false, follow: false },
 };
 export const dynamic = "force-dynamic";

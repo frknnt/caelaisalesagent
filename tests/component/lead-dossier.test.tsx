@@ -45,16 +45,16 @@ describe("LeadDossier", () => {
   it("separates evidence, missing fields and AI summary on one screen", () => {
     render(<LeadDossier qualification={qualification} />);
     expect(
-      screen.getByRole("heading", { name: "Next best action" }),
+      screen.getByRole("heading", { name: "En iyi sonraki aksiyon" }),
     ).toBeTruthy();
-    expect(screen.getAllByText("Not captured")).toHaveLength(3);
+    expect(screen.getAllByText("Yakalanmadı")).toHaveLength(4);
     expect(screen.getByText("QUAL_BUDGET_MISSING")).toBeTruthy();
-    expect(screen.getByText("AI summary — context only")).toBeTruthy();
-    expect(screen.getByText("This text is not scoring evidence.")).toBeTruthy();
+    expect(screen.getByText("AI özeti — yalnızca bağlam")).toBeTruthy();
+    expect(screen.getByText("Bu metin puanlama kanıtı değildir.")).toBeTruthy();
     expect(
       (
         screen.getByRole("button", {
-          name: "Recommended · Send self-service",
+          name: "Önerilen · Self servis gönder",
         }) as HTMLButtonElement
       ).disabled,
     ).toBe(false);
@@ -67,7 +67,7 @@ describe("LeadDossier", () => {
       />,
     );
     expect(screen.getByRole("status").textContent).toContain(
-      "Recorded route: Send self-service",
+      "Kaydedilen yönlendirme: Self servis gönder",
     );
   });
 
@@ -97,7 +97,9 @@ describe("LeadDossier", () => {
       />,
     );
     expect(screen.getByText("Pilot CRM")).toBeTruthy();
-    expect(screen.getByText("Error: MAPPING_FAILED")).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Retry delivery" })).toBeTruthy();
+    expect(screen.getByText("Hata: MAPPING_FAILED")).toBeTruthy();
+    expect(
+      screen.getByRole("button", { name: "Teslimatı yeniden dene" }),
+    ).toBeTruthy();
   });
 });

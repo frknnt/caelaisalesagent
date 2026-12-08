@@ -2,8 +2,6 @@ import type { LucideIcon } from "lucide-react";
 
 import { cn } from "@/lib/cn";
 
-import { Disc } from "./Disc";
-
 interface SectionHeadingProps {
   /** Heading text, split around the inline icon when one is given. */
   before: string;
@@ -41,28 +39,26 @@ export function SectionHeading({
         className,
       )}
     >
-      {eyebrow ? <p className="text-cyan-ink font-medium">{eyebrow}</p> : null}
+      {eyebrow ? (
+        <p
+          className={cn(
+            "flex items-center gap-2.5 font-mono text-xs tracking-[0.08em] text-[#3c3f46] uppercase",
+            centered && "justify-center",
+          )}
+        >
+          {Icon ? <Icon className="size-4" aria-hidden="true" /> : null}
+          {eyebrow}
+        </p>
+      ) : null}
       <Heading
         id={id}
         className={cn(
-          "font-normal",
+          "font-medium tracking-[-0.04em] text-balance",
           level === 1 ? "display-lg" : "display-md",
-          eyebrow && "mt-3",
+          eyebrow && "mt-4",
         )}
       >
-        {before}
-        {Icon ? (
-          <>
-            {" "}
-            <Disc
-              size="sm"
-              className="relative -top-[0.06em] mx-0.5 align-middle max-sm:hidden sm:size-[3.25rem]"
-            >
-              <Icon className="size-[1.375rem]" strokeWidth={1.9} />
-            </Disc>{" "}
-          </>
-        ) : null}
-        {after}
+        {after ? `${before} ${after}` : before}
       </Heading>
       {description ? (
         <p

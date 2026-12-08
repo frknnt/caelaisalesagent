@@ -11,51 +11,51 @@ const threads = [
   {
     initials: "MC",
     name: "Maya Chen",
-    preview: "Can we roll out to 40 reps?",
-    state: "Qualified",
+    preview: "40 temsilciye yayabilir miyiz?",
+    state: "Nitelikli",
     tone: "violet" as const,
     active: true,
   },
   {
     initials: "LB",
     name: "Leo Brandt",
-    preview: "Is there a Pipedrive sync?",
-    state: "AI agent",
+    preview: "Pipedrive senkronu var mı?",
+    state: "YZ ajanı",
     tone: "cyan" as const,
     active: false,
   },
   {
     initials: "PN",
     name: "Priya Nair",
-    preview: "Please have someone call me",
-    state: "With a rep",
+    preview: "Lütfen biri beni arasın",
+    state: "Temsilcide",
     tone: "amber" as const,
     active: false,
   },
 ];
 
 const context = [
-  { label: "Company", value: "Halden Studio" },
-  { label: "Stage", value: "Qualified" },
-  { label: "Owner", value: "Jonas, Enterprise" },
-  { label: "Channel", value: "Website chat" },
+  { label: "Şirket", value: "Halden Studio" },
+  { label: "Aşama", value: "Nitelikli" },
+  { label: "Sahibi", value: "Deniz, Kurumsal" },
+  { label: "Kanal", value: "Web sitesi sohbeti" },
 ];
 
 const activity = [
-  "Asked about rollout",
-  "Score passed threshold",
-  "Discovery call booked",
+  "Kurulumu sordu",
+  "Skor eşiği geçti",
+  "Keşif görüşmesi ayarlandı",
 ];
 
 /** Three-pane inbox shown on the features page. */
 export function AgentDashboardMockup() {
   return (
-    <BrowserMockup address="Cael inbox">
+    <BrowserMockup address="Cael gelen kutusu">
       <div className="grid md:grid-cols-[17rem_1fr] xl:grid-cols-[18rem_1fr_17rem]">
         <div className="border-line bg-mist hidden border-r p-3 md:block">
           <p className="flex items-center justify-between px-3 py-2 font-medium">
-            Conversations
-            <span className="text-body text-sm">3 open</span>
+            Konuşmalar
+            <span className="text-body text-sm">3 açık</span>
           </p>
           <ul className="space-y-1.5">
             {threads.map((thread) => (
@@ -92,45 +92,45 @@ export function AgentDashboardMockup() {
                 <span className="block leading-tight font-semibold">
                   Maya Chen
                 </span>
-                <span className="text-body text-sm">Lead score 86</span>
+                <span className="text-body text-sm">Lead skoru 86</span>
               </span>
             </span>
             <span className="bg-ink text-paper inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold">
               <Hand className="size-4" />
-              Take over
+              Devral
             </span>
           </div>
           <div className="space-y-3 pt-5">
             <p className="text-body flex items-center justify-center gap-2 text-sm">
               <Bot className="size-4" />
-              Visitor was told this is an AI agent
+              Ziyaretçiye bunun bir YZ ajanı olduğu söylendi
             </p>
             <MessageBubble from="visitor">
-              Can we roll out to 40 reps this quarter?
+              Bu çeyrekte 40 temsilciye yayabilir miyiz?
             </MessageBubble>
-            <MessageBubble from="agent" source="Rollout guide">
-              Yes. Teams start with one channel, then add the rest. Is there a
-              date you are working toward?
+            <MessageBubble from="agent" source="Kurulum rehberi">
+              Evet. Ekipler tek kanalla başlar, sonra diğerlerini ekler.
+              Hedeflediğiniz bir tarih var mı?
             </MessageBubble>
             <MessageBubble from="visitor">
-              Before our March launch. Can someone show us?
+              Mart lansmanımızdan önce. Biri bize gösterebilir mi?
             </MessageBubble>
-            <MessageBubble from="agent" source="Jonas’s calendar">
-              Jonas is free Thursday at 2:00 PM. Shall I book it?
+            <MessageBubble from="agent" source="Deniz’in takvimi">
+              Deniz perşembe 14:00’te müsait. Ayarlayayım mı?
             </MessageBubble>
           </div>
           <div className="border-violet/30 bg-violet-soft mt-5 rounded-2xl border p-4">
             <p className="text-violet-ink text-sm font-semibold">
-              Suggested next step
+              Önerilen sonraki adım
             </p>
             <p className="mt-1 text-[0.9375rem]">
-              Send Jonas the briefing and confirm Thursday at 2:00 PM.
+              Deniz’e bilgi notunu gönderin ve perşembe 14:00’ü onaylayın.
             </p>
           </div>
         </div>
 
         <div className="border-line bg-mist hidden border-l p-5 xl:block">
-          <p className="font-medium">Lead context</p>
+          <p className="font-medium">Lead bağlamı</p>
           <dl className="mt-3 space-y-3">
             {context.map((item) => (
               <div key={item.label}>
@@ -139,7 +139,7 @@ export function AgentDashboardMockup() {
               </div>
             ))}
           </dl>
-          <p className="mt-6 font-medium">Activity</p>
+          <p className="mt-6 font-medium">Etkinlik</p>
           <ul className="mt-2 space-y-2.5">
             {activity.map((item) => (
               <li

@@ -4,16 +4,37 @@ import { Panel } from "@/components/ui/Panel";
 import type { AnalyticsReport } from "@/lib/analytics/report";
 
 const percent = (value: number) =>
-  new Intl.NumberFormat("en", {
+  new Intl.NumberFormat("tr-TR", {
     style: "percent",
     maximumFractionDigits: 1,
   }).format(value);
 const duration = (value: number | null) =>
   value === null
-    ? "No action yet"
+    ? "Henüz işlem yok"
     : value < 60000
-      ? `${Math.round(value / 1000)} sec`
-      : `${Math.round(value / 60000)} min`;
+      ? `${Math.round(value / 1000)} sn`
+      : `${Math.round(value / 60000)} dk`;
+
+const eventLabels: Record<string, string> = {
+  view: "Görüntüleme",
+  open: "Açılış",
+  message: "Mesaj",
+  field: "Alan",
+  form: "Form",
+  result: "Sonuç",
+  lead: "Potansiyel müşteri",
+  route: "Yönlendirme",
+  booking: "Randevu",
+  handoff: "İnsan devri",
+};
+
+const surfaceLabels: Record<string, string> = {
+  chat: "Sohbet",
+  inline: "Satır içi",
+  modal: "Pencere",
+  standalone: "Bağımsız sayfa",
+  page: "Sayfa",
+};
 
 export function AnalyticsDashboard({
   report,
@@ -25,35 +46,37 @@ export function AnalyticsDashboard({
   timezone: string;
 }) {
   const metrics = [
-    ["Raw events", report.rawEventCount],
-    ["Sessions", report.sessionCount],
-    ["Qualified rate", percent(report.qualifiedRate)],
-    ["Speed to lead", duration(report.speedToLeadMs)],
+    ["Ham olaylar", report.rawEventCount],
+    ["Oturumlar", report.sessionCount],
+    ["Nitelikli oranı", percent(report.qualifiedRate)],
+    ["İlk satış aksiyonuna kadar geçen süre", duration(report.speedToLeadMs)],
   ] as const;
   return (
     <div className="space-y-6">
       <header className="flex flex-wrap items-end justify-between gap-5">
         <div>
-          <p className="text-label text-accent">Conversion analytics</p>
-          <h1 className="display-md mt-2 font-normal">Lead journey report</h1>
+          <p className="text-label text-accent">Dönüşüm analizleri</p>
+          <h1 className="display-md mt-2 font-normal">
+            Müşteri yolculuğu raporu
+          </h1>
           <p className="text-body mt-3 max-w-2xl">
-            Trace the same session from page view to sales action. Aggregates
-            are calculated directly from the visible raw event ledger.
+            Aynı oturumu sayfa görüntülemesinden satış aksiyonuna kadar izleyin.
+            Toplamlar, görünen ham olay kayıtlarından doğrudan hesaplanır.
           </p>
         </div>
         <Link
           className="focus-ring text-link inline-flex min-h-11 items-center"
           href={`/app/analytics/export?month=${encodeURIComponent(month)}&timezone=${encodeURIComponent(timezone)}`}
         >
-          Export CSV
+          CSV olarak dışa aktar
         </Link>
       </header>
       <form
         className="border-line bg-paper flex flex-wrap items-end gap-3 rounded-card border p-4"
-        aria-label="Report filters"
+        aria-label="Rapor filtreleri"
       >
         <label>
-          <span className="text-label block">Month</span>
+          <span className="text-label block">Ay</span>
           <input
             name="month"
             type="month"
@@ -62,7 +85,7 @@ export function AnalyticsDashboard({
           />
         </label>
         <label>
-          <span className="text-label block">Timezone</span>
+          <span className="text-label block">Saat dilimi</span>
           <select
             name="timezone"
             defaultValue={timezone}
@@ -78,11 +101,11 @@ export function AnalyticsDashboard({
           className="focus-ring min-h-11 rounded-full bg-black px-5 text-sm font-semibold text-white"
           type="submit"
         >
-          Update report
+          Raporu güncelle
         </button>
       </form>
       <section
-        aria-label="Monthly summary"
+        aria-label="Aylık özet"
         className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4"
       >
         {metrics.map(([label, value]) => (
@@ -100,9 +123,9 @@ export function AnalyticsDashboard({
             className="rounded-card border-line bg-paper border p-6"
             aria-labelledby="funnel-title"
           >
-            <p className="text-label text-accent">Funnel</p>
+            <p className="text-label text-accent">Huni</p>
             <h2 id="funnel-title" className="display-sm mt-2">
-              Unique sessions by step
+              Adıma göre benzersiz oturumlar
             </h2>
             {report.rawEventCount ? (
               <ol className="mt-6 space-y-3">
@@ -114,7 +137,7 @@ export function AnalyticsDashboard({
                     <div>
                       <div className="flex justify-between text-sm">
                         <span>
-                          {index + 1}. {step.type}
+                          {index + 1}. {eventLabels[step.type] ?? step.type}
                         </span>
                         <span className="tabular-nums">{step.count}</span>
                       </div>
@@ -131,7 +154,7 @@ export function AnalyticsDashboard({
                 ))}
               </ol>
             ) : (
-              <p className="text-body mt-5">No events in this date range.</p>
+              <p className="text-body mt-5">Bu tarih aralığında olay yok.</p>
             )}
           </section>
         </Panel>
@@ -140,9 +163,9 @@ export function AnalyticsDashboard({
             className="rounded-card border-line bg-paper border p-6"
             aria-labelledby="drop-title"
           >
-            <p className="text-label text-accent">Questions</p>
+            <p className="text-label text-accent">Sorular</p>
             <h2 id="drop-title" className="display-sm mt-2">
-              Drop-off
+              Ayrılma noktaları
             </h2>
             {report.questionDropOff.length ? (
               <ul className="mt-5 space-y-3">
@@ -153,13 +176,14 @@ export function AnalyticsDashboard({
                       <span>{percent(item.dropOffRate)}</span>
                     </div>
                     <p className="text-caption mt-1">
-                      {item.completed} of {item.viewed} completed
+                      {item.viewed} görüntülemenin {item.completed} tanesi
+                      tamamlandı
                     </p>
                   </li>
                 ))}
               </ul>
             ) : (
-              <p className="text-body mt-5">No question events yet.</p>
+              <p className="text-body mt-5">Henüz soru olayı yok.</p>
             )}
           </section>
         </Panel>
@@ -169,9 +193,9 @@ export function AnalyticsDashboard({
           className="rounded-card border-line bg-paper border p-6"
           aria-labelledby="journey-title"
         >
-          <p className="text-label text-accent">Correlation</p>
+          <p className="text-label text-accent">İlişkilendirme</p>
           <h2 id="journey-title" className="display-sm mt-2">
-            Session journeys
+            Oturum yolculukları
           </h2>
           {report.journeys.length ? (
             <ul className="mt-5 space-y-4">
@@ -181,7 +205,7 @@ export function AnalyticsDashboard({
                   className="border-line rounded-card border p-4"
                 >
                   <p className="text-caption font-mono">
-                    Session {journey.sessionId.slice(0, 8)}
+                    Oturum {journey.sessionId.slice(0, 8)}
                   </p>
                   <ol className="mt-3 flex flex-wrap gap-2">
                     {journey.events.map((event) => (
@@ -189,7 +213,8 @@ export function AnalyticsDashboard({
                         key={event.id}
                         className="rounded-full bg-black/5 px-3 py-1 text-sm"
                       >
-                        {event.type} · {event.surface}
+                        {eventLabels[event.type] ?? event.type} ·{" "}
+                        {surfaceLabels[event.surface] ?? event.surface}
                         {event.campaign ? ` · ${event.campaign}` : ""}
                       </li>
                     ))}
@@ -199,7 +224,7 @@ export function AnalyticsDashboard({
             </ul>
           ) : (
             <p className="text-body mt-5">
-              No lead journeys match this month and timezone.
+              Bu ay ve saat dilimiyle eşleşen müşteri yolculuğu yok.
             </p>
           )}
         </section>

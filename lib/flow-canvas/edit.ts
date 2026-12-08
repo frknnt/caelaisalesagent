@@ -199,8 +199,13 @@ export function diffCanvas(
   next: { definition: ConversionSchemaDefinition; layout: FlowLayout },
 ): DiffEntry[] {
   const entries = diffSchemas(base?.definition ?? null, next.definition);
+  const bindingLabel: Record<BindingKind, string> = {
+    tool: "Araç",
+    result: "Sonuç",
+    route: "Yönlendirme",
+  };
   const describe = (binding: FlowBinding) =>
-    `${binding.kind} → ${binding.targetId.slice(0, 8)} after ${binding.stepId}`;
+    `${bindingLabel[binding.kind]} → ${binding.targetId.slice(0, 8)}, ${binding.stepId} adımından sonra`;
   const before = new Map(
     (base?.layout.bindings ?? []).map((item) => [item.nodeId, item]),
   );

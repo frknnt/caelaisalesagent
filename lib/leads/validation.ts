@@ -1,19 +1,19 @@
 export const contactTopics = [
-  { id: "demo", label: "Book a demo" },
-  { id: "sales", label: "Pricing and plans" },
-  { id: "integration", label: "Integrations" },
-  { id: "security", label: "Security" },
-  { id: "support", label: "Support" },
-  { id: "careers", label: "Careers" },
-  { id: "general", label: "Something else" },
+  { id: "demo", label: "Demo planlama" },
+  { id: "sales", label: "Fiyatlar ve planlar" },
+  { id: "integration", label: "Entegrasyonlar" },
+  { id: "security", label: "Güvenlik" },
+  { id: "support", label: "Destek" },
+  { id: "careers", label: "Kariyer" },
+  { id: "general", label: "Başka bir konu" },
 ] as const;
 
 export type ContactTopic = (typeof contactTopics)[number]["id"];
 
 export const trialChannels = [
-  { id: "web", label: "Website chat" },
-  { id: "messaging", label: "Messaging" },
-  { id: "email", label: "Email" },
+  { id: "web", label: "Web sitesi sohbeti" },
+  { id: "messaging", label: "Mesajlaşma" },
+  { id: "email", label: "E-posta" },
 ] as const;
 
 export type TrialChannel = (typeof trialChannels)[number]["id"];
@@ -21,8 +21,8 @@ export type TrialChannel = (typeof trialChannels)[number]["id"];
 /** Change the version whenever the consent wording changes. */
 export const marketingConsent = {
   purpose: "product_updates",
-  version: "2026-11-24.1",
-  text: "Send me occasional product updates by email. I can opt out at any time.",
+  version: "2026-12-04.1",
+  text: "Ara sıra ürün güncellemelerini e-postayla almak istiyorum. İstediğim zaman vazgeçebilirim.",
 } as const;
 
 export type LeadField = "name" | "email" | "company" | "topic" | "message";
@@ -76,26 +76,26 @@ export function validateLead(
   const channel = input.get("channel");
   const fieldErrors: LeadFieldErrors = {};
 
-  if (!name) fieldErrors.name = "Enter your name.";
+  if (!name) fieldErrors.name = "Adınızı girin.";
   else if (name.length > 120)
-    fieldErrors.name = "Use 120 characters or fewer for your name.";
+    fieldErrors.name = "Adınız için en fazla 120 karakter kullanın.";
 
-  if (!email) fieldErrors.email = "Enter your work email.";
+  if (!email) fieldErrors.email = "İş e-postanızı girin.";
   else if (email.length > 254 || !EMAIL.test(email))
-    fieldErrors.email = "Enter an email address like name@company.com.";
+    fieldErrors.email = "ad@sirket.com gibi bir e-posta adresi girin.";
 
   if (kind === "trial" && !company)
-    fieldErrors.company = "Enter your company name.";
+    fieldErrors.company = "Şirket adınızı girin.";
   else if (company.length > 160)
-    fieldErrors.company = "Use 160 characters or fewer for your company.";
+    fieldErrors.company = "Şirket adı için en fazla 160 karakter kullanın.";
 
   if (kind === "contact" && !isContactTopic(topic))
-    fieldErrors.topic = "Choose what you would like to talk about.";
+    fieldErrors.topic = "Ne hakkında konuşmak istediğinizi seçin.";
 
   if (kind === "contact" && topic !== "demo" && !message)
-    fieldErrors.message = "Write a short message so we can help.";
+    fieldErrors.message = "Yardımcı olabilmemiz için kısa bir mesaj yazın.";
   else if (message.length > 4000)
-    fieldErrors.message = "Use 4,000 characters or fewer for your message.";
+    fieldErrors.message = "Mesajınız için en fazla 4.000 karakter kullanın.";
 
   if (Object.keys(fieldErrors).length > 0) return { ok: false, fieldErrors };
 

@@ -1,34 +1,36 @@
-import { BriefcaseBusiness } from "lucide-react";
-
-import { PageContainer } from "@/components/layout/PageContainer";
 import { PageHero } from "@/components/layout/PageHero";
-import { ButtonLink } from "@/components/ui/Button";
-import { Card } from "@/components/ui/Card";
-import { Panel, PanelHeader } from "@/components/ui/Panel";
+import { StaggerGrid } from "@/components/motion/StaggerGrid";
+import {
+  Block,
+  BlockHeader,
+  ChevronLink,
+  Index,
+  Tile,
+} from "@/components/spartan/Spartan";
 import { pageMetadata } from "@/lib/site/metadata";
 
 export const metadata = pageMetadata({
-  title: "Careers",
+  title: "Kariyer",
   description:
-    "How we work at Cael, and how to introduce yourself when no roles are listed.",
+    "Cael’de nasıl çalıştığımız ve açık pozisyon yokken kendinizi nasıl tanıtabileceğiniz.",
   path: "/careers",
 });
 
 const ways = [
   {
-    title: "Small, finished pieces",
+    title: "Küçük, bitmiş parçalar",
     description:
-      "We ship one thing at a time, with tests that prove it works before it counts as done.",
+      "Her seferinde tek bir şey yayınlarız; bitti sayılmadan önce çalıştığını kanıtlayan testlerle.",
   },
   {
-    title: "Plain writing",
+    title: "Sade yazı",
     description:
-      "Decisions are written down. Claims come with evidence or they are left out.",
+      "Kararlar yazılı tutulur. İddialar kanıtla gelir ya da hiç yer almaz.",
   },
   {
-    title: "Care for the person on the other side",
+    title: "Karşı taraftaki insana özen",
     description:
-      "Every feature is judged from the visitor’s seat as well as the rep’s.",
+      "Her özellik temsilcinin olduğu kadar ziyaretçinin gözünden de değerlendirilir.",
   },
 ];
 
@@ -36,31 +38,37 @@ export default function CareersPage() {
   return (
     <>
       <PageHero
-        before="Work on Conversations"
-        icon={BriefcaseBusiness}
-        after="That Matter"
-        description="There are no open roles listed right now. If the way we work suits you, introduce yourself anyway."
+        eyebrow="Kariyer"
+        before="Önemli Konuşmalar"
+        after="Üzerinde Çalışın"
+        description="Şu an listelenmiş açık pozisyon yok. Çalışma şeklimiz size uygunsa yine de kendinizi tanıtın."
       >
-        <ButtonLink href="/contact?topic=careers" size="lg">
-          Introduce Yourself
-        </ButtonLink>
+        <ChevronLink href="/contact?topic=careers">
+          Kendinizi tanıtın
+        </ChevronLink>
       </PageHero>
-      <PageContainer className="pb-16">
-        <Panel>
-          <PanelHeader
-            title="How we work"
-            description="Three habits you would notice in your first week."
-          />
-          <div className="grid gap-1.5 sm:gap-2 md:grid-cols-3">
-            {ways.map((item) => (
-              <Card key={item.title} className="p-8 sm:p-10">
-                <h3 className="text-xl font-medium">{item.title}</h3>
-                <p className="text-body mt-2">{item.description}</p>
-              </Card>
-            ))}
-          </div>
-        </Panel>
-      </PageContainer>
+      <Block labelledBy="ways-heading" className="pb-16">
+        <BlockHeader
+          eyebrow="Nasıl çalışıyoruz"
+          id="ways-heading"
+          title="İlk haftanızda fark edeceğiniz üç alışkanlık"
+        />
+        <StaggerGrid className="mt-14 grid gap-x-8 gap-y-12 md:grid-cols-3">
+          {ways.map((item, index) => (
+            <div key={item.title} className="h-full">
+              <Tile className="h-full">
+                <Index value={index + 1} />
+                <h3 className="mt-8 text-xl font-medium tracking-[-0.02em]">
+                  {item.title}
+                </h3>
+                <p className="text-body mt-2 leading-relaxed">
+                  {item.description}
+                </p>
+              </Tile>
+            </div>
+          ))}
+        </StaggerGrid>
+      </Block>
     </>
   );
 }

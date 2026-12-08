@@ -11,7 +11,7 @@ describe("P1.6 agent settings route states", () => {
   it("announces loading without depending on animation", () => {
     const { container } = render(<AgentSettingsLoading />);
     expect(container.querySelector('[aria-busy="true"]')).not.toBeNull();
-    expect(screen.getByText("Loading agent settings")).toBeDefined();
+    expect(screen.getByText("AI temsilcisi ayarları yükleniyor")).toBeDefined();
   });
 
   it("keeps error detail private and supports retry", async () => {
@@ -23,7 +23,7 @@ describe("P1.6 agent settings route states", () => {
     );
     expect(screen.getByRole("alert")).toBeDefined();
     expect(container.textContent).not.toContain("database secret");
-    await user.click(screen.getByRole("button", { name: "Try Again" }));
+    await user.click(screen.getByRole("button", { name: "Tekrar dene" }));
     expect(reset).toHaveBeenCalledOnce();
   });
 });

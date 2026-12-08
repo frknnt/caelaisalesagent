@@ -69,19 +69,22 @@ export function validateGeneratedDraft(
   value: unknown,
 ): { ok: true; draft: GeneratedDraft } | { ok: false; errors: string[] } {
   if (!value || typeof value !== "object" || Array.isArray(value))
-    return { ok: false, errors: ["The model did not return a JSON object."] };
+    return {
+      ok: false,
+      errors: ["Model geçerli bir JSON nesnesi döndürmedi."],
+    };
   const raw = value as Record<string, unknown>;
   const errors: string[] = [];
   const title =
     typeof raw.title === "string" ? raw.title.trim().slice(0, 160) : "";
-  if (title.length < 2) errors.push("Draft title is missing.");
+  if (title.length < 2) errors.push("Taslak başlığı eksik.");
   const schema = validateSchemaDefinition(raw.schema);
   if (!schema.ok) errors.push(...schema.errors.map((e) => `Schema: ${e}`));
   const rubric = validateDraftRubric(raw.rubric);
   if (!rubric.ok) errors.push(...rubric.errors.map((e) => `Rubric: ${e}`));
   const resultTemplate = validateResultTemplateDefinition(raw.resultTemplate);
   if (!resultTemplate)
-    errors.push("Result template: does not match the result contract.");
+    errors.push("Sonuç şablonu: sonuç sözleşmesiyle eşleşmiyor.");
   if (errors.length || !schema.ok || !rubric.ok || !resultTemplate)
     return { ok: false, errors };
   return {

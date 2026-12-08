@@ -12,8 +12,13 @@ export default function ErrorPage({ error, retry }: ErrorPageProps) {
     <ErrorFallback
       error={error}
       retry={retry}
-      title="Something went wrong"
-      description="The page could not be loaded. Try again, or visit support if it keeps happening."
+      title="Bir şeyler ters gitti"
+      description="Sayfa yüklenemedi. Tekrar deneyin; sorun sürerse destek sayfasını ziyaret edin."
+      labels={{
+        retry: "Tekrar dene",
+        support: "Destek sayfası",
+        reference: "Hata referansı",
+      }}
     />
   );
 }

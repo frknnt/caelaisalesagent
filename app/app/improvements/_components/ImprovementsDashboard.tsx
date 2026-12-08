@@ -22,85 +22,85 @@ const input =
 const notices: Record<string, { tone: "ok" | "error"; text: string }> = {
   draft_created: {
     tone: "ok",
-    text: "Draft created. Nothing changed for visitors; review it below.",
+    text: "Taslak oluşturuldu. Ziyaretçiler için hiçbir şey değişmedi; aşağıdan inceleyin.",
   },
   published: {
     tone: "ok",
-    text: "Published as a new form version. Open sessions keep their version.",
+    text: "Yeni form sürümü olarak yayınlandı. Açık oturumlar kendi sürümünü korur.",
   },
-  rejected: { tone: "ok", text: "Draft rejected. Nothing was published." },
+  rejected: { tone: "ok", text: "Taslak reddedildi. Hiçbir şey yayınlanmadı." },
   rolled_back: {
     tone: "ok",
-    text: "Rolled back to the previous published version.",
+    text: "Önceki yayınlanmış sürüme geri dönüldü.",
   },
   draft_invalid: {
     tone: "error",
-    text: "The generated draft failed validation and was discarded. Nothing was saved. Try a more specific request.",
+    text: "Oluşturulan taslak doğrulamadan geçemedi ve atıldı. Hiçbir şey kaydedilmedi. Daha açık bir istek deneyin.",
   },
   draft_unavailable: {
     tone: "error",
-    text: "The AI drafter is unavailable (stopped, over budget or failed). Nothing was saved or published.",
+    text: "AI taslak oluşturucu kullanılamıyor (durduruldu, bütçe aşıldı veya hata verdi). Hiçbir şey kaydedilmedi ya da yayınlanmadı.",
   },
   prompt_invalid: {
     tone: "error",
-    text: "Describe the form in 10 to 2000 characters.",
+    text: "Formu 10–2000 karakter arasında açıklayın.",
   },
   suggestion_unavailable: {
     tone: "error",
-    text: "That suggestion no longer has enough evidence. Nothing was saved.",
+    text: "Bu öneri artık yeterli kanıta sahip değil. Hiçbir şey kaydedilmedi.",
   },
   name_taken: {
     tone: "error",
-    text: "A form with that name already exists on this site. Choose another name.",
+    text: "Bu sitede aynı adda bir form zaten var. Başka bir ad seçin.",
   },
   improvement_high_risk_requires_admin: {
     tone: "error",
-    text: "High-risk changes are published by an owner or admin.",
+    text: "Yüksek riskli değişiklikleri çalışma alanı sahibi veya yöneticisi yayınlar.",
   },
   improvement_risk_unacknowledged: {
     tone: "error",
-    text: "Acknowledge every risk flag before publishing.",
+    text: "Yayınlamadan önce her risk işaretini onaylayın.",
   },
   improvement_quality_failed: {
     tone: "error",
-    text: "This draft failed the quality evaluation and cannot be published.",
+    text: "Bu taslak kalite değerlendirmesinden geçemedi ve yayınlanamaz.",
   },
   improvement_proposal_stale: {
     tone: "error",
-    text: "The form changed after this draft was made. Create a new draft from the current version.",
+    text: "Bu taslak oluşturulduktan sonra form değişti. Mevcut sürümden yeni taslak oluşturun.",
   },
   improvement_draft_in_progress: {
     tone: "error",
-    text: "The form has an unpublished manual draft. Publish or discard it first.",
+    text: "Formun yayınlanmamış manuel taslağı var. Önce bunu yayınlayın veya atın.",
   },
   improvement_note_required: {
     tone: "error",
-    text: "Add a short review note (at least 5 characters).",
+    text: "Kısa bir inceleme notu ekleyin (en az 5 karakter).",
   },
   improvement_rollback_unavailable: {
     tone: "error",
-    text: "A new form has no earlier version to roll back to.",
+    text: "Yeni formun geri alınacak önceki sürümü yok.",
   },
   improvement_transition_invalid: {
     tone: "error",
-    text: "This proposal was already decided.",
+    text: "Bu öneri hakkında daha önce karar verildi.",
   },
   improvement_permission_denied: {
     tone: "error",
-    text: "Your role cannot make this change.",
+    text: "Rolünüz bu değişikliği yapamaz.",
   },
-  invalid_input: { tone: "error", text: "Check the form and try again." },
+  invalid_input: { tone: "error", text: "Formu kontrol edip tekrar deneyin." },
   action_failed: {
     tone: "error",
-    text: "The action failed. Nothing was published.",
+    text: "İşlem başarısız oldu. Hiçbir şey yayınlanmadı.",
   },
 };
 
 const statusLabel: Record<ImprovementProposal["status"], string> = {
-  draft: "Draft – awaiting review",
-  rejected: "Rejected",
-  published: "Published",
-  rolled_back: "Rolled back",
+  draft: "Taslak – inceleme bekliyor",
+  rejected: "Reddedildi",
+  published: "Yayınlandı",
+  rolled_back: "Geri alındı",
 };
 const severityClass = {
   high: "border-red-300 bg-red-50",
@@ -108,6 +108,41 @@ const severityClass = {
   low: "border-line bg-white",
 } as const;
 const percent = (value: number) => `${Math.round(value * 100)}%`;
+const metricLabels: Record<string, string> = {
+  question_drop_off: "soru ayrılma oranı",
+  funnel_step_drop: "huni adımı kaybı",
+};
+const riskLabels: Record<string, string> = {
+  consent_changed: "onay değişti",
+  sensitive_field: "hassas alan",
+  file_upload: "dosya yükleme",
+  redirect_changed: "yönlendirme değişti",
+  forced_marketing_consent: "zorunlu pazarlama onayı",
+  contact_removed: "iletişim alanı kaldırıldı",
+  required_added: "zorunlu alan eklendi",
+};
+const severityLabels: Record<string, string> = {
+  high: "yüksek",
+  medium: "orta",
+  low: "düşük",
+};
+const diffLabels: Record<string, string> = {
+  add: "Eklendi",
+  remove: "Kaldırıldı",
+  replace: "Değiştirildi",
+};
+const criterionLabels: Record<string, string> = {
+  need: "ihtiyaç",
+  budget: "bütçe",
+  timeline: "zaman çizelgesi",
+  authority: "yetki",
+  engagement: "etkileşim",
+};
+const verticalLabels: Record<string, string> = {
+  agency_consulting: "ajans ve danışmanlık",
+  b2b_manufacturer: "B2B üretici",
+  education: "eğitim",
+};
 
 export function ImprovementsDashboard({
   site,
@@ -140,15 +175,15 @@ export function ImprovementsDashboard({
   return (
     <div className="space-y-6">
       <header>
-        <p className="text-label text-accent">Human-approved improvement</p>
-        <h1 className="display-md mt-2 font-normal">Improvements</h1>
+        <p className="text-label text-accent">İnsan onaylı iyileştirme</p>
+        <h1 className="display-md mt-2 font-normal">İyileştirmeler</h1>
         <p className="text-body mt-3 max-w-2xl">
-          AI and analytics only draft changes. Nothing reaches visitors until a
-          person reviews the diff, acknowledges every risk and publishes it as a
-          new form version that can be rolled back.
+          AI ve analizler yalnızca değişiklik taslağı oluşturur. Bir kişi farkı
+          inceleyip her riski onaylayarak geri alınabilir yeni form sürümü
+          olarak yayınlayana kadar ziyaretçilere hiçbir değişiklik ulaşmaz.
         </p>
         {sites.length > 1 ? (
-          <nav aria-label="Sites" className="mt-4 flex flex-wrap gap-2">
+          <nav aria-label="Siteler" className="mt-4 flex flex-wrap gap-2">
             {sites.map((item) => (
               <Link
                 key={item.id}
@@ -185,11 +220,11 @@ export function ImprovementsDashboard({
         >
           <div>
             <h2 id="bottlenecks-heading" className="display-sm">
-              Bottlenecks and suggestions
+              Darboğazlar ve öneriler
             </h2>
             <p className="text-caption mt-1">
-              From analytics events, {windowLabel} (UTC). A question needs at
-              least 30 visitors before a change is suggested.
+              Analiz olaylarından, {windowLabel} (UTC). Değişiklik önerilmesi
+              için bir soruyu en az 30 ziyaretçinin görmesi gerekir.
             </p>
           </div>
           {bottleneckCount ? (
@@ -198,7 +233,7 @@ export function ImprovementsDashboard({
                 <div
                   key={group.schemaId}
                   role="group"
-                  aria-label={`Suggestions for ${group.schemaName}`}
+                  aria-label={`${group.schemaName} için öneriler`}
                   className="space-y-3"
                 >
                   <h3 className="font-semibold">{group.schemaName}</h3>
@@ -218,8 +253,8 @@ export function ImprovementsDashboard({
             )
           ) : (
             <p className="text-body">
-              No bottleneck with enough evidence yet. Suggestions appear when
-              published forms collect question events.
+              Henüz yeterli kanıta sahip darboğaz yok. Yayındaki formlar soru
+              olayları topladığında öneriler görünür.
             </p>
           )}
         </section>
@@ -227,7 +262,7 @@ export function ImprovementsDashboard({
 
       <section aria-labelledby="proposals-heading" className="space-y-4">
         <h2 id="proposals-heading" className="display-sm">
-          Proposals
+          Öneriler
         </h2>
         {proposals.length ? (
           proposals.map((proposal) => (
@@ -243,8 +278,8 @@ export function ImprovementsDashboard({
           <Panel>
             <div className="rounded-card border-line bg-paper border p-6">
               <p className="text-body">
-                No proposals yet. Draft a form from a prompt or create a draft
-                from a suggestion.
+                Henüz öneri yok. İstekten form taslağı üretin veya bir öneriden
+                taslak oluşturun.
               </p>
             </div>
           </Panel>
@@ -263,15 +298,15 @@ function PromptForm({ siteId }: { siteId: string }) {
         className="rounded-card border-line bg-paper space-y-4 border p-6"
       >
         <h2 id="prompt-heading" className="display-sm">
-          Draft a form from a prompt
+          İstekten form taslağı üret
         </h2>
         <p className="text-caption">
-          The AI returns a draft form, qualification rubric and result template.
-          Invalid output is discarded; nothing is published.
+          AI; form taslağı, nitelendirme ölçütleri ve sonuç şablonu döndürür.
+          Geçersiz çıktı atılır; hiçbir şey yayınlanmaz.
         </p>
         <input type="hidden" name="siteId" value={siteId} />
         <label className="block text-sm font-semibold">
-          What should the form collect?
+          Form hangi bilgileri toplamalı?
           <textarea
             name="prompt"
             required
@@ -282,7 +317,7 @@ function PromptForm({ siteId }: { siteId: string }) {
           />
         </label>
         <label className="block text-sm font-semibold">
-          New form name
+          Yeni form adı
           <input
             name="schemaName"
             required
@@ -292,7 +327,7 @@ function PromptForm({ siteId }: { siteId: string }) {
           />
         </label>
         <button type="submit" className={primary}>
-          Generate draft
+          Taslak oluştur
         </button>
       </form>
     </Panel>
@@ -302,9 +337,11 @@ function PromptForm({ siteId }: { siteId: string }) {
 function EvidenceLine({ evidence }: { evidence: Bottleneck["evidence"] }) {
   return (
     <p className="text-caption tabular-nums">
-      Evidence: {evidence.metric.replaceAll("_", " ")} {percent(evidence.value)}{" "}
-      ({evidence.numerator} of {evidence.denominator}), sample{" "}
-      {evidence.sampleSize}, window {evidence.window}
+      Kanıt:{" "}
+      {metricLabels[evidence.metric] ?? evidence.metric.replaceAll("_", " ")}{" "}
+      {percent(evidence.value)} ({evidence.denominator} olayın{" "}
+      {evidence.numerator} tanesi), örneklem {evidence.sampleSize}, aralık{" "}
+      {evidence.window}
     </p>
   );
 }
@@ -324,9 +361,9 @@ function BottleneckItem({
     <li className="border-line rounded-lg border bg-white p-4">
       <p className="text-sm font-semibold">
         {item.kind === "funnel"
-          ? `Funnel step ${item.stage}`
+          ? `Huni adımı ${item.stage}`
           : `${item.label} (${item.fieldKey})`}
-        {item.kind === "insufficient_sample" ? " – low sample" : ""}
+        {item.kind === "insufficient_sample" ? " – düşük örneklem" : ""}
       </p>
       <p className="text-sm">{item.summary}</p>
       <EvidenceLine evidence={item.evidence} />
@@ -336,7 +373,7 @@ function BottleneckItem({
           <input type="hidden" name="schemaId" value={schemaId} />
           <input type="hidden" name="fieldKey" value={item.fieldKey} />
           <button type="submit" className={button}>
-            Create draft for {item.fieldKey}
+            {item.fieldKey} için taslak oluştur
           </button>
         </form>
       ) : null}
@@ -371,10 +408,11 @@ function ProposalCard({
           <div>
             <p id={captionId} className="text-caption">
               {proposal.origin === "prompt_to_form"
-                ? "Prompt to form"
-                : "Analytics suggestion"}{" "}
-              · {proposal.schemaName} · drafted by {proposal.generator.provider}
-              {proposal.generator.simulated ? " (simulated)" : ""} · {drafted}
+                ? "İstekten forma"
+                : "Analiz önerisi"}{" "}
+              · {proposal.schemaName} · {proposal.generator.provider} tarafından
+              oluşturuldu
+              {proposal.generator.simulated ? " (simülasyon)" : ""} · {drafted}
             </p>
             <h3 id={headingId} className="display-sm mt-1">
               {proposal.title}
@@ -389,7 +427,7 @@ function ProposalCard({
         </div>
 
         <div>
-          <h4 className="text-sm font-semibold">Risk flags</h4>
+          <h4 className="text-sm font-semibold">Risk işaretleri</h4>
           {proposal.riskFlags.length ? (
             <ul className="mt-2 space-y-2">
               {proposal.riskFlags.map((flag) => (
@@ -398,7 +436,8 @@ function ProposalCard({
                   className={`rounded-lg border p-3 text-sm ${severityClass[flag.severity]}`}
                 >
                   <strong>
-                    {flag.severity} · {flag.code}
+                    {severityLabels[flag.severity]} ·{" "}
+                    {riskLabels[flag.code] ?? flag.code}
                   </strong>
                   : {flag.message}
                   {flag.fieldIds?.length
@@ -408,23 +447,23 @@ function ProposalCard({
               ))}
             </ul>
           ) : (
-            <p className="text-sm">No risk flags.</p>
+            <p className="text-sm">Risk işareti yok.</p>
           )}
         </div>
 
         <div>
           <h4 className="text-sm font-semibold">
-            Quality {proposal.quality.score}/100 –{" "}
-            {proposal.quality.passed ? "passed" : "failed"}
+            Kalite {proposal.quality.score}/100 –{" "}
+            {proposal.quality.passed ? "geçti" : "başarısız"}
           </h4>
           <ul className="mt-2 space-y-1 text-sm">
             {proposal.quality.checks.map((check) => (
               <li key={check.id}>
                 {check.status === "pass"
-                  ? "Pass"
+                  ? "Geçti"
                   : check.status === "warn"
-                    ? "Warning"
-                    : "Fail"}
+                    ? "Uyarı"
+                    : "Başarısız"}
                 : {check.message}
               </li>
             ))}
@@ -434,26 +473,26 @@ function ProposalCard({
         <div
           className="overflow-x-auto"
           role="region"
-          aria-label={`${label} diff`}
+          aria-label={`${label} farkı`}
           tabIndex={0}
         >
           <table className="w-full min-w-[36rem] text-left text-sm">
             <caption className="text-left text-sm font-semibold">
-              Diff against the published version
+              Yayındaki sürüme göre fark
             </caption>
             <thead>
               <tr className="border-line border-b">
                 <th scope="col" className="py-2 pr-3">
-                  Change
+                  Değişiklik
                 </th>
                 <th scope="col" className="py-2 pr-3">
-                  Path
+                  Yol
                 </th>
                 <th scope="col" className="py-2 pr-3">
-                  Before
+                  Önce
                 </th>
                 <th scope="col" className="py-2">
-                  After
+                  Sonra
                 </th>
               </tr>
             </thead>
@@ -463,7 +502,9 @@ function ProposalCard({
                   key={`${entry.path}-${index}`}
                   className="border-line border-b"
                 >
-                  <td className="py-2 pr-3">{entry.kind}</td>
+                  <td className="py-2 pr-3">
+                    {diffLabels[entry.kind] ?? entry.kind}
+                  </td>
                   <td className="py-2 pr-3">
                     <code>{entry.path}</code>
                   </td>
@@ -478,30 +519,34 @@ function ProposalCard({
         {proposal.rubric || proposal.resultTemplate ? (
           <details>
             <summary className="focus-ring inline-flex min-h-11 cursor-pointer items-center text-sm font-semibold">
-              Draft rubric and result template
+              Taslak ölçütleri ve sonuç şablonu
             </summary>
             {proposal.rubric ? (
               <ul className="mt-2 text-sm">
                 {proposal.rubric.criteria.map((criterion) => (
                   <li key={criterion.key}>
-                    {criterion.key}: weight {criterion.weight}, reads{" "}
-                    {criterion.fields.join(", ") || "nothing"}
+                    {criterionLabels[criterion.key] ?? criterion.key}: ağırlık{" "}
+                    {criterion.weight}, okunan alanlar{" "}
+                    {criterion.fields.join(", ") || "yok"}
                   </li>
                 ))}
                 <li>
-                  Qualified at {proposal.rubric.thresholds.qualified}, promising
-                  at {proposal.rubric.thresholds.promising}
+                  Nitelikli eşiği {proposal.rubric.thresholds.qualified}, umut
+                  verici eşiği {proposal.rubric.thresholds.promising}
                 </li>
               </ul>
             ) : null}
             {proposal.resultTemplate ? (
               <p className="mt-2 text-sm">
-                Result “{proposal.resultTemplate.title}” (
-                {proposal.resultTemplate.vertical}) uses{" "}
+                “{proposal.resultTemplate.title}” sonucu (
+                {verticalLabels[proposal.resultTemplate.vertical] ??
+                  proposal.resultTemplate.vertical}
+                ) şu girdileri kullanır:{" "}
                 {proposal.resultTemplate.inputs
                   .map((item) => item.key)
                   .join(", ")}
-                . These stay drafts for review; publishing applies the form.
+                . Bunlar inceleme için taslak olarak kalır; yayınlama formu
+                uygular.
               </p>
             ) : null}
           </details>
@@ -509,7 +554,7 @@ function ProposalCard({
 
         {proposal.evidence.length ? (
           <div>
-            <h4 className="text-sm font-semibold">Evidence</h4>
+            <h4 className="text-sm font-semibold">Kanıt</h4>
             {proposal.evidence.map((item, index) => (
               <EvidenceLine key={index} evidence={item} />
             ))}
@@ -517,22 +562,23 @@ function ProposalCard({
         ) : null}
 
         {proposal.decisionNote ? (
-          <p className="text-sm">Review note: {proposal.decisionNote}</p>
+          <p className="text-sm">İnceleme notu: {proposal.decisionNote}</p>
         ) : null}
 
         {canManage && proposal.status === "draft" ? (
           highRisk && !canApproveHighRisk ? (
             <p role="note" className="text-sm">
-              High-risk change: an owner or admin must publish it.
+              Yüksek riskli değişiklik: çalışma alanı sahibi veya yöneticisi
+              yayınlamalıdır.
             </p>
           ) : !proposal.quality.passed ? (
             <p role="note" className="text-sm">
-              Failed the quality evaluation, so it cannot be published.
+              Kalite değerlendirmesinden geçemediği için yayınlanamaz.
             </p>
           ) : (
             <form
               action={publishProposal}
-              aria-label={`Publish ${label}`}
+              aria-label={`${label} yayınla`}
               className="border-line space-y-3 rounded-lg border bg-white p-4"
             >
               <input type="hidden" name="siteId" value={siteId} />
@@ -540,7 +586,7 @@ function ProposalCard({
               {proposal.riskFlags.length ? (
                 <fieldset className="space-y-2">
                   <legend className="text-sm font-semibold">
-                    Acknowledge each risk
+                    Her riski onaylayın
                   </legend>
                   {proposal.riskFlags.map((flag) => (
                     <label
@@ -554,13 +600,14 @@ function ProposalCard({
                         required
                         className="focus-ring h-5 w-5"
                       />
-                      I reviewed {flag.code.replaceAll("_", " ")}
+                      {riskLabels[flag.code] ?? flag.code.replaceAll("_", " ")}{" "}
+                      riskini inceledim
                     </label>
                   ))}
                 </fieldset>
               ) : null}
               <label className="block text-sm font-semibold">
-                Review note
+                İnceleme notu
                 <input
                   name="note"
                   required
@@ -570,7 +617,7 @@ function ProposalCard({
                 />
               </label>
               <button type="submit" className={primary}>
-                Approve and publish
+                Onayla ve yayınla
               </button>
             </form>
           )
@@ -580,7 +627,7 @@ function ProposalCard({
             <input type="hidden" name="siteId" value={siteId} />
             <input type="hidden" name="proposalId" value={proposal.id} />
             <button type="submit" className={button}>
-              Reject draft
+              Taslağı reddet
             </button>
           </form>
         ) : null}
@@ -589,13 +636,13 @@ function ProposalCard({
         proposal.previousPublishedVersionId ? (
           <form
             action={rollbackProposal}
-            aria-label={`Roll back ${label}`}
+            aria-label={`${label} geri al`}
             className="flex flex-wrap items-end gap-3"
           >
             <input type="hidden" name="siteId" value={siteId} />
             <input type="hidden" name="proposalId" value={proposal.id} />
             <label className="block grow text-sm font-semibold">
-              Rollback reason
+              Geri alma nedeni
               <input
                 name="note"
                 required
@@ -605,7 +652,7 @@ function ProposalCard({
               />
             </label>
             <button type="submit" className={button}>
-              Roll back
+              Geri al
             </button>
           </form>
         ) : null}

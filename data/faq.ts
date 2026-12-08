@@ -3,98 +3,98 @@ import type { FaqItem } from "@/types/content";
 export const homeFaq: FaqItem[] = [
   {
     id: "what-does-cael-do",
-    question: "What does Cael AI Sales Agent do?",
+    question: "Cael AI Sales Agent ne yapar?",
     answer:
-      "Cael engages inbound and outbound prospects, answers product questions, qualifies intent, follows up based on context, and books meetings for your sales team.",
+      "Cael gelen ve giden adaylarla konuşur, ürün sorularını yanıtlar, niyeti nitelendirir, bağlama göre takip eder ve satış ekibiniz için toplantı ayarlar.",
   },
   {
     id: "existing-crm",
-    question: "Can Cael work with our existing CRM?",
+    question: "Cael mevcut CRM’imizle çalışabilir mi?",
     answer:
-      "Yes. Cael is designed to synchronize conversations and lead activity with common CRM and sales tools. The integrations page lists the current availability of each connection.",
+      "Evet. Cael, konuşmaları ve lead etkinliğini yaygın CRM ve satış araçlarıyla senkronize etmek için tasarlandı. Entegrasyonlar sayfası her bağlantının güncel durumunu listeler.",
   },
   {
     id: "human-takeover",
-    question: "Can a human sales representative take over?",
+    question: "Bir satış temsilcisi konuşmayı devralabilir mi?",
     answer:
-      "Yes. Teams can route conversations to a human representative when a lead reaches a specific intent level or requests personal assistance. Once a rep takes over, the agent stops replying.",
+      "Evet. Bir lead belirli bir niyet seviyesine ulaştığında ya da kişisel destek istediğinde konuşma temsilciye yönlendirilebilir. Temsilci devralınca ajan yanıt vermeyi bırakır.",
   },
   {
     id: "customize-messaging",
-    question: "Can we customize the agent’s messaging?",
+    question: "Ajanın mesajlarını özelleştirebilir miyiz?",
     answer:
-      "Yes. Teams can configure brand voice, qualification criteria, approved product knowledge, escalation rules, and workflow behavior.",
+      "Evet. Marka dilini, nitelendirme kriterlerini, onaylı ürün bilgisini, yükseltme kurallarını ve iş akışı davranışını ayarlayabilirsiniz.",
   },
   {
     id: "multiple-channels",
-    question: "Does Cael support multiple channels?",
+    question: "Cael birden çok kanalı destekliyor mu?",
     answer:
-      "Cael is designed for web, messaging, email, CRM, and scheduling workflows, depending on the integrations enabled for your account.",
+      "Hesabınızda açık entegrasyonlara bağlı olarak Cael web, mesajlaşma, e-posta, CRM ve takvim iş akışları için tasarlandı.",
   },
 ];
 
 export const pricingFaq: FaqItem[] = [
   {
     id: "why-no-prices",
-    question: "Why are there no fixed prices on this page?",
+    question: "Bu sayfada neden sabit fiyat yok?",
     answer:
-      "Paid plans are quoted while we finish usage-based billing. You will receive a written quote before anything is charged, and building your first agent stays free.",
+      "Kullanıma dayalı faturalandırmayı tamamlarken ücretli planlar için teklif veriyoruz. Herhangi bir ücret alınmadan önce yazılı teklif alırsınız; ilk ajanınızı kurmak ücretsiz kalır.",
   },
   {
     id: "credit-card",
-    question: "Do I need a credit card to start?",
+    question: "Başlamak için kredi kartı gerekiyor mu?",
     answer:
-      "No. You can set up an agent, add approved knowledge, and test conversations without adding a payment method.",
+      "Hayır. Ödeme yöntemi eklemeden bir ajan kurabilir, onaylı bilgi ekleyebilir ve konuşmaları test edebilirsiniz.",
   },
   {
     id: "usage",
-    question: "What counts as usage?",
+    question: "Kullanım olarak ne sayılır?",
     answer:
-      "Plans are scoped by active agents, enabled channels, and monthly conversations. A conversation that a rep takes over still counts once.",
+      "Planlar aktif ajan, açık kanal ve aylık konuşma sayısına göre kapsamlanır. Temsilcinin devraldığı bir konuşma da bir kez sayılır.",
   },
   {
     id: "limits",
-    question: "What happens when we reach a limit?",
+    question: "Bir limite ulaştığımızda ne olur?",
     answer:
-      "The agent does not improvise. New conversations fall back to your contact form or go straight to a rep, and account owners are notified.",
+      "Ajan doğaçlama yapmaz. Yeni konuşmalar iletişim formunuza düşer ya da doğrudan bir temsilciye gider; hesap sahiplerine bildirim gönderilir.",
   },
   {
     id: "change-plan",
-    question: "Can we change plans later?",
+    question: "Planı sonradan değiştirebilir miyiz?",
     answer:
-      "Yes. You can move between plans as your number of channels, agents, or sites changes. Your knowledge and conversation history stay in place.",
+      "Evet. Kanal, ajan veya site sayınız değiştikçe planlar arasında geçiş yapabilirsiniz. Bilgileriniz ve konuşma geçmişiniz yerinde kalır.",
   },
 ];
 
 export const supportFaq: FaqItem[] = [
   {
     id: "first-agent",
-    question: "How do I set up my first agent?",
+    question: "İlk ajanımı nasıl kurarım?",
     answer:
-      "Choose an agent mode, add the pages and documents it may answer from, set your qualification questions, then test it in preview before you publish. The documentation walks through each step.",
+      "Bir ajan modu seçin, yanıt verebileceği sayfa ve belgeleri ekleyin, nitelendirme sorularınızı belirleyin, ardından yayınlamadan önce önizlemede test edin. Dokümantasyon her adımı anlatır.",
   },
   {
     id: "wrong-answer",
-    question: "The agent gave an answer I do not agree with. What now?",
+    question: "Ajan katılmadığım bir yanıt verdi. Ne yapmalıyım?",
     answer:
-      "Open the conversation, check which source the answer used, and correct or remove that source. Nothing the agent drafts is published to your knowledge without a person approving it.",
+      "Konuşmayı açın, yanıtın hangi kaynağı kullandığına bakın ve o kaynağı düzeltin ya da kaldırın. Ajanın hazırladığı hiçbir şey bir insan onaylamadan bilgi tabanınıza eklenmez.",
   },
   {
     id: "take-over",
-    question: "How do I take over a live conversation?",
+    question: "Canlı bir konuşmayı nasıl devralırım?",
     answer:
-      "Select Take over in the inbox. The agent goes silent immediately and the visitor sees that a person has joined.",
+      "Gelen kutusunda Devral’ı seçin. Ajan hemen susar ve ziyaretçi bir insanın katıldığını görür.",
   },
   {
     id: "invite",
-    question: "How do I invite a teammate?",
+    question: "Bir ekip arkadaşımı nasıl davet ederim?",
     answer:
-      "Owners and admins can send invitations and choose a role: admin, editor, sales, or viewer. Invitations expire after seven days.",
+      "Sahipler ve yöneticiler davet gönderip bir rol seçebilir: yönetici, editör, satış veya görüntüleyici. Davetlerin süresi yedi gün sonra dolar.",
   },
   {
     id: "sign-in-trouble",
-    question: "I cannot sign in. What should I check?",
+    question: "Giriş yapamıyorum. Neyi kontrol etmeliyim?",
     answer:
-      "Make sure you use the email address your invitation was sent to. If your invitation expired, ask an owner or admin to send a new one.",
+      "Davetinizin gönderildiği e-posta adresini kullandığınızdan emin olun. Davetinizin süresi dolduysa bir sahip veya yöneticiden yenisini isteyin.",
   },
 ];

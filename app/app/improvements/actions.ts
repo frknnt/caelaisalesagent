@@ -173,7 +173,7 @@ export async function createSuggestionDraft(formData: FormData) {
       siteId,
       origin: "analytics_suggestion",
       title:
-        `${suggestion.action === "make_optional" ? "Make optional" : "Ask later"}: ${suggestion.label}`.slice(
+        `${suggestion.action === "make_optional" ? "İsteğe bağlı yap" : "Daha sonra sor"}: ${suggestion.label}`.slice(
           0,
           160,
         ),

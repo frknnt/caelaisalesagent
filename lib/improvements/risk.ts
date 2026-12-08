@@ -85,7 +85,7 @@ export function assessRisks(
       code: "consent_changed",
       severity: "high",
       message:
-        "Consent fields, purposes or text versions change. Check the legal text before publishing.",
+        "Onay alanları, amaçları veya metin sürümleri değişiyor. Yayınlamadan önce hukuki metni kontrol edin.",
       fieldIds: next.fields
         .filter((field) => field.type === "consent")
         .map((field) => field.id),
@@ -98,7 +98,7 @@ export function assessRisks(
       code: "sensitive_field",
       severity: "high",
       message:
-        "Collects special-category or identity data. Confirm a lawful basis or remove the question.",
+        "Özel nitelikli veya kimlik verisi topluyor. Hukuki dayanağı doğrulayın ya da soruyu kaldırın.",
       fieldIds: sensitive.map((field) => field.id),
     });
   const files = changed.filter((field) => field.type === "file");
@@ -106,14 +106,16 @@ export function assessRisks(
     flags.push({
       code: "file_upload",
       severity: "medium",
-      message: "Adds or changes a file upload. Check size and type limits.",
+      message:
+        "Dosya yükleme alanı ekliyor veya değiştiriyor. Boyut ve tür sınırlarını kontrol edin.",
       fieldIds: files.map((field) => field.id),
     });
   if (codes.includes("redirect_changed"))
     flags.push({
       code: "redirect_changed",
       severity: "medium",
-      message: "Visitors are sent to a new address after submitting.",
+      message:
+        "Ziyaretçiler formu gönderdikten sonra yeni bir adrese yönlendiriliyor.",
     });
   const forced = next.fields.filter(
     (field) =>
@@ -126,7 +128,7 @@ export function assessRisks(
       code: "forced_marketing_consent",
       severity: "medium",
       message:
-        "Marketing permission is required to submit. Consent must be optional.",
+        "Formu göndermek için pazarlama izni zorunlu tutuluyor. Onay isteğe bağlı olmalıdır.",
       fieldIds: forced.map((field) => field.id),
     });
   const hadContact = (base?.fields ?? []).some((field) =>
@@ -136,7 +138,7 @@ export function assessRisks(
     flags.push({
       code: "contact_removed",
       severity: "medium",
-      message: "The form no longer asks for an email or phone number.",
+      message: "Form artık e-posta veya telefon numarası istemiyor.",
     });
   const baseIds = new Set((base?.fields ?? []).map((field) => field.id));
   const newRequired = next.fields.filter(
@@ -146,7 +148,7 @@ export function assessRisks(
     flags.push({
       code: "required_added",
       severity: "low",
-      message: "Adds required questions, which can lower completion.",
+      message: "Tamamlama oranını düşürebilecek zorunlu sorular ekliyor.",
       fieldIds: newRequired.map((field) => field.id),
     });
   return flags;

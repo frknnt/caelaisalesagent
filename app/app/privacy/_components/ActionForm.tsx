@@ -96,7 +96,7 @@ export function ActionForm({
         ) : null}
         {link ? (
           <label className="mt-2 grid gap-1 text-sm font-medium">
-            One-time download link
+            Tek kullanımlık indirme bağlantısı
             <input
               readOnly
               value={link}

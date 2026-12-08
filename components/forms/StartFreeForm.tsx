@@ -41,19 +41,19 @@ export function StartFreeForm() {
         <FormStatus
           ref={statusRef}
           state={state}
-          successTitle="Your agent request is in."
-          successText="We will email you an invitation to your workspace."
+          successTitle="Ajan talebiniz alındı."
+          successText="Çalışma alanınızın davetini e-postayla göndereceğiz."
         />
         <ChoiceGroup
           name="agentMode"
-          legend="What should your first agent do?"
+          legend="İlk ajanınız ne yapsın?"
           choices={modeChoices}
           value={modeId}
           onChange={setModeId}
         />
         <ChoiceGroup
           name="channel"
-          legend="Where should it start?"
+          legend="Nerede başlasın?"
           choices={trialChannels}
           value={channelId}
           onChange={setChannelId}
@@ -63,7 +63,7 @@ export function StartFreeForm() {
           <TextField
             id="name"
             name="name"
-            label="Name"
+            label="Ad soyad"
             autoComplete="name"
             required
             error={errors.name}
@@ -72,7 +72,7 @@ export function StartFreeForm() {
             id="email"
             name="email"
             type="email"
-            label="Work email"
+            label="İş e-postası"
             autoComplete="email"
             required
             error={errors.email}
@@ -81,7 +81,7 @@ export function StartFreeForm() {
         <TextField
           id="company"
           name="company"
-          label="Company"
+          label="Şirket"
           autoComplete="organization"
           required
           maxLength={160}
@@ -91,34 +91,35 @@ export function StartFreeForm() {
         />
         <ConsentFields />
         <Button type="submit" size="lg" disabled={pending}>
-          {pending ? "Sending…" : "Start Building Free"}
+          {pending ? "Gönderiliyor…" : "Ücretsiz Başla"}
         </Button>
       </form>
 
       <aside
-        aria-label="Your agent so far"
+        aria-label="Şu ana kadarki ajanınız"
         className="rounded-card border-line bg-paper border p-5 sm:p-8 lg:sticky lg:top-28"
       >
-        <h2 className="text-xl font-medium">Your agent so far</h2>
+        <h2 className="text-xl font-medium">Şu ana kadarki ajanınız</h2>
         <p className="text-body mt-1">{mode?.summary}</p>
         <div className="bg-mist mt-5 rounded-[1.4rem] p-4">
           <p className="text-body flex items-center gap-2 text-sm">
             <Bot className="size-4" aria-hidden="true" />
-            First message preview
+            İlk mesaj önizlemesi
           </p>
           <p className="bg-paper mt-3 rounded-[1.25rem] rounded-bl-md px-4 py-3 text-[0.9375rem] leading-snug">
-            Hi, I’m Cael, an AI agent
-            {company.trim() ? ` for ${company.trim()}` : ""}. Ask me anything,
-            or ask for a person at any time.
+            Merhaba, ben Cael
+            {company.trim() ? `, ${company.trim()} için çalışan` : ""} bir yapay
+            zekâ ajanıyım. Bana her şeyi sorabilir, istediğiniz an bir insanla
+            görüşmek isteyebilirsiniz.
           </p>
         </div>
         <dl className="divide-line mt-5 divide-y">
           <div className="flex justify-between gap-4 py-3">
-            <dt className="text-body">Mode</dt>
+            <dt className="text-body">Mod</dt>
             <dd className="text-right font-semibold">{mode?.name}</dd>
           </div>
           <div className="flex justify-between gap-4 py-3">
-            <dt className="text-body">Starts on</dt>
+            <dt className="text-body">Başlangıç kanalı</dt>
             <dd className="text-right font-semibold">{channel?.label}</dd>
           </div>
         </dl>
@@ -128,7 +129,7 @@ export function StartFreeForm() {
             aria-hidden="true"
           />
           <span>
-            <b className="text-amber-ink font-semibold">Hands over: </b>
+            <b className="text-amber-ink font-semibold">Devrettiği an: </b>
             {mode?.handsOver}
           </span>
         </p>

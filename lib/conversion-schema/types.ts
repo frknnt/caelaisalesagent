@@ -116,56 +116,58 @@ export function validateSchemaDefinition(
   | { ok: false; errors: string[] } {
   const errors: string[] = [];
   if (!input || typeof input !== "object" || Array.isArray(input))
-    return { ok: false, errors: ["Schema must be an object."] };
+    return { ok: false, errors: ["Şema bir nesne olmalıdır."] };
   const schema = input as Partial<ConversionSchemaDefinition>;
   if (schema.contractVersion !== 1)
-    errors.push("Unsupported contract version.");
-  if (!text(schema.title, 120)) errors.push("Title is required (max 120).");
+    errors.push("Desteklenmeyen sözleşme sürümü.");
+  if (!text(schema.title, 120))
+    errors.push("Başlık zorunludur (en fazla 120 karakter).");
   if (
     !Array.isArray(schema.steps) ||
     schema.steps.length < 1 ||
     schema.steps.length > 12
   )
-    errors.push("Use between 1 and 12 steps.");
+    errors.push("1 ile 12 arasında adım kullanın.");
   if (
     !Array.isArray(schema.fields) ||
     schema.fields.length < 1 ||
     schema.fields.length > 100
   )
-    errors.push("Use between 1 and 100 fields.");
+    errors.push("1 ile 100 arasında alan kullanın.");
 
   const fields = Array.isArray(schema.fields) ? schema.fields : [];
   const fieldIds = new Set<string>();
   for (const candidate of fields) {
     if (!record(candidate)) {
-      errors.push("Every field must be an object.");
+      errors.push("Her alan bir nesne olmalıdır.");
       continue;
     }
     const field = candidate as Partial<ConversionField>;
     const fieldId = typeof field.id === "string" ? field.id : "unknown";
     if (!idPattern.test(fieldId) || fieldIds.has(fieldId))
-      errors.push(`Invalid or duplicate field id: ${fieldId}`);
+      errors.push(`Geçersiz veya yinelenen alan kimliği: ${fieldId}`);
     fieldIds.add(fieldId);
     if (
       typeof field.type !== "string" ||
       !FIELD_TYPES.includes(field.type as FieldType)
     )
-      errors.push(`Unsupported field type: ${String(field.type)}`);
-    if (!text(field.label, 120)) errors.push(`Field ${fieldId} needs a label.`);
+      errors.push(`Desteklenmeyen alan türü: ${String(field.type)}`);
+    if (!text(field.label, 120))
+      errors.push(`${fieldId} alanı için etiket gerekir.`);
     if (typeof field.required !== "boolean")
-      errors.push(`Field ${fieldId} needs a required flag.`);
+      errors.push(`${fieldId} alanı için zorunluluk bilgisi gerekir.`);
     if (
       (field.type === "select" || field.type === "multi") &&
       (!Array.isArray(field.options) || field.options.length < 1)
     )
-      errors.push(`Field ${fieldId} needs options.`);
+      errors.push(`${fieldId} alanı için seçenek gerekir.`);
     if (field.options !== undefined && !Array.isArray(field.options)) {
-      errors.push(`Field ${fieldId} has invalid options.`);
+      errors.push(`${fieldId} alanında geçersiz seçenekler var.`);
     } else if (field.options) {
       const values = new Set<string>();
       for (const option of field.options) {
         if (!record(option)) {
-          errors.push(`Field ${fieldId} has an invalid option.`);
+          errors.push(`${fieldId} alanında geçersiz bir seçenek var.`);
           continue;
         }
         const optionValue =
@@ -175,7 +177,7 @@ export function validateSchemaDefinition(
           values.has(optionValue) ||
           !text(option.label, 80)
         )
-          errors.push(`Field ${fieldId} has an invalid option.`);
+          errors.push(`${fieldId} alanında geçersiz bir seçenek var.`);
         values.add(optionValue);
       }
     }
@@ -187,7 +189,7 @@ export function validateSchemaDefinition(
         !text(field.consent.textVersion, 40))
     )
       errors.push(
-        `Consent field ${fieldId} needs purpose, text and text version.`,
+        `${fieldId} izin alanı için amaç, metin ve metin sürümü gerekir.`,
       );
     if (
       field.type === "file" &&
@@ -196,58 +198,60 @@ export function validateSchemaDefinition(
         !Array.isArray(field.validations.allowedMimeTypes) ||
         !field.validations.allowedMimeTypes.length)
     )
-      errors.push(`File field ${fieldId} needs size and MIME limits.`);
+      errors.push(
+        `${fieldId} dosya alanı için boyut ve MIME sınırları gerekir.`,
+      );
     if (field.conditions !== undefined && !Array.isArray(field.conditions))
-      errors.push(`Field ${fieldId} has invalid conditions.`);
+      errors.push(`${fieldId} alanında geçersiz koşullar var.`);
     for (const condition of Array.isArray(field.conditions)
       ? field.conditions
       : []) {
       if (!record(condition)) {
-        errors.push(`Field ${fieldId} has an invalid condition.`);
+        errors.push(`${fieldId} alanında geçersiz bir koşul var.`);
         continue;
       }
       if (!fieldIds.has(condition.fieldId) || condition.fieldId === fieldId)
         errors.push(
-          `Field ${fieldId} condition must reference an earlier field.`,
+          `${fieldId} alanının koşulu daha önceki bir alana başvurmalıdır.`,
         );
       if (
         condition.operator !== "is_set" &&
         typeof condition.value !== "string"
       )
-        errors.push(`Field ${fieldId} condition needs a value.`);
+        errors.push(`${fieldId} alanının koşulu için bir değer gerekir.`);
     }
     const validation = record(field.validations)
       ? field.validations
       : undefined;
     if (field.validations !== undefined && !validation)
-      errors.push(`Field ${fieldId} has invalid validations.`);
+      errors.push(`${fieldId} alanında geçersiz doğrulama kuralları var.`);
     if (
       validation?.minLength != null &&
       (!Number.isInteger(validation.minLength) || validation.minLength < 0)
     )
-      errors.push(`Field ${fieldId} has an invalid minLength.`);
+      errors.push(`${fieldId} alanında geçersiz en az uzunluk değeri var.`);
     if (
       validation?.maxLength != null &&
       (!Number.isInteger(validation.maxLength) || validation.maxLength < 1)
     )
-      errors.push(`Field ${fieldId} has an invalid maxLength.`);
+      errors.push(`${fieldId} alanında geçersiz en fazla uzunluk değeri var.`);
     if (
       validation?.min != null &&
       (typeof validation.min !== "number" || !Number.isFinite(validation.min))
     )
-      errors.push(`Field ${fieldId} has an invalid min.`);
+      errors.push(`${fieldId} alanında geçersiz alt sınır var.`);
     if (
       validation?.max != null &&
       (typeof validation.max !== "number" || !Number.isFinite(validation.max))
     )
-      errors.push(`Field ${fieldId} has an invalid max.`);
+      errors.push(`${fieldId} alanında geçersiz üst sınır var.`);
     if (
       validation?.maxFileBytes != null &&
       (!Number.isInteger(validation.maxFileBytes) ||
         validation.maxFileBytes < 1 ||
         validation.maxFileBytes > 52_428_800)
     )
-      errors.push(`Field ${fieldId} has an invalid file size limit.`);
+      errors.push(`${fieldId} alanında geçersiz dosya boyutu sınırı var.`);
     if (
       validation?.allowedMimeTypes != null &&
       (!Array.isArray(validation.allowedMimeTypes) ||
@@ -258,7 +262,7 @@ export function validateSchemaDefinition(
             !/^[a-z0-9.+-]+\/[a-z0-9.+-]+$/i.test(mime),
         ))
     )
-      errors.push(`Field ${fieldId} has invalid MIME types.`);
+      errors.push(`${fieldId} alanında geçersiz MIME türleri var.`);
     if (validation?.pattern) {
       try {
         if (
@@ -268,7 +272,7 @@ export function validateSchemaDefinition(
           throw new Error("invalid pattern");
         new RegExp(validation.pattern);
       } catch {
-        errors.push(`Field ${fieldId} has an invalid pattern.`);
+        errors.push(`${fieldId} alanında geçersiz bir desen var.`);
       }
     }
     if (
@@ -276,20 +280,22 @@ export function validateSchemaDefinition(
       validation?.maxLength != null &&
       validation.minLength > validation.maxLength
     )
-      errors.push(`Field ${fieldId} minLength exceeds maxLength.`);
+      errors.push(
+        `${fieldId} alanında en az uzunluk, en fazla uzunluğu aşıyor.`,
+      );
     if (
       validation?.min != null &&
       validation?.max != null &&
       validation.min > validation.max
     )
-      errors.push(`Field ${fieldId} min exceeds max.`);
+      errors.push(`${fieldId} alanında alt sınır, üst sınırı aşıyor.`);
   }
 
   const placed = new Set<string>();
   const stepIds = new Set<string>();
   for (const candidate of Array.isArray(schema.steps) ? schema.steps : []) {
     if (!record(candidate)) {
-      errors.push("Every step must be an object.");
+      errors.push("Her adım bir nesne olmalıdır.");
       continue;
     }
     const step = candidate as {
@@ -299,34 +305,37 @@ export function validateSchemaDefinition(
     };
     const stepId = typeof step.id === "string" ? step.id : "unknown";
     if (!idPattern.test(stepId) || stepIds.has(stepId) || !text(step.title, 80))
-      errors.push("Every step needs a unique id and title.");
+      errors.push("Her adım için benzersiz bir kimlik ve başlık gerekir.");
     stepIds.add(stepId);
     if (!Array.isArray(step.fieldIds) || step.fieldIds.length < 1)
-      errors.push(`Step ${stepId} is empty.`);
+      errors.push(`${stepId} adımı boş.`);
     for (const fieldId of step.fieldIds ?? []) {
       const placedId = typeof fieldId === "string" ? fieldId : "unknown";
       if (!fieldIds.has(placedId) || placed.has(placedId))
-        errors.push(`Field ${placedId} is missing or placed more than once.`);
+        errors.push(
+          `${placedId} alanı eksik veya birden fazla kez yerleştirilmiş.`,
+        );
       placed.add(placedId);
     }
   }
   if (placed.size !== fieldIds.size)
-    errors.push("Every field must appear in exactly one step.");
+    errors.push("Her alan tam olarak bir adımda yer almalıdır.");
   const action = schema.successAction;
   if (
     !record(action) ||
     !["message", "redirect", "handoff"].includes(String(action.type))
   )
-    errors.push("Choose a success action.");
+    errors.push("Bir başarı işlemi seçin.");
   else if (action.type === "redirect") {
     try {
       const url = new URL(action.url);
-      if (url.protocol !== "https:") errors.push("Redirect must use HTTPS.");
+      if (url.protocol !== "https:")
+        errors.push("Yönlendirme HTTPS kullanmalıdır.");
     } catch {
-      errors.push("Redirect URL is invalid.");
+      errors.push("Yönlendirme adresi geçersiz.");
     }
   } else if (!text(action.message, 500))
-    errors.push("Success message is required.");
+    errors.push("Başarı mesajı zorunludur.");
   return errors.length
     ? { ok: false, errors }
     : { ok: true, value: schema as ConversionSchemaDefinition };
@@ -366,17 +375,17 @@ export function validateSubmission(
   context: { acceptedAt: string; source: string },
 ): ValidationResult {
   if (!payload || typeof payload !== "object" || Array.isArray(payload))
-    return { ok: false, errors: { _form: "Payload must be an object." } };
+    return { ok: false, errors: { _form: "Gönderim bir nesne olmalıdır." } };
   const raw = payload as Record<string, unknown>;
   const errors: Record<string, string> = {};
   const answers: ConversionAnswers = {};
   const known = new Set(schema.fields.map((field) => field.id));
   for (const key of Object.keys(raw))
-    if (!known.has(key)) errors[key] = "Unknown field.";
+    if (!known.has(key)) errors[key] = "Bilinmeyen alan.";
   for (const field of schema.fields) {
     if (!isFieldVisible(field, raw as ConversionAnswers)) {
       if (raw[field.id] !== undefined)
-        errors[field.id] = "Hidden field must not be submitted.";
+        errors[field.id] = "Gizli alan gönderilmemelidir.";
       continue;
     }
     const value = raw[field.id];
@@ -386,7 +395,7 @@ export function validateSubmission(
       (Array.isArray(value) && value.length === 0) ||
       value === false;
     if (empty) {
-      if (field.required) errors[field.id] = "This field is required.";
+      if (field.required) errors[field.id] = "Bu alan zorunludur.";
       continue;
     }
     const validation = field.validations ?? {};
@@ -396,38 +405,38 @@ export function validateSubmission(
       )
     ) {
       if (typeof value !== "string") {
-        errors[field.id] = "Expected text.";
+        errors[field.id] = "Metin bekleniyor.";
         continue;
       }
       if (validation.minLength != null && value.length < validation.minLength)
-        errors[field.id] = "Value is too short.";
+        errors[field.id] = "Değer çok kısa.";
       if (validation.maxLength != null && value.length > validation.maxLength)
-        errors[field.id] = "Value is too long.";
+        errors[field.id] = "Değer çok uzun.";
       if (field.type === "email" && !emailPattern.test(value))
-        errors[field.id] = "Invalid email.";
+        errors[field.id] = "Geçersiz e-posta adresi.";
       if (field.type === "phone" && !phonePattern.test(value))
-        errors[field.id] = "Invalid phone.";
+        errors[field.id] = "Geçersiz telefon numarası.";
       if (
         field.type === "date" &&
         (!datePattern.test(value) ||
           Number.isNaN(Date.parse(`${value}T00:00:00Z`)))
       )
-        errors[field.id] = "Invalid date.";
+        errors[field.id] = "Geçersiz tarih.";
       if (
         field.type === "select" &&
         !field.options?.some((option) => option.value === value)
       )
-        errors[field.id] = "Invalid option.";
+        errors[field.id] = "Geçersiz seçenek.";
       if (validation.pattern && !new RegExp(validation.pattern).test(value))
-        errors[field.id] = "Invalid format.";
+        errors[field.id] = "Geçersiz biçim.";
     } else if (field.type === "number") {
       if (typeof value !== "number" || !Number.isFinite(value))
-        errors[field.id] = "Expected a number.";
+        errors[field.id] = "Sayı bekleniyor.";
       else if (
         (validation.min != null && value < validation.min) ||
         (validation.max != null && value > validation.max)
       )
-        errors[field.id] = "Number is out of range.";
+        errors[field.id] = "Sayı izin verilen aralığın dışında.";
     } else if (field.type === "multi") {
       if (
         !Array.isArray(value) ||
@@ -437,10 +446,9 @@ export function validateSubmission(
             !field.options?.some((option) => option.value === item),
         )
       )
-        errors[field.id] = "Invalid options.";
+        errors[field.id] = "Geçersiz seçenekler.";
     } else if (field.type === "consent") {
-      if (value !== true)
-        errors[field.id] = "Consent must be explicitly accepted.";
+      if (value !== true) errors[field.id] = "İzin açıkça kabul edilmelidir.";
     } else if (field.type === "file") {
       const file = value as Partial<FileAnswer>;
       if (
@@ -451,13 +459,13 @@ export function validateSubmission(
         typeof file.size !== "number" ||
         typeof file.mimeType !== "string"
       )
-        errors[field.id] = "Invalid file descriptor.";
+        errors[field.id] = "Geçersiz dosya bilgisi.";
       else if (
         file.size <= 0 ||
         file.size > (validation.maxFileBytes ?? 0) ||
         !validation.allowedMimeTypes?.includes(file.mimeType)
       )
-        errors[field.id] = "File is not allowed.";
+        errors[field.id] = "Bu dosyaya izin verilmiyor.";
     }
     if (!errors[field.id])
       answers[field.id] = value as ConversionAnswers[string];
@@ -480,16 +488,16 @@ export function validateSubmission(
 
 export const leadTemplate: ConversionSchemaDefinition = {
   contractVersion: 1,
-  title: "Qualified lead",
+  title: "Nitelikli müşteri",
   steps: [
     {
       id: "contact_step",
-      title: "Contact",
+      title: "İletişim",
       fieldIds: ["full_name", "work_email"],
     },
     {
       id: "needs_step",
-      title: "Needs",
+      title: "İhtiyaçlar",
       fieldIds: ["interest", "details", "attachment", "marketing_consent"],
     },
   ],
@@ -497,31 +505,31 @@ export const leadTemplate: ConversionSchemaDefinition = {
     {
       id: "full_name",
       type: "text",
-      label: "Full name",
+      label: "Ad soyad",
       required: true,
       validations: { minLength: 2, maxLength: 120 },
     },
     {
       id: "work_email",
       type: "email",
-      label: "Work email",
+      label: "İş e-postası",
       required: true,
       validations: { maxLength: 254 },
     },
     {
       id: "interest",
       type: "select",
-      label: "What are you interested in?",
+      label: "Neyle ilgileniyorsunuz?",
       required: true,
       options: [
-        { value: "demo", label: "Product demo" },
-        { value: "pricing", label: "Pricing" },
+        { value: "demo", label: "Ürün demosu" },
+        { value: "pricing", label: "Fiyatlandırma" },
       ],
     },
     {
       id: "details",
       type: "textarea",
-      label: "Tell us more",
+      label: "Biraz daha bilgi verin",
       required: true,
       conditions: [{ fieldId: "interest", operator: "equals", value: "demo" }],
       validations: { maxLength: 1000 },
@@ -529,7 +537,7 @@ export const leadTemplate: ConversionSchemaDefinition = {
     {
       id: "attachment",
       type: "file",
-      label: "Brief (optional)",
+      label: "Özet dosya (isteğe bağlı)",
       required: false,
       validations: {
         maxFileBytes: 5_000_000,
@@ -539,17 +547,17 @@ export const leadTemplate: ConversionSchemaDefinition = {
     {
       id: "marketing_consent",
       type: "consent",
-      label: "Marketing permission",
+      label: "Pazarlama izni",
       required: true,
       consent: {
         purpose: "marketing",
-        text: "I agree to receive relevant product updates.",
+        text: "İlgili ürün güncellemelerini almayı kabul ediyorum.",
         textVersion: "marketing-v1",
       },
     },
   ],
   successAction: {
     type: "message",
-    message: "Thank you. A representative will follow up.",
+    message: "Teşekkürler. Bir temsilci sizinle iletişime geçecek.",
   },
 };

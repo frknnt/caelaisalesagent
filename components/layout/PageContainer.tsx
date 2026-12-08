@@ -9,7 +9,7 @@ interface PageContainerProps {
 }
 
 const widths = {
-  wide: "max-w-[85rem]",
+  wide: "max-w-[86rem]",
   text: "max-w-[50rem]",
   faq: "max-w-[57rem]",
 };

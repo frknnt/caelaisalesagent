@@ -7,7 +7,7 @@ export function ConsentFields() {
   return (
     <>
       <div className="hidden" aria-hidden="true">
-        <label htmlFor="website">Leave this field empty</label>
+        <label htmlFor="website">Bu alanı boş bırakın</label>
         <input
           id="website"
           name="website"
@@ -25,14 +25,15 @@ export function ConsentFields() {
         <span className="text-[0.9375rem]">{marketingConsent.text}</span>
       </label>
       <p className="text-body text-[0.9375rem]">
-        We use your details to answer this request. Read the{" "}
+        Bilgilerinizi yalnız bu talebi yanıtlamak için kullanırız. Ayrıntılar
+        için{" "}
         <Link
           href="/privacy"
           className="text-ink font-medium underline underline-offset-2"
         >
-          privacy page
-        </Link>
-        .
+          gizlilik sayfasını
+        </Link>{" "}
+        okuyun.
       </p>
     </>
   );

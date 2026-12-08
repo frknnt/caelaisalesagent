@@ -19,17 +19,35 @@ import {
 } from "./actions";
 
 export const metadata: Metadata = {
-  title: "Conversion schemas",
+  title: "Dönüşüm formları",
   robots: { index: false, follow: false },
 };
 export const dynamic = "force-dynamic";
 const input =
   "focus-ring border-edge min-h-11 w-full border bg-paper px-3 py-2";
 const notices: Record<string, string> = {
-  "draft-saved": "Draft saved. Published forms are unchanged.",
-  published: "Draft published for new sessions.",
+  "draft-saved": "Taslak kaydedildi. Yayındaki formlar değişmedi.",
+  published: "Taslak yeni oturumlar için yayınlandı.",
   "rolled-back":
-    "Published schema rolled back. Open sessions keep their original version.",
+    "Yayındaki form geri alındı. Açık oturumlar başladıkları sürümü kullanmaya devam eder.",
+};
+const errorLabels: Record<string, string> = {
+  INVALID_INPUT: "Form bilgileri geçersiz.",
+  INVALID_SCHEMA_JSON: "Form tanımı okunamadı.",
+  SITE_NOT_FOUND: "Site bulunamadı.",
+  DRAFT_CONFLICT: "Taslak başka bir sekmede değişti.",
+  SAVE_FAILED: "Taslak kaydedilemedi.",
+  INVALID_ACTION: "İşlem geçersiz.",
+  SCHEMA_NOT_FOUND: "Form bulunamadı.",
+  PUBLISH_CONFLICT: "Yayın sürümü başka bir işlemle değişti.",
+  PUBLISH_FAILED: "Taslak yayınlanamadı.",
+  ROLLBACK_CONFLICT: "Geri alma hedefi başka bir işlemle değişti.",
+  ROLLBACK_FAILED: "Sürüm geri alınamadı.",
+};
+const versionStateLabels: Record<string, string> = {
+  draft: "Taslak",
+  published: "Yayında",
+  archived: "Arşivlendi",
 };
 
 export default async function ConversionSchemasPage({
@@ -60,9 +78,9 @@ export default async function ConversionSchemasPage({
   if (!site)
     return (
       <PageContainer width="wide" className="py-10">
-        <h1 className="display-md">Conversion schemas</h1>
+        <h1 className="display-md">Dönüşüm formları</h1>
         <p className="mt-4 text-body">
-          Create an active site before building a form.
+          Form oluşturmadan önce aktif bir site oluşturun.
         </p>
       </PageContainer>
     );
@@ -109,19 +127,19 @@ export default async function ConversionSchemasPage({
       <header className="mb-8 flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-sm font-semibold uppercase tracking-wide text-violet-ink">
-            Conversion studio
+            Dönüşüm stüdyosu
           </p>
-          <h1 className="display-md mt-1">Conversion schemas</h1>
+          <h1 className="display-md mt-1">Dönüşüm formları</h1>
           <p className="mt-2 max-w-2xl text-body">
-            Build a multi-step form from fields, conditions and consent—without
-            code.
+            Kod yazmadan alanlar, koşullar ve onaylardan çok adımlı form
+            oluşturun.
           </p>
         </div>
         <Link
           href="/app"
           className="focus-ring text-link inline-flex min-h-11 items-center"
         >
-          Back to workspace
+          Çalışma alanına dön
         </Link>
       </header>
       {notice ? (
@@ -137,11 +155,14 @@ export default async function ConversionSchemasPage({
           role="alert"
           className="mb-5 border border-rose-ink bg-rose-soft px-4 py-3 text-rose-ink"
         >
-          Action failed: {error}. Refresh before retrying.
+          {error.startsWith("INVALID_SCHEMA:")
+            ? `Form tanımı geçersiz: ${error.slice("INVALID_SCHEMA:".length)}`
+            : (errorLabels[error] ?? "İşlem başarısız oldu.")}{" "}
+          Yeniden denemeden önce sayfayı yenileyin.
         </p>
       ) : null}
       <div className="mb-6 grid gap-3 md:grid-cols-2">
-        <form className="flex items-end gap-3" aria-label="Site selector">
+        <form className="flex items-end gap-3" aria-label="Site seçici">
           <label className="grid grow gap-1 text-sm font-medium">
             Site
             <select className={input} name="site" defaultValue={site.id}>
@@ -153,18 +174,18 @@ export default async function ConversionSchemasPage({
             </select>
           </label>
           <button className="focus-ring min-h-11 border border-ink bg-ink px-4 text-white">
-            Open
+            Aç
           </button>
         </form>
         {schemas?.length ? (
           <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
             <form
               className="flex min-w-0 items-end gap-3"
-              aria-label="Schema selector"
+              aria-label="Form seçici"
             >
               <input type="hidden" name="site" value={site.id} />
               <label className="grid grow gap-1 text-sm font-medium">
-                Schema
+                Form
                 <select
                   className={input}
                   name="schema"
@@ -178,14 +199,14 @@ export default async function ConversionSchemasPage({
                 </select>
               </label>
               <button className="focus-ring min-h-11 border border-ink px-4">
-                Open
+                Aç
               </button>
             </form>
             <Link
               href={`/app/conversions?site=${encodeURIComponent(site.id)}&new=1`}
               className="focus-ring inline-flex min-h-11 items-center justify-center border border-ink px-4"
             >
-              New schema
+              Yeni form
             </Link>
           </div>
         ) : null}
@@ -200,42 +221,47 @@ export default async function ConversionSchemasPage({
           <input type="hidden" name="expectedDraftId" value={draft?.id ?? ""} />
           <div className="flex flex-wrap items-end justify-between gap-3">
             <label className="grid min-w-0 grow gap-1 text-sm font-medium">
-              Schema name
+              Form adı
               <input
                 className={input}
                 name="name"
                 minLength={2}
                 maxLength={120}
                 required
-                defaultValue={schema?.name ?? "Lead qualification"}
+                defaultValue={schema?.name ?? "Müşteri nitelendirme"}
               />
             </label>
             <span className="rounded-full bg-amber-soft px-3 py-1 text-xs font-semibold text-amber-ink">
-              {draft ? `Draft v${draft.version_number}` : "New draft"}
+              {draft ? `Taslak v${draft.version_number}` : "Yeni taslak"}
             </span>
           </div>
           <SchemaEditor initial={definition} disabled={!canManage} />
           {canManage ? (
-            <SubmitButton label="Save new draft" pendingLabel="Saving draft…" />
+            <SubmitButton
+              label="Yeni taslağı kaydet"
+              pendingLabel="Taslak kaydediliyor…"
+            />
           ) : (
-            <p className="text-sm text-body">Viewer access is read-only.</p>
+            <p className="text-sm text-body">
+              Görüntüleyici erişimi salt okunurdur.
+            </p>
           )}
         </form>
         <aside className="grid min-w-0 content-start gap-6">
           <section className="min-w-0 border border-line bg-paper p-5">
-            <h2 className="text-xl font-medium">Release controls</h2>
+            <h2 className="text-xl font-medium">Yayın kontrolleri</h2>
             <dl className="mt-4 grid gap-3 text-sm">
               <div>
-                <dt className="text-body">Published</dt>
+                <dt className="text-body">Yayındaki sürüm</dt>
                 <dd className="font-medium">
                   {published
-                    ? `Version ${published.version_number}`
-                    : "Not published"}
+                    ? `Sürüm ${published.version_number}`
+                    : "Yayınlanmadı"}
                 </dd>
               </div>
               <div>
-                <dt className="text-body">Open sessions</dt>
-                <dd>Stay pinned to the version they opened with.</dd>
+                <dt className="text-body">Açık oturumlar</dt>
+                <dd>Başladıkları sürümü kullanmaya devam eder.</dd>
               </div>
             </dl>
             {canManage && draft && schema ? (
@@ -244,28 +270,28 @@ export default async function ConversionSchemasPage({
                 <input type="hidden" name="schemaId" value={schema.id} />
                 <input type="hidden" name="versionId" value={draft.id} />
                 <SubmitButton
-                  label={`Publish draft v${draft.version_number}`}
-                  pendingLabel="Publishing…"
+                  label={`Taslak v${draft.version_number} sürümünü yayınla`}
+                  pendingLabel="Yayınlanıyor…"
                 />
               </form>
             ) : null}
           </section>
           {schema && published ? (
             <section className="min-w-0 border border-line bg-paper p-5">
-              <h2 className="text-xl font-medium">Published surfaces</h2>
+              <h2 className="text-xl font-medium">Yayınlanan yüzeyler</h2>
               <p className="mt-2 text-sm text-body">
-                This published version powers chat, inline, modal and the
-                standalone link with one validation contract.
+                Bu sürüm tek doğrulama sözleşmesiyle sohbet, satır içi, açılır
+                pencere ve bağımsız bağlantıyı çalıştırır.
               </p>
               <Link
                 className="focus-ring text-link mt-3 inline-flex min-h-11 items-center"
                 href={`${publicPath}?surface=standalone`}
                 target="_blank"
               >
-                Open standalone form
+                Bağımsız formu aç
               </Link>
               <p className="mt-3 text-xs font-semibold uppercase tracking-wide text-body">
-                Inline embed
+                Satır içi yerleştirme
               </p>
               <code
                 className="focus-ring mt-1 block overflow-x-auto bg-mist p-3 text-xs text-ink"
@@ -274,32 +300,33 @@ export default async function ConversionSchemasPage({
                 {`<script async src="${publicOrigin}/conversion/v1/loader.js" data-schema-id="${schema.id}" data-surface="inline"></script>`}
               </code>
               <p className="mt-3 text-xs font-semibold uppercase tracking-wide text-body">
-                Modal trigger
+                Açılır pencere tetikleyicisi
               </p>
               <code
                 className="focus-ring mt-1 block overflow-x-auto bg-mist p-3 text-xs text-ink"
                 tabIndex={0}
               >
-                {`<script async src="${publicOrigin}/conversion/v1/loader.js" data-schema-id="${schema.id}" data-surface="modal" data-label="Open form"></script>`}
+                {`<script async src="${publicOrigin}/conversion/v1/loader.js" data-schema-id="${schema.id}" data-surface="modal" data-label="Formu aç"></script>`}
               </code>
               <p className="mt-3 text-xs text-body">
-                Theme tokens: data-accent, data-surface, data-ink, data-muted
-                and data-radius. The latest published site form appears as a
-                card in chat.
+                Tema anahtarları: data-accent, data-surface, data-ink,
+                data-muted ve data-radius. Son yayınlanan site formu sohbette
+                kart olarak görünür.
               </p>
             </section>
           ) : null}
           <section className="min-w-0 border border-line bg-paper p-5">
-            <h2 className="text-xl font-medium">Version history</h2>
+            <h2 className="text-xl font-medium">Sürüm geçmişi</h2>
             {versions?.length ? (
               <ol className="mt-4 grid gap-3">
                 {versions.map((version) => (
                   <li key={version.id} className="border border-line p-3">
                     <p className="font-medium">
-                      Version {version.version_number}
+                      Sürüm {version.version_number}
                     </p>
                     <p className="text-xs text-body">
-                      {version.state} · contract v{version.contract_version}
+                      {versionStateLabels[version.state] ?? version.state} ·
+                      sözleşme v{version.contract_version}
                     </p>
                     {canManage && schema && version.state === "archived" ? (
                       <form action={rollbackConversionVersion} className="mt-2">
@@ -315,8 +342,8 @@ export default async function ConversionSchemasPage({
                           value={version.id}
                         />
                         <SubmitButton
-                          label={`Rollback to v${version.version_number}`}
-                          pendingLabel="Rolling back…"
+                          label={`v${version.version_number} sürümüne dön`}
+                          pendingLabel="Geri alınıyor…"
                         />
                       </form>
                     ) : null}
@@ -324,7 +351,7 @@ export default async function ConversionSchemasPage({
                 ))}
               </ol>
             ) : (
-              <p className="mt-3 text-sm text-body">No versions yet.</p>
+              <p className="mt-3 text-sm text-body">Henüz sürüm yok.</p>
             )}
           </section>
         </aside>

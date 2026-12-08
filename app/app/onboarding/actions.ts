@@ -50,7 +50,7 @@ async function runFor(
 ) {
   const context = await requireAuthorization(permission);
   const siteId = value(form, "siteId");
-  if (!uuid.test(siteId)) fail("", "Choose an onboarding run first.");
+  if (!uuid.test(siteId)) fail("", "Önce bir kurulum çalışması seçin.");
   const client = await createClient();
   const { data: run } = await client
     .from("onboarding_runs")
@@ -59,14 +59,14 @@ async function runFor(
     .eq("organization_id", context.activeMembership.organization_id)
     .maybeSingle();
   if (!run || !isTemplatePackKey(run.template_key))
-    return fail("", "Onboarding run not found.");
+    return fail("", "Kurulum çalışması bulunamadı.");
   const { data: rawStatus, error } = await client.rpc("onboarding_status", {
     p_site_id: siteId,
   });
-  if (error) fail(siteId, "Status could not be loaded. Nothing was changed.");
+  if (error) fail(siteId, "Durum yüklenemedi. Hiçbir şey değiştirilmedi.");
   const status = parseOnboardingStatus(rawStatus);
   if (!canWorkOn(status, step))
-    fail(siteId, "Complete the earlier steps first. Steps cannot be skipped.");
+    fail(siteId, "Önce önceki adımları tamamlayın. Adımlar atlanamaz.");
   return {
     context,
     client,
@@ -81,10 +81,10 @@ export async function startOnboarding(form: FormData) {
   const packKey = value(form, "templateKey");
   const siteName = value(form, "siteName");
   const hostname = normalizeHostname(value(form, "hostname"));
-  if (!isTemplatePackKey(packKey)) return fail("", "Choose a template pack.");
+  if (!isTemplatePackKey(packKey)) return fail("", "Bir şablon paketi seçin.");
   if (siteName.length < 2 || siteName.length > 120)
-    return fail("", "Site name must be 2 to 120 characters.");
-  if (!hostname) return fail("", "Enter a hostname such as www.example.com.");
+    return fail("", "Site adı 2–120 karakter olmalıdır.");
+  if (!hostname) return fail("", "www.example.com gibi bir alan adı girin.");
   const client = await createClient();
   const { data: siteId, error } = await client.rpc("start_onboarding", {
     p_organization_id: context.activeMembership.organization_id,
@@ -93,7 +93,7 @@ export async function startOnboarding(form: FormData) {
     p_template_key: packKey,
   });
   if (error || !siteId)
-    return fail("", "The site could not be created. Nothing was changed.");
+    return fail("", "Site oluşturulamadı. Hiçbir şey değiştirilmedi.");
   const expiresAt = thirtyDays();
   const domain = await client.rpc("add_preview_domain", {
     p_site_id: siteId,
@@ -106,8 +106,14 @@ export async function startOnboarding(form: FormData) {
     p_expires_at: expiresAt,
   });
   if (domain.error || key.error)
-    fail(siteId, "Site created, but the install key failed. Retry the step.");
-  done(siteId, "Site created with a 30-day preview domain and install key.");
+    fail(
+      siteId,
+      "Site oluşturuldu ancak kurulum anahtarı oluşturulamadı. Adımı yeniden deneyin.",
+    );
+  done(
+    siteId,
+    "Site, 30 günlük önizleme alan adı ve kurulum anahtarıyla oluşturuldu.",
+  );
 }
 
 export async function retrySiteInstall(form: FormData) {
@@ -117,8 +123,8 @@ export async function retrySiteInstall(form: FormData) {
     "organization:update",
   );
   const hostname = normalizeHostname(value(form, "hostname"));
-  if (status.site) done(siteId, "Site step is already complete.");
-  if (!hostname) fail(siteId, "Enter a hostname such as www.example.com.");
+  if (status.site) done(siteId, "Site adımı zaten tamamlandı.");
+  if (!hostname) fail(siteId, "www.example.com gibi bir alan adı girin.");
   const expiresAt = thirtyDays();
   const { count } = await client
     .from("domains")
@@ -135,8 +141,8 @@ export async function retrySiteInstall(form: FormData) {
     p_environment: "preview",
     p_expires_at: expiresAt,
   });
-  if (error) fail(siteId, "Install key could not be created.");
-  done(siteId, "Preview domain and install key are ready.");
+  if (error) fail(siteId, "Kurulum anahtarı oluşturulamadı.");
+  done(siteId, "Önizleme alan adı ve kurulum anahtarı hazır.");
 }
 
 export async function addPackKnowledge(form: FormData) {
@@ -147,7 +153,7 @@ export async function addPackKnowledge(form: FormData) {
   );
   const text = value(form, "text");
   if (text.length < 20 || Buffer.byteLength(text) > 1_048_576)
-    fail(siteId, "Knowledge text must be at least 20 characters.");
+    fail(siteId, "Bilgi metni en az 20 karakter olmalıdır.");
   const hash = sha256(text);
   const { error } = await client.rpc("enqueue_knowledge_source", {
     p_organization_id: context.activeMembership.organization_id,
@@ -160,8 +166,11 @@ export async function addPackKnowledge(form: FormData) {
     p_max_attempts: 3,
   });
   if (error)
-    fail(siteId, "Knowledge could not be queued. Nothing was changed.");
-  done(siteId, "Knowledge queued for ingestion. Approve it when it is ready.");
+    fail(siteId, "Bilgi kuyruğa alınamadı. Hiçbir şey değiştirilmedi.");
+  done(
+    siteId,
+    "Bilgi içeri aktarma kuyruğuna alındı. Hazır olduğunda onaylayın.",
+  );
 }
 
 export async function approvePackKnowledge(form: FormData) {
@@ -171,14 +180,17 @@ export async function approvePackKnowledge(form: FormData) {
     "knowledge:manage",
   );
   const sourceId = value(form, "sourceId");
-  if (!uuid.test(sourceId)) fail(siteId, "Choose a source to approve.");
+  if (!uuid.test(sourceId)) fail(siteId, "Onaylamak için bir kaynak seçin.");
   const { error } = await client.rpc("set_knowledge_source_lifecycle", {
     p_source_id: sourceId,
     p_publication_status: "approved",
   });
   if (error)
-    fail(siteId, "Only a ready and fresh source can be approved. Retry later.");
-  done(siteId, "Knowledge approved. The agent may cite it.");
+    fail(
+      siteId,
+      "Yalnızca hazır ve güncel bir kaynak onaylanabilir. Daha sonra yeniden deneyin.",
+    );
+  done(siteId, "Bilgi onaylandı. AI temsilcisi bunu kaynak gösterebilir.");
 }
 
 export async function savePackAgent(form: FormData) {
@@ -187,9 +199,9 @@ export async function savePackAgent(form: FormData) {
   const welcomeMessage =
     value(form, "welcomeMessage") || pack.agent.welcomeMessage;
   if (agentName.length < 2 || agentName.length > 80)
-    fail(siteId, "Agent name must be 2 to 80 characters.");
+    fail(siteId, "AI temsilcisi adı 2–80 karakter olmalıdır.");
   if (welcomeMessage.length < 10 || welcomeMessage.length > 500)
-    fail(siteId, "Welcome message must be 10 to 500 characters.");
+    fail(siteId, "Karşılama mesajı 10–500 karakter olmalıdır.");
   const [{ data: sources }, { data: agent }] = await Promise.all([
     client
       .from("knowledge_sources")
@@ -221,10 +233,13 @@ export async function savePackAgent(form: FormData) {
     fail(
       siteId,
       error.code === "40001"
-        ? "The draft changed in another tab. Reload and retry."
-        : "Agent draft could not be saved.",
+        ? "Taslak başka bir sekmede değişti. Sayfayı yenileyip tekrar deneyin."
+        : "AI temsilcisi taslağı kaydedilemedi.",
     );
-  done(siteId, "Agent draft saved. Production is unchanged until publish.");
+  done(
+    siteId,
+    "AI temsilcisi taslağı kaydedildi. Yayınlanana kadar production değişmez.",
+  );
 }
 
 export async function publishPackSchema(form: FormData) {
@@ -250,7 +265,7 @@ export async function publishPackSchema(form: FormData) {
       p_definition: pack.schema,
     },
   );
-  if (error || !versionId) return fail(siteId, "Lead form could not be saved.");
+  if (error || !versionId) return fail(siteId, "Müşteri formu kaydedilemedi.");
   const { data: version } = await client
     .from("conversion_schema_versions")
     .select("schema_id")
@@ -260,8 +275,8 @@ export async function publishPackSchema(form: FormData) {
     p_schema_id: version?.schema_id ?? "",
     p_version_id: versionId,
   });
-  if (published.error) fail(siteId, "Lead form could not be published.");
-  done(siteId, "Lead form published from the template pack.");
+  if (published.error) fail(siteId, "Müşteri formu yayınlanamadı.");
+  done(siteId, "Müşteri formu şablon paketinden yayınlandı.");
 }
 
 export async function publishPackResult(form: FormData) {
@@ -288,8 +303,7 @@ export async function publishPackResult(form: FormData) {
       p_definition: pack.result.definition,
     },
   );
-  if (error || !versionId)
-    return fail(siteId, "Instant result could not be saved.");
+  if (error || !versionId) return fail(siteId, "Anlık sonuç kaydedilemedi.");
   const { data: version } = await client
     .from("result_template_versions")
     .select("template_id")
@@ -299,20 +313,20 @@ export async function publishPackResult(form: FormData) {
     p_template_id: version?.template_id ?? "",
     p_version_id: versionId,
   });
-  if (published.error) fail(siteId, "Instant result could not be published.");
-  done(siteId, "Instant result template published.");
+  if (published.error) fail(siteId, "Anlık sonuç yayınlanamadı.");
+  done(siteId, "Anlık sonuç şablonu yayınlandı.");
 }
 
 export async function configureRoute(form: FormData) {
   const { client, siteId } = await runFor(form, "route", "agent:manage");
   const handoffUrl = validHandoffUrl(value(form, "handoffUrl"));
-  if (!handoffUrl) fail(siteId, "Enter an https address for human handoff.");
+  if (!handoffUrl) fail(siteId, "İnsan devri için bir https adresi girin.");
   const { error } = await client.rpc("configure_onboarding_route", {
     p_site_id: siteId,
     p_handoff_url: handoffUrl as string,
   });
-  if (error) fail(siteId, "Routing could not be saved.");
-  done(siteId, "Routing rubric and human handoff destination saved.");
+  if (error) fail(siteId, "Yönlendirme kaydedilemedi.");
+  done(siteId, "Yönlendirme ölçütleri ve insan devri hedefi kaydedildi.");
 }
 
 export async function runOnboardingPreview(form: FormData) {
@@ -323,7 +337,7 @@ export async function runOnboardingPreview(form: FormData) {
   );
   const message = value(form, "message");
   if (!message || message.length > 1000)
-    fail(siteId, "Enter a test message up to 1000 characters.");
+    fail(siteId, "En fazla 1000 karakterlik bir test mesajı girin.");
   const { data: agent } = await client
     .from("agents")
     .select("draft_version_id")
@@ -333,7 +347,7 @@ export async function runOnboardingPreview(form: FormData) {
     ? await loadAgentVersion(client, agent.draft_version_id)
     : null;
   if (!version || version.state !== "draft")
-    return fail(siteId, "Save an agent draft before testing.");
+    return fail(siteId, "Testten önce bir AI temsilcisi taslağı kaydedin.");
   const preview = simulateAgentPreview(version, message);
   // Evidence is written server-side only; a browser cannot record a pass.
   const { error } = await createAdminClient().rpc("record_onboarding_preview", {
@@ -344,8 +358,8 @@ export async function runOnboardingPreview(form: FormData) {
     p_reply: preview.reply,
     p_handoff_offered: preview.handoff,
   });
-  if (error) fail(siteId, "Preview evidence could not be stored.");
-  done(siteId, "Preview stored as evidence.");
+  if (error) fail(siteId, "Önizleme kanıtı kaydedilemedi.");
+  done(siteId, "Önizleme kanıt olarak kaydedildi.");
 }
 
 export async function publishOnboarding(form: FormData) {
@@ -358,7 +372,7 @@ export async function publishOnboarding(form: FormData) {
       siteId,
       error.code === "55000"
         ? missingStepMessage(error.details ?? undefined)
-        : "Publish failed. The previous state is unchanged.",
+        : "Yayınlama başarısız oldu. Önceki durum değişmedi.",
     );
-  done(siteId, "Published. The widget now answers with this agent.");
+  done(siteId, "Yayınlandı. Widget artık bu AI temsilcisiyle yanıt veriyor.");
 }

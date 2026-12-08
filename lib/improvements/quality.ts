@@ -26,15 +26,15 @@ export function validateDraftRubric(
   const errors: string[] = [];
   const rubric = value as Partial<DraftRubric> | null;
   if (!rubric || typeof rubric !== "object" || Array.isArray(rubric))
-    return { ok: false, errors: ["Rubric must be an object."] };
+    return { ok: false, errors: ["Ölçüt tanımı bir nesne olmalıdır."] };
   if (
     typeof rubric.key !== "string" ||
     !/^[a-z][a-z0-9_-]{2,49}$/.test(rubric.key)
   )
-    errors.push("Rubric key is invalid.");
+    errors.push("Ölçüt anahtarı geçersiz.");
   const criteria = Array.isArray(rubric.criteria) ? rubric.criteria : [];
   if (criteria.length < 1 || criteria.length > 5)
-    errors.push("Rubric needs 1 to 5 criteria.");
+    errors.push("Ölçüt tanımı 1–5 kriter içermelidir.");
   const keys = new Set<string>();
   for (const criterion of criteria) {
     if (
@@ -48,7 +48,7 @@ export function validateDraftRubric(
       criterion.fields.some((field) => typeof field !== "string") ||
       typeof criterion.required !== "boolean"
     )
-      errors.push(`Rubric criterion ${String(criterion?.key)} is invalid.`);
+      errors.push(`Ölçüt kriteri ${String(criterion?.key)} geçersiz.`);
     keys.add(String(criterion?.key));
   }
   const thresholds = rubric.thresholds;
@@ -60,7 +60,7 @@ export function validateDraftRubric(
     thresholds.promising < 0 ||
     thresholds.promising >= thresholds.qualified
   )
-    errors.push("Rubric thresholds are invalid.");
+    errors.push("Ölçüt eşikleri geçersiz.");
   return errors.length
     ? { ok: false, errors }
     : { ok: true, value: rubric as DraftRubric };
@@ -83,7 +83,7 @@ export function evaluateTemplateQuality(input: {
     add("schema_valid", "fail", schema.errors.slice(0, 3).join(" "));
     return { score: 0, passed: false, checks };
   }
-  add("schema_valid", "pass", "Schema passes the form contract.");
+  add("schema_valid", "pass", "Form tanımı sözleşmeyi karşılıyor.");
   const { fields, steps } = schema.value;
   const ids = new Set(fields.map((field) => field.id));
 
@@ -92,24 +92,24 @@ export function evaluateTemplateQuality(input: {
     fields.some((field) => field.type === "email" || field.type === "phone")
       ? "pass"
       : "fail",
-    "A lead form needs an email or phone question to follow up.",
+    "Müşteri takibi için formda e-posta veya telefon sorusu gerekir.",
   );
   add(
     "field_count",
     fields.length <= 8 ? "pass" : fields.length <= 12 ? "warn" : "fail",
-    `${fields.length} questions (aim for 8 or fewer).`,
+    `${fields.length} soru (8 veya daha azını hedefleyin).`,
   );
   const required = fields.filter((field) => field.required).length;
   add(
     "required_ratio",
     required / fields.length <= 0.7 ? "pass" : "warn",
-    `${required} of ${fields.length} questions are required.`,
+    `${fields.length} sorunun ${required} tanesi zorunlu.`,
   );
   const first = steps[0]?.fieldIds.length ?? 0;
   add(
     "first_step_size",
     first <= 4 ? "pass" : "warn",
-    `First step asks ${first} questions (aim for 4 or fewer).`,
+    `İlk adım ${first} soru soruyor (4 veya daha azını hedefleyin).`,
   );
   const forced = fields.some(
     (field) =>
@@ -121,8 +121,8 @@ export function evaluateTemplateQuality(input: {
     "optional_marketing_consent",
     forced ? "warn" : "pass",
     forced
-      ? "Marketing permission should not block submission."
-      : "Marketing permission is optional or absent.",
+      ? "Pazarlama izni form gönderimini engellememelidir."
+      : "Pazarlama izni isteğe bağlı veya yok.",
   );
   const sensitive = fields.filter((field) =>
     SENSITIVE_FIELD_PATTERN.test(`${field.id} ${field.label}`),
@@ -131,8 +131,8 @@ export function evaluateTemplateQuality(input: {
     "data_minimisation",
     sensitive.length ? "warn" : "pass",
     sensitive.length
-      ? `Sensitive questions: ${sensitive.map((field) => field.id).join(", ")}.`
-      : "No sensitive questions.",
+      ? `Hassas sorular: ${sensitive.map((field) => field.id).join(", ")}.`
+      : "Hassas soru yok.",
   );
   if (input.rubric) {
     const rubric = validateDraftRubric(input.rubric);
@@ -147,8 +147,8 @@ export function evaluateTemplateQuality(input: {
       !rubric.ok
         ? rubric.errors.join(" ")
         : unknown.length
-          ? `Rubric reads fields the form does not ask: ${unknown.join(", ")}.`
-          : "Every rubric criterion reads a form question.",
+          ? `Ölçüt tanımı formda sorulmayan alanları okuyor: ${unknown.join(", ")}.`
+          : "Her ölçüt kriteri bir form sorusunu okuyor.",
     );
   }
   if (input.resultTemplate) {
@@ -160,10 +160,10 @@ export function evaluateTemplateQuality(input: {
       "result_inputs",
       !template ? "fail" : unknown.length ? "warn" : "pass",
       !template
-        ? "Result template does not match the result contract."
+        ? "Sonuç şablonu sonuç sözleşmesiyle eşleşmiyor."
         : unknown.length
-          ? `Result inputs without a form question: ${unknown.map((item) => item.key).join(", ")}.`
-          : "Every result input comes from a form question.",
+          ? `Form sorusu olmayan sonuç girdileri: ${unknown.map((item) => item.key).join(", ")}.`
+          : "Her sonuç girdisi bir form sorusundan geliyor.",
     );
   }
   const score = Math.max(

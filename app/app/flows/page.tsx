@@ -17,7 +17,7 @@ import { FlowCanvasEditor } from "./_components/FlowCanvasEditor";
 import { NoticeBanner } from "./_components/NoticeBanner";
 
 export const metadata: Metadata = {
-  title: "Flow canvas",
+  title: "Akış tasarımı",
   robots: { index: false, follow: false },
 };
 export const dynamic = "force-dynamic";
@@ -55,9 +55,9 @@ export default async function FlowsPage({
   if (!site)
     return (
       <PageContainer width="wide" className="pt-8 pb-16 sm:pt-12">
-        <h1 className="display-md">Flow canvas</h1>
+        <h1 className="display-md">Akış tasarımı</h1>
         <p className="text-body mt-4">
-          Create an active site before designing flows.
+          Akış tasarlamadan önce etkin bir site oluşturun.
         </p>
       </PageContainer>
     );
@@ -74,23 +74,24 @@ export default async function FlowsPage({
     <PageContainer width="wide" className="pt-8 pb-16 sm:pt-12">
       <div className="space-y-6">
         <header>
-          <p className="text-label text-accent">Advanced flow canvas</p>
-          <h1 className="display-md mt-2 font-normal">Flow canvas</h1>
+          <p className="text-label text-accent">Gelişmiş akış tasarımı</p>
+          <h1 className="display-md mt-2 font-normal">Akış tasarımı</h1>
           <p className="text-body mt-3 max-w-2xl">
-            A visual view of your conversion forms. Every change is validated
-            and saved as a form version; visitors see it only after you publish.
-            Tool, result and route nodes run as a dry run in the simulator.
+            Dönüşüm formlarınızı görsel olarak düzenleyin. Her değişiklik
+            doğrulanıp yeni bir form sürümü olarak kaydedilir; ziyaretçiler
+            yalnızca yayınladıktan sonra görür. Araç, sonuç ve yönlendirme
+            düğümleri simülatörde deneme olarak çalışır.
           </p>
           <div className="mt-4 flex flex-wrap gap-2">
             <Link
               className={pill}
               href={`/app/flows/marketplace?site=${site.id}`}
             >
-              Template marketplace
+              Şablon pazarı
             </Link>
           </div>
           {sites.data.length > 1 ? (
-            <nav aria-label="Sites" className="mt-4 flex flex-wrap gap-2">
+            <nav aria-label="Siteler" className="mt-4 flex flex-wrap gap-2">
               {sites.data.map((item) => (
                 <Link
                   key={item.id}
@@ -106,7 +107,7 @@ export default async function FlowsPage({
         </header>
         <NoticeBanner code={notice} />
         {schemas.length ? (
-          <nav aria-label="Forms" className="flex flex-wrap gap-2">
+          <nav aria-label="Formlar" className="flex flex-wrap gap-2">
             {schemas.map((item) => (
               <Link
                 key={item.id}
@@ -121,25 +122,25 @@ export default async function FlowsPage({
         ) : (
           <div className="rounded-card border-line bg-paper border p-6">
             <p className="text-body">
-              This site has no forms yet. Build one in{" "}
+              Bu sitede henüz form yok. Bir formu{" "}
               <Link className="text-link" href="/app/conversions">
-                conversion forms
+                dönüşüm formları
               </Link>{" "}
-              or clone a template from the{" "}
+              bölümünde oluşturun veya{" "}
               <Link
                 className="text-link"
                 href={`/app/flows/marketplace?site=${site.id}`}
               >
-                marketplace
-              </Link>
-              .
+                şablon pazarından
+              </Link>{" "}
+              bir şablon kopyalayın.
             </p>
           </div>
         )}
         {schema && !canvas ? (
           <div className="rounded-card border-line bg-paper border p-6">
             <p className="text-body">
-              This form has no version the canvas can open.
+              Bu formun akış tasarımında açılabilecek bir sürümü yok.
             </p>
           </div>
         ) : null}

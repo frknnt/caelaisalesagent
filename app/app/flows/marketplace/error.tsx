@@ -12,8 +12,8 @@ export default function FlowError({
   return (
     <ErrorFallback
       error={error}
-      title="Template marketplace unavailable"
-      description="Nothing was saved or published and visitors keep seeing the published form. Retry the page."
+      title="Şablon pazarına ulaşılamıyor"
+      description="Hiçbir şey kaydedilmedi veya yayınlanmadı; ziyaretçiler yayınlanmış formu görmeye devam ediyor. Sayfayı yeniden deneyin."
       retry={reset}
     />
   );

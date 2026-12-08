@@ -5,7 +5,7 @@ export default function PrivacyLoading() {
     <PageContainer width="wide" className="pt-8 pb-16 sm:pt-12">
       <div
         aria-busy="true"
-        aria-label="Loading privacy and data rights"
+        aria-label="Gizlilik ve veri hakları yükleniyor"
         className="space-y-5"
       >
         <div className="h-10 w-72 animate-pulse rounded bg-black/10" />

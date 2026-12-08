@@ -26,24 +26,24 @@ export const SUPPORT_REASONS = [
 export type SupportReason = (typeof SUPPORT_REASONS)[number];
 
 export const RETENTION_FIELDS = [
-  { key: "conversation_days", label: "Conversations", min: 30, max: 3650 },
+  { key: "conversation_days", label: "Konuşmalar", min: 30, max: 3650 },
   {
     key: "inactive_visitor_days",
-    label: "Inactive visitors",
+    label: "Etkin olmayan ziyaretçiler",
     min: 30,
     max: 3650,
   },
   {
     key: "analytics_event_days",
-    label: "Analytics events",
+    label: "Analiz olayları",
     min: 32,
     max: 3650,
   },
-  { key: "widget_session_days", label: "Widget sessions", min: 1, max: 365 },
-  { key: "audit_event_days", label: "Audit events", min: 365, max: 3650 },
+  { key: "widget_session_days", label: "Bileşen oturumları", min: 1, max: 365 },
+  { key: "audit_event_days", label: "Denetim olayları", min: 365, max: 3650 },
   {
     key: "request_record_days",
-    label: "Closed data requests",
+    label: "Kapatılmış veri talepleri",
     min: 365,
     max: 3650,
   },
@@ -133,25 +133,26 @@ export function toCountMap(value: unknown): CountMap {
 
 const DATABASE_ERRORS: Record<string, string> = {
   privacy_officer_required:
-    "Only owners and admins can manage privacy requests.",
+    "Gizlilik taleplerini yalnızca sahipler ve yöneticiler yönetebilir.",
   invalid_contact:
-    "Enter a valid email address or a phone number with 7 to 15 digits.",
-  subject_required: "No visitor or form record matches this contact.",
-  conversation_not_found:
-    "The conversation was not found in this organization.",
-  request_not_pending: "This request can no longer be verified.",
-  request_not_verified: "Verify the requester identity first.",
-  request_closed: "This request is already closed.",
-  request_kind_mismatch: "This action does not match the request type.",
+    "Geçerli bir e-posta adresi veya 7–15 haneli telefon numarası girin.",
+  subject_required:
+    "Bu iletişim bilgisiyle eşleşen ziyaretçi veya form kaydı yok.",
+  conversation_not_found: "Konuşma bu kuruluşta bulunamadı.",
+  request_not_pending: "Bu talep artık doğrulanamaz.",
+  request_not_verified: "Önce talep sahibinin kimliğini doğrulayın.",
+  request_closed: "Bu talep zaten kapatılmış.",
+  request_kind_mismatch: "Bu işlem talep türüyle eşleşmiyor.",
   storage_objects_remaining:
-    "Stored files could not be removed, so no database record was erased.",
-  export_not_ready: "Download the export once before sharing a link.",
-  invalid_link_expiry: "A download link can be valid for at most 7 days.",
-  invalid_verification_method: "Choose a verification method.",
-  invalid_rejection_reason: "Choose a rejection reason.",
-  invalid_support_window: "Support access must last between 1 and 72 hours.",
-  not_support_staff: "This user is not on the platform support team.",
-  support_access_required: "There is no active support access.",
+    "Saklanan dosyalar kaldırılamadığı için hiçbir veritabanı kaydı silinmedi.",
+  export_not_ready:
+    "Bağlantıyı paylaşmadan önce dışa aktarımı bir kez indirin.",
+  invalid_link_expiry: "İndirme bağlantısı en fazla 7 gün geçerli olabilir.",
+  invalid_verification_method: "Bir doğrulama yöntemi seçin.",
+  invalid_rejection_reason: "Bir ret nedeni seçin.",
+  invalid_support_window: "Destek erişimi 1–72 saat sürmelidir.",
+  not_support_staff: "Bu kullanıcı platform destek ekibinde değil.",
+  support_access_required: "Etkin bir destek erişimi yok.",
 };
 
 export function privacyErrorMessage(error: unknown) {
@@ -165,7 +166,7 @@ export function privacyErrorMessage(error: unknown) {
       : "";
   if (DATABASE_ERRORS[message]) return DATABASE_ERRORS[message];
   if (code === "23505")
-    return "An open request of this type already exists for this person.";
-  if (code === "23514") return "A value is outside the allowed range.";
-  return "The action could not be completed. No data was changed.";
+    return "Bu kişi için aynı türde açık bir talep zaten var.";
+  if (code === "23514") return "Bir değer izin verilen aralığın dışında.";
+  return "İşlem tamamlanamadı. Hiçbir veri değiştirilmedi.";
 }

@@ -90,11 +90,12 @@ export function scanPasses(
 }
 
 export const FINDING_TEXT: Record<string, string> = {
-  secret_key: "Looks like an API key, token or password",
-  script_injection: "Contains HTML or script that could run in a browser",
-  hidden_control: "Contains invisible direction or control characters",
-  insecure_url: "Contains a plain http:// link",
-  unsafe_pattern: "Validation pattern can hang the browser (nested quantifier)",
-  personal_data: "Contains an email address, phone number or IBAN",
-  tenant_url: "Contains a link to a specific website",
+  secret_key: "API anahtarı, erişim belirteci veya parola gibi görünüyor",
+  script_injection: "Tarayıcıda çalışabilecek HTML veya betik içeriyor",
+  hidden_control: "Görünmez yön veya kontrol karakterleri içeriyor",
+  insecure_url: "Düz http:// bağlantısı içeriyor",
+  unsafe_pattern:
+    "Doğrulama deseni tarayıcıyı kilitleyebilir (iç içe niceleyici)",
+  personal_data: "E-posta adresi, telefon numarası veya IBAN içeriyor",
+  tenant_url: "Belirli bir web sitesine bağlantı içeriyor",
 };

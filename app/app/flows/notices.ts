@@ -3,121 +3,121 @@ export type Notice = { tone: "ok" | "error"; text: string };
 export const NOTICES: Record<string, Notice> = {
   draft_saved: {
     tone: "ok",
-    text: "Draft saved as a new form version. Visitors still see the published version.",
+    text: "Taslak yeni bir form sürümü olarak kaydedildi. Ziyaretçiler yayınlanmış sürümü görmeye devam ediyor.",
   },
   published: {
     tone: "ok",
-    text: "Published. New sessions use this version; open sessions keep theirs.",
+    text: "Yayınlandı. Yeni oturumlar bu sürümü kullanacak; açık oturumlar mevcut sürümleriyle devam edecek.",
   },
   rolled_back: {
     tone: "ok",
-    text: "Rolled back. The earlier version and its canvas are live again.",
+    text: "Geri alındı. Önceki sürüm ve akış tasarımı yeniden yayında.",
   },
   cloned: {
     tone: "ok",
-    text: "Template cloned as a draft form on this site. Review it, then publish.",
+    text: "Şablon bu siteye taslak form olarak kopyalandı. İnceleyip yayınlayın.",
   },
   update_applied: {
     tone: "ok",
-    text: "Template update saved as a draft. Nothing changed for visitors until you publish.",
+    text: "Şablon güncellemesi taslak olarak kaydedildi. Yayınlayana kadar ziyaretçiler için hiçbir şey değişmez.",
   },
   template_submitted: {
     tone: "ok",
-    text: "Template version stored and scanned. Check its status below.",
+    text: "Şablon sürümü kaydedilip tarandı. Durumunu aşağıdan kontrol edin.",
   },
-  review_approved: { tone: "ok", text: "Approved. The version is now listed." },
+  review_approved: { tone: "ok", text: "Onaylandı. Sürüm artık listeleniyor." },
   review_rejected: {
     tone: "ok",
-    text: "Rejected. The version stays unlisted.",
+    text: "Reddedildi. Sürüm listelenmeyecek.",
   },
   canvas_invalid: {
     tone: "error",
-    text: "The canvas has problems (see the issue list). Nothing was saved.",
+    text: "Akış tasarımında sorunlar var (sorun listesini inceleyin). Hiçbir şey kaydedilmedi.",
   },
-  invalid_input: { tone: "error", text: "Some input was missing or invalid." },
+  invalid_input: { tone: "error", text: "Bazı bilgiler eksik veya geçersiz." },
   name_taken: {
     tone: "error",
-    text: "That name is already used. Choose another name.",
+    text: "Bu ad zaten kullanılıyor. Başka bir ad seçin.",
   },
   flow_broken_connector: {
     tone: "error",
-    text: "A tool node points to a connector that is missing, disabled, expired or for another site. Nothing changed.",
+    text: "Bir araç düğümü eksik, devre dışı, süresi dolmuş veya başka bir siteye ait bağlantıya işaret ediyor. Hiçbir şey değişmedi.",
   },
   flow_dead_end: {
     tone: "error",
-    text: "A node is not attached to any step (dead end). Nothing changed.",
+    text: "Bir düğüm herhangi bir adıma bağlı değil (çıkmaz). Hiçbir şey değişmedi.",
   },
   flow_unreachable_field: {
     tone: "error",
-    text: "A condition can never be met, so its field is unreachable. Nothing changed.",
+    text: "Bir koşul hiçbir zaman sağlanamıyor; bu nedenle alanına ulaşılamıyor. Hiçbir şey değişmedi.",
   },
   flow_missing_result_template: {
     tone: "error",
-    text: "A result node needs a published result template of this site.",
+    text: "Sonuç düğümü için bu siteye ait yayınlanmış bir sonuç şablonu gerekir.",
   },
   flow_missing_route: {
     tone: "error",
-    text: "A route node points to a qualification route that no longer exists.",
+    text: "Yönlendirme düğümü artık var olmayan bir nitelendirme rotasına işaret ediyor.",
   },
   flow_invalid_layout: {
     tone: "error",
-    text: "The canvas layout was invalid.",
+    text: "Akış yerleşimi geçersiz.",
   },
   invalid_conversion_schema: {
     tone: "error",
-    text: "The form failed validation (for example a condition reading a later answer). Nothing changed.",
+    text: "Form doğrulanamadı (örneğin bir koşul sonraki bir yanıtı okuyor olabilir). Hiçbir şey değişmedi.",
   },
   draft_conflict: {
     tone: "error",
-    text: "Someone saved a newer draft. Reload and apply your change again.",
+    text: "Daha yeni bir taslak kaydedilmiş. Sayfayı yenileyip değişikliğinizi yeniden uygulayın.",
   },
   publish_conflict: {
     tone: "error",
-    text: "Only the current draft can be published.",
+    text: "Yalnızca güncel taslak yayınlanabilir.",
   },
   rollback_conflict: {
     tone: "error",
-    text: "That version cannot be rolled back to.",
+    text: "Bu sürüme geri dönülemez.",
   },
   flow_permission_denied: {
     tone: "error",
-    text: "Your role cannot make this change.",
+    text: "Rolünüz bu değişikliği yapamaz.",
   },
   flow_template_not_available: {
     tone: "error",
-    text: "That template version is not available: it is private, blocked or still waiting for review.",
+    text: "Bu şablon sürümü kullanılamıyor: gizli, engellenmiş veya hâlâ inceleme bekliyor.",
   },
   flow_template_scan_failed: {
     tone: "error",
-    text: "The security scan found a problem, so the version cannot be approved.",
+    text: "Güvenlik taraması bir sorun bulduğu için sürüm onaylanamaz.",
   },
   flow_template_integrity: {
     tone: "error",
-    text: "The template content does not match its fingerprint and was not used.",
+    text: "Şablon içeriği parmak iziyle eşleşmediği için kullanılmadı.",
   },
   flow_review_permission_denied: {
     tone: "error",
-    text: "Only Cael marketplace reviewers can review public templates.",
+    text: "Herkese açık şablonları yalnızca Cael pazar inceleyicileri değerlendirebilir.",
   },
   flow_review_own_template: {
     tone: "error",
-    text: "Reviewers cannot review templates of their own organization.",
+    text: "İnceleyiciler kendi kuruluşlarına ait şablonları değerlendiremez.",
   },
   flow_review_not_pending: {
     tone: "error",
-    text: "That version was already decided.",
+    text: "Bu sürüm hakkında zaten karar verilmiş.",
   },
   flow_review_note_required: {
     tone: "error",
-    text: "Write a review note (3 to 500 characters).",
+    text: "3–500 karakterlik bir inceleme notu yazın.",
   },
   flow_update_not_newer: {
     tone: "error",
-    text: "That version is not newer than the clone.",
+    text: "Bu sürüm kopyadakinden daha yeni değil.",
   },
   action_failed: {
     tone: "error",
-    text: "The action failed. Nothing was changed.",
+    text: "İşlem başarısız oldu. Hiçbir şey değiştirilmedi.",
   },
 };
 

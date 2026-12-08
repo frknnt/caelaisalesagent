@@ -44,12 +44,14 @@ describe("RevenueDashboard", () => {
       />,
     );
     expect(screen.getByRole("status").textContent).toContain(
-      "CRM data missing",
+      "CRM verisi eksik",
     );
-    expect(screen.getByText(/₺1,250.00|TRY\s*1,250.00/)).toBeTruthy();
-    expect(screen.getByText(/\$50.00|USD\s*50.00/)).toBeTruthy();
+    expect(screen.getByText(/1[.,]250[.,]00/)).toBeTruthy();
+    expect(screen.getByText(/^\$50,00$/)).toBeTruthy();
     expect(
-      screen.getByRole("heading", { name: "Record a verified sales outcome" }),
+      screen.getByRole("heading", {
+        name: "Doğrulanmış satış sonucunu kaydet",
+      }),
     ).toBeTruthy();
   });
 
@@ -76,7 +78,7 @@ describe("RevenueDashboard", () => {
         }}
       />,
     );
-    expect(screen.getByText("Revenue has not been synced yet.")).toBeTruthy();
-    expect(screen.getAllByText("No data")).toHaveLength(3);
+    expect(screen.getByText("Gelir henüz eşitlenmedi.")).toBeTruthy();
+    expect(screen.getAllByText("Veri yok")).toHaveLength(3);
   });
 });

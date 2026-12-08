@@ -9,10 +9,10 @@ import {
 import { Avatar } from "./Avatar";
 
 const tabs = [
-  { icon: UserRound, label: "Profile", active: true },
-  { icon: Target, label: "Signals", active: false },
-  { icon: MessageCircle, label: "Chat", active: false },
-  { icon: ListChecks, label: "Tasks", active: false },
+  { icon: UserRound, label: "Profil", active: true },
+  { icon: Target, label: "Sinyal", active: false },
+  { icon: MessageCircle, label: "Sohbet", active: false },
+  { icon: ListChecks, label: "Görev", active: false },
 ];
 
 export function LeadProfileCard() {
@@ -22,10 +22,10 @@ export function LeadProfileCard() {
         <Avatar initials="MC" className="size-12" />
         <div className="min-w-0 flex-1">
           <p className="leading-tight font-semibold">Maya Chen</p>
-          <p className="text-body text-sm">Head of Sales</p>
+          <p className="text-body text-sm">Satış Direktörü</p>
         </div>
         <span className="bg-violet rounded-full px-2.5 py-1 text-sm font-medium text-white">
-          High intent
+          Yüksek niyet
         </span>
         <span className="bg-ink text-paper hidden size-6 items-center justify-center rounded-full xl:inline-flex">
           <ChevronRight className="size-4" />

@@ -9,7 +9,7 @@ export default function AgentSettingsLoading() {
           <div className="h-[40rem] animate-pulse bg-mist" />
           <div className="h-80 animate-pulse bg-mist" />
         </div>
-        <span className="sr-only">Loading agent settings</span>
+        <span className="sr-only">AI temsilcisi ayarları yükleniyor</span>
       </PageContainer>
     </div>
   );

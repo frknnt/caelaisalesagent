@@ -12,14 +12,14 @@ export type OnboardingStep = (typeof onboardingSteps)[number];
 export type OnboardingStatus = Record<OnboardingStep, boolean>;
 
 export const stepLabels: Record<OnboardingStep, string> = {
-  site: "Site and install key",
-  knowledge: "Approved knowledge",
-  agent: "Agent draft",
-  schema: "Lead form",
-  result: "Instant result",
-  route: "Routing and handoff",
-  test: "Preview test",
-  publish: "Publish",
+  site: "Site ve kurulum anahtarı",
+  knowledge: "Onaylı bilgi",
+  agent: "AI temsilcisi taslağı",
+  schema: "Müşteri formu",
+  result: "Anlık sonuç",
+  route: "Yönlendirme ve devir",
+  test: "Önizleme testi",
+  publish: "Yayınlama",
 };
 
 /** Reads the onboarding_status RPC payload; anything unexpected is "not done". */
@@ -55,8 +55,8 @@ export function completedCount(status: OnboardingStatus) {
 /** Maps the publish RPC's missing-step detail to a user-facing message. */
 export function missingStepMessage(detail: string | undefined) {
   return detail && detail in stepLabels
-    ? `Complete "${stepLabels[detail as OnboardingStep]}" before publishing.`
-    : "Complete every step before publishing.";
+    ? `Yayınlamadan önce "${stepLabels[detail as OnboardingStep]}" adımını tamamlayın.`
+    : "Yayınlamadan önce tüm adımları tamamlayın.";
 }
 
 const hostname =

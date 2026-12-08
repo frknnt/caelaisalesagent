@@ -2,20 +2,17 @@ import { ArrowUpRight, BookOpen, Newspaper, Users } from "lucide-react";
 import Link from "next/link";
 
 import { ArticleCard } from "@/components/content/ArticleCard";
-import { FinalCta } from "@/components/home/FinalCta";
-import { PageContainer } from "@/components/layout/PageContainer";
+import { Dunes } from "@/components/landing/GlassCards";
 import { PageHero } from "@/components/layout/PageHero";
-import { Section } from "@/components/layout/Section";
 import { StaggerGrid } from "@/components/motion/StaggerGrid";
-import { Disc } from "@/components/ui/Disc";
-import { Panel, PanelHeader } from "@/components/ui/Panel";
+import { Block, BlockHeader, Eyebrow } from "@/components/spartan/Spartan";
 import { guides } from "@/data/articles";
 import { pageMetadata } from "@/lib/site/metadata";
 
 export const metadata = pageMetadata({
-  title: "Resources",
+  title: "Kaynaklar",
   description:
-    "Guides and documentation for launching, qualifying, handing off, and handling consent with Cael.",
+    "Cael ile yayına alma, nitelendirme, devretme ve izin yönetimi için rehberler ve dokümantasyon.",
   path: "/resources",
 });
 
@@ -24,13 +21,14 @@ const destinations = [
     href: "/blog",
     icon: Newspaper,
     title: "Blog",
-    description: "Short reads on sales conversations, guardrails, and handoff.",
+    description:
+      "Satış konuşmaları, güvenlik sınırları ve devretme üzerine kısa yazılar.",
   },
   {
     href: "/customer-stories",
     icon: Users,
-    title: "Customer stories",
-    description: "How we publish them, plus worked example scenarios.",
+    title: "Müşteri hikâyeleri",
+    description: "Nasıl yayınladığımız ve örnek senaryolar.",
   },
 ];
 
@@ -38,82 +36,78 @@ export default function ResourcesPage() {
   return (
     <>
       <PageHero
-        before="Everything You Need to"
-        icon={BookOpen}
-        after="Launch Well"
-        description="Practical guides for teams putting an AI agent in front of real customers."
+        eyebrow="Kaynaklar"
+        before="İyi Bir Başlangıç İçin"
+        after="Gereken Her Şey"
+        description="Gerçek müşterilerin karşısına yapay zekâ ajanı koyan ekipler için pratik rehberler."
       />
 
-      <PageContainer className="pb-6">
-        <div className="grid gap-2.5 lg:grid-cols-[1.5fr_1fr]">
+      <Block label="Başlangıç noktaları" innerClassName="pt-0 sm:pt-0 lg:pt-0">
+        <Eyebrow>01 · Başlangıç</Eyebrow>
+        <div className="mt-10 grid gap-10 lg:grid-cols-[1.5fr_1fr] lg:gap-16">
           <Link
             href="/resources/documentation"
-            className="card-lift rounded-panel border-line group relative isolate flex min-h-72 flex-col justify-between overflow-hidden border bg-[#eceef1] p-8 sm:p-12"
+            className="group relative isolate flex min-h-80 flex-col justify-between overflow-hidden rounded-[1.5rem] bg-[#141517] p-8 text-white sm:p-12"
           >
-            <span
-              aria-hidden="true"
-              className="absolute inset-0 -z-10 bg-[radial-gradient(45%_90%_at_100%_100%,rgb(251_160_11/0.5),transparent),radial-gradient(40%_70%_at_100%_0%,rgb(51_195_222/0.45),transparent)]"
-            />
-            <Disc size="lg">
-              <BookOpen className="size-8" strokeWidth={1.8} />
-            </Disc>
+            <Dunes variant={1} />
+            <span className="inline-flex size-12 items-center justify-center rounded-xl bg-white text-[#141517]">
+              <BookOpen className="size-6" strokeWidth={1.8} />
+            </span>
             <span>
-              <span className="font-display display-md block">
-                Documentation
+              <span className="flex items-center gap-3 text-[clamp(2rem,1.3rem+2.4vw,3.25rem)] leading-[1.06] font-medium tracking-[-0.04em]">
+                Dokümantasyon
+                <ArrowUpRight
+                  aria-hidden="true"
+                  className="size-7 transition-transform duration-300 group-hover:translate-x-1 group-hover:-translate-y-1"
+                />
               </span>
-              <span className="mt-2 block max-w-md text-[1.0625rem] text-[#3f454f]">
-                Core concepts, roles, invitations, handoff, and what is
-                available today.
+              <span className="mt-3 block max-w-md text-[1.0625rem] text-white/70">
+                Temel kavramlar, roller, davetler, devretme ve bugün nelerin
+                kullanılabildiği.
               </span>
             </span>
           </Link>
-          <div className="grid gap-2.5">
+          <div className="flex flex-col">
             {destinations.map(({ href, icon: Icon, title, description }) => (
               <Link
                 key={href}
                 href={href}
-                className="card-lift rounded-panel border-line bg-mist group flex items-start gap-5 border p-7 sm:p-8"
+                className="group flex items-start gap-5 border-t border-[#d5d7db] py-7 transition-colors duration-300 last:border-b hover:border-[#141517]"
               >
-                <Disc>
-                  <Icon className="size-6" strokeWidth={1.9} />
-                </Disc>
+                <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-xl bg-[#141517] text-white">
+                  <Icon className="size-5" strokeWidth={1.9} />
+                </span>
                 <span className="flex-1">
-                  <span className="font-display block text-xl font-medium">
+                  <span className="block text-xl font-medium tracking-[-0.02em]">
                     {title}
                   </span>
                   <span className="text-body mt-1 block">{description}</span>
                 </span>
                 <ArrowUpRight
-                  className="size-5 text-[#7b828d]"
+                  className="size-5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                   aria-hidden="true"
                 />
               </Link>
             ))}
           </div>
         </div>
-      </PageContainer>
+      </Block>
 
-      <Section labelledBy="guides-heading">
-        <Panel>
-          <PanelHeader
-            id="guides-heading"
-            title="Guides"
-            description="Read them in order, or start where you are stuck."
-          />
-          <StaggerGrid className="grid gap-1.5 sm:gap-2 md:grid-cols-2">
-            {guides.map((guide) => (
-              <div key={guide.slug} className="grid">
-                <ArticleCard article={guide} basePath="/resources" />
-              </div>
-            ))}
-          </StaggerGrid>
-        </Panel>
-      </Section>
-
-      <FinalCta
-        title="Read Enough? Build One."
-        description="Choose a mode, add a few approved pages, and test it with your own questions."
-      />
+      <Block labelledBy="guides-heading">
+        <BlockHeader
+          eyebrow="02 · Rehberler"
+          id="guides-heading"
+          title="Rehberler"
+          description="Sırayla okuyun ya da takıldığınız yerden başlayın."
+        />
+        <StaggerGrid className="mt-12 grid gap-x-8 gap-y-12 md:grid-cols-2">
+          {guides.map((guide) => (
+            <div key={guide.slug} className="grid">
+              <ArticleCard article={guide} basePath="/resources" />
+            </div>
+          ))}
+        </StaggerGrid>
+      </Block>
     </>
   );
 }

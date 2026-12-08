@@ -9,19 +9,19 @@ export default function OnboardingError({ reset }: { reset: () => void }) {
         className="rounded-card border-line bg-paper border p-7"
         role="alert"
       >
-        <p className="text-label text-accent">Checklist unavailable</p>
+        <p className="text-label text-accent">Kontrol listesi kullanılamıyor</p>
         <h1 className="display-sm mt-2">
-          The launch checklist could not be loaded
+          Yayına alma kontrol listesi yüklenemedi
         </h1>
         <p className="text-body mt-3">
-          No site, agent or publish state was changed.
+          Hiçbir site, AI temsilcisi veya yayın durumu değiştirilmedi.
         </p>
         <button
           className="focus-ring mt-5 min-h-11 rounded-full bg-black px-5 text-white"
           type="button"
           onClick={reset}
         >
-          Try again
+          Tekrar dene
         </button>
       </section>
     </PageContainer>

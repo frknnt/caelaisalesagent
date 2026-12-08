@@ -8,7 +8,7 @@ import { loadAgencyPortfolio } from "@/lib/agency-workspace/repository";
 import { PortfolioDashboard } from "./_components/PortfolioDashboard";
 
 export const metadata: Metadata = {
-  title: "Agency portfolio",
+  title: "Ajans portföyü",
   robots: { index: false, follow: false },
 };
 export const dynamic = "force-dynamic";

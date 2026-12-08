@@ -5,7 +5,7 @@ export default function KnowledgeLoading() {
     <PageContainer width="wide" className="pt-8 pb-16 sm:pt-12">
       <div
         role="status"
-        aria-label="Loading knowledge sources"
+        aria-label="Bilgi kaynakları yükleniyor"
         className="animate-pulse"
       >
         <div className="bg-line h-10 w-72" />
@@ -14,7 +14,7 @@ export default function KnowledgeLoading() {
             <div key={item} className="border-line h-72 border" />
           ))}
         </div>
-        <span className="sr-only">Loading knowledge sources…</span>
+        <span className="sr-only">Bilgi kaynakları yükleniyor…</span>
       </div>
     </PageContainer>
   );

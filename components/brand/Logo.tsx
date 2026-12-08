@@ -36,7 +36,7 @@ export function Logo({ className, size = "md" }: LogoProps) {
   return (
     <Link
       href="/"
-      aria-label="Cael AI Sales Agent, home"
+      aria-label="Cael AI Sales Agent, ana sayfa"
       className={cn(
         "inline-flex min-h-11 items-center gap-2.5 rounded-xl",
         className,

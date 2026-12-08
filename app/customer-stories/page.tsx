@@ -1,47 +1,42 @@
-import { Users } from "lucide-react";
-
-import { FinalCta } from "@/components/home/FinalCta";
-import { PageContainer } from "@/components/layout/PageContainer";
 import { PageHero } from "@/components/layout/PageHero";
-import { Badge } from "@/components/ui/Badge";
-import { Card } from "@/components/ui/Card";
-import { Panel, PanelHeader } from "@/components/ui/Panel";
+import { StaggerGrid } from "@/components/motion/StaggerGrid";
+import { Block, BlockHeader, Index } from "@/components/spartan/Spartan";
 import { pageMetadata } from "@/lib/site/metadata";
 
 export const metadata = pageMetadata({
-  title: "Customer Stories",
+  title: "Müşteri Hikâyeleri",
   description:
-    "How Cael publishes customer stories, with worked example scenarios for agencies, manufacturers, and education teams.",
+    "Cael’in müşteri hikâyelerini nasıl yayınladığı; ajanslar, üreticiler ve eğitim ekipleri için örnek senaryolarla.",
   path: "/customer-stories",
 });
 
 const scenarios = [
   {
-    audience: "Agency",
-    title: "Many clients, one team of reps",
+    audience: "Ajans",
+    title: "Çok müşteri, tek temsilci ekibi",
     situation:
-      "Visitors on each client’s site ask about scope and timelines outside office hours.",
+      "Her müşterinin sitesindeki ziyaretçiler mesai dışında kapsam ve takvim soruyor.",
     agent:
-      "Answers from that client’s approved pages, asks about goals and dates, and keeps each workspace separate.",
-    handoff: "Custom scope questions go to the account lead with a summary.",
+      "O müşterinin onaylı sayfalarından yanıt verir, hedefleri ve tarihleri sorar, her çalışma alanını ayrı tutar.",
+    handoff: "Özel kapsam soruları bir özetle hesap sorumlusuna gider.",
   },
   {
-    audience: "B2B manufacturer",
-    title: "Technical questions before a quote",
+    audience: "B2B üretici",
+    title: "Tekliften önce teknik sorular",
     situation:
-      "Buyers want to know whether a product fits their specification before they talk to sales.",
+      "Alıcılar satışla konuşmadan önce ürünün şartnamelerine uyup uymadığını bilmek ister.",
     agent:
-      "Answers from data sheets, collects the specification, and reads availability from the connected system.",
-    handoff: "Pricing and volume terms always go to a rep.",
+      "Teknik föylerden yanıt verir, şartnameyi toplar ve uygunluğu bağlı sistemden okur.",
+    handoff: "Fiyat ve hacim koşulları her zaman bir temsilciye gider.",
   },
   {
-    audience: "Education",
-    title: "Admissions season, every evening",
+    audience: "Eğitim",
+    title: "Kayıt dönemi, her akşam",
     situation:
-      "Applicants compare programs at night and need to book a call with an advisor.",
+      "Adaylar programları gece karşılaştırır ve bir danışmanla görüşme ayarlamak ister.",
     agent:
-      "Explains programs from approved pages and offers times from the advisor’s calendar.",
-    handoff: "Eligibility decisions stay with the admissions team.",
+      "Programları onaylı sayfalardan anlatır ve danışmanın takviminden saat önerir.",
+    handoff: "Uygunluk kararları kayıt ekibinde kalır.",
   },
 ];
 
@@ -49,54 +44,62 @@ export default function CustomerStoriesPage() {
   return (
     <>
       <PageHero
-        before="Stories Worth"
-        icon={Users}
-        after="Believing"
-        description="We publish a customer story only when the customer has approved it and the numbers can be checked. None are published yet, so here are worked examples instead."
+        eyebrow="Müşteri hikâyeleri"
+        before="İnanmaya Değer"
+        after="Hikâyeler"
+        description="Bir müşteri hikâyesini yalnız müşteri onayladığında ve rakamlar doğrulanabildiğinde yayınlarız. Henüz yayınlanmış hikâye yok; bunun yerine örnek senaryolar var."
       />
-      <PageContainer className="pb-8">
-        <Panel>
-          <PanelHeader
-            title="Example scenarios"
-            description="Illustrations of how Cael is meant to be used, not customer results."
-          />
-          <div className="grid gap-1.5 sm:gap-2 lg:grid-cols-3">
-            {scenarios.map((scenario) => (
-              <Card
-                key={scenario.title}
-                as="article"
-                className="flex flex-col p-8 sm:p-10"
-              >
-                <div className="flex flex-wrap gap-2">
-                  <Badge tone="violet">{scenario.audience}</Badge>
-                  <Badge>Example</Badge>
+      <Block labelledBy="scenarios-heading">
+        <BlockHeader
+          eyebrow="Örnek senaryolar"
+          id="scenarios-heading"
+          title="Cael’in nasıl kullanılmak üzere tasarlandığı"
+          description="Müşteri sonuçları değil, ürünün tasarım amacını gösteren örnekler."
+        />
+        <StaggerGrid className="mt-14 grid gap-x-8 gap-y-14 lg:grid-cols-3">
+          {scenarios.map((scenario, index) => (
+            <article
+              key={scenario.title}
+              className="flex h-full flex-col border-t border-[#d5d7db] pt-6"
+            >
+              <div className="flex items-center justify-between gap-3 font-mono text-xs tracking-[0.08em] text-[#7b7f87] uppercase">
+                <span className="text-[#3c3f46]">{scenario.audience}</span>
+                <span className="flex items-center gap-3">
+                  Örnek
+                  <Index value={index + 1} />
+                </span>
+              </div>
+              <h3 className="mt-8 text-2xl leading-tight font-medium tracking-[-0.03em]">
+                {scenario.title}
+              </h3>
+              <dl className="mt-8 space-y-6">
+                <div>
+                  <dt className="font-mono text-xs tracking-[0.08em] text-[#3c3f46] uppercase">
+                    Durum
+                  </dt>
+                  <dd className="text-body mt-1.5 leading-relaxed">
+                    {scenario.situation}
+                  </dd>
                 </div>
-                <h3 className="mt-7 text-2xl leading-tight font-medium">
-                  {scenario.title}
-                </h3>
-                <dl className="mt-6 space-y-5">
-                  <div>
-                    <dt className="font-semibold">Situation</dt>
-                    <dd className="text-body">{scenario.situation}</dd>
-                  </div>
-                  <div>
-                    <dt className="font-semibold">What the agent does</dt>
-                    <dd className="text-body">{scenario.agent}</dd>
-                  </div>
-                  <div>
-                    <dt className="font-semibold">What a person decides</dt>
-                    <dd className="text-body">{scenario.handoff}</dd>
-                  </div>
-                </dl>
-              </Card>
-            ))}
-          </div>
-        </Panel>
-      </PageContainer>
-      <FinalCta
-        title="Want to Be the First Story?"
-        description="Start with one agent on one page and measure it against what you do today."
-      />
+                <div>
+                  <dt className="font-mono text-xs tracking-[0.08em] text-[#3c3f46] uppercase">
+                    Ajanın yaptığı
+                  </dt>
+                  <dd className="text-body mt-1.5 leading-relaxed">
+                    {scenario.agent}
+                  </dd>
+                </div>
+                <div className="rounded-[1.25rem] bg-[#141517] p-5 text-white">
+                  <dt className="font-mono text-xs tracking-[0.08em] text-white/60 uppercase">
+                    İnsanın karar verdiği
+                  </dt>
+                  <dd className="mt-1.5 leading-relaxed">{scenario.handoff}</dd>
+                </div>
+              </dl>
+            </article>
+          ))}
+        </StaggerGrid>
+      </Block>
     </>
   );
 }

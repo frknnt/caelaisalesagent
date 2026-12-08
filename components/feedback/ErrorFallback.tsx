@@ -9,7 +9,14 @@ interface ErrorFallbackProps {
   retry: () => void;
   title: string;
   description: string;
+  labels?: { retry: string; support: string; reference: string };
 }
+
+const englishLabels = {
+  retry: "Try Again",
+  support: "Visit Support",
+  reference: "Error reference",
+};
 
 /** Server errors carry a digest that matches the `request.error` log line. */
 function digestOf(error: unknown) {
@@ -26,6 +33,7 @@ export function ErrorFallback({
   retry,
   title,
   description,
+  labels = englishLabels,
 }: ErrorFallbackProps) {
   const headingRef = useRef<HTMLHeadingElement>(null);
   const digest = digestOf(error);
@@ -47,15 +55,15 @@ export function ErrorFallback({
       <p className="text-body mt-4 text-[1.0625rem]">{description}</p>
       <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
         <Button size="lg" onClick={retry}>
-          Try Again
+          {labels.retry}
         </Button>
         <ButtonLink href="/support" variant="quiet">
-          Visit Support
+          {labels.support}
         </ButtonLink>
       </div>
       {digest ? (
         <p className="text-body mt-6 text-[0.9375rem]">
-          Error reference: {digest}
+          {labels.reference}: {digest}
         </p>
       ) : null}
     </div>

@@ -4,17 +4,32 @@ import { submitManualOutcome } from "../actions";
 
 const percent = (value: number | null) =>
   value === null
-    ? "No data"
-    : new Intl.NumberFormat("en", {
+    ? "Veri yok"
+    : new Intl.NumberFormat("tr-TR", {
         style: "percent",
         maximumFractionDigits: 1,
       }).format(value);
 const cycle = (value: number | null) =>
-  value === null ? "No data" : `${Math.round(value / 86_400_000)} days`;
+  value === null ? "Veri yok" : `${Math.round(value / 86_400_000)} gün`;
 const money = (minor: number, currency: string) =>
-  new Intl.NumberFormat("en", { style: "currency", currency }).format(
+  new Intl.NumberFormat("tr-TR", { style: "currency", currency }).format(
     minor / 100,
   );
+
+const syncStatusLabels: Record<string, string> = {
+  never_synced: "hiç eşitlenmedi",
+  syncing: "eşitleniyor",
+  synced: "eşitlendi",
+  stale: "güncel değil",
+  error: "hatalı",
+};
+
+const outcomeLabels: Record<string, string> = {
+  won: "Kazanıldı",
+  lost: "Kaybedildi",
+  no_show: "Katılmadı",
+  open: "Açık",
+};
 
 export function RevenueDashboard({
   report,
@@ -26,32 +41,32 @@ export function RevenueDashboard({
   timezone: string;
 }) {
   const metrics = [
-    ["Qualified leads", report.qualifiedLeadCount],
+    ["Nitelikli müşteriler", report.qualifiedLeadCount],
     [
-      "Qualified with CRM record",
-      `${report.qualifiedWithCrmCount} of ${report.qualifiedLeadCount}`,
+      "CRM kaydı olan nitelikli müşteriler",
+      `${report.qualifiedLeadCount} müşterinin ${report.qualifiedWithCrmCount} tanesi`,
     ],
-    ["Win rate", percent(report.winRate)],
-    ["No-show rate", percent(report.noShowRate)],
-    ["Sales cycle", cycle(report.averageSalesCycleMs)],
+    ["Kazanma oranı", percent(report.winRate)],
+    ["Katılmama oranı", percent(report.noShowRate)],
+    ["Satış döngüsü", cycle(report.averageSalesCycleMs)],
   ] as const;
   return (
     <div className="space-y-6">
       <header>
-        <p className="text-label text-accent">Revenue intelligence</p>
-        <h1 className="display-md mt-2 font-normal">CRM outcome and revenue</h1>
+        <p className="text-label text-accent">Gelir zekâsı</p>
+        <h1 className="display-md mt-2 font-normal">CRM sonucu ve gelir</h1>
         <p className="text-body mt-3 max-w-2xl">
-          Follow qualified leads through won, lost and no-show outcomes.
-          Currency totals stay separate and missing CRM sync is never shown as
-          zero.
+          Nitelikli müşterileri kazanıldı, kaybedildi ve katılmadı sonuçları
+          boyunca izleyin. Para birimi toplamları ayrı tutulur; eksik CRM
+          eşitlemesi hiçbir zaman sıfır olarak gösterilmez.
         </p>
       </header>
       <form
         className="border-line bg-paper flex flex-wrap items-end gap-3 rounded-card border p-4"
-        aria-label="Revenue report filters"
+        aria-label="Gelir raporu filtreleri"
       >
         <label>
-          <span className="text-label block">Month</span>
+          <span className="text-label block">Ay</span>
           <input
             className="focus-ring border-line mt-2 min-h-11 rounded-lg border px-3"
             name="month"
@@ -60,7 +75,7 @@ export function RevenueDashboard({
           />
         </label>
         <label>
-          <span className="text-label block">Timezone</span>
+          <span className="text-label block">Saat dilimi</span>
           <select
             className="focus-ring border-line mt-2 min-h-11 rounded-lg border bg-white px-3"
             name="timezone"
@@ -76,7 +91,7 @@ export function RevenueDashboard({
           className="focus-ring min-h-11 rounded-full bg-black px-5 text-sm font-semibold text-white"
           type="submit"
         >
-          Update report
+          Raporu güncelle
         </button>
       </form>
       {report.missingSiteCount > 0 ? (
@@ -84,9 +99,9 @@ export function RevenueDashboard({
           role="status"
           className="rounded-card border border-amber-300 bg-amber-50 p-4 text-sm"
         >
-          <strong>CRM data missing.</strong> {report.missingSiteCount} site
-          {report.missingSiteCount === 1 ? " has" : "s have"} no successful sync
-          in this view. Metrics below are partial, not zero.
+          <strong>CRM verisi eksik.</strong> Bu görünümde{" "}
+          {report.missingSiteCount} site için başarılı eşitleme yok. Aşağıdaki
+          metrikler kısmi; sıfır değil.
         </div>
       ) : null}
       {report.unhealthySources.length > 0 ? (
@@ -94,18 +109,17 @@ export function RevenueDashboard({
           role="status"
           className="rounded-card border border-amber-300 bg-amber-50 p-4 text-sm"
         >
-          <strong>CRM sync needs attention.</strong>{" "}
-          {report.unhealthySources.length} source
-          {report.unhealthySources.length === 1 ? " is" : "s are"} stale or
-          failing (
-          {[
-            ...new Set(report.unhealthySources.map((item) => item.status)),
-          ].join(", ")}
-          ). Revenue from these sources may be missing.
+          <strong>CRM eşitlemesi ilgilenmenizi gerektiriyor.</strong>{" "}
+          {report.unhealthySources.length} kaynak güncel değil veya hata veriyor
+          (
+          {[...new Set(report.unhealthySources.map((item) => item.status))]
+            .map((status) => syncStatusLabels[status] ?? status)
+            .join(", ")}
+          ). Bu kaynaklardan gelen gelir eksik olabilir.
         </div>
       ) : null}
       <section
-        aria-label="Revenue summary"
+        aria-label="Gelir özeti"
         className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5"
       >
         {metrics.map(([label, value]) => (
@@ -123,9 +137,9 @@ export function RevenueDashboard({
             className="rounded-card border-line bg-paper border p-6"
             aria-labelledby="revenue-title"
           >
-            <p className="text-label text-accent">Won revenue</p>
+            <p className="text-label text-accent">Kazanılan gelir</p>
             <h2 id="revenue-title" className="display-sm mt-2">
-              Totals by currency
+              Para birimine göre toplamlar
             </h2>
             {report.revenueByCurrency.length ? (
               <ul className="mt-5 space-y-3">
@@ -144,8 +158,8 @@ export function RevenueDashboard({
             ) : (
               <p className="text-body mt-5">
                 {report.hasRevenueData
-                  ? "No won revenue in this period."
-                  : "Revenue has not been synced yet."}
+                  ? "Bu dönemde kazanılan gelir yok."
+                  : "Gelir henüz eşitlenmedi."}
               </p>
             )}
           </section>
@@ -155,21 +169,21 @@ export function RevenueDashboard({
             className="rounded-card border-line bg-paper border p-6"
             aria-labelledby="outcomes-title"
           >
-            <p className="text-label text-accent">Outcomes</p>
+            <p className="text-label text-accent">Sonuçlar</p>
             <h2 id="outcomes-title" className="display-sm mt-2">
-              Sales disposition
+              Satış sonuçları
             </h2>
             <dl className="mt-5 grid grid-cols-3 gap-3">
               <div>
-                <dt className="text-caption">Won</dt>
+                <dt className="text-caption">Kazanıldı</dt>
                 <dd className="display-sm">{report.wonCount}</dd>
               </div>
               <div>
-                <dt className="text-caption">Lost</dt>
+                <dt className="text-caption">Kaybedildi</dt>
                 <dd className="display-sm">{report.lostCount}</dd>
               </div>
               <div>
-                <dt className="text-caption">No-show</dt>
+                <dt className="text-caption">Katılmadı</dt>
                 <dd className="display-sm">{report.noShowCount}</dd>
               </div>
             </dl>
@@ -181,13 +195,14 @@ export function RevenueDashboard({
           className="rounded-card border-line bg-paper border p-6"
           aria-labelledby="manual-title"
         >
-          <p className="text-label text-accent">Manual fallback</p>
+          <p className="text-label text-accent">Manuel yedek yöntem</p>
           <h2 id="manual-title" className="display-sm mt-2">
-            Record a verified sales outcome
+            Doğrulanmış satış sonucunu kaydet
           </h2>
           <p className="text-body mt-2">
-            Ordinary manual entries do not overwrite CRM data. Owner/admin
-            override is explicit and remains in the conflict audit ledger.
+            Normal manuel girişler CRM verisinin üzerine yazmaz. Sahip/yönetici
+            geçersiz kılması açıkça belirtilir ve çakışma denetim kaydında
+            kalır.
           </p>
           {report.attributions.length ? (
             <form
@@ -195,7 +210,7 @@ export function RevenueDashboard({
               className="mt-5 grid gap-3 md:grid-cols-2 xl:grid-cols-5"
             >
               <label>
-                <span className="text-label block">Opportunity</span>
+                <span className="text-label block">Fırsat</span>
                 <select
                   className="focus-ring border-line mt-2 min-h-11 w-full rounded-lg border bg-white px-3"
                   name="opportunityId"
@@ -203,25 +218,27 @@ export function RevenueDashboard({
                   {report.attributions.map((item) => (
                     <option key={item.opportunityId} value={item.opportunityId}>
                       {item.opportunityId.slice(0, 8)} ·{" "}
-                      {item.outcome ?? "open"}
+                      {outcomeLabels[item.outcome ?? "open"] ??
+                        item.outcome ??
+                        "Açık"}
                     </option>
                   ))}
                 </select>
               </label>
               <label>
-                <span className="text-label block">Outcome</span>
+                <span className="text-label block">Sonuç</span>
                 <select
                   className="focus-ring border-line mt-2 min-h-11 w-full rounded-lg border bg-white px-3"
                   name="outcome"
                 >
-                  <option value="won">Won</option>
-                  <option value="lost">Lost</option>
-                  <option value="no_show">No-show</option>
-                  <option value="open">Open</option>
+                  <option value="won">Kazanıldı</option>
+                  <option value="lost">Kaybedildi</option>
+                  <option value="no_show">Katılmadı</option>
+                  <option value="open">Açık</option>
                 </select>
               </label>
               <label>
-                <span className="text-label block">Revenue minor units</span>
+                <span className="text-label block">Gelir alt birimi</span>
                 <input
                   className="focus-ring border-line mt-2 min-h-11 w-full rounded-lg border px-3"
                   name="revenueMinor"
@@ -231,7 +248,7 @@ export function RevenueDashboard({
                 />
               </label>
               <label>
-                <span className="text-label block">Currency</span>
+                <span className="text-label block">Para birimi</span>
                 <input
                   className="focus-ring border-line mt-2 min-h-11 w-full rounded-lg border px-3 uppercase"
                   name="currency"
@@ -242,21 +259,21 @@ export function RevenueDashboard({
               </label>
               <div className="flex flex-col justify-end gap-2">
                 <label className="flex min-h-11 items-center gap-2 text-sm">
-                  <input name="override" type="checkbox" /> Explicit owner/admin
-                  override
+                  <input name="override" type="checkbox" /> Açık sahip/yönetici
+                  geçersiz kılması
                 </label>
                 <button
                   className="focus-ring min-h-11 rounded-full bg-black px-5 text-sm font-semibold text-white"
                   type="submit"
                 >
-                  Record outcome
+                  Sonucu kaydet
                 </button>
               </div>
             </form>
           ) : (
             <p className="text-body mt-5">
-              No opportunity exists yet. Sync a CRM record before using manual
-              fallback.
+              Henüz fırsat yok. Manuel yedek yöntemi kullanmadan önce bir CRM
+              kaydını eşitleyin.
             </p>
           )}
         </section>

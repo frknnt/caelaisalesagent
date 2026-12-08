@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-export const alt = "Cael AI Sales Agent. Turn Every Conversation Into Revenue.";
+export const alt = "Cael AI Sales Agent. Her Konuşmayı Satışa Dönüştürün.";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -33,9 +33,10 @@ export default function OpenGraphImage() {
         <div style={{ fontSize: 40 }}>Cael AI Sales Agent</div>
       </div>
       <div style={{ display: "flex", flexDirection: "column", fontSize: 92 }}>
-        <div>Turn Every Conversation</div>
+        <div>Her Konuşmayı</div>
         <div style={{ display: "flex" }}>
-          Into<span style={{ color: "#a6500a", marginLeft: 24 }}>Revenue</span>
+          <span style={{ color: "#a6500a", marginRight: 24 }}>Satışa</span>
+          Dönüştürün
         </div>
       </div>
     </div>,

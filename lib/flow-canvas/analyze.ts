@@ -83,7 +83,7 @@ export function analyzeGraph(graph: FlowGraph): FlowIssue[] {
     issues.push({
       code: "cycle",
       nodeIds: cycle,
-      message: `Cycle: ${[...cycle, cycle[0]].join(" → ")}. A condition can only read an earlier answer.`,
+      message: `Döngü: ${[...cycle, cycle[0]].join(" → ")}. Bir koşul yalnızca daha önceki bir yanıtı okuyabilir.`,
     });
   const fromStart = graph.startId
     ? reach([graph.startId], graph.edges, true)
@@ -95,14 +95,14 @@ export function analyzeGraph(graph: FlowGraph): FlowIssue[] {
         code: toEnd.has(node.id) ? "unreachable" : "dead_end",
         nodeIds: [node.id],
         message: toEnd.has(node.id)
-          ? `"${node.label}" can never be reached by a visitor.`
-          : `"${node.label}" is not connected to the flow.`,
+          ? `Ziyaretçi “${node.label}” düğümüne hiçbir zaman ulaşamaz.`
+          : `“${node.label}” akışa bağlı değil.`,
       });
     else if (!toEnd.has(node.id))
       issues.push({
         code: "dead_end",
         nodeIds: [node.id],
-        message: `"${node.label}" has no path to Finish.`,
+        message: `“${node.label}” düğümünden tamamlama adımına giden bir yol yok.`,
       });
   }
   return issues;
@@ -133,8 +133,8 @@ export function bindingIssues(
           code: "broken_connector",
           nodeIds,
           message: connector
-            ? `Connector "${connector.name}" is ${connector.enabled ? "expired or for another site" : "disabled"}.`
-            : "The connector no longer exists.",
+            ? `“${connector.name}” bağlantısı ${connector.enabled ? "süresi dolmuş veya başka bir siteye ait" : "devre dışı"}.`
+            : "Bağlantı artık mevcut değil.",
         });
     } else if (binding.kind === "result") {
       if (
@@ -145,13 +145,13 @@ export function bindingIssues(
         issues.push({
           code: "missing_result_template",
           nodeIds,
-          message: "The result template is missing or unpublished.",
+          message: "Sonuç şablonu eksik veya yayınlanmamış.",
         });
     } else if (!references.rubrics.some((item) => item.id === binding.targetId))
       issues.push({
         code: "missing_route",
         nodeIds,
-        message: "The qualification route no longer exists.",
+        message: "Nitelendirme rotası artık mevcut değil.",
       });
   }
   return issues;

@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 import { guides, posts } from "@/data/articles";
 import { homeFaq, pricingFaq, supportFaq } from "@/data/faq";
 import { footerGroups } from "@/data/footer";
+import { homeFaqTr } from "@/data/home-tr";
 import { integrations, marqueeRows, stackNames } from "@/data/integrations";
 import { isActiveRoute, primaryNavigation, routes } from "@/data/navigation";
 import { pricingPlans, pricingRows } from "@/data/pricing";
@@ -104,7 +105,7 @@ describe("site content", () => {
   });
 
   it("keeps ids and slugs unique", () => {
-    for (const list of [homeFaq, pricingFaq, supportFaq]) {
+    for (const list of [homeFaq, homeFaqTr, pricingFaq, supportFaq]) {
       expect(new Set(list.map((item) => item.id)).size).toBe(list.length);
     }
     const slugs = [...guides, ...posts].map((article) => article.slug);

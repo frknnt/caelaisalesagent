@@ -38,7 +38,7 @@ export default async function GuidePage({ params }: GuidePageProps) {
       article={guide}
       related={guides.filter((item) => item.slug !== slug)}
       basePath="/resources"
-      backLabel="All resources"
+      backLabel="Tüm kaynaklar"
     />
   );
 }

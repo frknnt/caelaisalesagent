@@ -4,7 +4,7 @@ export const siteConfig = {
   name: "Cael AI Sales Agent",
   shortName: "Cael",
   description:
-    "AI-powered sales agents that engage leads, qualify intent, answer questions, follow up, book meetings, and move opportunities forward across every customer channel.",
+    "Lead’lerle konuşan, niyeti nitelendiren, soruları yanıtlayan, takip eden, toplantı ayarlayan ve fırsatları her müşteri kanalında ilerleten yapay zekâ satış ajanları.",
 } as const;
 
 /** Public origin for metadata. Builds never need a production env value. */

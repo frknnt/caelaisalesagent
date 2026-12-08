@@ -43,13 +43,15 @@ describe("P3.2 analytics dashboard", () => {
       />,
     );
     expect(
-      screen.getByRole("heading", { name: "Lead journey report" }),
+      screen.getByRole("heading", { name: "Müşteri yolculuğu raporu" }),
     ).toBeTruthy();
-    expect(screen.getByText("42 sec")).toBeTruthy();
-    expect(screen.getAllByText("100%")).toHaveLength(2);
-    expect(screen.getByText("view · page · winter-demo")).toBeTruthy();
+    expect(screen.getByText("42 sn")).toBeTruthy();
+    expect(screen.getAllByText("%100")).toHaveLength(2);
+    expect(screen.getByText("Görüntüleme · Sayfa · winter-demo")).toBeTruthy();
     expect(
-      screen.getByRole("link", { name: "Export CSV" }).getAttribute("href"),
+      screen
+        .getByRole("link", { name: "CSV olarak dışa aktar" })
+        .getAttribute("href"),
     ).toContain("Europe%2FIstanbul");
   });
 
@@ -70,9 +72,11 @@ describe("P3.2 analytics dashboard", () => {
         }}
       />,
     );
-    expect(screen.getByText("No events in this date range.")).toBeTruthy();
+    expect(screen.getByText("Bu tarih aralığında olay yok.")).toBeTruthy();
     expect(
-      screen.getByText("No lead journeys match this month and timezone."),
+      screen.getByText(
+        "Bu ay ve saat dilimiyle eşleşen müşteri yolculuğu yok.",
+      ),
     ).toBeTruthy();
   });
 });

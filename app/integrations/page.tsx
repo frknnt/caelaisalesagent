@@ -1,22 +1,20 @@
-import { Database, Link2, Plug, ShieldCheck } from "lucide-react";
+import { Database, Plug, ShieldCheck } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
 import { IntegrationDirectory } from "@/components/content/IntegrationDirectory";
-import { FinalCta } from "@/components/home/FinalCta";
-import { PageContainer } from "@/components/layout/PageContainer";
-import { PageHero } from "@/components/layout/PageHero";
-import { Section } from "@/components/layout/Section";
-import { StaggerGrid } from "@/components/motion/StaggerGrid";
-import { ButtonLink } from "@/components/ui/Button";
-import { Card } from "@/components/ui/Card";
-import { Disc } from "@/components/ui/Disc";
-import { Panel, PanelHeader } from "@/components/ui/Panel";
+import {
+  IndexedPageHeader,
+  IndexedPageIntro,
+  IndexedPageLayout,
+  IndexedPageSection,
+} from "@/components/layout/IndexedPage";
+import { ChevronLink } from "@/components/spartan/Spartan";
 import { pageMetadata } from "@/lib/site/metadata";
 
 export const metadata = pageMetadata({
-  title: "Integrations",
+  title: "Entegrasyonlar",
   description:
-    "CRM, messaging, email, calendar, commerce, and support connections for Cael, with the current status of each.",
+    "Cael için CRM, mesajlaşma, e-posta, takvim, e-ticaret ve destek bağlantıları ve her birinin güncel durumu.",
   path: "/integrations",
 });
 
@@ -26,90 +24,99 @@ interface SyncRule {
   description: string;
 }
 
+const toc = [
+  { id: "dizin", nav: "Entegrasyon dizini" },
+  { id: "kurallar", nav: "Bağlantı kuralları" },
+  { id: "talep", nav: "Entegrasyon iste" },
+];
+
 const syncRules: SyncRule[] = [
   {
     icon: Database,
-    title: "Your systems stay the source",
+    title: "Kaynak sizin sistemlerinizdir",
     description:
-      "Prices, availability, and deal stages are read from the connected tool. If it does not answer, the agent says so and brings in a person.",
+      "Fiyat, uygunluk ve fırsat aşamaları bağlı araçtan okunur. Araç yanıt vermezse ajan bunu söyler ve bir insanı dahil eder.",
   },
   {
     icon: ShieldCheck,
-    title: "Access stays narrow",
+    title: "Erişim dar tutulur",
     description:
-      "A connection belongs to one workspace, and its credentials stay on the server. One client’s data is never visible to another.",
+      "Bir bağlantı tek bir çalışma alanına aittir ve kimlik bilgileri sunucuda kalır. Bir müşterinin verisi asla diğerine görünmez.",
   },
   {
     icon: Plug,
-    title: "Failures are visible",
+    title: "Hatalar görünür",
     description:
-      "When a sync fails, the record shows it and the update is retried. Nothing is reported as saved until it is.",
+      "Bir senkron başarısız olursa kayıt bunu gösterir ve güncelleme yeniden denenir. Gerçekten kaydedilmeden hiçbir şey kaydedildi sayılmaz.",
   },
 ];
 
 export default function IntegrationsPage() {
   return (
     <>
-      <PageHero
-        before="Works With the"
-        icon={Link2}
-        after="Tools You Already Run"
-        description="Every connection below shows where it stands today, so you can plan a rollout around what is real."
+      <IndexedPageHeader
+        title="Entegrasyonlar"
+        description="Cael’i zaten kullandığınız araçlara bağlayın. Her bağlantının güncel durumunu görün ve kurulumu gerçekte kullanılabilir olana göre planlayın."
       />
-      <section aria-labelledby="directory-heading" className="pb-10">
-        <PageContainer>
-          <h2 id="directory-heading" className="sr-only">
-            Integration directory
-          </h2>
-          <IntegrationDirectory />
-          <p className="text-body mt-6 text-center text-[0.9375rem]">
-            Product names belong to their owners. Listing them does not imply a
-            partnership or endorsement.
-          </p>
-        </PageContainer>
-      </section>
 
-      <Section labelledBy="sync-heading">
-        <Panel>
-          <PanelHeader
-            id="sync-heading"
-            title="How a connection behaves"
-            description="The same three rules for every tool."
+      <IndexedPageLayout items={toc}>
+        <IndexedPageSection id="dizin" first>
+          <IndexedPageIntro
+            id="dizin"
+            title="Bağlantıları durumlarıyla görün"
+            description="CRM, mesajlaşma, e-posta, takvim, e-ticaret ve destek araçlarını kategoriye göre filtreleyin."
           />
-          <StaggerGrid className="grid gap-1.5 sm:gap-2 lg:grid-cols-3">
+          <div className="mt-10">
+            <IntegrationDirectory />
+          </div>
+          <p className="text-body mt-8 text-[0.9375rem] leading-relaxed">
+            Ürün adları sahiplerine aittir. Burada listelenmeleri bir ortaklık
+            ya da onay anlamına gelmez.
+          </p>
+        </IndexedPageSection>
+
+        <IndexedPageSection id="kurallar">
+          <IndexedPageIntro
+            id="kurallar"
+            title="Her bağlantı aynı sınırlarla çalışır"
+            description="Araç değişse de doğruluk, tenant izolasyonu ve hata davranışı değişmez."
+          />
+          <dl className="mt-10 grid gap-x-10 border-t border-[#e4e5e8] md:grid-cols-2 xl:grid-cols-3">
             {syncRules.map(({ icon: Icon, title, description }) => (
-              <div key={title} className="h-full">
-                <Card className="h-full p-8 sm:p-10">
-                  <Disc>
-                    <Icon className="size-6" strokeWidth={1.9} />
-                  </Disc>
-                  <h3 className="mt-6 text-xl font-medium">{title}</h3>
-                  <p className="text-body mt-2">{description}</p>
-                </Card>
+              <div key={title} className="border-b border-[#e4e5e8] py-6">
+                <dt className="flex items-center gap-3 font-medium">
+                  <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-xl bg-[#141517] text-white">
+                    <Icon
+                      className="size-4"
+                      strokeWidth={1.9}
+                      aria-hidden="true"
+                    />
+                  </span>
+                  {title}
+                </dt>
+                <dd className="text-body mt-3 text-[0.9375rem] leading-relaxed">
+                  {description}
+                </dd>
               </div>
             ))}
-          </StaggerGrid>
-        </Panel>
-      </Section>
+          </dl>
+        </IndexedPageSection>
 
-      <Section labelledBy="request-heading">
-        <div className="rounded-panel border-line bg-mist flex flex-col gap-6 border p-7 sm:p-12 lg:flex-row lg:items-center lg:justify-between">
-          <div>
-            <h2 id="request-heading" className="display-md font-normal">
-              Need a tool that is not listed?
-            </h2>
-            <p className="text-body mt-3 max-w-2xl">
-              Tell us what it does in your sales process. Requests decide what
-              we connect next.
-            </p>
+        <IndexedPageSection id="talep">
+          <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_minmax(18rem,0.8fr)] xl:items-end xl:gap-14">
+            <IndexedPageIntro
+              id="talep"
+              title="Listede olmayan bir araç mı lazım?"
+              description="Satış sürecinizde ne işe yaradığını anlatın. Sıradaki bağlantıyı gerçek kullanım talepleri belirler."
+            />
+            <div className="xl:flex xl:justify-end">
+              <ChevronLink href="/contact?topic=integration">
+                Entegrasyon iste
+              </ChevronLink>
+            </div>
           </div>
-          <ButtonLink href="/contact?topic=integration" size="lg">
-            Request an Integration
-          </ButtonLink>
-        </div>
-      </Section>
-
-      <FinalCta />
+        </IndexedPageSection>
+      </IndexedPageLayout>
     </>
   );
 }

@@ -3,155 +3,155 @@ import type { Article } from "@/types/content";
 export const guides: Article[] = [
   {
     slug: "launch-your-first-agent",
-    title: "Launch your first agent",
+    title: "İlk ajanınızı yayına alın",
     description:
-      "Pick one job, add approved knowledge, test with real questions, then publish.",
-    category: "Getting started",
-    readingTime: "5 min read",
+      "Tek bir görev seçin, onaylı bilgi ekleyin, gerçek sorularla test edin, sonra yayınlayın.",
+    category: "Başlangıç",
+    readingTime: "5 dk okuma",
     intro:
-      "The fastest launches start narrow. One agent, one page, one job. This guide takes you from an empty workspace to an agent you are comfortable putting in front of visitors.",
+      "En hızlı yayınlar dar başlar: tek ajan, tek sayfa, tek görev. Bu rehber sizi boş bir çalışma alanından ziyaretçilerin karşısına çıkarmaktan içiniz rahat olacak bir ajana götürür.",
     sections: [
       {
-        heading: "Choose one job",
+        heading: "Tek bir görev seçin",
         paragraphs: [
-          "Start with the conversation your team repeats most. For many teams that is the first reply on a pricing or contact page. Choose the agent mode that matches it and leave the others for later.",
+          "Ekibinizin en çok tekrarladığı konuşmayla başlayın. Birçok ekip için bu, fiyat ya da iletişim sayfasındaki ilk yanıttır. Ona uyan ajan modunu seçin, diğerlerini sonraya bırakın.",
         ],
       },
       {
-        heading: "Add only knowledge you would sign",
+        heading: "Yalnız arkasında durabileceğiniz bilgiyi ekleyin",
         paragraphs: [
-          "The agent answers from pages and documents you approve. If a page is out of date, fix it before you add it. Five accurate pages beat fifty uncertain ones.",
+          "Ajan, onayladığınız sayfa ve belgelerden yanıt verir. Bir sayfa güncel değilse eklemeden önce düzeltin. Beş doğru sayfa, elli belirsiz sayfadan iyidir.",
         ],
         list: [
-          "Product and service descriptions",
-          "Delivery, onboarding, and support terms",
-          "Answers your reps already send by email",
+          "Ürün ve hizmet açıklamaları",
+          "Teslimat, kurulum ve destek koşulları",
+          "Temsilcilerinizin zaten e-postayla gönderdiği yanıtlar",
         ],
       },
       {
-        heading: "Write the handoff before the greeting",
+        heading: "Selamlamadan önce devretmeyi yazın",
         paragraphs: [
-          "Decide when a person takes over and who that person is. A clear handoff makes every other decision easier, because the agent always has somewhere safe to go.",
+          "Bir insanın ne zaman devralacağına ve bu kişinin kim olacağına karar verin. Net bir devretme diğer her kararı kolaylaştırır, çünkü ajanın her zaman gidebileceği güvenli bir yer olur.",
         ],
       },
       {
-        heading: "Test with the awkward questions",
+        heading: "Zor sorularla test edin",
         paragraphs: [
-          "Collect ten questions from real emails, including the ones you would rather not answer. Run them in preview and read each reply with its source. Publish when you would be happy to have sent every one.",
+          "Gerçek e-postalardan, yanıtlamak istemeyeceklerinizi de içeren on soru toplayın. Bunları önizlemede çalıştırın ve her yanıtı kaynağıyla birlikte okuyun. Hepsini göndermiş olmaktan memnun olacağınızda yayınlayın.",
         ],
       },
     ],
   },
   {
     slug: "write-qualification-criteria",
-    title: "Write qualification criteria that hold up",
+    title: "Sağlam nitelendirme kriterleri yazın",
     description:
-      "Turn what your best rep listens for into rules an agent can apply every time.",
-    category: "Qualification",
-    readingTime: "6 min read",
+      "En iyi temsilcinizin dikkat ettiği şeyleri, ajanın her seferinde uygulayabileceği kurallara dönüştürün.",
+    category: "Nitelendirme",
+    readingTime: "6 dk okuma",
     intro:
-      "A lead score is only useful if two people would agree on why it is high. Good criteria are short, observable, and tied to something the lead actually said.",
+      "Bir lead skoru ancak iki kişi neden yüksek olduğu konusunda hemfikirse işe yarar. İyi kriterler kısa, gözlemlenebilir ve lead’in gerçekten söylediği bir şeye bağlıdır.",
     sections: [
       {
-        heading: "Start from closed deals",
+        heading: "Kapanmış fırsatlardan başlayın",
         paragraphs: [
-          "Look at a handful of deals you won and a handful you lost. List what was true in the first conversation for each. The difference between the two lists is your first draft.",
+          "Kazandığınız birkaç fırsata ve kaybettiğiniz birkaç fırsata bakın. Her birinde ilk konuşmada neyin doğru olduğunu listeleyin. İki liste arasındaki fark ilk taslağınızdır.",
         ],
       },
       {
-        heading: "Keep it to four or five signals",
+        heading: "Dört beş sinyalle sınırlı tutun",
         paragraphs: [
-          "Every extra question costs you replies. Most teams need fit, need, timing, and who decides. Add a budget question only when the answer changes what happens next.",
+          "Her ek soru size yanıt kaybettirir. Çoğu ekibin uygunluk, ihtiyaç, zamanlama ve karar vericiye ihtiyacı vardır. Bütçe sorusunu yalnız yanıt bir sonraki adımı değiştiriyorsa ekleyin.",
         ],
         list: [
-          "Fit: is this the kind of company you serve well?",
-          "Need: can they name the problem in their own words?",
-          "Timing: is there a date that matters to them?",
-          "Decision: who else will be involved?",
+          "Uygunluk: iyi hizmet verdiğiniz türden bir şirket mi?",
+          "İhtiyaç: sorunu kendi sözleriyle ifade edebiliyorlar mı?",
+          "Zamanlama: onlar için önemli bir tarih var mı?",
+          "Karar: süreçte başka kim olacak?",
         ],
       },
       {
-        heading: "Make unknown a valid answer",
+        heading: "Bilinmeyeni geçerli bir yanıt yapın",
         paragraphs: [
-          "If a lead does not say, record that they did not say. An agent that guesses a budget creates work for the rep who has to undo it.",
+          "Lead bir şey söylemediyse, söylemediğini kaydedin. Bütçe tahmin eden bir ajan, bunu geri almak zorunda kalan temsilciye iş çıkarır.",
         ],
       },
       {
-        heading: "Review the edges monthly",
+        heading: "Sınırdakileri her ay gözden geçirin",
         paragraphs: [
-          "Read the leads that were just above and just below your threshold. If you disagree with the result, change the rule, not the individual score.",
+          "Eşiğinizin hemen üstünde ve hemen altında kalan lead’leri okuyun. Sonuca katılmıyorsanız tek tek skoru değil, kuralı değiştirin.",
         ],
       },
     ],
   },
   {
     slug: "design-a-human-handoff",
-    title: "Design a handoff people trust",
+    title: "İnsanların güvendiği bir devretme tasarlayın",
     description:
-      "Decide when a rep steps in, what they see first, and what the visitor is told.",
-    category: "Handoff",
-    readingTime: "4 min read",
+      "Temsilcinin ne zaman devreye gireceğine, önce ne göreceğine ve ziyaretçiye ne söyleneceğine karar verin.",
+    category: "Devretme",
+    readingTime: "4 dk okuma",
     intro:
-      "Handoff is the moment a conversation becomes a relationship. It works when the visitor knows what is happening and the rep does not have to ask anything twice.",
+      "Devretme, bir konuşmanın ilişkiye dönüştüğü andır. Ziyaretçi neler olduğunu bildiğinde ve temsilci hiçbir şeyi iki kez sormak zorunda kalmadığında işe yarar.",
     sections: [
       {
-        heading: "Name the triggers",
+        heading: "Tetikleyicileri belirleyin",
         paragraphs: [
-          "Write down the situations that should always reach a person. A direct request for a human is always on the list.",
+          "Her zaman bir insana ulaşması gereken durumları yazın. Doğrudan bir insan talebi her zaman listededir.",
         ],
         list: [
-          "The visitor asks for a person",
-          "The question is about custom terms or a discount",
-          "The lead meets your qualified threshold",
-          "The agent has no approved source for the answer",
+          "Ziyaretçi bir insan istiyor",
+          "Soru özel koşullar veya indirimle ilgili",
+          "Lead nitelikli eşiğinize ulaştı",
+          "Ajanın yanıt için onaylı bir kaynağı yok",
         ],
       },
       {
-        heading: "Give the rep a summary, not a transcript",
+        heading: "Temsilciye döküm değil, özet verin",
         paragraphs: [
-          "The first screen should show who the lead is, what they want, what has been promised, and the next step. The full conversation stays one click away.",
+          "İlk ekran lead’in kim olduğunu, ne istediğini, ne söz verildiğini ve sonraki adımı göstermeli. Konuşmanın tamamı bir tık uzakta kalır.",
         ],
       },
       {
-        heading: "Tell the visitor",
+        heading: "Ziyaretçiye söyleyin",
         paragraphs: [
-          "Say that a person is joining and give a realistic time. If nobody is available, say so and offer a time to talk. Never let the agent pretend to be the rep.",
+          "Bir insanın katıldığını söyleyin ve gerçekçi bir süre verin. Kimse müsait değilse bunu söyleyin ve görüşme için bir saat önerin. Ajanın asla temsilci gibi davranmasına izin vermeyin.",
         ],
       },
     ],
   },
   {
     slug: "consent-and-retention",
-    title: "Set up consent and retention",
+    title: "İzin ve saklama ayarlarını kurun",
     description:
-      "Record why you hold contact data, for how long, and how someone can opt out.",
-    category: "Data",
-    readingTime: "5 min read",
+      "İletişim verisini neden ve ne kadar süre tuttuğunuzu, birinin nasıl vazgeçebileceğini kaydedin.",
+    category: "Veri",
+    readingTime: "5 dk okuma",
     intro:
-      "Sales conversations contain personal data. Decide up front what you keep, why you keep it, and when it goes, so nobody has to improvise later. This guide is practical guidance, not legal advice.",
+      "Satış konuşmaları kişisel veri içerir. Neyi tuttuğunuza, neden tuttuğunuza ve ne zaman sileceğinize baştan karar verin ki sonra kimse doğaçlama yapmak zorunda kalmasın. Bu rehber hukuki tavsiye değil, pratik yönlendirmedir.",
     sections: [
       {
-        heading: "Separate replying from marketing",
+        heading: "Yanıtlamayı pazarlamadan ayırın",
         paragraphs: [
-          "Answering someone’s question does not give you permission to market to them. Ask for marketing consent separately, leave it unticked, and make it optional.",
+          "Birinin sorusunu yanıtlamak, ona pazarlama yapma izni vermez. Pazarlama iznini ayrıca isteyin, işaretsiz bırakın ve isteğe bağlı yapın.",
         ],
       },
       {
-        heading: "Store the evidence",
+        heading: "Kanıtı saklayın",
         paragraphs: [
-          "For each consent, keep the purpose, the version of the text that was shown, the time, and where it was given. If the wording changes, the version changes.",
+          "Her izin için amacı, gösterilen metnin sürümünü, zamanı ve nerede verildiğini saklayın. Metin değişirse sürüm de değişir.",
         ],
       },
       {
-        heading: "Choose a retention period",
+        heading: "Bir saklama süresi seçin",
         paragraphs: [
-          "Pick a period for unqualified conversations and a longer one for active opportunities. Shorter is easier to defend. Review both with whoever is responsible for privacy in your company.",
+          "Nitelikli olmayan konuşmalar için bir süre, aktif fırsatlar için daha uzun bir süre seçin. Kısa olanı savunmak daha kolaydır. İkisini de şirketinizde gizlilikten sorumlu kişiyle gözden geçirin.",
         ],
       },
       {
-        heading: "Honor opt-outs everywhere",
+        heading: "Vazgeçme taleplerine her yerde uyun",
         paragraphs: [
-          "An opt-out on one channel should stop automated follow-up on every channel. Test this path the same way you test the greeting.",
+          "Bir kanaldaki vazgeçme talebi, tüm kanallardaki otomatik takibi durdurmalıdır. Bu yolu selamlamayı test ettiğiniz gibi test edin.",
         ],
       },
     ],
@@ -161,132 +161,132 @@ export const guides: Article[] = [
 export const posts: Article[] = [
   {
     slug: "reply-speed-is-not-the-goal",
-    title: "Reply speed is not the goal. A useful first reply is.",
+    title: "Amaç yanıt hızı değil, işe yarar bir ilk yanıttır.",
     description:
-      "Why the content of the first answer matters more than shaving off another second.",
-    category: "Sales conversations",
-    readingTime: "4 min read",
+      "İlk yanıtın içeriği neden bir saniye daha kazanmaktan daha önemlidir.",
+    category: "Satış konuşmaları",
+    readingTime: "4 dk okuma",
     intro:
-      "Most teams that look at AI agents start with speed. It is easy to measure and easy to demo. But a fast reply that says nothing only moves the waiting to the next message.",
+      "Yapay zekâ ajanlarına bakan çoğu ekip hızla başlar. Ölçmesi de göstermesi de kolaydır. Ama hiçbir şey söylemeyen hızlı bir yanıt, beklemeyi yalnızca bir sonraki mesaja taşır.",
     sections: [
       {
-        heading: "What a visitor is really asking",
+        heading: "Ziyaretçi aslında ne soruyor",
         paragraphs: [
-          "When someone asks whether you integrate with their tools, they want to know whether buying from you will create work. A reply that answers the literal question and ignores the worry behind it feels quick and unhelpful.",
-          "A useful first reply does three things: it answers, it shows where the answer came from, and it offers the next step.",
+          "Biri araçlarıyla entegre olup olmadığınızı sorduğunda, sizden satın almanın kendisine iş çıkarıp çıkarmayacağını bilmek ister. Sorunun yalnız harfiyen anlamını yanıtlayıp ardındaki kaygıyı görmezden gelen bir yanıt hızlı ama faydasız hissettirir.",
+          "İşe yarar bir ilk yanıt üç şey yapar: yanıtlar, yanıtın nereden geldiğini gösterir ve sonraki adımı önerir.",
         ],
       },
       {
-        heading: "Say less, with proof",
+        heading: "Daha az söyleyin, kanıtla",
         paragraphs: [
-          "One sentence and a link to the page it came from builds more confidence than four paragraphs of enthusiasm. If there is no approved source, the honest reply is to say so and bring in a person.",
+          "Tek bir cümle ve geldiği sayfanın bağlantısı, dört paragraf heyecandan daha fazla güven verir. Onaylı bir kaynak yoksa dürüst yanıt, bunu söyleyip bir insanı dahil etmektir.",
         ],
       },
       {
-        heading: "Measure what happens next",
+        heading: "Sonrasında olanı ölçün",
         paragraphs: [
-          "Instead of response time alone, look at how many first replies lead to a second message from the visitor. That number tells you whether the answer was worth reading.",
+          "Yalnız yanıt süresine değil, ilk yanıtların kaçının ziyaretçiden ikinci bir mesaj getirdiğine bakın. Bu sayı yanıtın okunmaya değip değmediğini gösterir.",
         ],
       },
     ],
   },
   {
     slug: "what-ai-should-never-decide",
-    title: "Five things a sales agent should never decide alone",
+    title: "Bir satış ajanının asla tek başına karar vermemesi gereken beş şey",
     description:
-      "Prices, discounts, stock, availability, and payments belong to systems and people.",
-    category: "Guardrails",
-    readingTime: "5 min read",
+      "Fiyat, iskonto, stok, uygunluk ve ödemeler sistemlere ve insanlara aittir.",
+    category: "Güvenlik sınırları",
+    readingTime: "5 dk okuma",
     intro:
-      "A language model is good at understanding what someone wants. It is not a price list. Drawing that line early is what makes an AI agent safe to put in front of customers.",
+      "Bir dil modeli, birinin ne istediğini anlamakta iyidir. Ama bir fiyat listesi değildir. Bu çizgiyi erken çekmek, bir yapay zekâ ajanını müşterilerin karşısına güvenle çıkarmanın yoludur.",
     sections: [
       {
-        heading: "The list",
+        heading: "Liste",
         paragraphs: [
-          "These facts have an owner somewhere in your business. The agent should read them, never compose them.",
+          "Bu bilgilerin işletmenizde bir sahibi vardır. Ajan bunları okumalı, asla kendisi üretmemelidir.",
         ],
         list: [
-          "Price: read from your price list or quote tool",
-          "Discount: approved by a person",
-          "Stock: read from inventory",
-          "Availability: read from a live calendar",
-          "Payment status: read from your billing system",
+          "Fiyat: fiyat listenizden veya teklif aracınızdan okunur",
+          "İskonto: bir insan tarafından onaylanır",
+          "Stok: envanterden okunur",
+          "Uygunluk: canlı takvimden okunur",
+          "Ödeme durumu: faturalandırma sisteminizden okunur",
         ],
       },
       {
-        heading: "What to do when the system is silent",
+        heading: "Sistem sessiz kaldığında ne yapmalı",
         paragraphs: [
-          "Connections fail. When the source does not answer, the agent should say that it cannot confirm the detail and hand the conversation over. A short delay is cheaper than a promise you cannot keep.",
+          "Bağlantılar bazen başarısız olur. Kaynak yanıt vermediğinde ajan bilgiyi doğrulayamadığını söylemeli ve konuşmayı devretmelidir. Kısa bir gecikme, tutamayacağınız bir sözden ucuzdur.",
         ],
       },
       {
-        heading: "Why this helps the sale",
+        heading: "Bu neden satışa yardımcı olur",
         paragraphs: [
-          "Buyers forgive a moment of waiting. They rarely forgive a quote that changes. Clear limits make every other answer easier to believe.",
+          "Alıcılar kısa bir beklemeyi affeder. Değişen bir teklifi nadiren affederler. Net sınırlar, diğer her yanıtı daha inandırıcı kılar.",
         ],
       },
     ],
   },
   {
     slug: "follow-up-without-being-a-nuisance",
-    title: "How to follow up without becoming a nuisance",
+    title: "Rahatsız etmeden nasıl takip edilir",
     description:
-      "Give every message a reason, every sequence an end, and every lead a way out.",
-    category: "Follow-up",
-    readingTime: "4 min read",
+      "Her mesaja bir neden, her diziye bir son ve her lead’e bir çıkış yolu verin.",
+    category: "Takip",
+    readingTime: "4 dk okuma",
     intro:
-      "Automated follow-up has a bad reputation because most of it ignores the conversation it claims to continue. Three habits fix most of the problem.",
+      "Otomatik takibin kötü bir ünü var, çünkü çoğu sürdürdüğünü iddia ettiği konuşmayı görmezden gelir. Üç alışkanlık sorunun büyük kısmını çözer.",
     sections: [
       {
-        heading: "Every message needs a reason",
+        heading: "Her mesajın bir nedeni olmalı",
         paragraphs: [
-          "Refer to the last thing the lead asked and add something new: an answer, a document, a time to talk. If there is nothing new to add, do not send it.",
+          "Lead’in son sorduğu şeye değinin ve yeni bir şey ekleyin: bir yanıt, bir belge, bir görüşme saati. Eklenecek yeni bir şey yoksa göndermeyin.",
         ],
       },
       {
-        heading: "Every sequence needs an end",
+        heading: "Her dizinin bir sonu olmalı",
         paragraphs: [
-          "Decide the last message before you write the first. Tell the lead it is the last one and how to pick the conversation back up.",
+          "İlk mesajı yazmadan önce sonuncusuna karar verin. Lead’e bunun son mesaj olduğunu ve konuşmayı nasıl yeniden başlatabileceğini söyleyin.",
         ],
       },
       {
-        heading: "Every lead needs a way out",
+        heading: "Her lead’in bir çıkış yolu olmalı",
         paragraphs: [
-          "Check consent and opt-outs before each send, on every channel. Silence is a signal too. Treat it as one.",
+          "Her gönderimden önce, her kanalda izinleri ve vazgeçme taleplerini kontrol edin. Sessizlik de bir sinyaldir; öyle davranın.",
         ],
       },
     ],
   },
   {
     slug: "the-lead-summary-your-rep-will-read",
-    title: "The lead summary your rep will actually read",
+    title: "Temsilcinizin gerçekten okuyacağı lead özeti",
     description:
-      "Four lines that replace a forty-message transcript before a first call.",
-    category: "Handoff",
-    readingTime: "3 min read",
+      "İlk görüşmeden önce kırk mesajlık dökümün yerini alan dört satır.",
+    category: "Devretme",
+    readingTime: "3 dk okuma",
     intro:
-      "Reps skip long notes. If the summary takes longer to read than the conversation, it will not be read at all. Here is a format that fits on one screen.",
+      "Temsilciler uzun notları atlar. Özeti okumak konuşmanın kendisinden uzun sürüyorsa hiç okunmaz. İşte tek ekrana sığan bir format.",
     sections: [
       {
-        heading: "Four lines",
-        paragraphs: ["Write them in this order and stop."],
+        heading: "Dört satır",
+        paragraphs: ["Bu sırayla yazın ve durun."],
         list: [
-          "Who they are and why they are here",
-          "What they asked, in their own words",
-          "What they have been told, with the source",
-          "The next step and who owns it",
+          "Kim oldukları ve neden burada oldukları",
+          "Ne sordukları, kendi sözleriyle",
+          "Onlara ne söylendiği, kaynağıyla",
+          "Sonraki adım ve sahibi",
         ],
       },
       {
-        heading: "Leave out the adjectives",
+        heading: "Sıfatları çıkarın",
         paragraphs: [
-          "Words like hot or promising are opinions. A date, a team size, or a quoted sentence is evidence. Let the rep draw the conclusion.",
+          "Sıcak veya umut verici gibi kelimeler görüştür. Bir tarih, ekip büyüklüğü ya da alıntılanmış bir cümle kanıttır. Sonucu temsilci çıkarsın.",
         ],
       },
       {
-        heading: "Mark what is unknown",
+        heading: "Bilinmeyeni işaretleyin",
         paragraphs: [
-          "A summary that says the budget was not discussed is more useful than one that says nothing. It tells the rep exactly where to start.",
+          "Bütçenin konuşulmadığını söyleyen bir özet, hiçbir şey söylemeyen bir özetten daha faydalıdır. Temsilciye tam olarak nereden başlayacağını söyler.",
         ],
       },
     ],

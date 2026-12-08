@@ -1,139 +1,69 @@
-import {
-  CalendarCheck,
-  Globe,
-  Database,
-  History,
-  ListChecks,
-  Mail,
-  MessageCircle,
-  Camera,
-  Plug,
-  RefreshCw,
-  Rocket,
-  ShieldCheck,
-  Smartphone,
-  UserCheck,
-  Users,
-  Archive,
-  Workflow,
-} from "lucide-react";
-
-import type { AgentMode, IconPoint } from "@/types/content";
-
-export const hero = {
-  eyebrow: "Your AI sales team, always on",
-  description:
-    "Cael AI Sales Agent engages every lead, qualifies intent, answers product questions, follows up instantly, and books meetings around the clock.",
-  primary: "Start Building Free",
-  secondary: "Book a Demo",
-  trust:
-    "No credit card required. Launch your first AI sales agent in minutes.",
-};
-
-export const channelBadges: IconPoint[] = [
-  { icon: Globe, title: "Web" },
-  { icon: MessageCircle, title: "WhatsApp" },
-  { icon: Camera, title: "Instagram" },
-  { icon: Mail, title: "Email" },
-  { icon: Smartphone, title: "SMS" },
-  { icon: Database, title: "CRM" },
-  { icon: CalendarCheck, title: "Calendar" },
-];
-
-export const workflowPoints: IconPoint[] = [
-  {
-    icon: Rocket,
-    title: "Launch without rebuilding your sales workflow",
-  },
-  {
-    icon: ListChecks,
-    title: "Qualify leads using your own sales criteria",
-  },
-  {
-    icon: RefreshCw,
-    title: "Keep every conversation synchronized with your CRM",
-  },
-  {
-    icon: UserCheck,
-    title: "Hand high-intent opportunities to the right rep instantly",
-  },
-];
-
-export const securityPoints: IconPoint[] = [
-  { icon: Users, title: "Role-based access" },
-  { icon: UserCheck, title: "Controlled human handoff" },
-  { icon: History, title: "Audit-friendly activity history" },
-  { icon: Archive, title: "Configurable data retention" },
-  { icon: Plug, title: "Secure integration boundaries" },
-  { icon: Workflow, title: "Permission-aware workflows" },
-];
-
-export const securityIcon = ShieldCheck;
+import type { AgentMode } from "@/types/content";
 
 export const agentModes: AgentMode[] = [
   {
     id: "qualifier",
-    name: "Qualifier",
-    tagline: "Finds fit and intent",
+    name: "Nitelendirici",
+    tagline: "Uygunluğu ve niyeti bulur",
     summary:
-      "Asks the questions your team would ask, one at a time, and scores the answers against criteria you define.",
+      "Ekibinizin soracağı soruları tek tek sorar ve yanıtları belirlediğiniz kriterlere göre puanlar.",
     handles: [
-      "Budget, timeline, and team-size questions",
-      "Fit checks against your own rules",
-      "A short, readable lead summary",
+      "Bütçe, zamanlama ve ekip büyüklüğü soruları",
+      "Kendi kurallarınıza göre uygunluk kontrolü",
+      "Kısa ve okunaklı bir lead özeti",
     ],
-    handsOver: "When a lead meets your qualified threshold.",
+    handsOver: "Lead, nitelikli eşiğinize ulaştığında.",
   },
   {
     id: "inbound-sdr",
-    name: "Inbound SDR",
-    tagline: "Answers first",
+    name: "Gelen SDR",
+    tagline: "İlk yanıtı verir",
     summary:
-      "Greets new visitors, says it is an AI, and answers product questions from the knowledge you approve.",
+      "Yeni ziyaretçileri karşılar, yapay zekâ olduğunu söyler ve ürün sorularını onayladığınız bilgilerle yanıtlar.",
     handles: [
-      "First replies on every enabled channel",
-      "Product answers with the source attached",
-      "Routing by territory, segment, or product",
+      "Açık her kanalda ilk yanıtlar",
+      "Kaynağı eklenmiş ürün yanıtları",
+      "Bölge, segment veya ürüne göre yönlendirme",
     ],
-    handsOver: "When a visitor asks for a person or a custom quote.",
+    handsOver: "Ziyaretçi bir insan ya da özel teklif istediğinde.",
   },
   {
     id: "follow-up",
-    name: "Follow-Up Agent",
-    tagline: "Keeps deals moving",
+    name: "Takip Ajanı",
+    tagline: "Fırsatları canlı tutar",
     summary:
-      "Picks up quiet conversations with a message based on what the lead last asked about, not a generic nudge.",
+      "Sessizleşen konuşmalara, genel bir hatırlatma yerine lead’in son sorduğu konuya dayalı bir mesajla döner.",
     handles: [
-      "Timed follow-ups with a clear stop rule",
-      "Context from earlier conversations",
-      "Opt-out handling before every message",
+      "Net bir durma kuralı olan zamanlı takipler",
+      "Önceki konuşmalardan gelen bağlam",
+      "Her mesajdan önce abonelikten çıkma kontrolü",
     ],
-    handsOver: "When a lead replies with a question about terms.",
+    handsOver: "Lead, koşullarla ilgili bir soruyla yanıt verdiğinde.",
   },
   {
     id: "meeting-booker",
-    name: "Meeting Booker",
-    tagline: "Fills the calendar",
+    name: "Toplantı Ayarlayıcı",
+    tagline: "Takvimi doldurur",
     summary:
-      "Offers times that are actually free on the owner’s calendar and confirms the meeting inside the conversation.",
+      "Sahibin takviminde gerçekten boş olan saatleri önerir ve toplantıyı konuşmanın içinde onaylar.",
     handles: [
-      "Live availability from the connected calendar",
-      "Time zones, reminders, and reschedules",
-      "A briefing for the rep before the call",
+      "Bağlı takvimden canlı uygunluk",
+      "Saat dilimleri, hatırlatmalar ve yeniden planlama",
+      "Görüşmeden önce temsilciye bilgi notu",
     ],
-    handsOver: "When no suitable time is available.",
+    handsOver: "Uygun bir saat bulunmadığında.",
   },
   {
     id: "reactivation",
-    name: "Reactivation Agent",
-    tagline: "Reopens old interest",
+    name: "Yeniden Kazanım Ajanı",
+    tagline: "Eski ilgiyi yeniden açar",
     summary:
-      "Reconnects with past opportunities when something relevant to their original question has changed.",
+      "İlk sorularıyla ilgili bir şey değiştiğinde geçmiş fırsatlarla yeniden bağlantı kurar.",
     handles: [
-      "Lists built from closed or stalled deals",
-      "Messages tied to the original objection",
-      "Consent checks before any outreach",
+      "Kapanmış veya duraksamış fırsatlardan listeler",
+      "İlk itiraza bağlı mesajlar",
+      "Her iletişimden önce izin kontrolü",
     ],
-    handsOver: "As soon as a past lead shows new intent.",
+    handsOver: "Geçmiş bir lead yeni bir niyet gösterdiği anda.",
   },
 ];

@@ -3,10 +3,15 @@ import { Check, Minus } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
 
 const criteria = [
-  { label: "Fit", value: "B2B services, 40 reps", met: true, points: 30 },
-  { label: "Need", value: "Slow first replies", met: true, points: 26 },
-  { label: "Timing", value: "This quarter", met: true, points: 30 },
-  { label: "Budget", value: "Not discussed", met: false, points: 0 },
+  {
+    label: "Uygunluk",
+    value: "B2B hizmet, 40 temsilci",
+    met: true,
+    points: 30,
+  },
+  { label: "İhtiyaç", value: "Yavaş ilk yanıtlar", met: true, points: 26 },
+  { label: "Zamanlama", value: "Bu çeyrek", met: true, points: 30 },
+  { label: "Bütçe", value: "Konuşulmadı", met: false, points: 0 },
 ];
 
 /** Lead score built from explicit criteria. 30 + 26 + 30 + 0 = 86. */
@@ -15,12 +20,12 @@ export function QualificationMockup() {
     <div className="border-line bg-paper shadow-float rounded-[1.75rem] border p-6">
       <div className="flex items-center justify-between gap-4">
         <div>
-          <p className="text-body text-sm">Lead score</p>
+          <p className="text-body text-sm">Lead skoru</p>
           <p className="font-display text-4xl leading-tight font-semibold tabular-nums">
             86
           </p>
         </div>
-        <Badge tone="violet">Above your threshold</Badge>
+        <Badge tone="violet">Eşiğinizin üzerinde</Badge>
       </div>
       <ul className="divide-line mt-4 divide-y">
         {criteria.map((item) => (

@@ -1,6 +1,7 @@
 "use client";
 
 import { ErrorFallback } from "@/components/feedback/ErrorFallback";
+import { panelErrorLabels } from "@/components/feedback/errorLabels";
 
 export default function RevenueError({
   error,
@@ -12,8 +13,9 @@ export default function RevenueError({
   return (
     <ErrorFallback
       error={error}
-      title="Revenue report unavailable"
-      description="No CRM outcomes or revenue records were changed. Retry the read-only report."
+      title="Gelir raporu kullanılamıyor"
+      description="Hiçbir CRM sonucu veya gelir kaydı değiştirilmedi. Salt okunur raporu yeniden deneyin."
+      labels={panelErrorLabels}
       retry={reset}
     />
   );

@@ -57,12 +57,48 @@ const NODE_H = 76;
 const STEP = 16;
 
 const KIND_LABEL: Record<FlowNode["kind"], string> = {
-  message: "Message",
-  field: "Field",
-  condition: "Condition",
-  tool: "Tool",
-  result: "Result",
-  route: "Route",
+  message: "Mesaj",
+  field: "Alan",
+  condition: "Koşul",
+  tool: "Araç",
+  result: "Sonuç",
+  route: "Yönlendirme",
+};
+
+const ISSUE_LABEL: Record<string, string> = {
+  schema_invalid: "Şema geçersiz",
+  cycle: "Döngü",
+  dead_end: "Çıkmaz",
+  unreachable: "Ulaşılamayan düğüm",
+  broken_connector: "Bağlantı sorunu",
+  missing_result_template: "Eksik sonuç şablonu",
+  missing_route: "Eksik yönlendirme",
+};
+
+const VERSION_STATE: Record<string, string> = {
+  draft: "Taslak",
+  published: "Yayında",
+  archived: "Arşivlendi",
+};
+
+const DIFF_KIND: Record<string, string> = {
+  added: "Eklendi",
+  removed: "Kaldırıldı",
+  changed: "Değiştirildi",
+};
+
+const SIMULATION_OUTCOME: Record<string, string> = {
+  shown: "Gösterildi",
+  hidden: "Gizlendi",
+  passed: "Geçildi",
+  dry_run: "Deneme",
+  finished: "Tamamlandı",
+  blocked: "Engellendi",
+};
+
+const VISIBILITY_LABEL: Record<string, string> = {
+  private: "Özel",
+  public: "Herkese açık",
 };
 
 type Props = {
@@ -93,7 +129,7 @@ export function FlowCanvasEditor({
       : kind === "result"
         ? references.resultTemplates
         : references.rubrics
-    ).find((item) => item.id === id)?.name ?? "Unknown target";
+    ).find((item) => item.id === id)?.name ?? "Bilinmeyen hedef";
 
   const { graph, issues } = useMemo(() => {
     const result = validateCanvas(definition, layout, references, siteId);
@@ -146,7 +182,7 @@ export function FlowCanvasEditor({
     event.preventDefault();
     const from = positions[id]!;
     setLayout((current) => moveNode(current, id, from, move[0], move[1]));
-    setAnnounce(`Moved to ${from.x + move[0]}, ${from.y + move[1]}`);
+    setAnnounce(`${from.x + move[0]}, ${from.y + move[1]} konumuna taşındı`);
   }
 
   return (
@@ -157,22 +193,23 @@ export function FlowCanvasEditor({
       <section aria-labelledby="issues-heading" className={panel}>
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h2 id="issues-heading" className="display-sm">
-            Draft validation
+            Taslak doğrulama
           </h2>
           <p className="text-caption">
             {canvas.schema.name} · v{canvas.version.versionNumber} (
-            {canvas.version.state}){dirty ? " · unsaved changes" : ""}
+            {VERSION_STATE[canvas.version.state] ?? canvas.version.state})
+            {dirty ? " · kaydedilmemiş değişiklikler" : ""}
           </p>
         </div>
         {issues.length ? (
-          <ul className="space-y-2" aria-label="Validation issues">
+          <ul className="space-y-2" aria-label="Doğrulama sorunları">
             {issues.map((issue, index) => (
               <li
                 key={`${issue.code}-${index}`}
                 className="rounded-lg border border-red-300 bg-red-50 p-3 text-sm"
               >
                 <span className="font-semibold">
-                  {issue.code.replaceAll("_", " ")}
+                  {ISSUE_LABEL[issue.code] ?? issue.code.replaceAll("_", " ")}
                 </span>
                 {": "}
                 {issue.message}
@@ -182,7 +219,7 @@ export function FlowCanvasEditor({
                     className="focus-ring text-link ml-2 min-h-11 underline"
                     onClick={() => setSelected(issue.nodeIds[0]!)}
                   >
-                    Show node
+                    Düğümü göster
                   </button>
                 ) : null}
               </li>
@@ -190,15 +227,15 @@ export function FlowCanvasEditor({
           </ul>
         ) : (
           <p className="text-sm" role="status">
-            No issues: no cycles, dead ends, unreachable fields or broken
-            connectors.
+            Sorun yok: döngü, çıkmaz, ulaşılamayan alan veya bozuk bağlantı
+            bulunmadı.
           </p>
         )}
         {!references.connectorsVisible &&
         layout.bindings.some((b) => b.kind === "tool") ? (
           <p className="text-caption">
-            Your role cannot list connectors; their health is checked when you
-            save.
+            Rolünüz bağlantıları listeleyemiyor; durumları kaydetme sırasında
+            kontrol edilir.
           </p>
         ) : null}
       </section>
@@ -206,12 +243,12 @@ export function FlowCanvasEditor({
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
         <section aria-labelledby="canvas-heading" className={panel}>
           <h2 id="canvas-heading" className="display-sm">
-            Canvas
+            Akış alanı
           </h2>
           <p className="text-caption">
-            Tab through nodes in flow order; Enter selects. Alt + arrow keys
-            move the selected node. On small screens nodes are listed in flow
-            order.
+            Tab tuşuyla düğümler arasında akış sırasına göre ilerleyin; Enter
+            ile seçin. Alt + yön tuşları seçili düğümü taşır. Küçük ekranlarda
+            düğümler akış sırasıyla listelenir.
           </p>
           <div className="overflow-x-auto md:max-h-[36rem] md:overflow-auto">
             <div className="relative">
@@ -266,7 +303,7 @@ export function FlowCanvasEditor({
                 </svg>
               </div>
               <ol
-                aria-label="Flow nodes"
+                aria-label="Akış düğümleri"
                 className="space-y-2 md:absolute md:inset-0 md:space-y-0"
               >
                 {graph.nodes.map((item) => {
@@ -281,7 +318,7 @@ export function FlowCanvasEditor({
                       <button
                         type="button"
                         aria-pressed={selected === item.id}
-                        aria-label={`${KIND_LABEL[item.kind]}: ${item.label}${problem ? " (has an issue)" : ""}`}
+                        aria-label={`${KIND_LABEL[item.kind]}: ${item.label}${problem ? " (sorunlu)" : ""}`}
                         onClick={() => setSelected(item.id)}
                         onKeyDown={(event) => onNodeKey(event, item.id)}
                         className={`focus-ring flex w-full flex-col items-start rounded-lg border bg-white px-3 py-2 text-left text-sm md:h-[76px] md:w-[208px] aria-pressed:ring-2 aria-pressed:ring-black ${
@@ -290,7 +327,7 @@ export function FlowCanvasEditor({
                       >
                         <span className="text-caption">
                           {KIND_LABEL[item.kind]}
-                          {problem ? " · issue" : ""}
+                          {problem ? " · sorun" : ""}
                         </span>
                         <span className="w-full truncate font-semibold">
                           {item.label}
@@ -340,32 +377,34 @@ export function FlowCanvasEditor({
 
       <section aria-labelledby="diff-heading" className={panel}>
         <h2 id="diff-heading" className="display-sm">
-          Version diff
+          Sürüm farkı
         </h2>
         <p className="text-caption">
-          Working copy compared with the published version
-          {canvas.published ? "" : " (nothing published yet)"}.
+          Çalışma kopyası yayınlanmış sürümle karşılaştırılıyor
+          {canvas.published ? "" : " (henüz yayınlanan sürüm yok)"}.
         </p>
         {diff.length ? (
-          <ul className="space-y-1 text-sm" aria-label="Changes">
+          <ul className="space-y-1 text-sm" aria-label="Değişiklikler">
             {diff.map((entry, index) => (
               <li key={index} className="break-words">
-                <span className="font-semibold">{entry.kind}</span>{" "}
+                <span className="font-semibold">
+                  {DIFF_KIND[entry.kind] ?? entry.kind}
+                </span>{" "}
                 <code>{entry.path}</code>
-                {entry.before ? ` · was ${entry.before}` : ""}
-                {entry.after ? ` · now ${entry.after}` : ""}
+                {entry.before ? ` · önce ${entry.before}` : ""}
+                {entry.after ? ` · şimdi ${entry.after}` : ""}
               </li>
             ))}
           </ul>
         ) : (
-          <p className="text-sm">No differences.</p>
+          <p className="text-sm">Fark yok.</p>
         )}
       </section>
 
       {canManage ? (
         <section aria-labelledby="save-heading" className={panel}>
           <h2 id="save-heading" className="display-sm">
-            Save and publish
+            Kaydet ve yayınla
           </h2>
           <form action={saveCanvas} className="space-y-3">
             <input type="hidden" name="siteId" value={siteId} />
@@ -386,24 +425,24 @@ export function FlowCanvasEditor({
               className={primary}
               disabled={issues.length > 0 || !dirty}
             >
-              Save draft
+              Taslağı kaydet
             </button>
             {issues.length ? (
               <p className="text-caption">
-                Fix the validation issues before saving.
+                Kaydetmeden önce doğrulama sorunlarını düzeltin.
               </p>
             ) : null}
           </form>
-          <ul className="space-y-2" aria-label="Versions">
+          <ul className="space-y-2" aria-label="Sürümler">
             {canvas.versions.map((version) => (
               <li
                 key={version.id}
                 className="border-line flex flex-wrap items-center gap-3 rounded-lg border bg-white p-3 text-sm"
               >
                 <span className="font-semibold">v{version.versionNumber}</span>
-                <span>{version.state}</span>
+                <span>{VERSION_STATE[version.state] ?? version.state}</span>
                 <span className="text-caption">
-                  {version.hasCanvas ? "canvas" : "auto layout"}
+                  {version.hasCanvas ? "akış yerleşimi" : "otomatik yerleşim"}
                 </span>
                 {version.state === "draft" ? (
                   <form action={publishCanvas} className="ml-auto">
@@ -415,7 +454,7 @@ export function FlowCanvasEditor({
                     />
                     <input type="hidden" name="versionId" value={version.id} />
                     <button type="submit" className={primary} disabled={dirty}>
-                      Publish v{version.versionNumber}
+                      v{version.versionNumber} sürümünü yayınla
                     </button>
                   </form>
                 ) : null}
@@ -429,7 +468,7 @@ export function FlowCanvasEditor({
                     />
                     <input type="hidden" name="versionId" value={version.id} />
                     <button type="submit" className={button}>
-                      Roll back to v{version.versionNumber}
+                      v{version.versionNumber} sürümüne dön
                     </button>
                   </form>
                 ) : null}
@@ -437,7 +476,7 @@ export function FlowCanvasEditor({
             ))}
           </ul>
           {dirty ? (
-            <p className="text-caption">Save the draft before publishing.</p>
+            <p className="text-caption">Yayınlamadan önce taslağı kaydedin.</p>
           ) : null}
         </section>
       ) : null}
@@ -489,14 +528,16 @@ function Inspector({
   return (
     <section aria-labelledby="inspector-heading" className={panel}>
       <h2 id="inspector-heading" className="display-sm">
-        {node ? `${KIND_LABEL[node.kind]} node` : "Inspector"}
+        {node ? `${KIND_LABEL[node.kind]} düğümü` : "Düğüm ayarları"}
       </h2>
       {!node ? (
-        <p className="text-sm">Select a node on the canvas to edit it.</p>
+        <p className="text-sm">
+          Düzenlemek için akış alanından bir düğüm seçin.
+        </p>
       ) : null}
       {step ? (
         <label className="block text-sm font-semibold">
-          Step title
+          Adım başlığı
           <input
             className={input}
             value={step.title}
@@ -511,7 +552,7 @@ function Inspector({
       {field && node?.kind === "field" ? (
         <div className="space-y-3">
           <label className="block text-sm font-semibold">
-            Field label
+            Alan etiketi
             <input
               className={input}
               value={field.label}
@@ -539,7 +580,7 @@ function Inspector({
                 )
               }
             />
-            Required
+            Zorunlu
           </label>
           <div className="flex flex-wrap gap-2">
             <button
@@ -548,7 +589,7 @@ function Inspector({
               disabled={disabled}
               onClick={() => onDefinition(moveField(definition, field.id, -1))}
             >
-              Move earlier
+              Önceye taşı
             </button>
             <button
               type="button"
@@ -556,7 +597,7 @@ function Inspector({
               disabled={disabled}
               onClick={() => onDefinition(moveField(definition, field.id, 1))}
             >
-              Move later
+              Sonraya taşı
             </button>
           </div>
         </div>
@@ -579,7 +620,7 @@ function Inspector({
             <span className="font-semibold">
               {targetName(binding.kind, binding.targetId)}
             </span>{" "}
-            after step <code>{binding.stepId}</code>
+            · <code>{binding.stepId}</code> adımından sonra
           </p>
           <button
             type="button"
@@ -590,19 +631,19 @@ function Inspector({
               onRemoved();
             }}
           >
-            Remove node
+            Düğümü kaldır
           </button>
         </div>
       ) : null}
       {node?.id === END_NODE_ID ? (
         definition.successAction.type === "redirect" ? (
           <p className="text-sm">
-            Redirects to {definition.successAction.url}. Edit redirects in
-            conversion forms.
+            {definition.successAction.url} adresine yönlendirir. Yönlendirmeleri
+            dönüşüm formlarında düzenleyin.
           </p>
         ) : (
           <label className="block text-sm font-semibold">
-            Finish message
+            Tamamlama mesajı
             <textarea
               className={input}
               value={definition.successAction.message}
@@ -646,17 +687,17 @@ function ConditionEditor({
   return (
     <fieldset className="space-y-2">
       <legend className="text-sm font-semibold">
-        Show this field only when
+        Bu alanı yalnızca şu durumda göster
       </legend>
       <label className="block text-sm">
-        Answer of
+        Yanıt alınacak alan
         <select
           className={input}
           value={current?.fieldId ?? ""}
           disabled={disabled}
           onChange={(event) => update({ fieldId: event.target.value })}
         >
-          <option value="">Always show (no condition)</option>
+          <option value="">Her zaman göster (koşul yok)</option>
           {definition.fields.map((item) => (
             <option key={item.id} value={item.id}>
               {item.label} ({item.id})
@@ -667,7 +708,7 @@ function ConditionEditor({
       {current ? (
         <>
           <label className="block text-sm">
-            Operator
+            İşleç
             <select
               className={input}
               value={current.operator}
@@ -678,15 +719,15 @@ function ConditionEditor({
                 })
               }
             >
-              <option value="equals">equals</option>
-              <option value="not_equals">does not equal</option>
-              <option value="contains">contains</option>
-              <option value="is_set">is answered</option>
+              <option value="equals">eşittir</option>
+              <option value="not_equals">eşit değildir</option>
+              <option value="contains">içerir</option>
+              <option value="is_set">yanıtlanmıştır</option>
             </select>
           </label>
           {current.operator !== "is_set" ? (
             <label className="block text-sm">
-              Value
+              Değer
               {source?.options ? (
                 <select
                   className={input}
@@ -698,7 +739,7 @@ function ConditionEditor({
                     (option) => option.value === current.value,
                   ) ? (
                     <option value={current.value ?? ""}>
-                      {current.value || "(choose)"}
+                      {current.value || "(seçin)"}
                     </option>
                   ) : null}
                   {source.options.map((option) => (
@@ -738,7 +779,7 @@ function AddNode({
     kind === "tool"
       ? references.connectors.map((item) => ({
           id: item.id,
-          name: `${item.name}${item.enabled ? "" : " (disabled)"}`,
+          name: `${item.name}${item.enabled ? "" : " (devre dışı)"}`,
         }))
       : kind === "result"
         ? references.resultTemplates.filter((item) => item.published)
@@ -751,22 +792,22 @@ function AddNode({
   return (
     <section aria-labelledby="add-heading" className={panel}>
       <h2 id="add-heading" className="display-sm">
-        Add tool, result or route
+        Araç, sonuç veya yönlendirme ekle
       </h2>
       <label className="block text-sm font-semibold">
-        Node type
+        Düğüm türü
         <select
           className={input}
           value={kind}
           onChange={(event) => setKind(event.target.value as BindingKind)}
         >
-          <option value="tool">Tool (connector)</option>
-          <option value="result">Result (instant result template)</option>
-          <option value="route">Route (qualification route)</option>
+          <option value="tool">Araç (bağlantı)</option>
+          <option value="result">Sonuç (anlık sonuç şablonu)</option>
+          <option value="route">Yönlendirme (nitelendirme rotası)</option>
         </select>
       </label>
       <label className="block text-sm font-semibold">
-        Target
+        Hedef
         <select
           className={input}
           value={chosen}
@@ -783,12 +824,12 @@ function AddNode({
       {!targets.length ? (
         <p className="text-caption">
           {kind === "tool" && !references.connectorsVisible
-            ? "Your role cannot list connectors."
-            : "Nothing of this type exists on this site yet."}
+            ? "Rolünüz bağlantıları listeleyemiyor."
+            : "Bu sitede henüz bu türde bir öğe yok."}
         </p>
       ) : null}
       <label className="block text-sm font-semibold">
-        After step
+        Şu adımdan sonra
         <select
           className={input}
           value={stepId}
@@ -807,7 +848,7 @@ function AddNode({
         disabled={!chosen || !stepId}
         onClick={() => onAdd(kind, chosen, stepId)}
       >
-        Add node
+        Düğüm ekle
       </button>
     </section>
   );
@@ -843,11 +884,12 @@ function Simulator({
   return (
     <section aria-labelledby="sim-heading" className={panel}>
       <h2 id="sim-heading" className="display-sm">
-        Simulator
+        Simülatör
       </h2>
       <p className="text-caption">
-        Try sample answers against the working copy. Tools, results and routes
-        are a dry run; nothing is sent or stored. File fields are skipped.
+        Çalışma kopyasını örnek yanıtlarla deneyin. Araçlar, sonuçlar ve
+        yönlendirmeler yalnızca deneme olarak çalışır; hiçbir şey gönderilmez
+        veya kaydedilmez. Dosya alanları atlanır.
       </p>
       <div className="grid gap-3 sm:grid-cols-2">
         {definition.fields
@@ -865,11 +907,11 @@ function Simulator({
                     setValues({ ...values, [field.id]: event.target.checked })
                   }
                 />
-                Sample: {field.label}
+                Örnek: {field.label}
               </label>
             ) : (
               <label key={field.id} className="block text-sm">
-                Sample: {field.label}
+                Örnek: {field.label}
                 {field.type === "select" ? (
                   <select
                     className={input}
@@ -878,7 +920,7 @@ function Simulator({
                       setValues({ ...values, [field.id]: event.target.value })
                     }
                   >
-                    <option value="">(no answer)</option>
+                    <option value="">(yanıt yok)</option>
                     {field.options?.map((option) => (
                       <option key={option.value} value={option.value}>
                         {option.label}
@@ -899,28 +941,29 @@ function Simulator({
           )}
       </div>
       <button type="button" className={button} onClick={run}>
-        Run simulation
+        Simülasyonu çalıştır
       </button>
       {result ? (
         <div role="status" className="space-y-2">
           <p className="text-sm font-semibold">
             {result.ok
-              ? "The visitor reaches Finish."
-              : "The submission would be rejected."}
+              ? "Ziyaretçi tamamlama adımına ulaşıyor."
+              : "Gönderim reddedilirdi."}
           </p>
-          <ol className="space-y-1 text-sm" aria-label="Simulation trace">
+          <ol className="space-y-1 text-sm" aria-label="Simülasyon adımları">
             {result.trace.map((step, index) => (
               <li key={index}>
                 {index + 1}. {labelOf(step.nodeId)} ·{" "}
                 <span className="font-semibold">
-                  {step.outcome.replace("_", " ")}
+                  {SIMULATION_OUTCOME[step.outcome] ??
+                    step.outcome.replace("_", " ")}
                 </span>{" "}
                 · {step.note}
               </li>
             ))}
           </ol>
           {Object.keys(result.errors).length ? (
-            <ul className="text-sm" aria-label="Simulation errors">
+            <ul className="text-sm" aria-label="Simülasyon hataları">
               {Object.entries(result.errors).map(([key, message]) => (
                 <li key={key}>
                   <code>{key}</code>: {message}
@@ -958,50 +1001,51 @@ function ShareTemplate({
   return (
     <section aria-labelledby="share-heading" className={panel}>
       <h2 id="share-heading" className="display-sm">
-        Share as template
+        Şablon olarak paylaş
       </h2>
       <p className="text-caption">
-        Shares the saved version (not unsaved edits). Connector, result and
-        route bindings are never copied. Every version is scanned for secrets,
-        scripts and personal data; public versions are listed only after a Cael
-        reviewer approves them.
+        Kaydedilmiş sürümü paylaşır; kaydedilmemiş değişiklikleri paylaşmaz.
+        Bağlantı, sonuç ve yönlendirme bağları hiçbir zaman kopyalanmaz. Her
+        sürüm gizli bilgi, betik ve kişisel veri için taranır; herkese açık
+        sürümler yalnızca bir Cael inceleyicisi onayladıktan sonra listelenir.
       </p>
       <div role="status" className="text-sm">
         {findings.length ? (
-          <ul className="space-y-1" aria-label="Scan preview">
+          <ul className="space-y-1" aria-label="Tarama önizlemesi">
             {findings.map((finding) => (
               <li key={finding.code}>
                 {FINDING_TEXT[finding.code] ?? finding.code} ({finding.count}) ·{" "}
                 {finding.severity === "block"
-                  ? "blocks every template"
-                  : "blocks public templates"}
+                  ? "tüm şablonları engeller"
+                  : "herkese açık şablonları engeller"}
               </li>
             ))}
           </ul>
         ) : (
-          <p>Scan preview: no findings.</p>
+          <p>Tarama önizlemesi: bulgu yok.</p>
         )}
         <p className="mt-1 font-semibold">
           {passes
-            ? "Expected to pass the scan."
-            : "Expected to be blocked by the scan."}
+            ? "Taramayı geçmesi bekleniyor."
+            : "Tarama tarafından engellenmesi bekleniyor."}
         </p>
       </div>
       <form action={shareTemplate} className="space-y-3">
         <input type="hidden" name="siteId" value={siteId} />
         <input type="hidden" name="versionId" value={versionId} />
         <label className="block text-sm font-semibold">
-          Template
+          Şablon
           <select
             name="templateId"
             className={input}
             value={templateId}
             onChange={(event) => setTemplateId(event.target.value)}
           >
-            <option value="">New template</option>
+            <option value="">Yeni şablon</option>
             {ownTemplates.map((item) => (
               <option key={item.id} value={item.id}>
-                New version of {item.name} ({item.visibility})
+                {item.name} için yeni sürüm (
+                {VISIBILITY_LABEL[item.visibility] ?? item.visibility})
               </option>
             ))}
           </select>
@@ -1009,7 +1053,7 @@ function ShareTemplate({
         {!templateId ? (
           <>
             <label className="block text-sm font-semibold">
-              Template name
+              Şablon adı
               <input
                 name="templateName"
                 className={input}
@@ -1019,11 +1063,11 @@ function ShareTemplate({
               />
             </label>
             <label className="block text-sm font-semibold">
-              Description
+              Açıklama
               <textarea name="description" className={input} maxLength={500} />
             </label>
             <fieldset className="space-y-1">
-              <legend className="text-sm font-semibold">Visibility</legend>
+              <legend className="text-sm font-semibold">Görünürlük</legend>
               <label className="flex min-h-11 items-center gap-2 text-sm">
                 <input
                   type="radio"
@@ -1032,7 +1076,7 @@ function ShareTemplate({
                   checked={visibility === "private"}
                   onChange={() => setVisibility("private")}
                 />
-                Private: only this organization
+                Özel: yalnızca bu kuruluş
               </label>
               <label className="flex min-h-11 items-center gap-2 text-sm">
                 <input
@@ -1043,17 +1087,17 @@ function ShareTemplate({
                   disabled={!canPublishPublic}
                   onChange={() => setVisibility("public")}
                 />
-                Public marketplace (owner or admin; needs review)
+                Herkese açık pazar (sahip veya yönetici; inceleme gerekir)
               </label>
             </fieldset>
             {visibility === "public" ? (
               <>
                 <label className="block text-sm font-semibold">
-                  Partner name (attribution)
+                  İş ortağı adı (atıf)
                   <input name="partnerName" className={input} maxLength={80} />
                 </label>
                 <label className="block text-sm font-semibold">
-                  Partner website (https)
+                  İş ortağı web sitesi (https)
                   <input
                     name="partnerUrl"
                     type="url"
@@ -1067,7 +1111,7 @@ function ShareTemplate({
           </>
         ) : null}
         <button type="submit" className={button}>
-          Submit template version
+          Şablon sürümünü gönder
         </button>
       </form>
     </section>

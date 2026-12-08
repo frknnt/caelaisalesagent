@@ -1,34 +1,34 @@
 import type { FooterGroup } from "@/types/site";
 
 export const footerDescription =
-  "Cael AI Sales Agent helps teams engage, qualify, and convert more opportunities with intelligent sales automation.";
+  "Cael AI Sales Agent, ekiplerin daha fazla fırsatı karşılamasına, nitelendirmesine ve satışa dönüştürmesine yardımcı olan akıllı satış otomasyonudur.";
 
 export const footerGroups: FooterGroup[] = [
   {
-    title: "Product",
+    title: "Ürün",
     links: [
-      { label: "Features", href: "/features" },
-      { label: "Pricing", href: "/pricing" },
-      { label: "Integrations", href: "/integrations" },
-      { label: "Security", href: "/security" },
+      { label: "Özellikler", href: "/features" },
+      { label: "Fiyatlar", href: "/pricing" },
+      { label: "Entegrasyonlar", href: "/integrations" },
+      { label: "Güvenlik", href: "/security" },
     ],
   },
   {
-    title: "Resources",
+    title: "Kaynaklar",
     links: [
-      { label: "Documentation", href: "/resources/documentation" },
+      { label: "Dokümantasyon", href: "/resources/documentation" },
       { label: "Blog", href: "/blog" },
-      { label: "Customer Stories", href: "/customer-stories" },
-      { label: "Support", href: "/support" },
+      { label: "Müşteri hikâyeleri", href: "/customer-stories" },
+      { label: "Destek", href: "/support" },
     ],
   },
   {
-    title: "Company",
+    title: "Şirket",
     links: [
-      { label: "About", href: "/about" },
-      { label: "Contact", href: "/contact" },
-      { label: "Careers", href: "/careers" },
-      { label: "Privacy", href: "/privacy" },
+      { label: "Hakkımızda", href: "/about" },
+      { label: "İletişim", href: "/contact" },
+      { label: "Kariyer", href: "/careers" },
+      { label: "Gizlilik", href: "/privacy" },
     ],
   },
 ];

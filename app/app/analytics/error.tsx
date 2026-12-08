@@ -1,5 +1,6 @@
 "use client";
 import { ErrorFallback } from "@/components/feedback/ErrorFallback";
+import { panelErrorLabels } from "@/components/feedback/errorLabels";
 export default function AnalyticsError({
   error,
   reset,
@@ -10,8 +11,9 @@ export default function AnalyticsError({
   return (
     <ErrorFallback
       error={error}
-      title="Analytics unavailable"
-      description="The event ledger could not be loaded. No events were changed."
+      title="Analizler kullanılamıyor"
+      description="Olay kayıtları yüklenemedi. Hiçbir olay değiştirilmedi."
+      labels={panelErrorLabels}
       retry={reset}
     />
   );

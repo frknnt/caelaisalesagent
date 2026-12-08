@@ -1,11 +1,11 @@
 import type { NavItem } from "@/types/site";
 
 export const primaryNavigation: NavItem[] = [
-  { label: "Home", href: "/" },
-  { label: "Features", href: "/features" },
-  { label: "Pricing", href: "/pricing" },
-  { label: "Integrations", href: "/integrations" },
-  { label: "Resources", href: "/resources" },
+  { label: "Ana Sayfa", href: "/" },
+  { label: "Özellikler", href: "/features" },
+  { label: "Fiyatlar", href: "/pricing" },
+  { label: "Entegrasyonlar", href: "/integrations" },
+  { label: "Kaynaklar", href: "/resources" },
   { label: "Blog", href: "/blog" },
 ];
 

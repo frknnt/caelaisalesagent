@@ -118,9 +118,9 @@ describe("onboarding steps", () => {
   });
 
   it("explains a missing step from the publish RPC", () => {
-    expect(missingStepMessage("test")).toContain("Preview test");
+    expect(missingStepMessage("test")).toContain("Önizleme testi");
     expect(missingStepMessage("unknown")).toBe(
-      "Complete every step before publishing.",
+      "Yayınlamadan önce tüm adımları tamamlayın.",
     );
   });
 

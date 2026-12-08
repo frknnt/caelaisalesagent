@@ -6,6 +6,18 @@ import type {
 import type { DiffEntry } from "./types";
 
 const MAX = 200;
+const FIELD_TYPE_LABEL: Record<string, string> = {
+  text: "Metin",
+  textarea: "Uzun metin",
+  email: "E-posta",
+  phone: "Telefon",
+  number: "Sayı",
+  select: "Seçim",
+  multi: "Çoklu seçim",
+  date: "Tarih",
+  file: "Dosya",
+  consent: "İzin",
+};
 const show = (value: unknown) => {
   const text = typeof value === "string" ? value : JSON.stringify(value);
   return text.length > MAX ? `${text.slice(0, MAX - 1)}…` : text;
@@ -34,7 +46,7 @@ export function diffSchemas(
       entries.push({
         kind: "added",
         path: `fields.${field.id}`,
-        after: `${field.type}: ${field.label}${field.required ? " (required)" : ""}`,
+        after: `${FIELD_TYPE_LABEL[field.type] ?? field.type}: ${field.label}${field.required ? " (zorunlu)" : ""}`,
       });
     return entries;
   }
@@ -52,7 +64,7 @@ export function diffSchemas(
       entries.push({
         kind: "removed",
         path: `fields.${field.id}`,
-        before: `${field.type}: ${field.label}`,
+        before: `${FIELD_TYPE_LABEL[field.type] ?? field.type}: ${field.label}`,
       });
   for (const field of next.fields) {
     const previous = before.get(field.id);
@@ -60,7 +72,7 @@ export function diffSchemas(
       entries.push({
         kind: "added",
         path: `fields.${field.id}`,
-        after: `${field.type}: ${field.label}${field.required ? " (required)" : ""}`,
+        after: `${FIELD_TYPE_LABEL[field.type] ?? field.type}: ${field.label}${field.required ? " (zorunlu)" : ""}`,
       });
       continue;
     }

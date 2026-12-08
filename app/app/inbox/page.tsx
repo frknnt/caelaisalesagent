@@ -21,7 +21,7 @@ import { InboxLiveRefresh } from "./_components/InboxLiveRefresh";
 import { LeadDossier } from "./_components/LeadDossier";
 
 export const metadata: Metadata = {
-  title: "Conversation inbox",
+  title: "Konuşma gelen kutusu",
   robots: { index: false, follow: false },
 };
 export const dynamic = "force-dynamic";
@@ -57,6 +57,58 @@ const hasObjectValues = (value: unknown) =>
     !Array.isArray(value) &&
     Object.keys(value).length,
   );
+
+const noticeLabels: Record<string, string> = {
+  "taken-over": "Konuşma devralındı",
+  released: "Konuşma AI temsilcisine döndürüldü",
+  closed: "Konuşma kapatıldı",
+  "reply-sent": "Yanıt gönderildi",
+  "shadow-send": "Taslak değişmeden gönderildi",
+  "shadow-edit_send": "Taslak düzenlenip gönderildi",
+  "shadow-reject": "Taslak reddedildi",
+  "note-added": "İç not eklendi",
+  read: "Okundu olarak işaretlendi",
+  "route-human": "İnsan takibi yönlendirmesi kaydedildi",
+  "route-booking": "Randevu yönlendirmesi kaydedildi",
+  "route-quote_request": "Teklif yönlendirmesi kaydedildi",
+  "route-nurture": "Takip yönlendirmesi kaydedildi",
+  "route-self_service": "Self servis yönlendirmesi kaydedildi",
+  "connector-retry-queued": "Bağlayıcı teslimatı yeniden kuyruğa alındı",
+  "booking-queued": "Randevu isteği kuyruğa alındı",
+};
+const errorLabels: Record<string, string> = {
+  INVALID_ACTION: "İşlem geçersiz.",
+  ASSIGNMENT_CONFLICT: "Konuşma başka bir sekmede değişti. Sayfayı yenileyin.",
+  TAKEOVER_FAILED: "Konuşma devralınamadı.",
+  RELEASE_FAILED: "Konuşma AI temsilcisine döndürülemedi.",
+  CLOSE_FAILED: "Konuşma kapatılamadı.",
+  INVALID_REPLY: "Yanıt boş veya çok uzun.",
+  REPLY_FAILED: "Yanıt gönderilemedi.",
+  INVALID_SHADOW_DECISION: "Gölge taslak kararı geçersiz.",
+  REVIEW_CONFLICT: "Taslak başka bir inceleyici tarafından değiştirildi.",
+  REVIEW_DECISION_FAILED: "Taslak kararı kaydedilemedi.",
+  INVALID_NOTE: "Not boş veya çok uzun.",
+  NOTE_FAILED: "Not kaydedilemedi.",
+  MARK_READ_FAILED: "Konuşma okundu olarak işaretlenemedi.",
+  INVALID_ROUTE: "Yönlendirme seçimi geçersiz.",
+  ROUTE_NOT_FOUND: "Yönlendirme kaydı bulunamadı.",
+  ROUTE_NOT_ALLOWED: "Bu yönlendirmeye izin verilmiyor.",
+  INVALID_CONNECTOR_RETRY: "Bağlayıcı yeniden deneme isteği geçersiz.",
+  CONNECTOR_RETRY_FAILED: "Bağlayıcı teslimatı yeniden kuyruğa alınamadı.",
+  INVALID_BOOKING: "Randevu seçimi geçersiz.",
+  CALENDAR_NOT_CONFIGURED: "Takvim bağlayıcısı yapılandırılmamış.",
+  CALENDAR_UNAVAILABLE: "Takvim şu anda kullanılamıyor.",
+  SLOT_UNAVAILABLE: "Seçilen saat artık uygun değil.",
+  BOOKING_QUEUE_FAILED: "Randevu isteği kuyruğa alınamadı.",
+};
+const handoffReasonLabels: Record<string, string> = {
+  manual: "manuel",
+  sales_requested: "satış ekibi istedi",
+  visitor_requested: "ziyaretçi istedi",
+  high_intent: "yüksek niyet",
+  risk_detected: "risk tespit edildi",
+  agent_requested: "AI temsilcisi istedi",
+};
 
 export default async function InboxPage({
   searchParams,
@@ -193,16 +245,16 @@ export default async function InboxPage({
       <header className="border-line mb-5 flex flex-wrap items-end justify-between gap-4 border-b pb-5">
         <div>
           <p className="text-sm font-semibold uppercase tracking-[.14em] text-violet-ink">
-            Sales workspace
+            Satış çalışma alanı
           </p>
-          <h1 className="display-md mt-1 font-normal">Conversation inbox</h1>
+          <h1 className="display-md mt-1 font-normal">Konuşma gelen kutusu</h1>
           <p className="text-body mt-2">
-            Take over with the full transcript, lead context and tool history.
+            Tam konuşma dökümü, müşteri bağlamı ve araç geçmişiyle devralın.
           </p>
           <InboxLiveRefresh />
         </div>
         <Link className="focus-ring text-link" href="/app">
-          Back to workspace
+          Çalışma alanına dön
         </Link>
       </header>
       {notice ? (
@@ -210,7 +262,7 @@ export default async function InboxPage({
           role="status"
           className="mb-4 border border-mint bg-mint-soft px-4 py-3"
         >
-          Conversation updated: {notice}.
+          {noticeLabels[notice] ?? "Konuşma güncellendi"}.
         </p>
       ) : null}
       {error ? (
@@ -218,61 +270,60 @@ export default async function InboxPage({
           role="alert"
           className="mb-4 border border-rose-ink bg-rose-soft px-4 py-3"
         >
-          Action failed: {error}. Refresh before retrying.
+          {errorLabels[error] ?? "İşlem başarısız oldu."} Yeniden denemeden önce
+          sayfayı yenileyin.
         </p>
       ) : null}
       <form
         className="border-line mb-5 grid gap-3 border bg-mist p-4 sm:grid-cols-[1fr_auto_auto]"
-        aria-label="Inbox filters"
+        aria-label="Gelen kutusu filtreleri"
       >
         <label className="grid gap-1 text-sm font-medium">
-          Search transcript
+          Konuşma dökümünde ara
           <input
             className={input}
             name="q"
             defaultValue={query}
-            placeholder="Search messages or handoff reason"
+            placeholder="Mesajlarda veya devir nedeninde ara"
           />
         </label>
         <label className="grid gap-1 text-sm font-medium">
-          Status
+          Durum
           <select className={input} name="filter" defaultValue={filter}>
-            <option value="open">Open</option>
-            <option value="handoff">Human handoff</option>
-            <option value="closed">Closed</option>
-            <option value="all">All</option>
+            <option value="open">Açık</option>
+            <option value="handoff">İnsan devri</option>
+            <option value="closed">Kapalı</option>
+            <option value="all">Tümü</option>
           </select>
         </label>
         <label className="grid gap-1 text-sm font-medium">
-          Assignment
+          Atama
           <select className={input} name="assignment" defaultValue={assignment}>
-            <option value="all">Everyone</option>
-            <option value="mine">Assigned to me</option>
-            <option value="unassigned">Unassigned queue</option>
+            <option value="all">Herkes</option>
+            <option value="mine">Bana atananlar</option>
+            <option value="unassigned">Atanmamış kuyruk</option>
           </select>
         </label>
         <button
           className="focus-ring min-h-11 border border-ink bg-ink px-5 text-white sm:col-start-3"
           type="submit"
         >
-          Apply filters
+          Filtreleri uygula
         </button>
       </form>
       <div className="grid min-h-[42rem] gap-4 lg:grid-cols-[22rem_minmax(0,1fr)_19rem]">
         <section
-          aria-label="Conversations"
+          aria-label="Konuşmalar"
           className="border-line min-w-0 overflow-hidden border bg-paper"
         >
           <div className="border-line flex items-center justify-between border-b p-4">
-            <h2 className="text-lg font-medium">Queue</h2>
+            <h2 className="text-lg font-medium">Kuyruk</h2>
             <span className="rounded-full bg-violet-soft px-2.5 py-1 text-xs font-semibold text-violet-ink">
               {visible.length}
             </span>
           </div>
           {!visible.length ? (
-            <p className="p-6 text-body">
-              No conversations match these filters.
-            </p>
+            <p className="p-6 text-body">Bu filtrelerle eşleşen konuşma yok.</p>
           ) : (
             <ul>
               {visible.map((conversation) => {
@@ -290,25 +341,24 @@ export default async function InboxPage({
                       <span className="flex items-center justify-between gap-2">
                         <span className="font-medium">
                           {conversation.handoff_state === "human"
-                            ? "Human handoff"
-                            : "AI conversation"}
+                            ? "İnsan devri"
+                            : "AI konuşması"}
                         </span>
                         {unread ? (
                           <span
                             className="h-2.5 w-2.5 rounded-full bg-violet"
-                            aria-label="Unread"
+                            aria-label="Okunmadı"
                           />
                         ) : null}
                       </span>
                       <span className="mt-1 block line-clamp-2 text-sm text-body">
-                        {latest.get(conversation.id)?.body ??
-                          "Conversation started"}
+                        {latest.get(conversation.id)?.body ?? "Konuşma başladı"}
                       </span>
                       <span className="mt-2 block text-xs text-body">
                         {date(conversation.last_message_at)} ·{" "}
                         {conversation.assigned_to
-                          ? (people.get(conversation.assigned_to) ?? "Assigned")
-                          : "Team queue"}
+                          ? (people.get(conversation.assigned_to) ?? "Atandı")
+                          : "Ekip kuyruğu"}
                       </span>
                     </Link>
                   </li>
@@ -319,14 +369,14 @@ export default async function InboxPage({
         </section>
         <section
           className="border-line min-w-0 border bg-paper"
-          aria-label="Conversation transcript"
+          aria-label="Konuşma dökümü"
         >
           {!selected ? (
             <div className="grid min-h-80 place-items-center p-8 text-center">
               <div>
-                <h2 className="text-xl font-medium">Inbox is clear</h2>
+                <h2 className="text-xl font-medium">Gelen kutusu temiz</h2>
                 <p className="mt-2 text-body">
-                  New or handed-off conversations will appear here.
+                  Yeni veya devredilmiş konuşmalar burada görünür.
                 </p>
               </div>
             </div>
@@ -334,11 +384,11 @@ export default async function InboxPage({
             <>
               <div className="border-line flex flex-wrap items-center justify-between gap-3 border-b p-4">
                 <div>
-                  <h2 className="text-lg font-medium">Transcript</h2>
+                  <h2 className="text-lg font-medium">Konuşma dökümü</h2>
                   <p className="text-sm text-body">
                     {selected.handoff_state === "human"
-                      ? `Human control · ${selected.handoff_reason ?? "manual"}`
-                      : "Bot control"}
+                      ? `İnsan kontrolü · ${handoffReasonLabels[selected.handoff_reason ?? "manual"] ?? selected.handoff_reason ?? "manuel"}`
+                      : "AI kontrolü"}
                   </p>
                 </div>
                 <form action={markConversationRead}>
@@ -352,31 +402,36 @@ export default async function InboxPage({
                     name="version"
                     value={selected.assignment_version}
                   />
-                  <SubmitButton label="Mark read" pendingLabel="Saving…" />
+                  <SubmitButton
+                    label="Okundu işaretle"
+                    pendingLabel="Kaydediliyor…"
+                  />
                 </form>
               </div>
               <ol
                 className="focus-ring max-h-[34rem] space-y-4 overflow-y-auto p-4"
-                aria-label="Messages"
+                aria-label="Mesajlar"
                 tabIndex={0}
               >
                 {messages.map((message) => (
                   <li
                     key={message.id}
-                    className={`max-w-[85%] border p-3 ${message.sender_type === "visitor" ? "ml-auto border-violet bg-violet-soft" : message.sender_type === "human" ? "border-mint bg-mint-soft" : "border-line bg-mist"}`}
+                    // Seen from our side: the visitor on the left, the agent
+                    // and the team on the right.
+                    className={`w-fit max-w-[85%] rounded-[1.25rem] px-4 py-3 ${message.sender_type === "visitor" ? "bg-ink text-paper rounded-bl-md" : message.sender_type === "human" ? "bg-amber-soft text-ink ml-auto rounded-br-md" : "bg-fog text-ink ml-auto rounded-br-md"}`}
                   >
-                    <p className="mb-1 text-xs font-semibold uppercase tracking-wide">
+                    <p className="mb-1 text-xs font-semibold tracking-wide uppercase opacity-70">
                       {message.sender_type === "visitor"
-                        ? "Visitor"
+                        ? "Ziyaretçi"
                         : message.sender_type === "human"
                           ? (people.get(message.author_user_id ?? "") ??
-                            "Representative")
+                            "Temsilci")
                           : "Cael AI"}
                     </p>
                     <p className="whitespace-pre-wrap">
-                      {message.body || "Reply could not be delivered."}
+                      {message.body || "Yanıt teslim edilemedi."}
                     </p>
-                    <time className="mt-2 block text-xs text-body">
+                    <time className="mt-2 block text-xs opacity-70">
                       {date(message.created_at)}
                     </time>
                   </li>
@@ -388,11 +443,12 @@ export default async function InboxPage({
                   aria-labelledby="shadow-review-title"
                 >
                   <h3 id="shadow-review-title" className="text-lg font-medium">
-                    Shadow drafts awaiting human review
+                    İnsan incelemesi bekleyen gölge taslaklar
                   </h3>
                   <p className="mt-1 text-sm text-body">
-                    Nothing below has been sent to the visitor. Side-effecting
-                    tools remain dry-run until a separate approval path exists.
+                    Aşağıdaki içeriklerin hiçbiri ziyaretçiye gönderilmedi. Yan
+                    etkili araçlar ayrı bir onay yolu oluşana kadar deneme
+                    modunda kalır.
                   </p>
                   <div className="mt-4 grid gap-4">
                     {reviews.map((review) => (
@@ -402,7 +458,7 @@ export default async function InboxPage({
                       >
                         <div>
                           <p className="text-xs font-semibold uppercase tracking-wide text-body">
-                            AI draft · {date(review.created_at)}
+                            AI taslağı · {date(review.created_at)}
                           </p>
                           <p className="mt-2 whitespace-pre-wrap">
                             {review.draft_body}
@@ -411,8 +467,8 @@ export default async function InboxPage({
                         {Array.isArray(review.tool_proposals) &&
                         review.tool_proposals.length ? (
                           <p className="border-line border p-2 text-sm font-medium">
-                            {review.tool_proposals.length} tool proposal(s) ·
-                            dry-run only
+                            {review.tool_proposals.length} araç önerisi ·
+                            yalnızca deneme modu
                           </p>
                         ) : null}
                         <div className="grid gap-3 md:grid-cols-2">
@@ -442,8 +498,8 @@ export default async function InboxPage({
                               value="accepted"
                             />
                             <SubmitButton
-                              label="Send unchanged"
-                              pendingLabel="Sending…"
+                              label="Değiştirmeden gönder"
+                              pendingLabel="Gönderiliyor…"
                             />
                           </form>
                           <form
@@ -467,24 +523,24 @@ export default async function InboxPage({
                             />
                             <input type="hidden" name="finalBody" value="" />
                             <label className="grid gap-1 text-sm font-medium">
-                              Reject reason
+                              Ret nedeni
                               <select
                                 className={input}
                                 name="reason"
                                 defaultValue="unsafe"
                               >
-                                <option value="unsafe">Unsafe</option>
+                                <option value="unsafe">Güvenli değil</option>
                                 <option value="unsupported">
-                                  Unsupported claim
+                                  Desteksiz iddia
                                 </option>
-                                <option value="irrelevant">Irrelevant</option>
-                                <option value="duplicate">Duplicate</option>
-                                <option value="other">Other</option>
+                                <option value="irrelevant">İlgisiz</option>
+                                <option value="duplicate">Yinelenen</option>
+                                <option value="other">Diğer</option>
                               </select>
                             </label>
                             <SubmitButton
-                              label="Reject draft"
-                              pendingLabel="Rejecting…"
+                              label="Taslağı reddet"
+                              pendingLabel="Reddediliyor…"
                             />
                           </form>
                         </div>
@@ -508,7 +564,7 @@ export default async function InboxPage({
                             value="edit_send"
                           />
                           <label className="grid gap-1 text-sm font-medium">
-                            Edit before sending
+                            Göndermeden önce düzenle
                             <textarea
                               className={`${input} min-h-28`}
                               name="finalBody"
@@ -518,23 +574,25 @@ export default async function InboxPage({
                             />
                           </label>
                           <label className="grid gap-1 text-sm font-medium">
-                            Edit reason
+                            Düzenleme nedeni
                             <select
                               className={input}
                               name="reason"
                               defaultValue="corrected"
                             >
-                              <option value="corrected">Corrected facts</option>
-                              <option value="tone">Adjusted tone</option>
-                              <option value="unsupported">
-                                Removed unsupported claim
+                              <option value="corrected">
+                                Bilgiler düzeltildi
                               </option>
-                              <option value="other">Other</option>
+                              <option value="tone">Ton ayarlandı</option>
+                              <option value="unsupported">
+                                Desteksiz iddia kaldırıldı
+                              </option>
+                              <option value="other">Diğer</option>
                             </select>
                           </label>
                           <SubmitButton
-                            label="Edit and send"
-                            pendingLabel="Sending…"
+                            label="Düzenle ve gönder"
+                            pendingLabel="Gönderiliyor…"
                           />
                         </form>
                       </article>
@@ -543,7 +601,7 @@ export default async function InboxPage({
                 </section>
               ) : (
                 <p className="border-line border-t p-4 text-sm text-body">
-                  No shadow drafts awaiting review.
+                  İnceleme bekleyen gölge taslak yok.
                 </p>
               )}
               {selected.status === "open" &&
@@ -564,7 +622,7 @@ export default async function InboxPage({
                     value={selected.assignment_version}
                   />
                   <label className="grid gap-1 text-sm font-medium">
-                    Reply as representative
+                    Temsilci olarak yanıtla
                     <textarea
                       className={`${input} min-h-24`}
                       name="body"
@@ -572,13 +630,16 @@ export default async function InboxPage({
                       required
                     />
                   </label>
-                  <SubmitButton label="Send reply" pendingLabel="Sending…" />
+                  <SubmitButton
+                    label="Yanıtı gönder"
+                    pendingLabel="Gönderiliyor…"
+                  />
                 </form>
               ) : null}
             </>
           )}
         </section>
-        <aside className="min-w-0 space-y-4" aria-label="Conversation context">
+        <aside className="min-w-0 space-y-4" aria-label="Konuşma bağlamı">
           {!selected ? null : (
             <>
               {qualification ? (
@@ -589,24 +650,24 @@ export default async function InboxPage({
                 />
               ) : null}
               <section className="border-line border bg-paper p-4">
-                <h2 className="text-lg font-medium">Ownership</h2>
+                <h2 className="text-lg font-medium">Sorumluluk</h2>
                 <dl className="mt-3 grid gap-2 text-sm">
                   <div>
-                    <dt className="text-body">Assigned to</dt>
+                    <dt className="text-body">Atanan kişi</dt>
                     <dd>
                       {selected.assigned_to
-                        ? (people.get(selected.assigned_to) ?? "Representative")
-                        : "Team fallback queue"}
+                        ? (people.get(selected.assigned_to) ?? "Temsilci")
+                        : "Ekip yedek kuyruğu"}
                     </dd>
                   </div>
                   <div>
                     <dt className="text-body">SLA</dt>
                     <dd>
                       {selected.first_human_response_at
-                        ? "Responded"
+                        ? "Yanıtlandı"
                         : selected.sla_due_at
                           ? date(selected.sla_due_at)
-                          : "Not started"}
+                          : "Başlamadı"}
                     </dd>
                   </div>
                 </dl>
@@ -625,26 +686,28 @@ export default async function InboxPage({
                         value={selected.assignment_version}
                       />
                       <label className="grid gap-1 text-sm font-medium">
-                        Handoff reason
+                        Devir nedeni
                         <select
                           className={input}
                           name="reason"
                           defaultValue="sales_requested"
                         >
                           <option value="sales_requested">
-                            Sales requested
+                            Satış ekibi istedi
                           </option>
                           <option value="visitor_requested">
-                            Visitor requested
+                            Ziyaretçi istedi
                           </option>
-                          <option value="high_intent">High intent</option>
-                          <option value="risk_detected">Risk detected</option>
+                          <option value="high_intent">Yüksek niyet</option>
+                          <option value="risk_detected">
+                            Risk tespit edildi
+                          </option>
                         </select>
                       </label>
                       <div className="mt-2">
                         <SubmitButton
-                          label="Take over"
-                          pendingLabel="Claiming…"
+                          label="Devral"
+                          pendingLabel="Devralınıyor…"
                         />
                       </div>
                     </form>
@@ -663,8 +726,8 @@ export default async function InboxPage({
                         value={selected.assignment_version}
                       />
                       <SubmitButton
-                        label="Return to bot"
-                        pendingLabel="Releasing…"
+                        label="AI temsilcisine döndür"
+                        pendingLabel="Bırakılıyor…"
                       />
                     </form>
                   ) : null}
@@ -681,22 +744,22 @@ export default async function InboxPage({
                         value={selected.assignment_version}
                       />
                       <SubmitButton
-                        label="Close conversation"
-                        pendingLabel="Closing…"
+                        label="Konuşmayı kapat"
+                        pendingLabel="Kapatılıyor…"
                       />
                     </form>
                   ) : null}
                 </div>
               </section>
               <section className="border-line border bg-paper p-4">
-                <h2 className="text-lg font-medium">Lead context</h2>
+                <h2 className="text-lg font-medium">Müşteri bağlamı</h2>
                 {hasObjectValues(selected.lead_context) ? (
                   <pre className="mt-3 overflow-auto whitespace-pre-wrap text-xs text-body">
                     {JSON.stringify(selected.lead_context, null, 2)}
                   </pre>
                 ) : (
                   <p className="mt-3 text-sm text-body">
-                    No lead context captured yet.
+                    Henüz müşteri bağlamı yakalanmadı.
                   </p>
                 )}
                 {selected.summary ? (
@@ -704,7 +767,7 @@ export default async function InboxPage({
                 ) : null}
               </section>
               <section className="border-line border bg-paper p-4">
-                <h2 className="text-lg font-medium">Tool history</h2>
+                <h2 className="text-lg font-medium">Araç geçmişi</h2>
                 {tools.length ? (
                   <ul className="mt-3 space-y-2 text-sm">
                     {tools.map((tool) => (
@@ -719,12 +782,12 @@ export default async function InboxPage({
                   </ul>
                 ) : (
                   <p className="mt-2 text-sm text-body">
-                    No tool calls recorded.
+                    Kaydedilmiş araç çağrısı yok.
                   </p>
                 )}
               </section>
               <section className="border-line border bg-paper p-4">
-                <h2 className="text-lg font-medium">Internal notes</h2>
+                <h2 className="text-lg font-medium">İç notlar</h2>
                 {notes.length ? (
                   <ul className="mt-3 space-y-3 text-sm">
                     {notes.map((note) => (
@@ -732,14 +795,14 @@ export default async function InboxPage({
                         <p>{note.body}</p>
                         <span className="text-xs text-body">
                           {people.get(note.author_user_id ?? "") ??
-                            "Former teammate"}{" "}
+                            "Eski ekip üyesi"}{" "}
                           · {date(note.created_at)}
                         </span>
                       </li>
                     ))}
                   </ul>
                 ) : (
-                  <p className="mt-2 text-sm text-body">No internal notes.</p>
+                  <p className="mt-2 text-sm text-body">İç not yok.</p>
                 )}
                 <form action={addInternalNote} className="mt-4 grid gap-2">
                   <input
@@ -753,7 +816,7 @@ export default async function InboxPage({
                     value={selected.assignment_version}
                   />
                   <label className="grid gap-1 text-sm font-medium">
-                    Add note
+                    Not ekle
                     <textarea
                       className={`${input} min-h-20`}
                       name="body"
@@ -761,7 +824,10 @@ export default async function InboxPage({
                       required
                     />
                   </label>
-                  <SubmitButton label="Save note" pendingLabel="Saving…" />
+                  <SubmitButton
+                    label="Notu kaydet"
+                    pendingLabel="Kaydediliyor…"
+                  />
                 </form>
               </section>
             </>

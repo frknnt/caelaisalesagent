@@ -8,7 +8,7 @@ import { loadBillingOverview } from "@/lib/billing/repository";
 import { BillingDashboard } from "./_components/BillingDashboard";
 
 export const metadata: Metadata = {
-  title: "Plan and usage",
+  title: "Plan ve kullanım",
   robots: { index: false, follow: false },
 };
 export const dynamic = "force-dynamic";

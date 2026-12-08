@@ -8,7 +8,7 @@ interface GlobalErrorProps {
 /** Replaces the root layout, so it brings its own document and styles. */
 export default function GlobalError({ retry }: GlobalErrorProps) {
   return (
-    <html lang="en">
+    <html lang="tr">
       <body
         style={{
           margin: 0,
@@ -19,12 +19,12 @@ export default function GlobalError({ retry }: GlobalErrorProps) {
           textAlign: "center",
         }}
       >
-        <title>Something went wrong</title>
+        <title>Bir şeyler ters gitti</title>
         <main role="alert">
           <h1 style={{ fontSize: "2.125rem", fontWeight: 400, margin: 0 }}>
-            Something went wrong
+            Bir şeyler ters gitti
           </h1>
-          <p>The page could not be loaded. Try again in a moment.</p>
+          <p>Sayfa yüklenemedi. Birazdan tekrar deneyin.</p>
           <button
             type="button"
             onClick={retry}
@@ -40,7 +40,7 @@ export default function GlobalError({ retry }: GlobalErrorProps) {
               cursor: "pointer",
             }}
           >
-            Try Again
+            Tekrar dene
           </button>
         </main>
       </body>

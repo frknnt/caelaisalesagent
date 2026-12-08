@@ -2,7 +2,8 @@
 
 @theme {
   --font-display:
-    var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
+    var(--font-display-face), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-mono-face), ui-monospace, monospace;
   --font-sans: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
 
   /* Surfaces: white page, cool-gray panels */
@@ -259,6 +260,106 @@ body:has([data-conversion-public]) > a[href="#main"] {
     opacity: 0;
     transform: translateY(20px);
   }
+}
+
+/* Landing (home) motion. Everything below is decorative and stops under reduced motion. */
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+    filter: blur(6px);
+  }
+}
+
+@keyframes check-in {
+  0%,
+  12% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  22%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes bar-grow {
+  0%,
+  10% {
+    transform: scaleX(0);
+  }
+  45%,
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes cursor-roam {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  30% {
+    transform: translate(-2.5rem, -4.5rem);
+  }
+  55% {
+    transform: translate(-2.5rem, -4.5rem);
+  }
+  75% {
+    transform: translate(0.75rem, -1rem);
+  }
+}
+
+@keyframes type-in {
+  0%,
+  8% {
+    clip-path: inset(0 100% 0 0);
+  }
+  55%,
+  88% {
+    clip-path: inset(0 0 0 0);
+  }
+  100% {
+    clip-path: inset(0 0 0 0);
+    opacity: 0;
+  }
+}
+
+@keyframes caret {
+  50% {
+    opacity: 0;
+  }
+}
+
+@keyframes bubble-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+}
+
+@keyframes wave-drift {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes pulse-dot {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+/* The home hero slides under the floating header. */
+body:has([data-header-overlay]) > header {
+  background: transparent;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -8,7 +8,7 @@ import { AuthorizationError, requireAuthorization } from "@/lib/auth/guard";
 import { AnalyticsDashboard } from "./_components/AnalyticsDashboard";
 
 export const metadata: Metadata = {
-  title: "Analytics",
+  title: "Analizler",
   robots: { index: false, follow: false },
 };
 export const dynamic = "force-dynamic";

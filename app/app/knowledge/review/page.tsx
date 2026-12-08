@@ -22,7 +22,7 @@ import {
 } from "./actions";
 
 export const metadata: Metadata = {
-  title: "Knowledge review",
+  title: "Bilgi inceleme",
   robots: { index: false, follow: false },
 };
 export const dynamic = "force-dynamic";
@@ -38,78 +38,107 @@ const HIGH = new Set(["price_changed", "page_removed", "pii_detected"]);
 const notices: Record<string, { tone: "ok" | "error"; text: string }> = {
   approved: {
     tone: "ok",
-    text: "Change approved. The reviewed version now answers visitors.",
+    text: "Değişiklik onaylandı. İncelenen sürüm artık ziyaretçilere yanıt veriyor.",
   },
   rejected: {
     tone: "ok",
-    text: "Change rejected. Visitors keep the approved version.",
+    text: "Değişiklik reddedildi. Ziyaretçiler onaylanmış sürümü görmeye devam ediyor.",
   },
   rolled_back: {
     tone: "ok",
-    text: "Rolled back to the previously approved version.",
+    text: "Daha önce onaylanan sürüme geri dönüldü.",
   },
-  schedule_saved: { tone: "ok", text: "Freshness schedule saved." },
+  schedule_saved: { tone: "ok", text: "Güncellik takvimi kaydedildi." },
   recrawl_queued: {
     tone: "ok",
-    text: "Recrawl queued. New content waits here for review.",
+    text: "Yeniden tarama kuyruğa alındı. Yeni içerik burada inceleme bekleyecek.",
   },
   recrawl_failed: {
     tone: "error",
-    text: "Recrawl was not queued (a job may already be running).",
+    text: "Yeniden tarama kuyruğa alınamadı (bir görev zaten çalışıyor olabilir).",
   },
   knowledge_risk_unacknowledged: {
     tone: "error",
-    text: "Acknowledge every risk before approving.",
+    text: "Onaylamadan önce her riski kabul edin.",
   },
   knowledge_high_risk_requires_admin: {
     tone: "error",
-    text: "Price, removal and personal-data changes need an owner or admin.",
+    text: "Fiyat, kaldırma ve kişisel veri değişiklikleri için sahip veya yönetici gerekir.",
   },
   knowledge_note_required: {
     tone: "error",
-    text: "Write a short note (3–500 characters).",
+    text: "3–500 karakterlik kısa bir not yazın.",
   },
   knowledge_source_disabled: {
     tone: "error",
-    text: "The source is disabled. Reject this change or re-approve the source first.",
+    text: "Kaynak devre dışı. Bu değişikliği reddedin veya önce kaynağı yeniden onaylayın.",
   },
   knowledge_review_stale: {
     tone: "error",
-    text: "The approved version changed since this review; reload it.",
+    text: "Bu incelemeden sonra onaylı sürüm değişti; sayfayı yenileyin.",
   },
   knowledge_candidate_stale: {
     tone: "error",
-    text: "The fetched content is older than its freshness period. Recrawl first.",
+    text: "Alınan içerik güncellik süresinden eski. Önce yeniden tarayın.",
   },
   knowledge_rollback_unavailable: {
     tone: "error",
-    text: "This change can no longer be rolled back.",
+    text: "Bu değişiklik artık geri alınamaz.",
   },
   knowledge_freshness_invalid: {
     tone: "error",
-    text: "Choose a period between 1 hour and 365 days.",
+    text: "1 saat ile 365 gün arasında bir süre seçin.",
   },
   knowledge_permission_denied: {
     tone: "error",
-    text: "You do not have permission for this change.",
+    text: "Bu değişiklik için yetkiniz yok.",
   },
-  invalid_input: { tone: "error", text: "The request was not valid." },
+  invalid_input: { tone: "error", text: "İstek geçersiz." },
   action_failed: {
     tone: "error",
-    text: "The action failed. Nothing changed for visitors.",
+    text: "İşlem başarısız oldu. Ziyaretçiler için hiçbir şey değişmedi.",
   },
 };
 
 const schedules = [
-  { hours: 24, label: "Daily" },
-  { hours: 168, label: "Weekly" },
-  { hours: 720, label: "Monthly" },
+  { hours: 24, label: "Günlük" },
+  { hours: 168, label: "Haftalık" },
+  { hours: 720, label: "Aylık" },
 ];
 
+const dateFormat = new Intl.DateTimeFormat("tr-TR", {
+  dateStyle: "medium",
+  timeStyle: "short",
+  timeZone: "Europe/Istanbul",
+});
 const date = (value: string | null) =>
-  value ? new Date(value).toISOString().slice(0, 16).replace("T", " ") : "—";
+  value ? dateFormat.format(new Date(value)) : "—";
 
-const label = (code: string) => code.replaceAll("_", " ");
+const labels: Record<string, string> = {
+  pending: "Bekliyor",
+  approved: "Onaylandı",
+  rejected: "Reddedildi",
+  draft: "Taslak",
+  disabled: "Devre dışı",
+  ready: "Hazır",
+  rolled_back: "Geri alındı",
+  price_changed: "Fiyat değişikliği",
+  page_removed: "Sayfa kaldırıldı",
+  pii_detected: "Kişisel veri algılandı",
+  content_changed: "İçerik değişti",
+  source_removed: "Kaynak kaldırıldı",
+  site: "Site",
+  url: "Adres",
+  file: "Dosya",
+  stale: "Güncel değil",
+  expiring: "Süresi dolmak üzere",
+  awaiting_review: "İnceleme bekliyor",
+  failed: "Başarısız",
+  percentage: "Yüzde",
+  duration: "Süre",
+  price: "Fiyat",
+};
+const label = (code: string) => labels[code] ?? code.replaceAll("_", " ");
 
 export default async function KnowledgeReviewPage({
   searchParams,
@@ -145,8 +174,10 @@ export default async function KnowledgeReviewPage({
   if (!site)
     return (
       <PageContainer width="wide" className="pt-8 pb-16 sm:pt-12">
-        <h1 className="display-md">Knowledge review</h1>
-        <p className="text-body mt-4">Create a site to review its knowledge.</p>
+        <h1 className="display-md">Bilgi inceleme</h1>
+        <p className="text-body mt-4">
+          Bilgileri incelemek için bir site oluşturun.
+        </p>
       </PageContainer>
     );
 
@@ -159,15 +190,15 @@ export default async function KnowledgeReviewPage({
     <PageContainer width="wide" className="space-y-10 pt-8 pb-16 sm:pt-12">
       <header className="border-line flex flex-wrap items-end justify-between gap-4 border-b pb-6">
         <div>
-          <p className="text-label text-muted">Knowledge quality</p>
-          <h1 className="display-md mt-2 font-normal">Knowledge review</h1>
+          <p className="text-label text-muted">Bilgi kalitesi</p>
+          <h1 className="display-md mt-2 font-normal">Bilgi inceleme</h1>
           <p className="text-body mt-3 max-w-2xl">
-            Recrawled content never reaches visitors on its own. Each change
-            waits here with its impact until a person approves it, and every
-            approval can be rolled back.
+            Yeniden taranan içerik kendiliğinden ziyaretçilere ulaşmaz. Her
+            değişiklik, etkisiyle birlikte bir kişi onaylayana kadar burada
+            bekler ve her onay geri alınabilir.
           </p>
           {sites.data.length > 1 ? (
-            <nav aria-label="Sites" className="mt-4 flex flex-wrap gap-2">
+            <nav aria-label="Siteler" className="mt-4 flex flex-wrap gap-2">
               {sites.data.map((item) => (
                 <Link
                   key={item.id}
@@ -182,7 +213,7 @@ export default async function KnowledgeReviewPage({
           ) : null}
         </div>
         <Link className="focus-ring text-link" href="/app/knowledge">
-          Knowledge sources
+          Bilgi kaynakları
         </Link>
       </header>
 
@@ -201,14 +232,14 @@ export default async function KnowledgeReviewPage({
 
       <section aria-labelledby="gaps-heading" className="space-y-4">
         <h2 id="gaps-heading" className="display-sm font-normal">
-          Knowledge gaps
+          Bilgi boşlukları
         </h2>
         <dl className="grid gap-3 sm:grid-cols-4">
           {[
-            ["Unanswered questions (30 days)", report.unansweredTotal],
-            ["Price conflicts", report.priceConflicts.length],
-            ["Contradictions", report.contradictions.length],
-            ["Sources answering visitors", report.servedSources],
+            ["Yanıtsız sorular (30 gün)", report.unansweredTotal],
+            ["Fiyat çelişkileri", report.priceConflicts.length],
+            ["Tutarsızlıklar", report.contradictions.length],
+            ["Ziyaretçileri yanıtlayan kaynaklar", report.servedSources],
           ].map(([term, value]) => (
             <div key={term} className="border-line bg-paper border p-4">
               <dt className="text-muted text-sm">{term}</dt>
@@ -222,15 +253,14 @@ export default async function KnowledgeReviewPage({
             className="border-line border p-5"
           >
             <h3 id="topics-heading" className="text-lg font-medium">
-              Unanswered topics
+              Yanıtsız konular
             </h3>
             {report.unansweredTopics.length ? (
               <ul className="mt-3 space-y-3">
                 {report.unansweredTopics.map((topic) => (
                   <li key={topic.label} className="text-sm">
                     <p className="font-semibold">
-                      {topic.label} · {topic.count} question
-                      {topic.count === 1 ? "" : "s"}
+                      {topic.label} · {topic.count} soru
                     </p>
                     {topic.examples.map((example) => (
                       <p key={example} className="text-muted mt-1">
@@ -242,7 +272,7 @@ export default async function KnowledgeReviewPage({
               </ul>
             ) : (
               <p className="text-muted mt-3 text-sm">
-                No unanswered questions in the last 30 days.
+                Son 30 günde yanıtsız soru yok.
               </p>
             )}
           </section>
@@ -251,7 +281,7 @@ export default async function KnowledgeReviewPage({
             className="border-line border p-5"
           >
             <h3 id="conflicts-heading" className="text-lg font-medium">
-              Conflicts between live sources
+              Yayındaki kaynaklar arasındaki çelişkiler
             </h3>
             {report.priceConflicts.length || report.contradictions.length ? (
               <ul className="mt-3 space-y-3">
@@ -266,13 +296,13 @@ export default async function KnowledgeReviewPage({
               </ul>
             ) : (
               <p className="text-muted mt-3 text-sm">
-                No conflicting prices, percentages or durations.
+                Çelişen fiyat, yüzde veya süre yok.
               </p>
             )}
             {report.priceConflicts.length ? (
               <p role="note" className="mt-3 text-sm">
-                While prices conflict the agent names no price and offers a
-                person instead. Fix or disable one of the sources.
+                Fiyatlar çelişirken temsilci fiyat belirtmez ve insan desteği
+                önerir. Kaynaklardan birini düzeltin veya devre dışı bırakın.
               </p>
             ) : null}
           </section>
@@ -281,7 +311,7 @@ export default async function KnowledgeReviewPage({
 
       <section aria-labelledby="pending-heading" className="space-y-4">
         <h2 id="pending-heading" className="display-sm font-normal">
-          Changes awaiting review
+          İnceleme bekleyen değişiklikler
         </h2>
         {pending.length ? (
           pending.map((review) => (
@@ -295,15 +325,15 @@ export default async function KnowledgeReviewPage({
           ))
         ) : (
           <p className="border-line text-muted border p-5 text-sm">
-            No changes are waiting. Production knowledge matches what was
-            approved.
+            Bekleyen değişiklik yok. Yayındaki bilgiler onaylanan içerikle
+            eşleşiyor.
           </p>
         )}
       </section>
 
       <section aria-labelledby="freshness-heading" className="space-y-4">
         <h2 id="freshness-heading" className="display-sm font-normal">
-          Freshness schedule
+          Güncellik takvimi
         </h2>
         {data.sources.length ? (
           <ul className="grid gap-3">
@@ -322,7 +352,7 @@ export default async function KnowledgeReviewPage({
           </ul>
         ) : (
           <p className="border-line text-muted border p-5 text-sm">
-            No knowledge sources for this site yet.
+            Bu site için henüz bilgi kaynağı yok.
           </p>
         )}
       </section>
@@ -330,7 +360,7 @@ export default async function KnowledgeReviewPage({
       {history.length ? (
         <section aria-labelledby="history-heading" className="space-y-4">
           <h2 id="history-heading" className="display-sm font-normal">
-            Decision history
+            Karar geçmişi
           </h2>
           {history.map((review) => (
             <ReviewCard
@@ -351,13 +381,13 @@ function ConflictItem({ item }: { item: Contradiction }) {
   return (
     <li className="text-sm">
       <p className="font-semibold">
-        {item.kind === "price_conflict" ? "Price conflict" : "Contradiction"}
+        {item.kind === "price_conflict" ? "Fiyat çelişkisi" : "Tutarsızlık"}
         {item.kind === "contradiction" ? ` · ${item.factKind}` : ""}
       </p>
       <p className="text-muted mt-1">
         {item.sides
           .map((side) => `${side.sourceTitle}: ${side.display}`)
-          .join(" vs ")}
+          .join(" / ")}
       </p>
     </li>
   );
@@ -374,7 +404,7 @@ function ReviewCard({
   canManage: boolean;
   canApproveHighRisk: boolean;
 }) {
-  const title = `${review.sourceName} – ${review.kind === "source_removed" ? "page removed" : "content changed"}`;
+  const title = `${review.sourceName} – ${review.kind === "source_removed" ? "sayfa kaldırıldı" : "içerik değişti"}`;
   const highRisk = review.riskFlags.some((flag) => HIGH.has(flag));
   const acknowledge = review.riskFlags.filter((flag) => HIGH.has(flag));
   const headingId = `review-${review.id}`;
@@ -395,32 +425,37 @@ function ReviewCard({
             key={flag}
             className={`rounded-full border px-2.5 py-1 text-xs font-semibold ${HIGH.has(flag) ? "border-red-300 bg-red-50 text-red-900" : "border-line bg-white"}`}
           >
-            {HIGH.has(flag) ? "high" : "low"} · {label(flag)}
+            {HIGH.has(flag) ? "yüksek" : "düşük"} · {label(flag)}
           </span>
         ))}
       </div>
       <p className="text-muted text-sm">
-        Detected {date(review.createdAt)}
-        {review.errorCode ? ` · crawl result ${review.errorCode}` : ""}
-        {review.decidedAt ? ` · decided ${date(review.decidedAt)}` : ""}
+        {date(review.createdAt)} tarihinde algılandı
+        {review.errorCode ? ` · tarama sonucu ${review.errorCode}` : ""}
+        {review.decidedAt
+          ? ` · ${date(review.decidedAt)} tarihinde karar verildi`
+          : ""}
         {review.rolledBackAt
-          ? ` · rolled back ${date(review.rolledBackAt)}`
+          ? ` · ${date(review.rolledBackAt)} tarihinde geri alındı`
           : ""}
       </p>
       <dl
-        aria-label={`${review.sourceName} impact`}
+        aria-label={`${review.sourceName} etkisi`}
         className="grid gap-2 text-sm sm:grid-cols-3"
       >
         {[
-          ["Passages added", review.impact.chunks_added],
-          ["Passages removed", review.impact.chunks_removed],
-          ["Pages removed", review.impact.pages_removed],
+          ["Eklenen bölümler", review.impact.chunks_added],
+          ["Kaldırılan bölümler", review.impact.chunks_removed],
+          ["Kaldırılan sayfalar", review.impact.pages_removed],
           [
-            "Price passages changed",
+            "Değişen fiyat bölümleri",
             (review.impact.price_chunks_added ?? 0) +
               (review.impact.price_chunks_removed ?? 0),
           ],
-          ["Answers citing it (30 days)", review.impact.recent_answers_citing],
+          [
+            "Kaynak gösteren yanıtlar (30 gün)",
+            review.impact.recent_answers_citing,
+          ],
         ].map(([term, value]) => (
           <div key={term} className="border-line border bg-white p-3">
             <dt className="text-muted">{term}</dt>
@@ -431,58 +466,58 @@ function ReviewCard({
       {review.preview ? (
         <div
           role="region"
-          aria-label={`${review.sourceName} change preview`}
+          aria-label={`${review.sourceName} değişiklik önizlemesi`}
           className="grid gap-3 text-sm lg:grid-cols-2"
         >
           <div>
-            <h4 className="font-semibold">Leaves production</h4>
+            <h4 className="font-semibold">Yayından çıkacaklar</h4>
             <ul className="mt-2 space-y-1">
               {review.preview.removed.length ? (
                 review.preview.removed.map((line) => (
                   <li key={line} className="border-l-4 border-red-400 pl-3">
-                    <span className="sr-only">Removed: </span>
+                    <span className="sr-only">Kaldırıldı: </span>
                     {line}
                   </li>
                 ))
               ) : (
-                <li className="text-muted">Nothing</li>
+                <li className="text-muted">Yok</li>
               )}
             </ul>
           </div>
           <div>
-            <h4 className="font-semibold">Enters production</h4>
+            <h4 className="font-semibold">Yayına girecekler</h4>
             <ul className="mt-2 space-y-1">
               {review.preview.added.length ? (
                 review.preview.added.map((line) => (
                   <li key={line} className="border-l-4 border-emerald-500 pl-3">
-                    <span className="sr-only">Added: </span>
+                    <span className="sr-only">Eklendi: </span>
                     {line}
                   </li>
                 ))
               ) : (
-                <li className="text-muted">Nothing</li>
+                <li className="text-muted">Yok</li>
               )}
             </ul>
           </div>
           {review.preview.truncated ? (
-            <p className="text-muted">Only the first 20 lines are shown.</p>
+            <p className="text-muted">Yalnızca ilk 20 satır gösteriliyor.</p>
           ) : null}
         </div>
       ) : null}
       {review.decisionNote ? (
-        <p className="text-sm">Review note: {review.decisionNote}</p>
+        <p className="text-sm">İnceleme notu: {review.decisionNote}</p>
       ) : null}
 
       {canManage && review.status === "pending" ? (
         <div className="grid gap-3 lg:grid-cols-2">
           {highRisk && !canApproveHighRisk ? (
             <p role="note" className="text-sm">
-              High-risk change: an owner or admin must approve it.
+              Yüksek riskli değişiklik: sahip veya yönetici onaylamalıdır.
             </p>
           ) : (
             <form
               action={approveKnowledgeChange}
-              aria-label={`Approve ${review.sourceName}`}
+              aria-label={`${review.sourceName} değişikliğini onayla`}
               className="border-line space-y-3 rounded-lg border bg-white p-4"
             >
               <input type="hidden" name="siteId" value={siteId} />
@@ -490,7 +525,7 @@ function ReviewCard({
               {acknowledge.length ? (
                 <fieldset className="space-y-2">
                   <legend className="text-sm font-semibold">
-                    Acknowledge each risk
+                    Her riski kabul edin
                   </legend>
                   {acknowledge.map((flag) => (
                     <label
@@ -504,13 +539,13 @@ function ReviewCard({
                         required
                         className="focus-ring h-5 w-5"
                       />
-                      I reviewed {label(flag)}
+                      {label(flag)} riskini inceledim
                     </label>
                   ))}
                 </fieldset>
               ) : null}
               <label className="block text-sm font-semibold">
-                Review note
+                İnceleme notu
                 <input
                   name="note"
                   required
@@ -521,20 +556,20 @@ function ReviewCard({
               </label>
               <button type="submit" className={primary}>
                 {review.kind === "source_removed"
-                  ? "Approve removal"
-                  : "Approve change"}
+                  ? "Kaldırmayı onayla"
+                  : "Değişikliği onayla"}
               </button>
             </form>
           )}
           <form
             action={rejectKnowledgeChange}
-            aria-label={`Reject ${review.sourceName}`}
+            aria-label={`${review.sourceName} değişikliğini reddet`}
             className="border-line space-y-3 rounded-lg border bg-white p-4"
           >
             <input type="hidden" name="siteId" value={siteId} />
             <input type="hidden" name="reviewId" value={review.id} />
             <label className="block text-sm font-semibold">
-              Reason
+              Gerekçe
               <input
                 name="note"
                 required
@@ -544,7 +579,7 @@ function ReviewCard({
               />
             </label>
             <button type="submit" className={button}>
-              {review.kind === "source_removed" ? "Keep the page" : "Reject"}
+              {review.kind === "source_removed" ? "Sayfayı koru" : "Reddet"}
             </button>
           </form>
         </div>
@@ -552,13 +587,13 @@ function ReviewCard({
       {canManage && review.status === "approved" ? (
         <form
           action={rollbackKnowledgeChange}
-          aria-label={`Roll back ${review.sourceName}`}
+          aria-label={`${review.sourceName} değişikliğini geri al`}
           className="flex flex-wrap items-end gap-3"
         >
           <input type="hidden" name="siteId" value={siteId} />
           <input type="hidden" name="reviewId" value={review.id} />
           <label className="block grow text-sm font-semibold">
-            Rollback reason
+            Geri alma gerekçesi
             <input
               name="note"
               required
@@ -568,7 +603,7 @@ function ReviewCard({
             />
           </label>
           <button type="submit" className={button}>
-            Roll back
+            Geri al
           </button>
         </form>
       ) : null}
@@ -577,10 +612,10 @@ function ReviewCard({
 }
 
 const stateText = {
-  stale: "stale – not answering visitors",
-  expiring: "expires within 3 days",
-  awaiting_review: "change awaiting review",
-  failed: "crawl failed – not answering visitors",
+  stale: "güncel değil – ziyaretçilere yanıt vermiyor",
+  expiring: "3 gün içinde süresi dolacak",
+  awaiting_review: "değişiklik inceleme bekliyor",
+  failed: "tarama başarısız – ziyaretçilere yanıt vermiyor",
 } as const;
 
 function SourceSchedule({
@@ -600,9 +635,10 @@ function SourceSchedule({
       <div className="text-sm">
         <p className="text-base font-medium">{source.name}</p>
         <p className="text-muted mt-1">
-          {source.sourceType} · {source.publicationStatus} · every{" "}
-          {source.freshnessTtlHours} h · valid until {date(source.freshUntil)}
-          {crawlable ? ` · next recrawl ${date(source.nextRecrawlAt)}` : ""}
+          {label(source.sourceType)} · {label(source.publicationStatus)} · her{" "}
+          {source.freshnessTtlHours} saatte · {date(source.freshUntil)} tarihine
+          kadar geçerli
+          {crawlable ? ` · sonraki tarama ${date(source.nextRecrawlAt)}` : ""}
         </p>
         {state ? (
           <p className="mt-1 font-semibold">{stateText[state]}</p>
@@ -612,13 +648,13 @@ function SourceSchedule({
         <div className="flex flex-wrap items-end gap-2">
           <form
             action={setKnowledgeFreshness}
-            aria-label={`Schedule ${source.name}`}
+            aria-label={`${source.name} için tarama takvimi`}
             className="flex items-end gap-2"
           >
             <input type="hidden" name="siteId" value={siteId} />
             <input type="hidden" name="sourceId" value={source.id} />
             <label className="text-sm font-semibold">
-              Recrawl every
+              Yeniden tarama sıklığı
               <select
                 name="hours"
                 defaultValue={String(
@@ -636,7 +672,7 @@ function SourceSchedule({
               </select>
             </label>
             <button type="submit" className={button}>
-              Save
+              Kaydet
             </button>
           </form>
           {crawlable && source.publicationStatus === "approved" ? (
@@ -646,9 +682,9 @@ function SourceSchedule({
               <button
                 type="submit"
                 className={button}
-                aria-label={`Recrawl ${source.name} for review`}
+                aria-label={`${source.name} kaynağını inceleme için yeniden tara`}
               >
-                Recrawl for review
+                İnceleme için yeniden tara
               </button>
             </form>
           ) : null}

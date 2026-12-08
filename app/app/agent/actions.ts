@@ -213,13 +213,16 @@ export async function previewAgentDraft(
   const versionId = value(formData, "versionId");
   const message = value(formData, "message");
   if (!uuid.test(versionId) || !message || message.length > 1000)
-    return { result: null, error: "Enter a message up to 1000 characters." };
+    return {
+      result: null,
+      error: "En fazla 1000 karakterlik bir mesaj girin.",
+    };
   const version = await loadAgentVersion(await createClient(), versionId);
   if (
     !version ||
     version.organizationId !== context.activeMembership.organization_id ||
     version.state !== "draft"
   )
-    return { result: null, error: "Draft preview is not available." };
+    return { result: null, error: "Taslak önizlemesi kullanılamıyor." };
   return { result: simulateAgentPreview(version, message), error: null };
 }

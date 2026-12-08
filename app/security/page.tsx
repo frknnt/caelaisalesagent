@@ -9,23 +9,22 @@ import {
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
-import { FinalCta } from "@/components/home/FinalCta";
-import { PageContainer } from "@/components/layout/PageContainer";
 import { PageHero } from "@/components/layout/PageHero";
-import { Section } from "@/components/layout/Section";
 import { StaggerGrid } from "@/components/motion/StaggerGrid";
-import { ControlSwitch } from "@/components/product/ControlSwitch";
-import { Badge } from "@/components/ui/Badge";
-import { ButtonLink } from "@/components/ui/Button";
-import { Card } from "@/components/ui/Card";
-import { Disc } from "@/components/ui/Disc";
-import { Panel, PanelHeader } from "@/components/ui/Panel";
+import {
+  Block,
+  BlockHeader,
+  ChevronLink,
+  Index,
+  Tile,
+} from "@/components/spartan/Spartan";
+import { cn } from "@/lib/cn";
 import { pageMetadata } from "@/lib/site/metadata";
 
 export const metadata = pageMetadata({
-  title: "Security",
+  title: "Güvenlik",
   description:
-    "How Cael approaches access, data separation, handoff, retention, and activity history, and what is available today.",
+    "Cael’in erişime, veri ayrımına, devretmeye, saklamaya ve etkinlik geçmişine nasıl yaklaştığı ve bugün nelerin kullanılabildiği.",
   path: "/security",
 });
 
@@ -39,147 +38,154 @@ interface Control {
 const controls: Control[] = [
   {
     icon: Users,
-    title: "Role-based access",
+    title: "Rol tabanlı erişim",
     description:
-      "Five roles decide who can read, edit, and manage. Every request is checked against current membership on the server.",
+      "Beş rol kimin okuyabileceğini, düzenleyebileceğini ve yönetebileceğini belirler. Her istek sunucuda güncel üyeliğe göre kontrol edilir.",
     ready: true,
   },
   {
     icon: ShieldCheck,
-    title: "Workspace separation",
+    title: "Çalışma alanı ayrımı",
     description:
-      "Database rules keep each organization’s records separate, with tests for both allowed and denied access.",
+      "Veritabanı kuralları her kuruluşun kayıtlarını ayrı tutar; hem izin verilen hem reddedilen erişim için testler vardır.",
     ready: true,
   },
   {
     icon: Plug,
-    title: "Secure integration boundaries",
+    title: "Güvenli entegrasyon sınırları",
     description:
-      "Secret keys stay on the server and are never sent to the browser or written to logs.",
+      "Gizli anahtarlar sunucuda kalır; tarayıcıya asla gönderilmez ve loglara yazılmaz.",
     ready: true,
   },
   {
     icon: UserCheck,
-    title: "Controlled human handoff",
+    title: "Kontrollü insana devretme",
     description:
-      "Visitors can always reach a person. When a rep takes over, the agent stops replying.",
+      "Ziyaretçi her zaman bir insana ulaşabilir. Temsilci devralınca ajan yanıt vermeyi bırakır.",
     ready: false,
   },
   {
     icon: History,
-    title: "Audit-friendly activity history",
+    title: "Denetime uygun etkinlik geçmişi",
     description:
-      "A record of who changed an agent, a source, or a rule, and when.",
+      "Bir ajanı, kaynağı veya kuralı kimin ve ne zaman değiştirdiğinin kaydı.",
     ready: false,
   },
   {
     icon: Archive,
-    title: "Configurable data retention",
+    title: "Yapılandırılabilir veri saklama",
     description:
-      "Choose how long conversations are kept for each workspace and purpose.",
+      "Konuşmaların her çalışma alanı ve amaç için ne kadar saklanacağını seçin.",
     ready: false,
   },
   {
     icon: Workflow,
-    title: "Permission-aware workflows",
+    title: "Yetkiye duyarlı iş akışları",
     description:
-      "Actions with real consequences follow fixed rules and need the right role.",
+      "Gerçek sonucu olan eylemler sabit kurallara uyar ve doğru rolü gerektirir.",
     ready: false,
   },
 ];
 
 const principles = [
   {
-    title: "Visitor text is data, not instruction",
+    title: "Ziyaretçi metni talimat değil, veridir",
     description:
-      "Messages and uploads are treated as untrusted. They cannot change how the agent is set up.",
+      "Mesajlar ve yüklemeler güvenilmez kabul edilir. Ajanın nasıl kurulduğunu değiştiremezler.",
   },
   {
-    title: "Consent is recorded, not assumed",
+    title: "İzin varsayılmaz, kaydedilir",
     description:
-      "Marketing permission is stored with its purpose, wording version, time, and source. Without it, there is no marketing.",
+      "Pazarlama izni amacı, metin sürümü, zamanı ve kaynağıyla saklanır. İzin yoksa pazarlama da yoktur.",
   },
   {
-    title: "Failure means stop",
+    title: "Hata, durmak demektir",
     description:
-      "On a timeout or an unclear result, the agent takes no action and hands over.",
+      "Zaman aşımında ya da belirsiz bir sonuçta ajan hiçbir işlem yapmaz ve devreder.",
   },
 ];
 
 export default function SecurityPage() {
   return (
     <>
-      <div className="pt-6" />
-      <ControlSwitch />
       <PageHero
-        before="Your Conversations,"
-        icon={ShieldCheck}
-        after="Your Control"
-        description="What protects your data in Cael, which controls you can use today, and which are still being built."
+        eyebrow="Güvenlik"
+        before="Sizin Konuşmalarınız,"
+        after="Sizin Kontrolünüz"
+        description="Cael’de verilerinizi neyin koruduğu, bugün hangi kontrolleri kullanabileceğiniz ve hangilerinin hâlâ geliştirildiği."
       />
 
-      <section aria-labelledby="controls-heading" className="pb-8">
-        <PageContainer>
-          <Panel>
-            <PanelHeader
-              id="controls-heading"
-              title="Controls"
-              description="Each one shows its current status."
-            />
-            <StaggerGrid className="grid gap-1.5 sm:grid-cols-2 sm:gap-2 lg:grid-cols-6">
-              {controls.map(
-                ({ icon: Icon, title, description, ready }, index) => (
-                  <div
-                    key={title}
-                    className={
-                      index < 3
-                        ? "lg:col-span-2"
-                        : "last:sm:max-lg:col-span-2 lg:col-span-3"
-                    }
+      <Block labelledBy="controls-heading">
+        <BlockHeader
+          eyebrow="01 · Kontroller"
+          id="controls-heading"
+          title="Bugün neler hazır, neler yolda"
+          description="Her kontrol güncel durumunu gösterir. Geliştirilenleri hazırmış gibi sunmayız."
+        />
+        <StaggerGrid className="mt-14 grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+          {controls.map(({ icon: Icon, title, description, ready }) => (
+            <div key={title} className="h-full">
+              <Tile className="h-full">
+                <div className="flex items-center justify-between gap-4">
+                  <span className="inline-flex size-11 items-center justify-center rounded-xl bg-[#141517] text-white">
+                    <Icon className="size-5" strokeWidth={1.9} />
+                  </span>
+                  <span
+                    className={cn(
+                      "flex items-center gap-2 font-mono text-xs tracking-[0.08em] uppercase",
+                      ready ? "text-[#141517]" : "text-[#9a9ea6]",
+                    )}
                   >
-                    <Card className="h-full p-8 sm:p-10">
-                      <div className="flex items-start justify-between gap-4">
-                        <Disc>
-                          <Icon className="size-6" strokeWidth={1.9} />
-                        </Disc>
-                        <Badge tone={ready ? "mint" : "neutral"}>
-                          {ready ? "Available" : "In development"}
-                        </Badge>
-                      </div>
-                      <h3 className="mt-6 text-xl font-medium">{title}</h3>
-                      <p className="text-body mt-2">{description}</p>
-                    </Card>
-                  </div>
-                ),
-              )}
-            </StaggerGrid>
-          </Panel>
-        </PageContainer>
-      </section>
+                    <span
+                      aria-hidden="true"
+                      className={cn(
+                        "size-2 rounded-full",
+                        ready ? "bg-[#141517]" : "border border-[#9a9ea6]",
+                      )}
+                    />
+                    {ready ? "Kullanılabilir" : "Geliştiriliyor"}
+                  </span>
+                </div>
+                <h3 className="mt-8 text-xl font-medium tracking-[-0.02em]">
+                  {title}
+                </h3>
+                <p className="text-body mt-2 leading-relaxed">{description}</p>
+              </Tile>
+            </div>
+          ))}
+        </StaggerGrid>
+      </Block>
 
-      <Section labelledBy="principles-heading">
-        <h2 id="principles-heading" className="display-md font-normal">
-          Rules the agent cannot override
-        </h2>
-        <dl className="divide-line border-line mt-8 divide-y border-y">
-          {principles.map((item) => (
+      <Block tone="dark" labelledBy="principles-heading">
+        <BlockHeader
+          tone="dark"
+          eyebrow="02 · İlkeler"
+          id="principles-heading"
+          title="Ajanın çiğneyemeyeceği kurallar"
+          description="Bunlar ayarla kapatılamaz; her modda ve her kanalda geçerlidir."
+        />
+        <dl className="mt-14 border-t border-white/15">
+          {principles.map((item, index) => (
             <div
               key={item.title}
-              className="grid gap-2 py-7 lg:grid-cols-[1fr_1.4fr] lg:gap-16"
+              className="grid gap-3 border-b border-white/15 py-8 lg:grid-cols-[4rem_1fr_1.3fr] lg:gap-10"
             >
-              <dt className="font-display text-xl font-medium">{item.title}</dt>
-              <dd className="text-body text-[1.0625rem]">{item.description}</dd>
+              <Index value={index + 1} tone="dark" />
+              <dt className="text-xl font-medium tracking-[-0.02em]">
+                {item.title}
+              </dt>
+              <dd className="text-[1.0625rem] leading-relaxed text-white/65">
+                {item.description}
+              </dd>
             </div>
           ))}
         </dl>
-        <div className="mt-9">
-          <ButtonLink href="/contact?topic=security" size="lg">
-            Ask a Security Question
-          </ButtonLink>
+        <div className="mt-12">
+          <ChevronLink href="/contact?topic=security" tone="light">
+            Güvenlik sorusu sorun
+          </ChevronLink>
         </div>
-      </Section>
-
-      <FinalCta />
+      </Block>
     </>
   );
 }

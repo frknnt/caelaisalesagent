@@ -36,16 +36,41 @@ export function conditionSatisfiable(
 }
 
 function describeCondition(condition: FieldCondition) {
+  const operator = {
+    equals: "eşittir",
+    not_equals: "eşit değildir",
+    contains: "içerir",
+    is_set: "yanıtlanmıştır",
+  }[condition.operator];
   return condition.operator === "is_set"
-    ? `${condition.fieldId} is answered`
-    : `${condition.fieldId} ${condition.operator.replace("_", " ")} "${condition.value ?? ""}"`;
+    ? `${condition.fieldId} yanıtlanmış`
+    : `${condition.fieldId} ${operator} “${condition.value ?? ""}”`;
 }
+
+const fieldTypeLabel: Record<string, string> = {
+  text: "Metin",
+  textarea: "Uzun metin",
+  email: "E-posta",
+  phone: "Telefon",
+  number: "Sayı",
+  select: "Seçim",
+  multi: "Çoklu seçim",
+  date: "Tarih",
+  file: "Dosya",
+  consent: "İzin",
+};
+
+const bindingKindLabel: Record<string, string> = {
+  tool: "Araç",
+  result: "Sonuç",
+  route: "Yönlendirme",
+};
 
 function successDetail(definition: ConversionSchemaDefinition) {
   const action = definition.successAction;
   return action.type === "redirect"
-    ? `Redirect to ${action.url}`
-    : `${action.type === "handoff" ? "Hand off" : "Message"}: ${action.message}`;
+    ? `${action.url} adresine yönlendir`
+    : `${action.type === "handoff" ? "Temsilciye aktar" : "Mesaj"}: ${action.message}`;
 }
 
 /**
@@ -76,7 +101,7 @@ export function buildFlowGraph(
       id: stepId,
       kind: "message",
       label: step.title,
-      detail: `Step ${step.id}`,
+      detail: `Adım ${step.id}`,
       ref: step.id,
     });
     link(stepId);
@@ -90,7 +115,7 @@ export function buildFlowGraph(
         id,
         kind: "field",
         label: field.label,
-        detail: `${field.type}${field.required ? " · required" : ""}`,
+        detail: `${fieldTypeLabel[field.type] ?? field.type}${field.required ? " · zorunlu" : ""}`,
         ref: field.id,
       });
       if (conditions.length) {
@@ -98,8 +123,8 @@ export function buildFlowGraph(
         nodes.push({
           id: condId,
           kind: "condition",
-          label: `Show "${field.label}"`,
-          detail: conditions.map(describeCondition).join(" and "),
+          label: `“${field.label}” alanını göster`,
+          detail: conditions.map(describeCondition).join(" ve "),
           ref: field.id,
         });
         link(condId);
@@ -130,7 +155,7 @@ export function buildFlowGraph(
         id,
         kind: binding.kind,
         label: labels(binding),
-        detail: binding.kind,
+        detail: bindingKindLabel[binding.kind] ?? binding.kind,
         ref: binding.nodeId,
       });
       link(id);
@@ -140,7 +165,7 @@ export function buildFlowGraph(
   nodes.push({
     id: END_NODE_ID,
     kind: "route",
-    label: "Finish",
+    label: "Tamamla",
     detail: successDetail(definition),
     ref: "successAction",
   });
@@ -154,7 +179,7 @@ export function buildFlowGraph(
       id: bindingNodeId(binding),
       kind: binding.kind,
       label: labels(binding),
-      detail: `${binding.kind} · not attached`,
+      detail: `${bindingKindLabel[binding.kind] ?? binding.kind} · bağlı değil`,
       ref: binding.nodeId,
     });
   // A condition followed by another node: the edge from the condition is a skip.

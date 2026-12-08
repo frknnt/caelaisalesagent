@@ -23,7 +23,7 @@ function FieldLabel({ id, label, optional }: FieldShellProps) {
     <label htmlFor={id} className="font-medium">
       {label}
       {optional ? (
-        <span className="text-body font-normal"> (optional)</span>
+        <span className="text-body font-normal"> (isteğe bağlı)</span>
       ) : null}
     </label>
   );

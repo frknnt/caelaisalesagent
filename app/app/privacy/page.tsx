@@ -8,7 +8,7 @@ import { loadPrivacyOverview } from "@/lib/privacy/repository";
 import { PrivacyDashboard } from "./_components/PrivacyDashboard";
 
 export const metadata: Metadata = {
-  title: "Privacy and data rights",
+  title: "Gizlilik ve veri hakları",
   robots: { index: false, follow: false },
 };
 export const dynamic = "force-dynamic";
@@ -27,11 +27,13 @@ export default async function PrivacyPage() {
             className="rounded-card border-line bg-paper border p-7"
             role="alert"
           >
-            <p className="text-label text-accent">Privacy and data rights</p>
-            <h1 className="display-sm mt-2">Owner or admin role required</h1>
+            <p className="text-label text-accent">Gizlilik ve veri hakları</p>
+            <h1 className="display-sm mt-2">
+              Sahip veya yönetici rolü gerekli
+            </h1>
             <p className="text-body mt-3">
-              Data subject requests, retention and support access are managed by
-              organization owners and admins.
+              İlgili kişi talepleri, veri saklama ve destek erişimi kuruluş
+              sahipleri ile yöneticileri tarafından yönetilir.
             </p>
           </section>
         </PageContainer>

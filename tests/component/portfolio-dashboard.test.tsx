@@ -42,14 +42,14 @@ describe("P3.1 portfolio dashboard", () => {
       />,
     );
     expect(screen.getByRole("heading", { name: "Cael Agency" })).toBeTruthy();
-    expect(screen.getByText("Agency → client → site")).toBeTruthy();
+    expect(screen.getByText("Ajans → müşteri → site")).toBeTruthy();
     expect(
-      screen.getByText("Acme main · Live · acme.example.test"),
+      screen.getByText("Acme main · Yayında · acme.example.test"),
     ).toBeTruthy();
     expect(
-      screen.getByRole("button", { name: "Clone workspace" }),
+      screen.getByRole("button", { name: "Çalışma alanını kopyala" }),
     ).toBeTruthy();
-    expect(screen.getByText("No approval requests yet.")).toBeTruthy();
+    expect(screen.getByText("Henüz onay isteği yok.")).toBeTruthy();
   });
 
   it("renders the safe no-workspace state", () => {
@@ -70,7 +70,7 @@ describe("P3.1 portfolio dashboard", () => {
       />,
     );
     expect(
-      screen.getByRole("heading", { name: "No agency workspace" }),
+      screen.getByRole("heading", { name: "Ajans çalışma alanı yok" }),
     ).toBeTruthy();
   });
 });

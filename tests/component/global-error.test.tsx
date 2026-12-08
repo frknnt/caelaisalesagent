@@ -10,8 +10,8 @@ it("replaces the document without showing the error message", async () => {
   render(<GlobalError error={new Error("secret detail")} retry={retry} />, {
     container: document,
   });
-  expect(document.documentElement.lang).toBe("en");
-  expect(document.title).toBe("Something went wrong");
+  expect(document.documentElement.lang).toBe("tr");
+  expect(document.title).toBe("Bir şeyler ters gitti");
   expect(screen.getByRole("alert").textContent).not.toContain("secret detail");
   await user.tab();
   await user.keyboard("{Enter}");

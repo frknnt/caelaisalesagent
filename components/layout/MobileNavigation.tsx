@@ -44,19 +44,19 @@ export function MobileNavigation() {
     <div className="lg:hidden">
       <button
         type="button"
-        aria-label="Open menu"
+        aria-label="Menüyü aç"
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-controls={dialogId}
         onClick={show}
-        className="border-line bg-mist inline-flex size-12 items-center justify-center rounded-full border"
+        className="inline-flex size-11 items-center justify-center rounded-xl bg-[#f2f3f5] transition-colors hover:bg-[#e8eaee]"
       >
         <Menu className="size-5" aria-hidden="true" />
       </button>
       <dialog
         ref={dialogRef}
         id={dialogId}
-        aria-label="Menu"
+        aria-label="Menü"
         onClose={() => setOpen(false)}
         className="bg-paper m-0 h-dvh max-h-none w-full max-w-none overscroll-contain"
       >
@@ -67,14 +67,14 @@ export function MobileNavigation() {
             </span>
             <button
               type="button"
-              aria-label="Close menu"
+              aria-label="Menüyü kapat"
               onClick={close}
               className="bg-ink text-paper inline-flex size-12 items-center justify-center rounded-full"
             >
               <X className="size-5" aria-hidden="true" />
             </button>
           </div>
-          <nav aria-label="Mobile" className="mt-4">
+          <nav aria-label="Mobil menü" className="mt-4">
             <ul className="space-y-2">
               {primaryNavigation.map((item) => {
                 const active = isActiveRoute(pathname, item.href);
@@ -113,10 +113,10 @@ export function MobileNavigation() {
             onClick={close}
           >
             <ButtonLink href={routes.startFree} size="lg">
-              Start Free
+              Ücretsiz başla
             </ButtonLink>
             <ButtonLink href={routes.signIn} variant="outline" size="lg">
-              Sign In
+              Giriş yap
             </ButtonLink>
           </div>
         </div>

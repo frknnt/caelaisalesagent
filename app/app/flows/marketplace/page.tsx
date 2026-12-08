@@ -19,7 +19,7 @@ import { applyTemplateUpdate, cloneTemplate, reviewTemplate } from "../actions";
 import { NoticeBanner } from "../_components/NoticeBanner";
 
 export const metadata: Metadata = {
-  title: "Template marketplace",
+  title: "Şablon pazarı",
   robots: { index: false, follow: false },
 };
 export const dynamic = "force-dynamic";
@@ -33,19 +33,27 @@ const input =
 const panel = "rounded-card border-line bg-paper space-y-4 border p-5";
 
 const STATUS: Record<TemplateVersion["reviewStatus"], string> = {
-  not_required: "Available to your organization",
-  pending: "Waiting for Cael review",
-  approved: "Approved and listed",
-  rejected: "Rejected by review",
-  blocked: "Blocked by the security scan",
+  not_required: "Kuruluşunuz kullanabilir",
+  pending: "Cael incelemesi bekleniyor",
+  approved: "Onaylandı ve listelendi",
+  rejected: "İncelemede reddedildi",
+  blocked: "Güvenlik taraması engelledi",
+};
+
+const VISIBILITY: Record<string, string> = {
+  private: "Özel",
+  public: "Herkese açık",
 };
 
 /** Template content is untrusted: shown only as text, never as HTML. */
 function FieldSummary({ version }: { version: TemplateVersion }) {
   if (!version.definition)
-    return <p className="text-sm">Content failed validation and is hidden.</p>;
+    return <p className="text-sm">İçerik doğrulanamadığı için gizlendi.</p>;
   return (
-    <ol className="text-sm" aria-label={`Fields in version ${version.version}`}>
+    <ol
+      className="text-sm"
+      aria-label={`${version.version}. sürümdeki alanlar`}
+    >
       {version.definition.steps.map((step) => (
         <li key={step.id}>
           <span className="font-semibold">{step.title}:</span>{" "}
@@ -67,7 +75,7 @@ function Findings({ version }: { version: TemplateVersion }) {
   return (
     <ul
       className="text-sm"
-      aria-label={`Scan findings for version ${version.version}`}
+      aria-label={`${version.version}. sürümün tarama bulguları`}
     >
       {version.findings.map((finding) => (
         <li key={finding.code}>
@@ -82,7 +90,7 @@ function Attribution({ template }: { template: FlowTemplate }) {
   if (!template.partnerName) return null;
   return (
     <p className="text-caption">
-      By{" "}
+      Hazırlayan:{" "}
       {template.partnerUrl ? (
         <a
           className="text-link"
@@ -156,18 +164,18 @@ export default async function MarketplacePage({
         <input type="hidden" name="siteId" value={site.id} />
         <input type="hidden" name="versionId" value={version.id} />
         <label className="block min-w-48 flex-1 text-sm font-semibold">
-          New form name
+          Yeni form adı
           <input
             name="schemaName"
             className={input}
             required
             minLength={2}
             maxLength={120}
-            defaultValue={`${template.name} (template)`}
+            defaultValue={`${template.name} (şablon)`}
           />
         </label>
         <button type="submit" className={primary}>
-          Clone v{version.version} as draft
+          v{version.version} sürümünü taslak olarak kopyala
         </button>
       </form>
     ) : null;
@@ -176,20 +184,20 @@ export default async function MarketplacePage({
     <PageContainer width="wide" className="pt-8 pb-16 sm:pt-12">
       <div className="space-y-6">
         <header>
-          <p className="text-label text-accent">Flow templates</p>
-          <h1 className="display-md mt-2 font-normal">Template marketplace</h1>
+          <p className="text-label text-accent">Akış şablonları</p>
+          <h1 className="display-md mt-2 font-normal">Şablon pazarı</h1>
           <p className="text-body mt-3 max-w-2xl">
-            Clone reviewed flow templates into your site as drafts. Templates
-            never carry another tenant&apos;s connectors, results, routes or
-            data, and public versions are listed only after an automatic
-            security scan and a human review.
+            İncelenmiş akış şablonlarını sitenize taslak olarak kopyalayın.
+            Şablonlar başka bir müşterinin bağlantılarını, sonuçlarını,
+            rotalarını veya verilerini taşımaz. Herkese açık sürümler yalnızca
+            otomatik güvenlik taraması ve insan incelemesinden sonra listelenir.
           </p>
           <div className="mt-4 flex flex-wrap gap-2">
             <Link
               className="focus-ring border-line inline-flex min-h-11 items-center rounded-full border px-4 text-sm"
               href={`/app/flows${site ? `?site=${site.id}` : ""}`}
             >
-              Back to flow canvas
+              Akış tasarımına dön
             </Link>
           </div>
         </header>
@@ -197,7 +205,7 @@ export default async function MarketplacePage({
 
         <section aria-labelledby="clones-heading" className={panel}>
           <h2 id="clones-heading" className="display-sm">
-            Clones on {site?.name ?? "this site"}
+            {site?.name ?? "Bu site"} üzerindeki kopyalar
           </h2>
           {clones.length ? (
             <ul className="space-y-3">
@@ -212,7 +220,7 @@ export default async function MarketplacePage({
                   >
                     <p>
                       <span className="font-semibold">{clone.schemaName}</span>{" "}
-                      from {clone.templateName} v{clone.templateVersion}
+                      · {clone.templateName} v{clone.templateVersion}
                     </p>
                     {update ? (
                       <div
@@ -220,7 +228,7 @@ export default async function MarketplacePage({
                         role="status"
                       >
                         <span className="rounded-full border border-amber-400 bg-amber-50 px-3 py-1 font-semibold">
-                          Update available: v{clone.latestVersion}
+                          Güncelleme var: v{clone.latestVersion}
                         </span>
                         {canManage && site ? (
                           <form action={applyTemplateUpdate}>
@@ -245,26 +253,27 @@ export default async function MarketplacePage({
                               value={clone.latestVersionId ?? ""}
                             />
                             <button type="submit" className={button}>
-                              Apply v{clone.latestVersion} as draft
+                              v{clone.latestVersion} sürümünü taslak olarak
+                              uygula
                             </button>
                           </form>
                         ) : null}
                       </div>
                     ) : (
-                      <p className="text-caption">Up to date.</p>
+                      <p className="text-caption">Güncel.</p>
                     )}
                   </li>
                 );
               })}
             </ul>
           ) : (
-            <p className="text-sm">No templates cloned on this site yet.</p>
+            <p className="text-sm">Bu siteye henüz şablon kopyalanmadı.</p>
           )}
         </section>
 
         <section aria-labelledby="public-heading" className={panel}>
           <h2 id="public-heading" className="display-sm">
-            Public templates
+            Herkese açık şablonlar
           </h2>
           {listed.length ? (
             <ul className="space-y-4">
@@ -294,16 +303,16 @@ export default async function MarketplacePage({
               })}
             </ul>
           ) : (
-            <p className="text-sm">No reviewed public templates yet.</p>
+            <p className="text-sm">Henüz incelenmiş herkese açık şablon yok.</p>
           )}
         </section>
 
         <section aria-labelledby="own-heading" className={panel}>
           <h2 id="own-heading" className="display-sm">
-            Your organization&apos;s templates
+            Kuruluşunuzun şablonları
           </h2>
           <p className="text-caption">
-            Share a form version as a template from the flow canvas.
+            Akış tasarımından bir form sürümünü şablon olarak paylaşabilirsiniz.
           </p>
           {own.length ? (
             <ul className="space-y-4">
@@ -316,7 +325,7 @@ export default async function MarketplacePage({
                   <h3 className="font-semibold">
                     {template.name}{" "}
                     <span className="text-caption">
-                      ({template.visibility})
+                      ({VISIBILITY[template.visibility] ?? template.visibility})
                     </span>
                   </h3>
                   <Attribution template={template} />
@@ -344,18 +353,19 @@ export default async function MarketplacePage({
               ))}
             </ul>
           ) : (
-            <p className="text-sm">No templates yet.</p>
+            <p className="text-sm">Henüz şablon yok.</p>
           )}
         </section>
 
         {reviewer ? (
           <section aria-labelledby="review-heading" className={panel}>
             <h2 id="review-heading" className="display-sm">
-              Review queue
+              İnceleme kuyruğu
             </h2>
             <p className="text-caption">
-              Template content is untrusted. Check every label and the finish
-              action; the security scan runs again when you approve.
+              Şablon içeriği güvenilmez veri olarak ele alınır. Tüm etiketleri
+              ve tamamlama işlemini kontrol edin; onay sırasında güvenlik
+              taraması yeniden çalışır.
             </p>
             {queue.length ? (
               <ul className="space-y-4">
@@ -363,7 +373,7 @@ export default async function MarketplacePage({
                   <li
                     key={version.id}
                     className="border-line space-y-3 rounded-lg border bg-white p-4"
-                    aria-label={`Review ${template.name} v${version.version}`}
+                    aria-label={`${template.name} v${version.version} sürümünü incele`}
                   >
                     <h3 className="font-semibold">
                       {template.name} v{version.version}
@@ -382,7 +392,7 @@ export default async function MarketplacePage({
                         value={version.id}
                       />
                       <label className="block text-sm font-semibold">
-                        Review note
+                        İnceleme notu
                         <textarea
                           name="note"
                           className={input}
@@ -398,7 +408,7 @@ export default async function MarketplacePage({
                           value="approved"
                           className={primary}
                         >
-                          Approve and list
+                          Onayla ve listele
                         </button>
                         <button
                           type="submit"
@@ -406,7 +416,7 @@ export default async function MarketplacePage({
                           value="rejected"
                           className={button}
                         >
-                          Reject
+                          Reddet
                         </button>
                       </div>
                     </form>
@@ -414,7 +424,7 @@ export default async function MarketplacePage({
                 ))}
               </ul>
             ) : (
-              <p className="text-sm">Nothing waiting for review.</p>
+              <p className="text-sm">İnceleme bekleyen öğe yok.</p>
             )}
           </section>
         ) : null}

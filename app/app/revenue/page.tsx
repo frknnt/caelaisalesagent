@@ -8,7 +8,7 @@ import { loadRevenueReport } from "@/lib/revenue/repository";
 import { RevenueDashboard } from "./_components/RevenueDashboard";
 
 export const metadata: Metadata = {
-  title: "Revenue",
+  title: "Gelir",
   robots: { index: false, follow: false },
 };
 export const dynamic = "force-dynamic";

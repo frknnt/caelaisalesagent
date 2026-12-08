@@ -22,7 +22,7 @@ import { loadPilotData } from "@/lib/pilot/repository";
 import { submitPilotRecord } from "./actions";
 
 export const metadata: Metadata = {
-  title: "Pilot program",
+  title: "Pilot programı",
   robots: { index: false, follow: false },
 };
 export const dynamic = "force-dynamic";
@@ -30,28 +30,74 @@ export const dynamic = "force-dynamic";
 const field =
   "focus-ring border-edge min-h-11 w-full border bg-paper px-3 py-2";
 const notices: Record<string, string> = {
-  register: "Pilot site registered.",
-  baseline: "Baseline form metrics saved.",
-  setup: "Setup time recorded.",
-  consent: "Pilot consent recorded.",
-  issue: "Issue opened.",
-  "issue-status": "Issue updated.",
-  interview: "Feedback interview recorded.",
-  "lead-flag": "Lead verdict saved.",
-  "weekly-review": "Weekly review snapshot saved.",
+  register: "Pilot site kaydedildi.",
+  baseline: "Temel form metrikleri kaydedildi.",
+  setup: "Kurulum süresi kaydedildi.",
+  consent: "Pilot onayı kaydedildi.",
+  issue: "Sorun açıldı.",
+  "issue-status": "Sorun güncellendi.",
+  interview: "Geri bildirim görüşmesi kaydedildi.",
+  "lead-flag": "Müşteri kararı kaydedildi.",
+  "weekly-review": "Haftalık inceleme özeti kaydedildi.",
 };
 const errors: Record<string, string> = {
-  PERMISSION_DENIED: "Your role cannot do this.",
+  PERMISSION_DENIED: "Rolünüz bu işlemi yapamaz.",
   INTERVIEW_CONSENT_REQUIRED:
-    "Record a granted feedback-interview consent before the interview.",
-  UNKNOWN_LEAD: "That lead id has no tracked lead event on this site.",
-  PILOT_RECORD_IMMUTABLE: "This record cannot be changed.",
-  INVALID_INPUT: "Check the form values.",
-  SAVE_FAILED: "Could not save. Check the values and try again.",
+    "Görüşmeden önce verilmiş bir geri bildirim görüşmesi onayı kaydedin.",
+  UNKNOWN_LEAD: "Bu müşteri kimliği için sitede izlenen bir müşteri olayı yok.",
+  PILOT_RECORD_IMMUTABLE: "Bu kayıt değiştirilemez.",
+  INVALID_INPUT: "Form değerlerini kontrol edin.",
+  SAVE_FAILED: "Kaydedilemedi. Değerleri kontrol edip tekrar deneyin.",
 };
 const pct = (value: number | null) =>
   value === null ? "—" : `${(value * 100).toFixed(1)}%`;
-const label = (value: string) => value.replaceAll("_", " ");
+const valueLabels: Record<string, string> = {
+  real_estate: "Gayrimenkul",
+  health_beauty: "Sağlık ve güzellik",
+  professional_services: "Profesyonel hizmetler",
+  software_b2b: "B2B yazılım",
+  automotive: "Otomotiv",
+  agency_consulting: "Ajans ve danışmanlık",
+  b2b_manufacturer: "B2B üretici",
+  education: "Eğitim",
+  b2b_saas: "B2B yazılım",
+  real_customer: "Gerçek müşteri",
+  internal_test: "İç test",
+  active: "Aktif",
+  paused: "Duraklatıldı",
+  completed: "Tamamlandı",
+  pilot_participation: "Pilot katılımı",
+  feedback_interview: "Geri bildirim görüşmesi",
+  case_study: "Vaka çalışması",
+  yes: "Evet",
+  no: "Hayır",
+  contract: "Sözleşme",
+  email_confirmation: "E-posta onayı",
+  dashboard: "Panel",
+  meeting_notes: "Toplantı notları",
+  critical: "Kritik",
+  high: "Yüksek",
+  medium: "Orta",
+  low: "Düşük",
+  maybe: "Belki",
+  undecided: "Kararsız",
+  valid: "Geçerli",
+  false_lead: "Yanlış müşteri",
+  spam: "Spam",
+  useful: "Yararlı",
+  neutral: "Nötr",
+  not_useful: "Yararlı değil",
+  no_contact: "İletişim kurulamadı",
+  product: "Ürün",
+  onboarding: "Kurulum",
+  integration: "Entegrasyon",
+  data_quality: "Veri kalitesi",
+  performance: "Performans",
+  security: "Güvenlik",
+  other: "Diğer",
+};
+const label = (value: string) =>
+  valueLabels[value] ?? value.replaceAll("_", " ");
 
 function Stat({ name, value }: { name: string; value: ReactNode }) {
   return (
@@ -127,7 +173,7 @@ function MiniForm({
       <input type="hidden" name="pilotSiteId" value={pilotSiteId} />
       {children}
       <div className="sm:col-span-2">
-        <SubmitButton label={button} pendingLabel="Saving" />
+        <SubmitButton label={button} pendingLabel="Kaydediliyor…" />
       </div>
     </form>
   );
@@ -137,32 +183,29 @@ function SiteMetrics({ metrics }: { metrics: PilotSiteMetrics }) {
   if (metrics.status === "no_data")
     return (
       <p className="text-muted mt-3 text-sm">
-        No data yet. Metrics appear once the widget records events on this site.
+        Henüz veri yok. Widget bu sitede olay kaydettiğinde metrikler görünür.
       </p>
     );
   return (
     <>
       {metrics.status === "insufficient_sample" ? (
         <p className="text-muted mt-3 text-sm">
-          Sample too small: {metrics.sessions}/{MIN_SESSIONS} sessions. Rates
-          are shown for reference only and no lift is claimed.
+          Örneklem çok küçük: {metrics.sessions}/{MIN_SESSIONS} oturum. Oranlar
+          yalnızca referans için gösterilir; artış iddiasında bulunulmaz.
         </p>
       ) : null}
       <dl className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
-        <Stat name="Sessions" value={metrics.sessions} />
-        <Stat name="Completion" value={pct(metrics.completionRate)} />
-        <Stat name="Qualified leads" value={metrics.qualifiedLeads} />
-        <Stat name="Bookings" value={metrics.bookings} />
-        <Stat name="False / spam" value={pct(metrics.falseLeadRate)} />
-        <Stat name="Dossier usage" value={pct(metrics.dossierUsageRate)} />
+        <Stat name="Oturumlar" value={metrics.sessions} />
+        <Stat name="Tamamlama" value={pct(metrics.completionRate)} />
+        <Stat name="Nitelikli müşteriler" value={metrics.qualifiedLeads} />
+        <Stat name="Randevular" value={metrics.bookings} />
+        <Stat name="Yanlış / spam" value={pct(metrics.falseLeadRate)} />
+        <Stat name="Dosya kullanımı" value={pct(metrics.dossierUsageRate)} />
         <Stat
-          name="Baseline completion"
+          name="Temel tamamlama"
           value={pct(metrics.baselineCompletionRate)}
         />
-        <Stat
-          name="Lift (points)"
-          value={metrics.completionLiftPoints ?? "—"}
-        />
+        <Stat name="Artış (puan)" value={metrics.completionLiftPoints ?? "—"} />
       </dl>
     </>
   );
@@ -198,12 +241,12 @@ export default async function PilotPage({
   const canManage = role === "owner" || role === "admin";
   return (
     <PageContainer width="wide" className="pt-8 pb-16 sm:pt-12">
-      <p className="text-label text-accent">Pilot program</p>
-      <h1 className="text-h2 mt-2">10-site pilot and conversion validation</h1>
+      <p className="text-label text-accent">Pilot programı</p>
+      <h1 className="text-h2 mt-2">10 sitelik pilot ve dönüşüm doğrulaması</h1>
       <p className="text-muted mt-3 max-w-3xl">
-        Records and weekly review for the pilot. Figures come from tracked
-        events and recorded pilot rows only; internal test sites are listed but
-        never count as pilot evidence.
+        Pilot kayıtları ve haftalık incelemeler. Rakamlar yalnızca izlenen
+        olaylardan ve kaydedilen pilot satırlarından gelir; iç test siteleri
+        listelenir ancak hiçbir zaman pilot kanıtı sayılmaz.
       </p>
       {notice ? (
         <p role="status" className="border-edge mt-4 border p-3">
@@ -218,43 +261,43 @@ export default async function PilotPage({
 
       <section aria-labelledby="cohort" className="mt-8">
         <h2 id="cohort" className="text-h3">
-          Cohort and exit criteria
+          Kohort ve çıkış kriterleri
         </h2>
         <dl className="mt-3 grid grid-cols-2 gap-2 lg:grid-cols-4">
           <Stat
-            name="Real pilot sites"
+            name="Gerçek pilot siteler"
             value={`${cohort.realSites}/${TARGET_SITES}`}
           />
-          <Stat name="Verticals (target 3-4)" value={cohort.verticalCount} />
+          <Stat name="Dikeyler (hedef 3-4)" value={cohort.verticalCount} />
           <Stat
-            name={`Paid-continuation intent (target ${TARGET_PAID_INTENT})`}
+            name={`Ücretli devam niyeti (hedef ${TARGET_PAID_INTENT})`}
             value={cohort.paidIntentSites}
           />
           <Stat
-            name={`Setup measured (limit ${SETUP_LIMIT_MINUTES / 60} h)`}
-            value={`${cohort.setupMeasured}/${cohort.realSites}${cohort.setupWorstMinutes === null ? "" : `, worst ${cohort.setupWorstMinutes} min`}`}
+            name={`Kurulum ölçümü (sınır ${SETUP_LIMIT_MINUTES / 60} sa)`}
+            value={`${cohort.setupMeasured}/${cohort.realSites}${cohort.setupWorstMinutes === null ? "" : `, en uzun ${cohort.setupWorstMinutes} dk`}`}
           />
           <Stat
-            name="Critical security issues"
+            name="Kritik güvenlik sorunları"
             value={cohort.criticalSecurityIssues}
           />
-          <Stat name="Internal test sites" value={cohort.testSites} />
+          <Stat name="İç test siteleri" value={cohort.testSites} />
         </dl>
         <p className="mt-3" data-testid="closure-state">
           {cohort.closureReady
-            ? "Exit criteria met."
-            : `Exit criteria not met: ${cohort.blockers.join("; ")}.`}
+            ? "Çıkış kriterleri karşılandı."
+            : `Çıkış kriterleri karşılanmadı: ${cohort.blockers.join("; ")}.`}
         </p>
       </section>
 
       {canManage ? (
         <section aria-labelledby="register" className="mt-8">
           <h2 id="register" className="text-h3">
-            Register a pilot site
+            Pilot site kaydet
           </h2>
           {data.availableSites.length === 0 ? (
             <p className="text-muted mt-2 text-sm">
-              Every site in this workspace is already registered.
+              Bu çalışma alanındaki tüm siteler zaten kayıtlı.
             </p>
           ) : (
             <form
@@ -272,18 +315,17 @@ export default async function PilotPage({
                   ))}
                 </select>
               </label>
-              <Select
-                name="vertical"
-                options={verticals}
-                labelText="Vertical"
-              />
+              <Select name="vertical" options={verticals} labelText="Dikey" />
               <Select
                 name="evidenceKind"
                 options={["real_customer", "internal_test"]}
-                labelText="Evidence kind"
+                labelText="Kanıt türü"
               />
               <div className="flex items-end">
-                <SubmitButton label="Register site" pendingLabel="Saving" />
+                <SubmitButton
+                  label="Siteyi kaydet"
+                  pendingLabel="Kaydediliyor…"
+                />
               </div>
             </form>
           )}
@@ -293,24 +335,24 @@ export default async function PilotPage({
       <section aria-labelledby="sites" className="mt-8">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 id="sites" className="text-h3">
-            Pilot sites
+            Pilot siteler
           </h2>
-          <nav aria-label="Report window" className="flex gap-4 text-sm">
+          <nav aria-label="Rapor aralığı" className="flex gap-4 text-sm">
             <Link className="focus-ring text-link" href="/app/pilot">
-              All time
+              Tüm zamanlar
             </Link>
             <Link
               className="focus-ring text-link"
               href="/app/pilot?window=week"
             >
-              Last 7 days
+              Son 7 gün
             </Link>
           </nav>
         </div>
         {data.sites.length === 0 ? (
           <p className="border-edge mt-3 border p-4" data-testid="empty-state">
-            No pilot sites registered yet. Without real pilot data every report
-            stays empty; nothing here is a placeholder.
+            Henüz pilot site kaydedilmedi. Gerçek pilot verisi olmadan her rapor
+            boş kalır; buradaki hiçbir şey yer tutucu değildir.
           </p>
         ) : (
           <ul className="mt-3 grid gap-4">
@@ -331,21 +373,21 @@ export default async function PilotPage({
                     <span className="text-muted text-sm">
                       · {label(site.vertical)} · {label(site.status)} ·{" "}
                       {site.evidenceKind === "real_customer"
-                        ? "real customer"
-                        : "internal test (not pilot evidence)"}
+                        ? "gerçek müşteri"
+                        : "iç test (pilot kanıtı değil)"}
                     </span>
                   </h3>
                   <p className="text-muted mt-1 text-sm">
-                    Setup:{" "}
+                    Kurulum:{" "}
                     {metrics.setupMinutes === null
-                      ? "not measured"
-                      : `${metrics.setupMinutes} min`}{" "}
-                    · Open issues: {metrics.openIssues} · Consents:{" "}
+                      ? "ölçülmedi"
+                      : `${metrics.setupMinutes} dk`}{" "}
+                    · Açık sorunlar: {metrics.openIssues} · Onaylar:{" "}
                     {
                       data.consents.filter((c) => c.pilotSiteId === site.id)
                         .length
                     }{" "}
-                    · Weekly reviews:{" "}
+                    · Haftalık incelemeler:{" "}
                     {
                       data.reviews.filter((r) => r.pilotSiteId === site.id)
                         .length
@@ -364,68 +406,68 @@ export default async function PilotPage({
                   ) : null}
                   <details className="mt-3">
                     <summary className="focus-ring min-h-11 cursor-pointer py-2">
-                      Record pilot data
+                      Pilot verisi kaydet
                     </summary>
                     <div className="mt-2 grid gap-3">
                       <MiniForm
                         kind="baseline"
                         pilotSiteId={site.id}
-                        title="Baseline form metrics"
-                        button="Save baseline"
+                        title="Temel form metrikleri"
+                        button="Temel veriyi kaydet"
                       >
                         <TextField
                           name="periodStart"
-                          labelText="Period start"
+                          labelText="Dönem başlangıcı"
                           type="date"
                         />
                         <TextField
                           name="periodEnd"
-                          labelText="Period end"
+                          labelText="Dönem bitişi"
                           type="date"
                         />
                         <TextField
                           name="views"
-                          labelText="Form views"
+                          labelText="Form görüntülemeleri"
                           type="number"
                         />
                         <TextField
                           name="starts"
-                          labelText="Form starts"
+                          labelText="Form başlangıçları"
                           type="number"
                         />
                         <TextField
                           name="completions"
-                          labelText="Completions"
+                          labelText="Tamamlamalar"
                           type="number"
                         />
                         <TextField
                           name="qualified"
-                          labelText="Qualified leads"
+                          labelText="Nitelikli müşteriler"
                           type="number"
                         />
                       </MiniForm>
                       <MiniForm
                         kind="setup"
                         pilotSiteId={site.id}
-                        title="Setup time"
-                        button="Save setup time"
+                        title="Kurulum süresi"
+                        button="Kurulum süresini kaydet"
                       >
                         <TextField
                           name="startedAt"
-                          labelText="Setup started"
+                          labelText="Kurulum başlangıcı"
                           type="datetime-local"
                         />
                         <TextField
                           name="completedAt"
-                          labelText="Setup completed"
+                          labelText="Kurulum tamamlandı"
                           type="datetime-local"
                         />
                       </MiniForm>
                       <MiniForm
                         kind="consent"
                         pilotSiteId={site.id}
-                        title="Pilot consent"
-                        button="Record consent"
+                        title="Pilot onayı"
+                        button="Onayı kaydet"
                       >
                         <Select
                           name="purpose"
@@ -434,16 +476,16 @@ export default async function PilotPage({
                             "feedback_interview",
                             "case_study",
                           ]}
-                          labelText="Purpose"
+                          labelText="Amaç"
                         />
                         <Select
                           name="granted"
                           options={["yes", "no"]}
-                          labelText="Granted"
+                          labelText="Verildi"
                         />
                         <TextField
                           name="textVersion"
-                          labelText="Text version"
+                          labelText="Metin sürümü"
                         />
                         <Select
                           name="source"
@@ -453,70 +495,70 @@ export default async function PilotPage({
                             "dashboard",
                             "meeting_notes",
                           ]}
-                          labelText="Source"
+                          labelText="Kaynak"
                         />
                       </MiniForm>
                       <MiniForm
                         kind="issue"
                         pilotSiteId={site.id}
-                        title="Issue (no personal data in the title)"
-                        button="Open issue"
+                        title="Sorun (başlıkta kişisel veri olmasın)"
+                        button="Sorun aç"
                       >
                         <Select
                           name="category"
                           options={issueCategories}
-                          labelText="Category"
+                          labelText="Kategori"
                         />
                         <Select
                           name="severity"
                           options={issueSeverities}
-                          labelText="Severity"
+                          labelText="Önem"
                         />
-                        <TextField name="title" labelText="Title" />
+                        <TextField name="title" labelText="Başlık" />
                       </MiniForm>
                       <MiniForm
                         kind="interview"
                         pilotSiteId={site.id}
-                        title="Feedback interview"
-                        button="Record interview"
+                        title="Geri bildirim görüşmesi"
+                        button="Görüşmeyi kaydet"
                       >
                         <TextField
                           name="interviewedOn"
-                          labelText="Interview date"
+                          labelText="Görüşme tarihi"
                           type="date"
                         />
                         <Select
                           name="paidContinuation"
                           options={["yes", "maybe", "no", "undecided"]}
-                          labelText="Paid continuation"
+                          labelText="Ücretli devam"
                         />
                         <TextField
                           name="easeScore"
-                          labelText="Ease score (1-5)"
+                          labelText="Kolaylık puanı (1-5)"
                           type="number"
                         />
                         <Select
                           name="topBlocker"
                           options={issueCategories}
-                          labelText="Top blocker"
+                          labelText="En büyük engel"
                         />
                         <TextField
                           name="notes"
-                          labelText="Notes (no personal data)"
+                          labelText="Notlar (kişisel veri yok)"
                           required={false}
                         />
                       </MiniForm>
                       <MiniForm
                         kind="lead-flag"
                         pilotSiteId={site.id}
-                        title="Lead verdict and sales feedback"
-                        button="Save verdict"
+                        title="Müşteri kararı ve satış geri bildirimi"
+                        button="Kararı kaydet"
                       >
-                        <TextField name="leadId" labelText="Lead id" />
+                        <TextField name="leadId" labelText="Müşteri kimliği" />
                         <Select
                           name="verdict"
                           options={["valid", "false_lead", "spam"]}
-                          labelText="Verdict"
+                          labelText="Karar"
                         />
                         <Select
                           name="salesFeedback"
@@ -526,21 +568,21 @@ export default async function PilotPage({
                             "not_useful",
                             "no_contact",
                           ]}
-                          labelText="Sales feedback"
+                          labelText="Satış geri bildirimi"
                         />
                         <Select
                           name="dossierUsed"
                           options={["no", "yes"]}
-                          labelText="Dossier used"
+                          labelText="Dosya kullanıldı"
                         />
                       </MiniForm>
                       <MiniForm
                         kind="weekly-review"
                         pilotSiteId={site.id}
-                        title="Weekly review (saves the last-7-day numbers)"
-                        button="Save weekly review"
+                        title="Haftalık inceleme (son 7 günün rakamlarını kaydeder)"
+                        button="Haftalık incelemeyi kaydet"
                       >
-                        <TextField name="summary" labelText="Review summary" />
+                        <TextField name="summary" labelText="İnceleme özeti" />
                       </MiniForm>
                     </div>
                   </details>

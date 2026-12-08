@@ -13,97 +13,98 @@ export const integrations: Integration[] = [
     name: "HubSpot",
     category: "CRM",
     status: "Planned",
-    description: "Contacts, deals, and conversation summaries.",
+    description: "Kişiler, fırsatlar ve konuşma özetleri.",
   },
   {
     name: "Salesforce",
     category: "CRM",
     status: "Planned",
-    description: "Leads, opportunities, and owner assignment.",
+    description: "Lead’ler, fırsatlar ve sahip ataması.",
   },
   {
     name: "Pipedrive",
     category: "CRM",
     status: "Planned",
-    description: "People, deals, and pipeline stage updates.",
+    description: "Kişiler, fırsatlar ve pipeline aşaması güncellemeleri.",
   },
   {
     name: "Slack",
     category: "Messaging",
     status: "Considering",
-    description: "Handoff alerts in the channel your reps watch.",
+    description: "Temsilcilerinizin takip ettiği kanalda devretme uyarıları.",
   },
   {
     name: "Gmail",
     category: "Email",
     status: "Considering",
-    description: "Follow-ups and replies from a shared address.",
+    description: "Ortak bir adresten takipler ve yanıtlar.",
   },
   {
     name: "Outlook",
     category: "Email",
     status: "Considering",
-    description: "Follow-ups and replies from a work mailbox.",
+    description: "İş posta kutusundan takipler ve yanıtlar.",
   },
   {
     name: "WhatsApp",
     category: "Messaging",
     status: "Planned",
-    description: "Two-way conversations with the same lead context.",
+    description: "Aynı lead bağlamıyla iki yönlü konuşmalar.",
   },
   {
     name: "Instagram",
     category: "Messaging",
     status: "Planned",
-    description: "Direct messages routed into one inbox.",
+    description: "Tek gelen kutusuna yönlendirilen doğrudan mesajlar.",
   },
   {
     name: "LinkedIn",
     category: "Messaging",
     status: "Considering",
-    description: "Lead form responses as new conversations.",
+    description: "Lead formu yanıtları yeni konuşmalar olarak.",
   },
   {
     name: "Shopify",
     category: "Commerce",
     status: "Considering",
-    description: "Catalog and order answers from store data.",
+    description: "Mağaza verisinden katalog ve sipariş yanıtları.",
   },
   {
     name: "Stripe",
     category: "Commerce",
     status: "Considering",
-    description: "Plan and payment state read from the source.",
+    description: "Kaynaktan okunan plan ve ödeme durumu.",
   },
   {
     name: "Calendly",
     category: "Calendar",
     status: "Planned",
-    description: "Booking links and confirmed meeting events.",
+    description: "Randevu bağlantıları ve onaylı toplantı etkinlikleri.",
   },
   {
     name: "Google Calendar",
     category: "Calendar",
     status: "Planned",
-    description: "Live availability and meeting creation.",
+    description: "Canlı uygunluk ve toplantı oluşturma.",
   },
   {
     name: "Microsoft Teams",
     category: "Messaging",
     status: "Considering",
-    description: "Meeting links and handoff alerts for reps.",
+    description:
+      "Temsilciler için toplantı bağlantıları ve devretme uyarıları.",
   },
   {
     name: "Intercom",
     category: "Support",
     status: "Considering",
-    description: "Pass support requests to the right team.",
+    description: "Destek taleplerini doğru ekibe iletin.",
   },
   {
     name: "Zendesk",
     category: "Support",
     status: "Considering",
-    description: "Create tickets when a conversation is not sales.",
+    description: "Konuşma satışla ilgili değilse destek kaydı açın.",
   },
 ];
 
@@ -117,9 +118,9 @@ export const integrationCategories: IntegrationCategory[] = [
 ];
 
 export const integrationStatusNotes: Record<IntegrationStatus, string> = {
-  "In development": "Being built now.",
-  Planned: "On the product roadmap.",
-  Considering: "Under evaluation. Requests decide the order.",
+  "In development": "Şu an geliştiriliyor.",
+  Planned: "Ürün yol haritasında.",
+  Considering: "Değerlendiriliyor. Sırayı talepler belirler.",
 };
 
 export function integrationsByName(names: string[]) {

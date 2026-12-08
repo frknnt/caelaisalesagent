@@ -1,6 +1,7 @@
 "use client";
 
 import { ErrorFallback } from "@/components/feedback/ErrorFallback";
+import { panelErrorLabels } from "@/components/feedback/errorLabels";
 
 export default function ExperimentsError({
   error,
@@ -12,8 +13,9 @@ export default function ExperimentsError({
   return (
     <ErrorFallback
       error={error}
-      title="Experiments unavailable"
-      description="No assignment, exposure or winner was changed. Visitors keep seeing the published question. Retry the page."
+      title="Deneyler kullanılamıyor"
+      description="Hiçbir atama, gösterim veya kazanan değiştirilmedi. Ziyaretçiler yayındaki soruyu görmeye devam ediyor. Sayfayı yeniden deneyin."
+      labels={panelErrorLabels}
       retry={reset}
     />
   );

@@ -12,8 +12,8 @@ export default function KnowledgeReviewError({
   return (
     <ErrorFallback
       error={error}
-      title="Knowledge review unavailable"
-      description="Nothing was approved and production knowledge did not change. Visitors keep the approved versions. Retry the page."
+      title="Bilgi incelemeye ulaşılamıyor"
+      description="Hiçbir şey onaylanmadı ve yayındaki bilgiler değişmedi. Ziyaretçiler onaylı sürümleri görmeye devam ediyor. Sayfayı yeniden deneyin."
       retry={reset}
     />
   );

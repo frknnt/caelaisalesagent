@@ -141,7 +141,7 @@ describe("prompt -> draft schema, rubric and result template", () => {
     ]);
     expect(result.status).toBe("invalid");
     if (result.status === "invalid")
-      expect(result.errors.join(" ")).toMatch(/Unsupported field type/);
+      expect(result.errors.join(" ")).toMatch(/Desteklenmeyen alan türü/);
   });
 
   it("rejects non-JSON, an invalid rubric and an invalid result template", async () => {

@@ -27,7 +27,7 @@ export function InboxLiveRefresh() {
   return (
     <p className="mt-2 text-xs text-body" role="status">
       <span className="mr-1 inline-block size-2 rounded-full bg-mint" />
-      Live updates on · refreshes every 10 seconds
+      Canlı güncellemeler açık · her 10 saniyede yenilenir
     </p>
   );
 }

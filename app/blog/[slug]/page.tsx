@@ -38,7 +38,7 @@ export default async function PostPage({ params }: PostPageProps) {
       article={post}
       related={posts.filter((item) => item.slug !== slug)}
       basePath="/blog"
-      backLabel="All articles"
+      backLabel="Tüm yazılar"
     />
   );
 }

@@ -4,7 +4,7 @@ export default function Loading() {
   return (
     <PageContainer width="wide" className="pt-8 pb-16">
       <div aria-busy="true">
-        <p className="text-label text-accent">Flow canvas</p>
+        <p className="text-label text-accent">Akış tasarımı</p>
         <div className="mt-5 grid gap-3">
           {[0, 1].map((item) => (
             <div
@@ -13,7 +13,7 @@ export default function Loading() {
             />
           ))}
         </div>
-        <span className="sr-only">Loading flow canvas</span>
+        <span className="sr-only">Akış tasarımı yükleniyor</span>
       </div>
     </PageContainer>
   );

@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -13,8 +13,18 @@ describe("first agent screen", () => {
     expect(
       screen.getByRole("heading", { name: "İlk temsilcinizi kuralım" }),
     ).toBeTruthy();
+    // jsdom has no showModal; the dialog content is in the DOM regardless.
+    HTMLDialogElement.prototype.showModal ??= function () {
+      this.open = true;
+    };
+    fireEvent.click(
+      screen.getByRole("button", { name: /İlk temsilcinizi kurun/ }),
+    );
     expect(
-      screen.getByRole("link", { name: /İlk temsilcinizi kurun/ }),
+      screen.getByRole("link", { name: /Sihirbazla oluştur/ }),
+    ).toHaveProperty("pathname", "/app/setup");
+    expect(
+      screen.getByRole("link", { name: /Manuel kurulumu aç/ }),
     ).toHaveProperty("pathname", "/app/onboarding");
     expect(screen.getByText(String(onboardingSteps.length))).toBeTruthy();
     expect(screen.queryByText(/dakika|80\+/)).toBeNull();

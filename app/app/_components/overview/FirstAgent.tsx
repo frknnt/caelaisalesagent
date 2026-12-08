@@ -1,9 +1,11 @@
-import { ArrowUpRight, Check, Plus, Rocket } from "lucide-react";
+import { ArrowUpRight, Check, Rocket } from "lucide-react";
 import Link from "next/link";
 
 import { cn } from "@/lib/cn";
 import { onboardingSteps } from "@/lib/onboarding/steps";
 import type { WorkspaceOverview } from "@/lib/workspace/overview";
+
+import { CreateAgentDialog } from "./CreateAgentDialog";
 
 const number = new Intl.NumberFormat("tr-TR");
 
@@ -58,13 +60,7 @@ export function FirstAgentHero() {
         ))}
       </dl>
 
-      <Link
-        href="/app/onboarding"
-        className="bg-ink mt-9 inline-flex min-h-13 items-center gap-2 rounded-full px-7 text-[0.9375rem] font-semibold text-white transition hover:bg-black"
-      >
-        <Plus aria-hidden="true" className="size-4" />
-        İlk temsilcinizi kurun
-      </Link>
+      <CreateAgentDialog label="İlk temsilcinizi kurun" />
 
       <ul className="mt-8 space-y-1 text-left">
         {steps.map((step) => (

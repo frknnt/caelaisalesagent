@@ -461,6 +461,74 @@ export type Database = {
           },
         ];
       };
+      assistant_setups: {
+        Row: {
+          conversation_starters: string[];
+          created_at: string;
+          created_by: string | null;
+          installed_at: string | null;
+          line: string;
+          organization_id: string;
+          platform: string | null;
+          role_description: string | null;
+          site_id: string;
+          status: string;
+          updated_at: string;
+          website_url: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          conversation_starters?: string[];
+          created_at?: string;
+          created_by?: string | null;
+          installed_at?: string | null;
+          line: string;
+          organization_id: string;
+          platform?: string | null;
+          role_description?: string | null;
+          site_id: string;
+          status?: string;
+          updated_at?: string;
+          website_url?: string | null;
+        };
+        Update: {
+          conversation_starters?: string[];
+          created_at?: string;
+          created_by?: string | null;
+          installed_at?: string | null;
+          line?: string;
+          organization_id?: string;
+          platform?: string | null;
+          role_description?: string | null;
+          site_id?: string;
+          status?: string;
+          updated_at?: string;
+          website_url?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "assistant_setups_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "assistant_setups_organization_id_fkey";
+            columns: ["organization_id"];
+            isOneToOne: false;
+            referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "assistant_setups_site_id_fkey";
+            columns: ["site_id"];
+            isOneToOne: true;
+            referencedRelation: "sites";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       audit_events: {
         Row: {
           action: string;
@@ -8029,6 +8097,10 @@ export type Database = {
         Args: { p_conversation_id: string; p_session_id: string };
         Returns: string;
       };
+      mark_assistant_installed: {
+        Args: { p_site_id: string };
+        Returns: undefined;
+      };
       mark_knowledge_file_deleted: {
         Args: { p_document_id: string };
         Returns: undefined;
@@ -8389,6 +8461,16 @@ export type Database = {
         };
         Returns: string;
       };
+      save_assistant_setup: {
+        Args: {
+          p_accent_color: string;
+          p_role_description: string;
+          p_site_id: string;
+          p_starters: string[];
+          p_widget_position: string;
+        };
+        Returns: undefined;
+      };
       save_conversion_schema_draft: {
         Args: {
           p_definition: Json;
@@ -8503,6 +8585,16 @@ export type Database = {
           p_prompt_version: string;
           p_reply_message_id: string;
           p_tool_proposals: Json;
+        };
+        Returns: string;
+      };
+      start_assistant_setup: {
+        Args: {
+          p_line: string;
+          p_organization_id: string;
+          p_platform?: string;
+          p_site_name: string;
+          p_website_url?: string;
         };
         Returns: string;
       };

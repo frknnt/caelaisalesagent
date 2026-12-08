@@ -531,3 +531,20 @@ Baslangic anindaki durum (2026-11-20): Henuz uygulama task'i baslatilmadi; `NEXT
 - Kanit: Vitest 69 dosya PASS (yeni 3 bilesen testi); typecheck/lint temiz; E2E `assistant-line.spec.ts` 6/6 PASS (Tenant B 375 px, axe, tasma yok, CTA -> `/app/onboarding`); `cael.localhost:3000/app` owner-b ile tarayicida kontrol edildi.
 - Risk: Plan rozeti billing'deki ham plan adini (`Manual invoice`) gosterir; Turkce plan adi billing tarafinda ayri istir.
 - NEXT_TASK: `P1.1` - degismedi.
+
+### 2026-12-08 - P3.5 uzantisi - Hizli kurulum sihirbazi
+
+- Task: Kullanici istegiyle ChatLab benzeri dort adimli sihirbaz (Bilgi · Kisilik · Gorunum · Yayin); Genel, E-ticaret ve Konaklama hatlarina gore. P3.5 durumu ve `NEXT_TASK` degismedi.
+- Degisiklik: Migration `20261208130000_assistant_setup_wizard.sql` (`assistant_setups` tablosu, RLS uye okur; `start_assistant_setup`, `save_assistant_setup`, `mark_assistant_installed` RPC'leri; site + 30 gunluk onizleme alani + anahtar tek islemde). `lib/workspace/assistant-setup.ts` (platform sorulari, hatta gore kalip metinler, kurulum kodu ve platform talimatlari), `app/app/setup/*` (sayfa, adimlar, server action'lar), `CreateAgentDialog` ("Yeni temsilci olustur": sihirbaz veya manuel kurulum). ADR: `docs/decisions/ADR-20261208-hizli-kurulum-sihirbazi.md`. Env/dependency yok.
+- Kanit: pgTAP `assistant_setup_test.sql` 19/19 (owner/admin/editor izin; viewer, diger tenant, anon ret; dogrudan update ret; https ve platform-hat kontrolu). Vitest birim+bilesen yeni testler PASS. E2E `setup-wizard.spec.ts` e-ticaret 375 px ve konaklama 1440 px: platform → site → kisilik → gorunum → deneme → kurulum kodu → "Tamam, sitemde", her adimda axe ve tasma kontrolu. Ekranlar `docs/evidence/setup-wizard/`.
+- Denenemeyen: Gercek site taramasi (alan adi dogrulamasi gerekir), gercek LLM yaniti (deneme taslak onizlemesiyle), platform baglantilari.
+- Risk: Baslaticilar canli widget'ta henuz dugme degil; isletme aciklamasi onaylaninca kullanilir. Geri alma: yeni migration ile tablo ve RPC'ler kaldirilir.
+- NEXT_TASK: `P1.1` - degismedi.
+
+### 2026-12-08 - P3.5 uzantisi - Temsilci genel bakisi
+
+- Task: ChatLab panel incelemesinin 1. asamasi: temsilci basina genel bakis. P3.5 durumu ve `NEXT_TASK` degismedi.
+- Degisiklik: `app/app/assistant/*` (yapilacaklar, son 7 gun sayilari, bir bakista, temsilci ayrintilari, bolum kisayollari, birden fazla sitede site secimi), `lib/workspace/assistant-hub.ts` (durum, yapilacaklar, kisayollar), `lib/workspace/assistant-hub-repository.ts` (uyenin kendi istemcisiyle, RLS altinda okuma). Menude Temsilci › Genel bakis. Sayilar gercek kayitlardan: form gonderimi, alintisiz yanit, devir, olumsuz degerlendirme; yuklenemezse "alinamadi" yazar. Ust menu zaten sekme oldugu icin sayfa ici ikinci sekme cubugu eklenmedi. Migration yok.
+- Kanit: Vitest `assistant-hub.test.ts` 4/4; E2E sihirbaz sonrasi genel bakis (yapilacaklar, sayilar, axe, tasma).
+- Risk: "Kaynak gosteremedigi yanitlar" alinti icermeyen yanit sayisidir; "yaniti bilemedi" ile ayni sey degildir ve oyle adlandirildi.
+- NEXT_TASK: `P1.1` - degismedi.

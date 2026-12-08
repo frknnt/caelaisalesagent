@@ -212,8 +212,14 @@ test.describe.serial("assistant line", () => {
       path: `${evidence}/first-agent-375.png`,
       fullPage: true,
     });
-    await page.getByRole("link", { name: /İlk temsilcinizi kurun/ }).click();
-    await expect(page).toHaveURL(/\/app\/onboarding/);
+    await page.getByRole("button", { name: /İlk temsilcinizi kurun/ }).click();
+    const create = page.getByRole("dialog", { name: "Yeni temsilci oluştur" });
+    await expect(create).toBeVisible();
+    await expect(
+      create.getByRole("link", { name: /Manuel kurulumu aç/ }),
+    ).toHaveAttribute("href", "/app/onboarding");
+    await create.getByRole("link", { name: /Sihirbazla oluştur/ }).click();
+    await expect(page).toHaveURL(/\/app\/setup$/);
     await context.close();
   });
 });

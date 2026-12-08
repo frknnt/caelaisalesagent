@@ -1,0 +1,13 @@
+{
+  "kind": "local_load_exercise",
+  "date": "2026-12-05",
+  "target": "loopback /api/health",
+  "requests": 500,
+  "concurrency": 25,
+  "p95Ms": 72,
+  "statuses": {
+    "200": 500
+  },
+  "passed": true,
+  "productionEvidence": false
+}

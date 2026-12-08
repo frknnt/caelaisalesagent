@@ -1,0 +1,15 @@
+{
+  "kind": "local_exercise",
+  "date": "2026-12-05",
+  "detectedAt": "2026-12-05T20:00:00Z",
+  "acknowledgedAt": "2026-12-05T20:05:00Z",
+  "containedAt": "2026-12-05T20:20:00Z",
+  "resolvedAt": "2026-12-05T20:45:00Z",
+  "emergencyStopVerified": true,
+  "statusUpdated": true,
+  "supportAuditVerified": true,
+  "rollbackDecision": "roll-forward",
+  "postmortemOwner": "ops-oncall",
+  "passed": true,
+  "productionEvidence": false
+}

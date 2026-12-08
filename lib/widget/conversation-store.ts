@@ -102,6 +102,10 @@ export interface ConversationStore {
     }>;
   }): Promise<void>;
   requestAgentHandoff(conversationId: string): Promise<boolean>;
+  /** The visitor asked for a person; their open conversation goes to the team. */
+  requestVisitorHandoff(
+    widgetSessionId: string,
+  ): Promise<"requested" | "already_human" | "no_conversation">;
   conversation(input: {
     widgetSessionId: string;
     limit: number;

@@ -831,6 +831,11 @@ function start() {
       submit();
     }
   });
+  // The link opens the contact page in a new tab; the open conversation also
+  // goes to the team, so it reaches the inbox as the visitor's own request.
+  document.getElementById("person")?.addEventListener("click", () => {
+    if (session) postJson("/api/widget/v1/handoff", {}).catch(() => {});
+  });
   attach.addEventListener("click", () => {
     attachNote.hidden = false;
     say(attachNote.textContent ?? "");

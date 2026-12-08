@@ -62,8 +62,13 @@ interface FrameOptions {
 export function renderFrame({ embedOrigin, site }: FrameOptions) {
   const copy = widgetCopy(site.locale);
   const text = (value: string) => escapeHtml(value);
+  // The way to a person sits in the header, always in view and always
+  // labelled in words: a phone has no hover to explain an icon.
   const person = site.handoffUrl
-    ? `<a class="person" id="person" href="${text(site.handoffUrl)}" target="_blank" rel="noopener noreferrer">${text(copy.person)}</a>`
+    ? `<a class="person" id="person" href="${text(site.handoffUrl)}" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 14v-2a8 8 0 0116 0v2M4 14h3v5H5a1 1 0 01-1-1zm16 0h-3v5h2a1 1 0 001-1zm-3 5a4 4 0 01-4 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>${text(copy.person)}</a>`
+    : "";
+  const personNote = site.handoffUrl
+    ? ""
     : `<p class="person-note">${text(copy.personFallback)}</p>`;
   // Always present: a page mapping (P2.4) may bring a form when there is none
   // by default; it stays hidden until then.
@@ -84,7 +89,7 @@ export function renderFrame({ embedOrigin, site }: FrameOptions) {
 <div class="top">
 <div class="identity">
 <h1 id="title" tabindex="-1">${text(site.widgetTitle)}</h1>
-<span class="tag">${text(copy.aiTag)}</span>
+<div class="meta"><span class="tag">${text(copy.aiTag)}</span>${person}</div>
 </div>
 <button type="button" id="close" aria-label="${text(copy.close)}"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
 </div>
@@ -105,8 +110,8 @@ ${conversion}
 </form>
 <p id="attach-note" class="note" hidden>${text(copy.chat.attachSoon)}</p>
 <p id="announce" class="visually-hidden" aria-live="polite"></p>
-<div class="bottom">${person}
-<div id="memory-row" class="memory" hidden><input type="checkbox" id="memory" aria-describedby="memory-hint"><label for="memory">${text(copy.chat.memory)}</label><p id="memory-hint">${text(copy.chat.memoryHint)}</p></div>
+<div class="bottom">${personNote}
+<div id="memory-row" class="memory" hidden><input type="checkbox" id="memory" aria-describedby="memory-hint"><label for="memory">${text(copy.chat.memory)}</label><p id="memory-hint" class="visually-hidden">${text(copy.chat.memoryHint)}</p></div>
 </div>
 <script type="application/json" id="chat-copy">${jsonForHtml(copy.chat)}</script>
 <script>${frameScript}</script>

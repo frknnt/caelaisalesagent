@@ -32,6 +32,10 @@ const minifyCss = (css) =>
     .replace(/\/\*[\s\S]*?\*\//g, "")
     .replace(/\s+/g, " ")
     .replace(/ ?([{};,]) ?/g, "$1")
+    // Only the space after a declaration colon: a space before a colon can be
+    // a descendant combinator (`.top :focus-visible`).
+    .replace(/: /g, ":")
+    .replace(/;}/g, "}")
     .trim();
 
 const cspHash = (text) =>

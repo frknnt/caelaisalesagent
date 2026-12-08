@@ -242,6 +242,31 @@ export async function handleMemoryConsent(
   );
 }
 
+/**
+ * POST /api/widget/v1/handoff: the visitor pressed "talk to a person". Their
+ * open conversation is handed to the team; the link itself still opens the
+ * site's contact page, so this answer never blocks the visitor.
+ */
+export async function handleVisitorHandoff(
+  request: Request,
+  deps: ConversationDeps,
+): Promise<Response> {
+  const guard = await requireWidgetSession(request, deps);
+  if (!guard.ok) return guard.response;
+  let outcome: Awaited<
+    ReturnType<ConversationDeps["conversations"]["requestVisitorHandoff"]>
+  >;
+  try {
+    outcome = await deps.conversations.requestVisitorHandoff(
+      guard.session.sessionId,
+    );
+  } catch {
+    return problem(409, "WIDGET_VISITOR_REQUIRED");
+  }
+  deps.logger.info("widget.visitor_handoff", { outcome });
+  return Response.json({ handoff: outcome }, { headers: baseHeaders });
+}
+
 /** POST /api/widget/v1/feedback: thumbs up, down or cleared on one reply. */
 export async function handleFeedback(
   request: Request,

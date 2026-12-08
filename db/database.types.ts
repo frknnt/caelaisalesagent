@@ -8706,6 +8706,10 @@ export type Database = {
           retry_after: number;
         }[];
       };
+      widget_request_human_handoff: {
+        Args: { p_widget_session_id: string };
+        Returns: string;
+      };
       widget_set_feedback: {
         Args: {
           p_message_id: string;

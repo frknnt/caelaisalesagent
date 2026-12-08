@@ -27,6 +27,7 @@ export function createFakeConversationStore({
   const visitors: Visitor[] = [];
   const bound = new Map<string, string>();
   const messages: (StoredMessage & { visitorId: string })[] = [];
+  const visitorHandoffs = new Set<string>();
   const consents: { visitorId: string; granted: boolean; version: string }[] =
     [];
   const summaries = new Map<string, { summary: string; through: string }>();
@@ -164,6 +165,17 @@ export function createFakeConversationStore({
     async recordToolEvents() {},
     async requestAgentHandoff() {
       return true;
+    },
+    async requestVisitorHandoff(widgetSessionId: string) {
+      const visitor = visitorOf(widgetSessionId);
+      if (!visitor) throw new Error("session_not_bound");
+      const written = messages.some(
+        (message) => message.visitorId === visitor.id,
+      );
+      if (!written) return "no_conversation" as const;
+      if (visitorHandoffs.has(visitor.id)) return "already_human" as const;
+      visitorHandoffs.add(visitor.id);
+      return "requested" as const;
     },
 
     async conversation({ widgetSessionId, limit }) {

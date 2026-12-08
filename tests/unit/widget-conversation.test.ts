@@ -27,6 +27,7 @@ import {
   handleConversation,
   handleFeedback,
   handleMemoryConsent,
+  handleVisitorHandoff,
   handlePostMessage,
   MEMORY_CONSENT_VERSION,
   QUOTA_HANDOFF_TEXT,
@@ -639,6 +640,26 @@ describe("messages", () => {
     expect(
       conversations.messages.find((m) => m.role === "assistant")?.feedback,
     ).toBe(1);
+  });
+
+  it("the visitor's own handoff request needs a session and a conversation", async () => {
+    const handoff = (session: string) =>
+      handleVisitorHandoff(call("/api/widget/v1/handoff", session, {}), deps);
+    expect((await handoff("")).status).toBe(401);
+    const session = await openSession();
+    expect((await handoff(session)).status).toBe(409);
+    await attach(session, null);
+    expect(await (await handoff(session)).json()).toEqual({
+      handoff: "no_conversation",
+    });
+    scripts.push(answered("Yanit."));
+    await events(await post(session, "Soru"));
+    expect(await (await handoff(session)).json()).toEqual({
+      handoff: "requested",
+    });
+    expect(await (await handoff(session)).json()).toEqual({
+      handoff: "already_human",
+    });
   });
 });
 

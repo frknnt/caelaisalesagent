@@ -164,6 +164,16 @@ export const supabaseConversationStore: ConversationStore = {
     );
   },
 
+  async requestVisitorHandoff(widgetSessionId) {
+    const outcome = check(
+      await createAdminClient().rpc("widget_request_human_handoff", {
+        p_widget_session_id: widgetSessionId,
+      }),
+    );
+    if (outcome === "requested" || outcome === "already_human") return outcome;
+    return "no_conversation";
+  },
+
   async conversation({ widgetSessionId, limit }) {
     const rows = check(
       await createAdminClient().rpc("widget_conversation", {

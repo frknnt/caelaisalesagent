@@ -135,6 +135,8 @@ describe("bootstrap", () => {
       theme: { accent: "#0b7188", position: "bottom-right" },
       handoffUrl: fixtureSite.handoffUrl,
       copy: { lang: "tr" },
+      // No look saved: the round button in the corner.
+      look: { label: "", x: 0, y: 0 },
     });
     const text = JSON.stringify(body);
     for (const internal of [
@@ -366,6 +368,39 @@ describe("frame", () => {
     expect(html).not.toContain("<script>alert");
     expect(html).not.toContain("<img>");
     expect(html).toContain("&lt;script&gt;alert(1)&lt;/script&gt;");
+  });
+
+  it("shows the site's subtitle and its own starters, escaped", async () => {
+    deps.store = {
+      ...fake.store,
+      frame: async () => ({
+        outcome: "allowed",
+        site: {
+          ...fixtureSite,
+          subtitle: "Genelde <b>hemen</b> yanıtlar",
+          starters: ["Kargo ne zaman gelir?", "</script><b>"],
+        },
+      }),
+    };
+    const { frame } = await bootstrap();
+    const html = await (await handleFrame(frameRequest(frame), deps)).text();
+    expect(html).toContain(
+      '<p class="tag">Genelde &lt;b&gt;hemen&lt;/b&gt; yanıtlar</p>',
+    );
+    const copy = JSON.parse(
+      html.match(/id="chat-copy">([^<]*)<\/script>/)?.[1] ?? "{}",
+    ) as { prompts: string[] };
+    expect(copy.prompts).toEqual(["Kargo ne zaman gelir?", "</script><b>"]);
+  });
+
+  it("keeps the default starters and no subtitle when the site has none", async () => {
+    const { frame } = await bootstrap();
+    const html = await (await handleFrame(frameRequest(frame), deps)).text();
+    expect(html).not.toContain('<p class="tag">');
+    const copy = JSON.parse(
+      html.match(/id="chat-copy">([^<]*)<\/script>/)?.[1] ?? "{}",
+    ) as { prompts: string[] };
+    expect(copy.prompts.length).toBeGreaterThan(0);
   });
 });
 

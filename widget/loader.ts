@@ -1,6 +1,8 @@
 import { inkOn, isMessage, type HostMessage } from "./protocol";
 import {
   emptyMemory,
+  intIn,
+  text,
   mayPrompt,
   muteAll,
   parseMemory,
@@ -28,6 +30,8 @@ interface Bootstrap {
   position: "bottom-right" | "bottom-left";
   handoffUrl: string | null;
   triggers: TriggerRule[];
+  /** Words on the launcher and its distance from the corner, in px. */
+  look: { label: string; x: number; y: number };
   copy: Record<(typeof copyKeys)[number], string>;
 }
 
@@ -54,6 +58,7 @@ function parseBootstrap(value: unknown, appOrigin: string): Bootstrap | null {
   const data = value as Record<string, unknown>;
   const theme = (data.theme ?? {}) as Record<string, unknown>;
   const copy = (data.copy ?? {}) as Record<string, unknown>;
+  const look = (data.look ?? {}) as Record<string, unknown>;
   const { frame, token, expiresIn, title, handoffUrl } = data;
   if (
     typeof frame !== "string" ||
@@ -80,6 +85,11 @@ function parseBootstrap(value: unknown, appOrigin: string): Bootstrap | null {
         ? handoffUrl
         : null,
     triggers: parseRules(data.triggers),
+    look: {
+      label: text(look.label).slice(0, 40),
+      x: intIn(look.x, 0, 240) ?? 0,
+      y: intIn(look.y, 0, 240) ?? 0,
+    },
     copy: copy as Bootstrap["copy"],
   };
 }
@@ -133,7 +143,7 @@ button, a {
 }
 .launcher, .panel { position: fixed; }
 .launcher {
-  bottom: max(16px, env(safe-area-inset-bottom));
+  bottom: calc(max(16px, env(safe-area-inset-bottom)) + var(--y));
   width: 56px;
   height: 56px;
   padding: 0;
@@ -143,10 +153,28 @@ button, a {
   color: var(--on-accent);
   box-shadow: 0 0 0 1px rgb(0 0 0 / 0.45), 0 6px 18px rgb(0 0 0 / 0.22);
 }
-.launcher svg { display: block; margin: auto; }
+.launcher svg {
+  display: block;
+  width: 26px;
+  height: 26px;
+  margin: auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.labelled {
+  display: flex;
+  width: auto;
+  align-items: center;
+  gap: 8px;
+  padding: 0 20px 0 16px;
+  border-radius: 28px;
+}
+.labelled svg { margin: 0; }
 .proactive {
   position: fixed;
-  bottom: max(84px, calc(env(safe-area-inset-bottom) + 84px));
+  bottom: calc(max(84px, calc(env(safe-area-inset-bottom) + 84px)) + var(--y));
   width: min(304px, calc(100vw - 32px));
   padding: 16px;
   border: 1px solid #868d99;
@@ -160,12 +188,12 @@ button, a {
 }
 .proactive .cta { border: 0; background: var(--accent); color: var(--on-accent); }
 .proactive .dismiss { border: 0; background: transparent; }
-.right { right: max(16px, env(safe-area-inset-right)); }
-.left { left: max(16px, env(safe-area-inset-left)); }
+.right { right: calc(max(16px, env(safe-area-inset-right)) + var(--x)); }
+.left { left: calc(max(16px, env(safe-area-inset-left)) + var(--x)); }
 .panel {
-  bottom: calc(max(16px, env(safe-area-inset-bottom)) + 68px);
+  bottom: calc(max(16px, env(safe-area-inset-bottom)) + 68px + var(--y));
   width: 376px;
-  height: min(600px, calc(100vh - 100px));
+  height: min(600px, calc(100vh - 100px - var(--y)));
   max-width: calc(100vw - 32px);
   overflow: hidden;
   border: 1px solid #868d99;
@@ -235,37 +263,37 @@ function applyStyles(root: ShadowRoot) {
     sheet.replaceSync(styles);
     root.adoptedStyleSheets = [sheet];
   } catch {
-    const style = document.createElement("style");
-    style.textContent = styles;
-    root.append(style);
+    root.append(el("style", "", styles));
   }
+}
+
+/** A new element with its class and text: the one place that creates them. */
+function el<Tag extends keyof HTMLElementTagNameMap>(
+  tag: Tag,
+  className = "",
+  text = "",
+) {
+  const node = document.createElement(tag);
+  node.className = className;
+  node.textContent = text;
+  return node;
 }
 
 function icon() {
   const namespace = "http://www.w3.org/2000/svg";
   const svg = document.createElementNS(namespace, "svg");
-  for (const [name, value] of Object.entries({
-    viewBox: "0 0 24 24",
-    width: "26",
-    height: "26",
-    fill: "none",
-    stroke: "currentColor",
-    "stroke-width": "2",
-    "stroke-linejoin": "round",
-    "aria-hidden": "true",
-  })) {
-    svg.setAttribute(name, value);
-  }
+  // Size, fill and stroke are in the style sheet.
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("aria-hidden", "true");
   const path = document.createElementNS(namespace, "path");
   path.setAttribute("d", "M4 5h16v11H10l-4.5 4v-4H4z");
   svg.append(path);
   return svg;
 }
 
-function button(label: string, onClick: () => void) {
-  const node = document.createElement("button");
+function button(label: string, onClick: () => void, className = "") {
+  const node = el("button", className, label);
   node.type = "button";
-  node.textContent = label;
   node.addEventListener("click", onClick);
   return node;
 }
@@ -295,25 +323,29 @@ function mount(
   applyStyles(root);
   const side = current.position === "bottom-left" ? "left" : "right";
 
-  const panel = document.createElement("div");
-  panel.className = `panel ${side}`;
+  const panel = el("div", `panel ${side}`);
   panel.hidden = true;
   panel.tabIndex = -1;
   panel.setAttribute("role", "dialog");
   panel.setAttribute("aria-label", current.title);
 
-  const notice = document.createElement("div");
-  notice.className = "notice";
+  const notice = el("div", "notice");
   panel.append(notice);
 
-  const launcher = document.createElement("button");
+  const { look } = current;
+  const launcher = el(
+    "button",
+    `launcher ${side}${look.label ? " labelled" : ""}`,
+  );
   launcher.type = "button";
-  launcher.className = `launcher ${side}`;
-  launcher.setAttribute("aria-label", `${current.copy.open}: ${current.title}`);
+  const name = `${current.copy.open}: ${current.title}`;
+  // The visible words come first in the name, as speech users say them.
+  launcher.setAttribute(
+    "aria-label",
+    look.label ? `${look.label} (${name})` : name,
+  );
   launcher.setAttribute("aria-expanded", "false");
-  launcher.style.setProperty("--accent", current.accent);
-  launcher.style.setProperty("--on-accent", inkOn(current.accent));
-  launcher.append(icon());
+  launcher.append(icon(), look.label);
 
   const storageKey = `cael.prompt.v1.${key.slice(-8)}`;
   const readStoredMemory = (persistent: boolean) => {
@@ -361,11 +393,15 @@ function mount(
       send({ cael: 1, type: "context", context: pageContext, trigger });
   };
 
+  /** A line in the notice that is read out: status or alert. */
+  const line = (role: string, text: string) => {
+    const node = el("p", "", text);
+    node.setAttribute("role", role);
+    return node;
+  };
+
   const showLoading = () => {
-    const text = document.createElement("p");
-    text.setAttribute("role", "status");
-    text.textContent = current.copy.loading;
-    notice.replaceChildren(text);
+    notice.replaceChildren(line("status", current.copy.loading));
     notice.hidden = false;
   };
 
@@ -374,11 +410,8 @@ function mount(
     frame?.remove();
     frame = null;
     frameReady = false;
-    const text = document.createElement("p");
-    text.setAttribute("role", "alert");
-    text.textContent = current.copy.failed;
     notice.replaceChildren(
-      text,
+      line("alert", current.copy.failed),
       button(current.copy.retry, () => {
         panel.focus();
         void loadFrame();
@@ -386,16 +419,13 @@ function mount(
     );
     // The way to a person must not depend on the part that failed.
     if (current.handoffUrl) {
-      const person = document.createElement("a");
+      const person = el("a", "", current.copy.person);
       person.href = current.handoffUrl;
       person.target = "_blank";
       person.rel = "noopener noreferrer";
-      person.textContent = current.copy.person;
       notice.append(person);
     } else {
-      const person = document.createElement("p");
-      person.textContent = current.copy.personFallback;
-      notice.append(person);
+      notice.append(el("p", "", current.copy.personFallback));
     }
     notice.append(button(current.copy.close, close));
     notice.hidden = false;
@@ -419,7 +449,7 @@ function mount(
       showFailure();
       return;
     }
-    const next = document.createElement("iframe");
+    const next = el("iframe");
     next.title = bootstrap.title;
     next.referrerPolicy = "no-referrer";
     next.setAttribute(
@@ -498,26 +528,30 @@ function mount(
       return;
     memory = recordPrompt(memory, rule.id, now);
     saveMemory();
-    const prompt = document.createElement("div");
-    prompt.className = `proactive ${side}`;
+    const prompt = el("div", `proactive ${side}`);
     prompt.setAttribute("role", "status");
-    prompt.style.setProperty("--accent", current.accent);
-    prompt.style.setProperty("--on-accent", inkOn(current.accent));
-    const cta = button(rule.cta, () => {
-      pendingTrigger = rule.id;
-      removePrompt();
-      open();
-      sendContext(rule.id);
-    });
-    cta.className = "cta";
-    const dismiss = button(current.copy.dismiss, () => {
-      memory = muteAll(memory, Date.now());
-      saveMemory();
-      removePrompt();
-      launcher.focus();
-    });
-    dismiss.className = "dismiss";
-    prompt.append(cta, dismiss);
+    prompt.append(
+      button(
+        rule.cta,
+        () => {
+          pendingTrigger = rule.id;
+          removePrompt();
+          open();
+          sendContext(rule.id);
+        },
+        "cta",
+      ),
+      button(
+        current.copy.dismiss,
+        () => {
+          memory = muteAll(memory, Date.now());
+          saveMemory();
+          removePrompt();
+          launcher.focus();
+        },
+        "dismiss",
+      ),
+    );
     proactive = prompt;
     container.insertBefore(prompt, panel);
   };
@@ -642,9 +676,10 @@ function mount(
     });
   }
 
-  const container = document.createElement("div");
-  container.className = "root";
+  const container = el("div", "root");
   container.lang = current.copy.lang;
+  // CSSOM, not a style attribute, so a strict page CSP allows it.
+  container.style.cssText = `--accent:${current.accent};--on-accent:${inkOn(current.accent)};--x:${look.x}px;--y:${look.y}px`;
   container.append(panel, launcher);
   root.append(container);
   schedule();

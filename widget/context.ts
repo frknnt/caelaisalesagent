@@ -61,7 +61,7 @@ const LONG_NUMBER = /\+?\d[\d\s().-]{6,}\d/g;
 const PERSONAL_KEY =
   /(mail|phone|tel|name|address|password|token|secret|ssn|tckn|iban|card)/;
 
-const text = (value: unknown) =>
+export const text = (value: unknown) =>
   typeof value === "string"
     ? value
         .replace(/[\u0000-\u001f\u007f]/g, " ")
@@ -178,7 +178,7 @@ export function readPage(
   });
 }
 
-const intIn = (value: unknown, min: number, max: number) =>
+export const intIn = (value: unknown, min: number, max: number) =>
   typeof value === "number" &&
   Number.isInteger(value) &&
   value >= min &&
@@ -207,12 +207,11 @@ export function parseRule(value: unknown): TriggerRule | null {
     priority: intIn(data.priority, 0, 100) ?? 0,
     match: {
       pathPrefix,
-      utmSource: match.utmSource == null ? null : cleanSlug(match.utmSource),
-      utmCampaign:
-        match.utmCampaign == null ? null : cleanSlug(match.utmCampaign),
-      campaign: match.campaign == null ? null : cleanSlug(match.campaign),
-      referrerHost:
-        match.referrerHost == null ? null : cleanHost(match.referrerHost),
+      // Both return null for a missing value: text() makes it "".
+      utmSource: cleanSlug(match.utmSource),
+      utmCampaign: cleanSlug(match.utmCampaign),
+      campaign: cleanSlug(match.campaign),
+      referrerHost: cleanHost(match.referrerHost),
       customKey:
         typeof match.customKey === "string" && CUSTOM_KEY.test(match.customKey)
           ? match.customKey

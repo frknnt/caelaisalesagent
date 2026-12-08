@@ -125,11 +125,8 @@ export function PersonalityStep({
                 />
               ))}
               <p className="text-body mt-1.5 text-xs">
-                Yayın adımındaki denemede kullanılır.{" "}
-                <span className="bg-mist rounded-full px-2 py-px font-semibold">
-                  Planlanan
-                </span>{" "}
-                Canlı widget&apos;ta düğme olarak gösterimi.
+                Canlı widget&apos;ta ve yayın adımındaki denemede düğme olarak
+                görünür.
               </p>
             </div>
           </fieldset>

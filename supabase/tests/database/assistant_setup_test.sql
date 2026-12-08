@@ -1,6 +1,6 @@
 begin;
 \ir _support/seed_baseline.psql
-select plan(19);
+select plan(21);
 
 select ok(
   not has_table_privilege('anon', 'public.assistant_setups', 'select')
@@ -71,6 +71,20 @@ select is(
    where id = current_setting('test.site_a')::uuid),
   '#2563eb:bottom-left',
   'the look reaches the widget settings of the site'
+);
+select is(
+  (select array_to_string(widget_starters, '|') from public.sites
+   where id = current_setting('test.site_a')::uuid),
+  'Kargo ne zaman gelir?|İade nasıl yapılır?',
+  'the starters reach the live widget of the site'
+);
+select public.save_widget_appearance(current_setting('test.site_a')::uuid,
+  '#2563eb', 'bottom-left', null, array['Stokta var mı?'], null, 0::smallint, 0::smallint);
+select is(
+  (select array_to_string(conversation_starters, '|') from public.assistant_setups
+   where site_id = current_setting('test.site_a')::uuid),
+  'Stokta var mı?',
+  'starters saved on the appearance page reach the wizard too'
 );
 select throws_ok(
   format($$ select public.save_assistant_setup(%L, array['a','b','c','d'], null, '#2563eb', 'bottom-right') $$,

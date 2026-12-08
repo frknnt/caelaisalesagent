@@ -3,6 +3,12 @@ import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { loadPublishedAgentSettings } from "@/lib/agent-settings/repository";
 
+import {
+  cleanStarters,
+  defaultLook,
+  type LauncherLook,
+} from "@/widget/appearance";
+
 import type { Refusal, WidgetStore } from "./store";
 import { loadPublicRules } from "./supabase-context-store";
 
@@ -42,6 +48,30 @@ function refusal(row: OutcomeRow): Refusal {
  */
 const nullable = (value: string | null) => value as string;
 
+const lookColumns =
+  "organization_id, widget_subtitle, widget_starters, widget_launcher_label, widget_offset_x, widget_offset_y";
+
+/** The site's appearance columns, read after the key check allowed it. */
+async function loadLook(siteId: string) {
+  const { data } = await createAdminClient()
+    .from("sites")
+    .select(lookColumns)
+    .eq("id", siteId)
+    .maybeSingle();
+  return data;
+}
+
+type Look = NonNullable<Awaited<ReturnType<typeof loadLook>>>;
+
+function launcherLook(look: Look | null): LauncherLook {
+  if (!look) return defaultLook;
+  return {
+    label: look.widget_launcher_label ?? "",
+    x: look.widget_offset_x ?? 0,
+    y: look.widget_offset_y ?? 0,
+  };
+}
+
 export const supabaseWidgetStore: WidgetStore = {
   async bootstrap({ publicKey, hostname, clientHash }) {
     const row = readRow(
@@ -52,10 +82,10 @@ export const supabaseWidgetStore: WidgetStore = {
       }),
     );
     if (row.outcome !== "allowed") return refusal(row);
-    const published = await loadPublishedAgentSettings(
-      row.organization_id,
-      row.site_id,
-    );
+    const [published, look] = await Promise.all([
+      loadPublishedAgentSettings(row.organization_id, row.site_id),
+      loadLook(row.site_id),
+    ]);
     return {
       outcome: "allowed",
       site: {
@@ -68,6 +98,7 @@ export const supabaseWidgetStore: WidgetStore = {
         welcomeMessage: published?.welcomeMessage ?? null,
         locale: row.locale,
         accentColor: row.accent_color,
+        look: launcherLook(look),
         position:
           row.widget_position === "bottom-left"
             ? "bottom-left"
@@ -88,11 +119,7 @@ export const supabaseWidgetStore: WidgetStore = {
     );
     if (row.outcome !== "allowed") return refusal(row);
     const admin = createAdminClient();
-    const { data: site } = await admin
-      .from("sites")
-      .select("organization_id")
-      .eq("id", row.site_id)
-      .maybeSingle();
+    const site = await loadLook(row.site_id);
     const published = site
       ? await loadPublishedAgentSettings(site.organization_id, row.site_id)
       : null;
@@ -116,6 +143,8 @@ export const supabaseWidgetStore: WidgetStore = {
         handoffUrl: row.handoff_url ?? null,
         conversionSchemaId: conversion?.id ?? null,
         conversionSchemaName: conversion?.name ?? null,
+        subtitle: site?.widget_subtitle ?? null,
+        starters: cleanStarters(site?.widget_starters ?? []),
       },
     };
   },

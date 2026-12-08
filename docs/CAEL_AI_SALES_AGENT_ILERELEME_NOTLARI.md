@@ -548,3 +548,13 @@ Baslangic anindaki durum (2026-11-20): Henuz uygulama task'i baslatilmadi; `NEXT
 - Kanit: Vitest `assistant-hub.test.ts` 4/4; E2E sihirbaz sonrasi genel bakis (yapilacaklar, sayilar, axe, tasma).
 - Risk: "Kaynak gosteremedigi yanitlar" alinti icermeyen yanit sayisidir; "yaniti bilemedi" ile ayni sey degildir ve oyle adlandirildi.
 - NEXT_TASK: `P1.1` - degismedi.
+
+### 2026-12-08 - P3.5 uzantisi - Widget gorunumu
+
+- Task: ChatLab panel incelemesinin 2. asamasi: Temsilci › Gorunum sayfasi ve canli widget'a uygulanan gorunum. P3.5 durumu ve `NEXT_TASK` degismedi.
+- Degisiklik: Migration `20261208150000_widget_appearance.sql` (`sites` uzerinde alt baslik, en fazla 3 baslatici, sohbet dugmesi yazisi, yandan/alttan ek bosluk; expand deseni: nullable kolon + ayri `set default`; `save_widget_appearance` RPC owner/admin/editor; `save_assistant_setup` baslaticilari canli widget'a da yazar, gorunum sayfasi sihirbaz kaydini gunceller). `widget/appearance.ts` (ortak sinirlar), `lib/widget/*` (bootstrap cevabinda `look`, cercevede alt baslik ve sitenin kendi baslaticilari), `widget/loader.ts` (dugme yazisi, kenar bosluklari), `app/app/appearance/*` (form, onizleme, loading/error), menude Temsilci › Gorunum, genel bakis kisayolu. Sihirbazdaki "Planlanan: canli widget'ta baslaticilar" notu kaldirildi. Widget derleyicisi loader CSS'ini de kucultur. Env/dependency yok.
+- Karar: Otomatik acilma ve karsilama balonu eklenmedi. Loader 6 KiB gzip butcesinde 2 bayt bosluk vardi; ikisi birlikte ~450 bayt ekliyordu ve butce gevsetilmez. Panelde "Planlanan" olarak yazili. Proaktif tetikleyiciler bir forma/sonuca baglanmak zorunda oldugu icin karsilama balonu yerine kullanilmadi.
+- Kanit: pgTAP `widget_appearance_test.sql` 14/14 (editor izin; sales, viewer, diger tenant ret; viewer dogrudan update satir bulmaz; kolon kisitlari dogrudan update'te de gecerli) ve `assistant_setup_test.sql` 21/21. Vitest: `widget-appearance` birim, `appearance-form` bilesen, `widget-handlers` (look, alt baslik ve baslaticilar kacisli). Widget boyutu: loader 6130 / 6144, frame 6139 / 6144 bayt gzip. E2E: panel 375/1440 px (klavye ile kaydet, axe, tasma, gecersiz bosluk reddi, viewer salt okunur) ve canli widget 375/1440 px (dugme yazisi, 16+ofset px konum, alt baslik, sitenin baslaticilari, axe). Ekranlar `docs/evidence/widget-appearance/`.
+- Denenemeyen: Gercek musteri sitesinde (alan adi dogrulamasi gerekir) gorunum.
+- Risk: Uzun dugme yazisi (40 karakter) 320 px ekranda iki satira kayabilir. Geri alma: yeni migration ile RPC kaldirilir; kolonlar null kalirsa widget eski gorunumune doner.
+- NEXT_TASK: `P1.1` - degismedi.

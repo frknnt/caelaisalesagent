@@ -37,6 +37,7 @@ export const navSections: NavSection[] = [
     pages: [
       { href: "/app/assistant", label: "Genel bakış" },
       { href: "/app/agent", label: "Ayarlar" },
+      { href: "/app/appearance", label: "Görünüm" },
       { href: "/app/knowledge", label: "Bilgi" },
       { href: "/app/flows", label: "Akışlar" },
       { href: "/app/conversions", label: "Formlar" },

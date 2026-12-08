@@ -89,6 +89,7 @@ export function renderFrame({ embedOrigin, site }: FrameOptions) {
 <div class="top">
 <div class="identity">
 <h1 id="title" tabindex="-1">${text(site.widgetTitle)}</h1>
+${site.subtitle ? `<p class="tag">${text(site.subtitle)}</p>` : ""}
 <div class="meta"><span class="tag">${text(copy.aiTag)}</span>${person}</div>
 </div>
 <button type="button" id="close" aria-label="${text(copy.close)}"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
@@ -113,7 +114,7 @@ ${conversion}
 <div class="bottom">${personNote}
 <div id="memory-row" class="memory" hidden><input type="checkbox" id="memory" aria-describedby="memory-hint"><label for="memory">${text(copy.chat.memory)}</label><p id="memory-hint" class="visually-hidden">${text(copy.chat.memoryHint)}</p></div>
 </div>
-<script type="application/json" id="chat-copy">${jsonForHtml(copy.chat)}</script>
+<script type="application/json" id="chat-copy">${jsonForHtml(site.starters?.length ? { ...copy.chat, prompts: site.starters } : copy.chat)}</script>
 <script>${frameScript}</script>
 </body>
 </html>

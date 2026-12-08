@@ -10,11 +10,25 @@ const root = resolve(fileURLToPath(new URL("..", import.meta.url)));
 
 export const assetsPath = resolve(root, "lib/widget/generated/assets.ts");
 
+// The loader keeps its styles in one template string (it cannot fetch a
+// file); minify that string the same way as the frame style sheet.
+const loaderStyles = {
+  name: "minify-loader-styles",
+  transform(code, id) {
+    if (!id.endsWith("loader.ts")) return null;
+    return code.replace(
+      /const styles = `([\s\S]*?)`;/,
+      (_, css) => `const styles = \`${minifyCss(css)}\`;`,
+    );
+  },
+};
+
 async function bundle(entry) {
   const build = await rolldown({
     input: resolve(root, entry),
     tsconfig: false,
     transform: { target: "es2022" },
+    plugins: [loaderStyles],
   });
   const { output } = await build.generate({ format: "iife", minify: true });
   await build.close();
@@ -36,6 +50,10 @@ const minifyCss = (css) =>
     // a descendant combinator (`.top :focus-visible`).
     .replace(/: /g, ":")
     .replace(/;}/g, "}")
+    .replace(/#ffffff\b/g, "#fff")
+    .replace(/([\s:(,])0\.(\d)/g, "$1.$2")
+    .replace(/ \/ /g, "/")
+    .replace(/ !important/g, "!important")
     .trim();
 
 const cspHash = (text) =>

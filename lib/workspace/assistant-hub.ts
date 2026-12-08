@@ -7,6 +7,7 @@
 export const agentTabKeys = [
   "overview",
   "settings",
+  "appearance",
   "knowledge",
   "analytics",
   "inbox",
@@ -31,6 +32,7 @@ export function agentTabs({
   const tabs: AgentTab[] = [
     { key: "overview", label: "Genel bakış", href: `/app/assistant?${site}` },
     { key: "settings", label: "Ayarlar", href: `/app/agent?${site}` },
+    { key: "appearance", label: "Görünüm", href: `/app/appearance?${site}` },
     { key: "knowledge", label: "Bilgi", href: `/app/knowledge?${site}` },
     { key: "analytics", label: "Analiz", href: "/app/analytics" },
     { key: "inbox", label: "Gelen kutusu", href: "/app/inbox" },

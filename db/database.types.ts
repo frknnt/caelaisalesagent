@@ -6481,7 +6481,12 @@ export type Database = {
           public_name: string;
           updated_at: string;
           widget_accent_color: string;
+          widget_launcher_label: string | null;
+          widget_offset_x: number | null;
+          widget_offset_y: number | null;
           widget_position: string;
+          widget_starters: string[] | null;
+          widget_subtitle: string | null;
           widget_title: string;
         };
         ComputedFields: never;
@@ -6496,7 +6501,12 @@ export type Database = {
           public_name: string;
           updated_at?: string;
           widget_accent_color?: string;
+          widget_launcher_label?: string | null;
+          widget_offset_x?: number | null;
+          widget_offset_y?: number | null;
           widget_position?: string;
+          widget_starters?: string[] | null;
+          widget_subtitle?: string | null;
           widget_title: string;
         };
         Update: {
@@ -6510,7 +6520,12 @@ export type Database = {
           public_name?: string;
           updated_at?: string;
           widget_accent_color?: string;
+          widget_launcher_label?: string | null;
+          widget_offset_x?: number | null;
+          widget_offset_y?: number | null;
           widget_position?: string;
+          widget_starters?: string[] | null;
+          widget_subtitle?: string | null;
           widget_title?: string;
         };
         Relationships: [
@@ -8507,6 +8522,19 @@ export type Database = {
           p_vertical: string;
         };
         Returns: string;
+      };
+      save_widget_appearance: {
+        Args: {
+          p_accent_color: string;
+          p_launcher_label: string;
+          p_offset_x: number;
+          p_offset_y: number;
+          p_site_id: string;
+          p_starters: string[];
+          p_subtitle: string;
+          p_widget_position: string;
+        };
+        Returns: undefined;
       };
       set_agent_emergency_stop: {
         Args: { p_agent_id: string; p_enabled: boolean };

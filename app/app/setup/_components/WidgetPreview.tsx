@@ -18,6 +18,7 @@ export function contrastText(hex: string) {
  */
 export function WidgetPreview({
   name,
+  subtitle,
   welcome,
   starters,
   accent,
@@ -25,6 +26,8 @@ export function WidgetPreview({
   compact = false,
 }: {
   name: string;
+  /** The line under the title, as the live widget shows it. */
+  subtitle?: string | undefined;
   welcome: string;
   starters: string[];
   accent: string;
@@ -44,6 +47,7 @@ export function WidgetPreview({
       >
         <div className="min-w-0">
           <p className="truncate text-lg font-semibold">{name || "Temsilci"}</p>
+          {subtitle ? <p className="text-sm break-words">{subtitle}</p> : null}
           <p className="text-sm">Yapay zeka asistanı</p>
         </div>
         <X aria-hidden="true" className="mt-1 size-5 shrink-0" />

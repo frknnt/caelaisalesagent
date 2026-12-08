@@ -1,3 +1,4 @@
+import type { LauncherLook } from "@/widget/appearance";
 import type { TriggerRule } from "@/widget/context";
 
 /** What the database decided. Every refusal is the same `denied`. */
@@ -15,6 +16,10 @@ export interface WidgetSite {
   handoffUrl: string | null;
   conversionSchemaId?: string | null;
   conversionSchemaName?: string | null;
+  /** A line under the title. Missing means none. */
+  subtitle?: string | null;
+  /** The site's own conversation starters. Missing or empty: the defaults. */
+  starters?: string[];
 }
 
 export interface BootstrapSite extends WidgetSite {
@@ -23,6 +28,8 @@ export interface BootstrapSite extends WidgetSite {
   position: "bottom-right" | "bottom-left";
   /** Proactive triggers (P2.4). Missing means none. */
   triggers?: TriggerRule[];
+  /** Launcher label and offsets. Missing: the round button in the corner. */
+  look?: LauncherLook;
 }
 
 export type BootstrapResult =

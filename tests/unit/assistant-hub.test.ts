@@ -30,6 +30,7 @@ describe("agent workspace", () => {
     expect(tabs.map((tab) => tab.label)).toEqual([
       "Genel bakış",
       "Ayarlar",
+      "Görünüm",
       "Bilgi",
       "Analiz",
       "Gelen kutusu",

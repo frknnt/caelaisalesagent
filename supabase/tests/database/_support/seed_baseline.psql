@@ -200,6 +200,11 @@ set name = seed.name,
   is_active = true,
   widget_accent_color = default,
   widget_position = default,
+  widget_subtitle = null,
+  widget_starters = default,
+  widget_launcher_label = null,
+  widget_offset_x = default,
+  widget_offset_y = default,
   handoff_url = null
 from (values
   ('a0000000-0000-4000-8000-000000000101'::uuid, 'Tenant A Main', 'Tenant A satış asistanı', 'tr-TR'),

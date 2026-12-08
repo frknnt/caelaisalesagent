@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 
 import type { Logger } from "@/lib/observability/logger";
+import { defaultLook } from "@/widget/appearance";
 
 import { clientHash } from "./client-hash";
 import type { WidgetConfigResult } from "./config";
@@ -184,6 +185,7 @@ export async function handleBootstrap(
       expiresIn: BOOTSTRAP_TTL_SECONDS,
       title: site.widgetTitle,
       theme: { accent: site.accentColor, position: site.position },
+      look: site.look ?? defaultLook,
       handoffUrl: site.handoffUrl,
       triggers: site.triggers ?? [],
       copy: {

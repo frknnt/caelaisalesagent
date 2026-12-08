@@ -1,4 +1,5 @@
 begin;
+\ir _support/seed_baseline.psql
 select plan(77);
 
 -- Own rows, so the result is the same on a fresh and on an upgraded database.

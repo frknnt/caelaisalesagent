@@ -1,4 +1,5 @@
 begin;
+\ir _support/seed_baseline.psql
 select plan(8);
 
 -- P0.2 let anon ask for any hostname. P0.5 closed that surface.

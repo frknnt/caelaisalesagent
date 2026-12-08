@@ -1,4 +1,5 @@
 begin;
+\ir _support/seed_baseline.psql
 select plan(20);
 
 select has_table('public', 'organizations', 'organizations exists');

@@ -1,4 +1,5 @@
 begin;
+\ir _support/seed_baseline.psql
 select plan(32);
 
 select ok(exists(select 1 from pg_extension where extname = 'vector'), 'pgvector is installed');

@@ -1,6 +1,7 @@
 -- P4.3 pilot program: browsers can only read; every write is an RPC with a role
 -- check; consent, interviews and weekly snapshots are immutable evidence.
 begin;
+\ir _support/seed_baseline.psql
 select plan(30);
 
 insert into auth.sessions (id, user_id, created_at, updated_at, aal, not_after, refreshed_at)

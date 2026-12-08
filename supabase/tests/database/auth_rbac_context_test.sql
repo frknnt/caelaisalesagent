@@ -1,4 +1,5 @@
 begin;
+\ir _support/seed_baseline.psql
 select plan(13);
 
 select results_eq(

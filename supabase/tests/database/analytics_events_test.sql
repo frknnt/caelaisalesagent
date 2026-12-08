@@ -1,4 +1,5 @@
 begin;
+\ir _support/seed_baseline.psql
 select plan(21);
 
 select ok((select relrowsecurity from pg_class where oid='public.analytics_events'::regclass), 'analytics events has RLS');

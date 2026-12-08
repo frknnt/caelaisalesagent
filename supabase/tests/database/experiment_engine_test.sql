@@ -1,6 +1,7 @@
 -- P5.2 experiment engine: sticky assignment, event leakage, sample guard,
 -- version freeze, pause/rollback, human-approved winner and tenant isolation.
 begin;
+\ir _support/seed_baseline.psql
 select plan(60);
 
 -- Structure, RLS and grants ------------------------------------------------------

@@ -3,6 +3,7 @@
 -- signed-in human with risk acknowledgement, suggestions carry evidence, and
 -- every change is a schema version with a rollback path. Tenant isolation.
 begin;
+\ir _support/seed_baseline.psql
 select plan(52);
 
 \set base_def '{"contractVersion":1,"title":"Lead","steps":[{"id":"contact_step","title":"Contact","fieldIds":["work_email","budget"]}],"fields":[{"id":"work_email","type":"email","label":"Work email","required":true},{"id":"budget","type":"text","label":"Budget","required":true}],"successAction":{"type":"message","message":"Thanks"}}'

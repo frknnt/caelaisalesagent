@@ -1,4 +1,5 @@
 begin;
+\ir _support/seed_baseline.psql
 select plan(34);
 
 select has_table('public', 'knowledge_sources', 'knowledge_sources exists');

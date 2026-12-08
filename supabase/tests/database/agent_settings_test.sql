@@ -1,4 +1,5 @@
 begin;
+\ir _support/seed_baseline.psql
 select plan(27);
 
 -- This suite can run after browser tests on the same local stack. The scoped

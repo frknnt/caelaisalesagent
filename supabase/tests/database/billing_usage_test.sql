@@ -1,4 +1,5 @@
 begin;
+\ir _support/seed_baseline.psql
 select plan(75);
 
 -- Schema, grants and upgrade baseline ------------------------------------------

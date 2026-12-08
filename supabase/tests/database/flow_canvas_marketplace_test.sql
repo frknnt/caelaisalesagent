@@ -4,6 +4,7 @@
 -- its canvas; templates carry no tenant bindings, are scanned in the database,
 -- and a public version is usable only after an outside reviewer approves it.
 begin;
+\ir _support/seed_baseline.psql
 select plan(75);
 
 \set def1 '{"contractVersion":1,"title":"Lead","steps":[{"id":"contact_step","title":"Contact","fieldIds":["work_email","interest"]},{"id":"needs_step","title":"Needs","fieldIds":["details"]}],"fields":[{"id":"work_email","type":"email","label":"Work email","required":true},{"id":"interest","type":"select","label":"Interest","required":true,"options":[{"value":"demo","label":"Demo"},{"value":"pricing","label":"Pricing"}]},{"id":"details","type":"textarea","label":"Details","required":false,"conditions":[{"fieldId":"interest","operator":"equals","value":"demo"}]}],"successAction":{"type":"message","message":"Thanks"}}'

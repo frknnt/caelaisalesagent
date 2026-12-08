@@ -1,4 +1,5 @@
 begin;
+\ir _support/seed_baseline.psql
 select plan(35);
 
 -- P3.5 onboarding wizard: ordered steps, no skipped critical step, immutable

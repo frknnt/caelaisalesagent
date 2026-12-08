@@ -1,5 +1,6 @@
 -- P5.1 CRM outcomes: service-only ingestion, tenant-safe reads and deterministic conflict resolution.
 begin;
+\ir _support/seed_baseline.psql
 select plan(35);
 
 select ok((select bool_and(relrowsecurity) from pg_class where oid in (

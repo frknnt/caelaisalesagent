@@ -1,4 +1,5 @@
 begin;
+\ir _support/seed_baseline.psql
 select plan(11);
 
 set local role anon;

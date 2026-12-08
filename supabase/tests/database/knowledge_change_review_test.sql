@@ -5,6 +5,7 @@
 -- stays out of retrieval, a disabled source cannot be re-trained, and every
 -- approved change has a rollback. Tenant isolation and grants are checked.
 begin;
+\ir _support/seed_baseline.psql
 select plan(61);
 
 -- Helpers (rolled back with the transaction) ----------------------------------

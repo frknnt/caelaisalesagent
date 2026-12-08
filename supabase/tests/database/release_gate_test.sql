@@ -1,4 +1,5 @@
 begin;
+\ir _support/seed_baseline.psql
 select plan(19);
 
 insert into auth.sessions (id, user_id, created_at, updated_at, aal, not_after, refreshed_at)

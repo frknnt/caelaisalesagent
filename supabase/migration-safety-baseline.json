@@ -1,0 +1,83 @@
+{
+  "about": "Reviewed zero-downtime findings of applied migrations. Migrations are append-only, so these cannot be fixed in place. npm run ops:migration-check fails on any finding not listed here and on any change to a listed file. Do not add entries for new migrations; see docs/runbooks/BACKUP_RESTORE_MIGRATIONS.md.",
+  "files": {
+    "20261121193307_add_auth_rbac_context.sql": {
+      "sha256": "67ffee351b7acdc238c9fd7d1b63a97b701b31c79fc909ac6bb37ba5d5d55534",
+      "findings": {
+        "no-immediate-constraint-validation:public.memberships": 1
+      }
+    },
+    "20261124124228_widget_embed_and_sessions.sql": {
+      "sha256": "b9ae4021854b1ddeec1d688c656a06ffbb22e724b0147534e910f6d36f0d81d9",
+      "findings": {
+        "no-blocking-index:public.domains": 1,
+        "no-immediate-column-default:public.domains": 1,
+        "no-immediate-column-default:public.sites": 1,
+        "no-immediate-constraint-validation:public.domains": 1
+      }
+    },
+    "20261126063514_p1_2_retrieval_citations_freshness.sql": {
+      "sha256": "28e17be31ff2ddcf4d601683d6b95b552530c35ef7e1f5219ea2d9058dab0afb",
+      "findings": {
+        "no-blocking-index:public.chunks": 3,
+        "no-blocking-index:public.knowledge_sources": 2,
+        "no-immediate-column-default:public.chunks": 1,
+        "no-immediate-column-default:public.knowledge_sources": 1,
+        "no-immediate-constraint-validation:public.chunks": 1,
+        "no-immediate-constraint-validation:public.knowledge_sources": 1
+      }
+    },
+    "20261127093059_p1_5_inbox_handoff_live_tracking.sql": {
+      "sha256": "8d1d79a1afcf2a12ac3df1359aec0d7ba62cec417b59ee5a5b43a27eee891404",
+      "findings": {
+        "no-blocking-index:public.conversations": 2,
+        "no-immediate-column-default:public.conversations": 1,
+        "no-immediate-constraint-validation:public.messages": 1
+      }
+    },
+    "20261130170000_p2_2_conversion_renderers.sql": {
+      "sha256": "73598c302390b6d3c3ad243f852e242be8bb3b8c5da8a7a82808c90e1f56d8ed",
+      "findings": {
+        "no-immediate-constraint-validation:public.conversion_sessions": 1
+      }
+    },
+    "20261201130704_p2_3_conversion_shared_state.sql": {
+      "sha256": "4202b8acbdb72be6991f0f464c09705affea563f8955f4478875cd3c4f4fd5e9",
+      "findings": {
+        "no-blocking-index:public.conversion_sessions": 1
+      }
+    },
+    "20261201140031_p2_4_page_context_triggers.sql": {
+      "sha256": "0a2443ecb2135c0d36dea36e141d1fbef443a40a274ef1762ada42739f30cd50",
+      "findings": {
+        "no-blocking-index:public.widget_sessions": 1
+      }
+    },
+    "20261202080826_p2_5_instant_result_templates.sql": {
+      "sha256": "407f040ade0c19aa58e3ec775c27a86d7f1d41610ea4c357282d47fb26da28b5",
+      "findings": {
+        "no-immediate-constraint-validation:public.widget_triggers": 1
+      }
+    },
+    "20261202204033_fix_p2_7_loopback_endpoint_validation.sql": {
+      "sha256": "418a9c7420031b01710444a19684f2ec322a15ece269a5d0927654735afa8c81",
+      "findings": {
+        "no-immediate-constraint-validation:public.connector_configs": 1
+      }
+    },
+    "20261205150000_p4_1_shadow_human_review.sql": {
+      "sha256": "248fc6c099e907019a5a579216bbc6efb7db60cc120e101c3d4bd73eaa1d874b",
+      "findings": {
+        "no-immediate-column-default:public.agents": 1
+      }
+    },
+    "20261206210000_p5_4_knowledge_change_review.sql": {
+      "sha256": "97463aae85cea6b6bf2dbba8222f7d8dc90fc22c768054a35205c48cedcc9658",
+      "findings": {
+        "no-blocking-index:public.knowledge_sources": 1,
+        "no-immediate-constraint-validation:public.knowledge_sources": 1
+      },
+      "note": "Real finding, already applied: an immediately validated FK and a blocking index on the existing knowledge_sources table. Cannot be fixed in place; new migrations follow the NOT VALID / CONCURRENTLY pattern."
+    }
+  }
+}

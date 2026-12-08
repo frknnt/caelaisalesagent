@@ -64,6 +64,11 @@ jobs:
       - name: Typecheck
         run: npm run typecheck
 
+      # Fails on any zero-downtime finding outside the reviewed baseline and on
+      # any change to an applied migration.
+      - name: Migration safety
+        run: npm run ops:migration-check
+
       # A new network namespace has no interface at all, so this also catches
       # anything that gets around the guard inside the test process.
       - name: Unit and component tests without a network

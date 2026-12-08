@@ -1,0 +1,227 @@
+-- Seed baseline for one pgTAP file.
+--
+-- Include it right after `begin;` with `\ir _support/seed_baseline.psql`.
+-- Everything here runs inside the test file's own transaction and is rolled
+-- back with it, so the shared local stack is never changed.
+--
+-- The local stack is shared with the browser tests and the dev server, which
+-- leave rows behind (extra sites, sessions, events, other organizations). The
+-- pgTAP files assert exact seed state, so each file first returns to that
+-- state:
+--
+-- 1. A row is kept when the seed transaction wrote it (its xmin is the seed's
+--    xid) or when its insert timestamp is not later than the seed's start.
+--    Rows from migrations are older than the seed; rows from later runs are
+--    newer and came from another transaction, so they are deleted.
+-- 2. Rows that pointed at a deleted row are then deleted (or set to null, for
+--    an ON DELETE SET NULL key), until no foreign key is left dangling.
+-- 3. The seed sites get their seed values back, since the browser tests
+--    update them in place.
+-- 4. The seed's auth sessions are made active again. The seed gives them one
+--    day, so `private.has_active_session()` would otherwise depend on when the
+--    stack was last reset.
+--
+-- A table without `created_at` needs its insert timestamp listed below, or a
+-- place in the list of tables without one. An unlisted table stops the test
+-- with `seed_baseline_unmapped_table` instead of being left uncleaned.
+
+set local session_replication_role = replica;
+
+do $seed_baseline$
+declare
+  seed_started_at timestamptz;
+  seed_xid text;
+  target record;
+  key record;
+  insert_column text;
+  affected bigint;
+  swept bigint;
+  passes integer := 0;
+  -- Insert timestamps of tables without created_at. Each is filled by a
+  -- server default, never by the caller.
+  inserted_at constant jsonb := '{
+    "private.platform_support_staff": "added_at",
+    "private.widget_rate_counters": "window_start",
+    "public.analytics_events": "recorded_at",
+    "public.audit_events": "occurred_at",
+    "public.billing_webhook_events": "received_at",
+    "public.client_approval_requests": "requested_at",
+    "public.commerce_payment_events": "received_at",
+    "public.crm_outcome_events": "ingested_at",
+    "public.data_subject_requests": "received_at",
+    "public.experiment_assignments": "assigned_at",
+    "public.experiment_conversions": "recorded_at",
+    "public.experiment_exposures": "exposed_at",
+    "public.llm_call_metrics": "occurred_at",
+    "public.pilot_consents": "recorded_at",
+    "public.pilot_interviews": "recorded_at",
+    "public.pilot_issues": "opened_at",
+    "public.pilot_lead_flags": "flagged_at",
+    "public.pilot_weekly_reviews": "reviewed_at",
+    "public.retention_runs": "completed_at",
+    "public.site_template_clones": "cloned_at",
+    "public.support_access_grants": "starts_at",
+    "public.usage_ledger": "recorded_at",
+    "public.visitor_consents": "recorded_at"
+  }';
+  -- Tables with no insert timestamp. Reference rows come from migrations;
+  -- tenant rows go with their parent in the foreign key sweep.
+  untimed constant text[] := array[
+    'private.personal_data_inventory',
+    'public.agent_version_sources',
+    'public.billing_subscriptions',
+    'public.conversation_reads',
+    'public.conversion_session_fields',
+    'public.crm_sync_states',
+    'public.plan_entitlements',
+    'public.retention_policies'
+  ];
+begin
+  select organization.created_at into seed_started_at
+  from public.organizations as organization
+  where organization.id = 'a0000000-0000-4000-8000-000000000001';
+  if seed_started_at is null then
+    raise exception 'seed_baseline_missing_seed';
+  end if;
+
+  -- Seed memberships are never updated, so their shared xmin is the seed's.
+  select membership.xmin::text into seed_xid
+  from public.memberships as membership
+  where membership.created_at = seed_started_at
+  group by membership.xmin::text
+  order by count(*) desc
+  limit 1;
+
+  for target in
+    select namespace.nspname as schema_name, class.relname as table_name
+    from pg_class as class
+    join pg_namespace as namespace on namespace.oid = class.relnamespace
+    where namespace.nspname in ('public', 'private')
+      and class.relkind = 'r'
+    order by 1, 2
+  loop
+    select attribute.attname into insert_column
+    from pg_attribute as attribute
+    where attribute.attrelid = format('%I.%I', target.schema_name, target.table_name)::regclass
+      and attribute.attname = 'created_at'
+      and not attribute.attisdropped;
+    insert_column := coalesce(
+      insert_column,
+      inserted_at ->> (target.schema_name || '.' || target.table_name)
+    );
+
+    if insert_column is null then
+      if (target.schema_name || '.' || target.table_name) = any (untimed) then
+        continue;
+      end if;
+      raise exception 'seed_baseline_unmapped_table: %.%',
+        target.schema_name, target.table_name;
+    end if;
+
+    execute format(
+      'delete from %I.%I where %I > $1 and xmin::text is distinct from $2',
+      target.schema_name, target.table_name, insert_column
+    ) using seed_started_at, seed_xid;
+  end loop;
+
+  -- Replica mode skips foreign key actions, so follow them here.
+  loop
+    swept := 0;
+    passes := passes + 1;
+    if passes > 20 then
+      raise exception 'seed_baseline_sweep_did_not_settle';
+    end if;
+
+    for key in
+      select
+        constraint_row.conrelid::regclass as child,
+        constraint_row.confrelid::regclass as parent,
+        constraint_row.confdeltype as on_delete,
+        array(
+          select format('%I', attribute.attname)
+          from unnest(constraint_row.conkey) with ordinality as column_key(attnum, position)
+          join pg_attribute as attribute
+            on attribute.attrelid = constraint_row.conrelid and attribute.attnum = column_key.attnum
+          order by column_key.position
+        ) as child_columns,
+        array(
+          select format('%I', attribute.attname)
+          from unnest(constraint_row.confkey) with ordinality as column_key(attnum, position)
+          join pg_attribute as attribute
+            on attribute.attrelid = constraint_row.confrelid and attribute.attnum = column_key.attnum
+          order by column_key.position
+        ) as parent_columns
+      from pg_constraint as constraint_row
+      join pg_class as parent_class on parent_class.oid = constraint_row.confrelid
+      join pg_namespace as parent_namespace on parent_namespace.oid = parent_class.relnamespace
+      join pg_class as child_class on child_class.oid = constraint_row.conrelid
+      join pg_namespace as child_namespace on child_namespace.oid = child_class.relnamespace
+      where constraint_row.contype = 'f'
+        and parent_namespace.nspname in ('public', 'private')
+        and child_namespace.nspname in ('public', 'private')
+    loop
+      if key.on_delete = 'n' then
+        execute format(
+          'update %s as child set (%s) = row(%s) where %s and not exists (select 1 from %s as parent where %s)',
+          key.child,
+          array_to_string(key.child_columns, ', '),
+          array_to_string(array_fill('null'::text, array[cardinality(key.child_columns)]), ', '),
+          (select string_agg(format('child.%s is not null', child_column), ' and ') from unnest(key.child_columns) as child_column),
+          key.parent,
+          (select string_agg(format('parent.%s = child.%s', pair.parent_column, pair.child_column), ' and ')
+             from unnest(key.parent_columns, key.child_columns) as pair(parent_column, child_column))
+        );
+      else
+        execute format(
+          'delete from %s as child where %s and not exists (select 1 from %s as parent where %s)',
+          key.child,
+          (select string_agg(format('child.%s is not null', child_column), ' and ') from unnest(key.child_columns) as child_column),
+          key.parent,
+          (select string_agg(format('parent.%s = child.%s', pair.parent_column, pair.child_column), ' and ')
+             from unnest(key.parent_columns, key.child_columns) as pair(parent_column, child_column))
+        );
+      end if;
+      get diagnostics affected = row_count;
+      swept := swept + affected;
+    end loop;
+
+    exit when swept = 0;
+  end loop;
+end
+$seed_baseline$;
+
+-- The browser tests restyle the seed sites. Put back the seed values; the
+-- columns the seed leaves out go back to their defaults.
+update public.sites as site
+set name = seed.name,
+  public_name = seed.name,
+  widget_title = seed.widget_title,
+  default_locale = seed.default_locale,
+  is_active = true,
+  widget_accent_color = default,
+  widget_position = default,
+  handoff_url = null
+from (values
+  ('a0000000-0000-4000-8000-000000000101'::uuid, 'Tenant A Main', 'Tenant A satış asistanı', 'tr-TR'),
+  ('b0000000-0000-4000-8000-000000000101'::uuid, 'Tenant B Main', 'Tenant B sales assistant', 'en-US')
+) as seed(id, name, widget_title, default_locale)
+where site.id = seed.id;
+
+set local session_replication_role = origin;
+
+insert into auth.sessions (id, user_id, created_at, updated_at, aal, not_after, refreshed_at)
+values
+  ('a1111111-0000-4000-8000-000000000001', 'a1111111-1111-4111-8111-111111111111', now(), now(), 'aal1', now() + interval '1 day', now()),
+  ('a2222222-0000-4000-8000-000000000002', 'a2222222-2222-4222-8222-222222222222', now(), now(), 'aal1', now() + interval '1 day', now()),
+  ('a3333333-0000-4000-8000-000000000003', 'a3333333-3333-4333-8333-333333333333', now(), now(), 'aal1', now() + interval '1 day', now()),
+  ('a4444444-0000-4000-8000-000000000004', 'a4444444-4444-4444-8444-444444444444', now(), now(), 'aal1', now() + interval '1 day', now()),
+  ('a5555555-0000-4000-8000-000000000005', 'a5555555-5555-4555-8555-555555555555', now(), now(), 'aal1', now() + interval '1 day', now()),
+  ('b1111111-0000-4000-8000-000000000001', 'b1111111-1111-4111-8111-111111111111', now(), now(), 'aal1', now() + interval '1 day', now()),
+  ('c1111111-0000-4000-8000-000000000001', 'c1111111-1111-4111-8111-111111111111', now(), now(), 'aal1', now() + interval '1 day', now()),
+  ('e1111111-0000-4000-8000-000000000001', 'e1111111-1111-4111-8111-111111111111', now(), now(), 'aal1', now() + interval '1 day', now())
+on conflict (id) do update
+set user_id = excluded.user_id,
+  aal = excluded.aal,
+  not_after = excluded.not_after,
+  refreshed_at = excluded.refreshed_at,
+  updated_at = excluded.updated_at;

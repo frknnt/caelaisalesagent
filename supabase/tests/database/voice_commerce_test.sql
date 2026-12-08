@@ -2,6 +2,7 @@
 -- human transfer, server-quoted checkout, payment side effects only from a
 -- provider event, verified identity for order status and tenant isolation.
 begin;
+\ir _support/seed_baseline.psql
 select plan(58);
 
 -- Structure, RLS and grants ------------------------------------------------------

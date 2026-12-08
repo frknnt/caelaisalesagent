@@ -88,6 +88,12 @@ export type WorkspaceOverview = {
     used: number;
     limit: number | null;
     periodEnd: string;
+    /** Stock and flow meters of the plan, for the first-agent screen. */
+    meters: {
+      metric: "agent" | "site" | "message";
+      used: number;
+      limit: number | null;
+    }[];
   } | null;
   failed: string[];
 };
@@ -270,6 +276,14 @@ async function loadQuota(organizationId: string) {
     used: usage?.used ?? 0,
     limit: usage?.hardLimit ?? usage?.softLimit ?? null,
     periodEnd: billing.periodEnd,
+    meters: (["agent", "site", "message"] as const).map((metric) => {
+      const item = billing.usage.find((entry) => entry.metric === metric);
+      return {
+        metric,
+        used: item?.used ?? 0,
+        limit: item?.hardLimit ?? item?.softLimit ?? null,
+      };
+    }),
   };
 }
 

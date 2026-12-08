@@ -497,3 +497,37 @@ Baslangic anindaki durum (2026-11-20): Henuz uygulama task'i baslatilmadi; `NEXT
 - Denenemeyen: Yerel tam E2E tekrarinda standart sunucu (3211) ortam kaynakli durdu; kanit CI kosusudur. Yerelde widget/performance mobil p95 makine yukuyle butceyi asabiliyor (CI'da gecti).
 - Risk: E2E dosyalari hala tek paylasilan DB'de sirayla kosuyor; yeni dosyalar paylasilan tenant durumunu degistirirse benzer sira bagimliliklari dogabilir. Geri alma: commit'ler revert edilebilir; urun degisikligi yalniz erisilebilirlik niteligidir.
 - NEXT_TASK: `P1.1` - degismedi.
+
+### 2026-12-08 - P3.5 uzantisi - "Asistaniniz ne icin?" hat secimi
+
+- Task: P3.5 onboarding'in kullanici onayli uzantisi; 2026-12-08, tek oturum. P3.5 durumu (`ACTIVE`) ve `NEXT_TASK` degismedi. Karar: `docs/decisions/ADR-20261208-asistan-hatti-secimi.md`.
+- Degisiklik: Append-only `20261208120000_assistant_line_choice.sql`: `organizations.assistant_line` (`universal|ecommerce|hospitality`, null = secilmedi) + `assistant_line_set_at`; owner/admin `set_assistant_line` RPC (audit, onceki deger); `private.guard_assistant_line` trigger'i tarayici rolunun dogrudan update'ini reddeder. `lib/workspace/assistant-line.ts` (hat tanimlari, available/planned etiketli yetenek ve entegrasyon katalogu, pricing'ten ucretsiz plan notu), `assistant-line-repository.ts`; `/app` ilk giriste native dialog + hatirlatma karti + hatta ozel onerilen adimlar ve entegrasyonlar; yeni `/app/business` (Hesap > Isletme turu; loading/error). Seed Tenant A/B icin `universal` yazar. `db/database.types.ts` guncellendi. Env, secret, dependency yok. Fiyat/plan/entitlement degismedi.
+- Kanit: pgTAP `assistant_line_test.sql` 16/16 (owner/admin allow; editor/sales/viewer/diger tenant/yabanci deny; gecersiz deger; dogrudan update reddi; audit), tam `supabase test db` 41 dosya / 1417 PASS; Vitest 66 dosya / 874 PASS (yeni 6 unit + 4 bilesen); typecheck, lint, `db:types:check`, migration safety (51), security/performance advisors temiz. E2E `assistant-line.spec.ts` 5/5 PASS: 375/1440 px diyalog, klavye (Tab icerde, Esc erteler, Enter secer), axe, yatay tasma yok, sonradan degistirme, viewer'a sorulmaz. Ekranlar `docs/evidence/assistant-line/`.
+- Denenemeyen: Ilgili harness spec'leri (smoke/interface/onboarding/agency/billing) `--no-build` kosusunda 45 hata verdi; hicbiri yeni diyalog/sayfa ile ilgili degil: AppShell kucuk hedefleri (`target-size`) ve panel Turkcelestirmesinden sonra Ingilizce kalan test metinleri ("Billing controls", "Launch checklist"). Ayri is olarak birakildi.
+- Risk: E-ticaret/Konaklama sablon paketleri ve magaza/rezervasyon entegrasyonlari "planlanan"; hatta ozel fiyat yok. Geri alma: yeni migration ile RPC grant'i kapatilir, UI Genel duzene doner.
+- NEXT_TASK: `P1.1` - degismedi.
+
+### 2026-12-08 - P3.5 uzantisi - Fiyatsiz plan iskeleti
+
+- Task: Hat seciminin devami (kullanici: "Fiyatsiz iskelet kur"); 2026-12-08. P3.5 durumu ve `NEXT_TASK` degismedi. ADR ek karari: `docs/decisions/ADR-20261208-asistan-hatti-secimi.md`.
+- Degisiklik: `lib/workspace/plan-catalog.ts` (hat basina Build/Team/Scale teklifleri, ek paketler; tum tutarlar `null`), `app/app/plans/` (sayfa, `PlansView`, loading/error), Hesap > Planlar sekmesi, ilk giris diyalogu secimden sonra server action ile `/app/plans`'a gider (`next` yalniz `/app/plans`). Migration, env, secret, dependency yok.
+- Kanit: Vitest yeni 4 unit + 2 bilesen (rakam yok, fiyat gelince aylik/yillik secici calisir); typecheck/lint temiz; E2E `assistant-line.spec.ts` 5/5 PASS (375/1440 px plan sayfasi, axe, tasma yok, "Ucretsiz devam et" -> `/app`). Ekran: `docs/evidence/assistant-line/plans-ecommerce-*.png`.
+- Denenemeyen: Gercek fiyat, deneme suresi ve ek paket fiyatlari kullanicidan bekleniyor; satin alma akisi yok.
+- Risk: Team/Scale CTA'lari pazarlama sitesindeki teklif/demo sayfalarina gider. Geri alma: `/app/plans` ve sekme kaldirilir, diyalog `onSaved` ile kapanmaya doner.
+- NEXT_TASK: `P1.1` - degismedi.
+
+### 2026-12-08 - P3.5 uzantisi - Plan kartlari /pricing sayfasinda
+
+- Task: Kullanici istegiyle plan katalogu pazarlama `/pricing` sayfasina tasindi; onerilen (Team) kart siyah zemin, gri-siyah gecis ve beyaz yazi. P3.5 durumu ve `NEXT_TASK` degismedi.
+- Degisiklik: Ortak `components/pricing/PlanCatalog.tsx` (hat sekmeleri yalniz pazarlamada, karar seviyesi ayarlanabilir basliklar, koyu onerilen kart, tek satir limit degerleri); `/app/plans` `PlansView` bunu sarar; `app/pricing/page.tsx` `PlanExplorer` yerine `PlanCatalog` kullanir (karsilastirma tablosu ve SSS ayni). `components/content/PlanExplorer.tsx` artik kullanilmiyor, silinmedi. Migration/env/dependency yok.
+- Kanit: typecheck, lint temiz; Vitest 68 dosya / 882 PASS (e2e derlemesiyle eszamanli ilk kosuda 2 zaman asimi, tek basina tekrar yesil); E2E `assistant-line.spec.ts` 5/5 PASS; `cael.localhost:3000/pricing` tarayicida 1440 ve 375 px kontrol edildi, yatay tasma yok.
+- Denenemeyen: `/pricing` icin otomatik axe/E2E yok (standart pazarlama spec'i bu sayfayi kapsamiyor).
+- NEXT_TASK: `P1.1` - degismedi.
+
+### 2026-12-08 - P3.5 uzantisi - Ilk temsilci ekrani
+
+- Task: Kullanici istegiyle temsilcisi olmayan calisma alaninda Ozet "Ilk temsilcinizi kuralim" ekranini gosterir (ChatLab ornegi). P3.5 durumu ve `NEXT_TASK` degismedi.
+- Degisiklik: `app/app/_components/overview/FirstAgent.tsx` (`FirstAgentHero`: kuruluma tek CTA, urunden gelen olgular - onboarding adim sayisi, 7/24, TR/EN widget dili; pazarlama tahmini yok; `SubscriptionCard`: billing'den temsilci/site/mesaj sayaclari, kalan ve "Limitsiz", Yonet -> `/app/billing`), `lib/workspace/overview.ts` quota'ya `meters` eklendi, `app/app/page.tsx` temsilci yoksa bos grafikler yerine bu duzeni ve "Planlari gor" dugmesini gosterir. Migration/env/dependency yok.
+- Kanit: Vitest 69 dosya PASS (yeni 3 bilesen testi); typecheck/lint temiz; E2E `assistant-line.spec.ts` 6/6 PASS (Tenant B 375 px, axe, tasma yok, CTA -> `/app/onboarding`); `cael.localhost:3000/app` owner-b ile tarayicida kontrol edildi.
+- Risk: Plan rozeti billing'deki ham plan adini (`Manual invoice`) gosterir; Turkce plan adi billing tarafinda ayri istir.
+- NEXT_TASK: `P1.1` - degismedi.

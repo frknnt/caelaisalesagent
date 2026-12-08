@@ -19,7 +19,10 @@ import {
   type AuthorizedContext,
 } from "@/lib/auth/guard";
 import { cn } from "@/lib/cn";
+import { hasPermission } from "@/lib/auth/permissions";
 import { readSupabasePublicConfig } from "@/lib/env";
+import { lineDefinitions, lineOrDefault } from "@/lib/workspace/assistant-line";
+import { loadAssistantLine } from "@/lib/workspace/assistant-line-repository";
 import {
   loadWorkspaceOverview,
   percentChange,
@@ -29,6 +32,12 @@ import {
 } from "@/lib/workspace/overview";
 
 import { initials } from "./_components/AppShell";
+import { LinePickerDialog } from "./_components/LinePickerDialog";
+import {
+  FirstAgentHero,
+  SubscriptionCard,
+} from "./_components/overview/FirstAgent";
+import { IntegrationCatalog, SuggestedSteps } from "./_components/LineSections";
 import { QuotaGauge, Sparkline } from "./_components/overview/charts";
 
 export const metadata: Metadata = {
@@ -384,6 +393,31 @@ function QuotaCard({ data }: { data: WorkspaceOverview }) {
   );
 }
 
+function LineReminder() {
+  return (
+    <section
+      aria-labelledby="line-reminder-title"
+      className="bg-cael-soft mt-4 flex flex-wrap items-center justify-between gap-4 rounded-[1.5rem] px-6 py-5"
+    >
+      <div>
+        <h2 id="line-reminder-title" className="font-semibold">
+          Asistanınız ne için?
+        </h2>
+        <p className="text-body text-sm">
+          İşletme türünü seçin; önerilen adımlar ve entegrasyonlar ona göre
+          düzenlensin. Şimdilik Genel düzen gösteriliyor.
+        </p>
+      </div>
+      <Link
+        href="/app/business"
+        className="bg-ink inline-flex min-h-11 items-center rounded-full px-5 text-sm font-semibold text-white transition hover:bg-black"
+      >
+        Türü seç
+      </Link>
+    </section>
+  );
+}
+
 function NoWorkspace() {
   return (
     <div className="px-5 py-16 sm:px-8">
@@ -403,7 +437,54 @@ export default async function WorkspacePage() {
   const membership = context?.activeMembership;
   if (!context || !membership) return <NoWorkspace />;
 
-  const data = await loadWorkspaceOverview(membership.organization_id);
+  const [data, lineState] = await Promise.all([
+    loadWorkspaceOverview(membership.organization_id),
+    loadAssistantLine(membership.organization_id),
+  ]);
+  const canChoose = hasPermission(membership.role, "organization:update");
+  const line =
+    lineDefinitions[
+      lineOrDefault(lineState.status === "chosen" ? lineState.line : null)
+    ];
+  const askLine = lineState.status === "unset" && canChoose;
+  const planBadge = `${line.label} · ${data.quota?.planName ?? "Plan"}`;
+
+  // No agent yet: one clear way forward instead of empty charts.
+  if (data.agent.status === "none" && !data.failed.includes("agent"))
+    return (
+      <div className="px-5 pt-7 pb-10 sm:px-8 sm:pt-9">
+        {askLine ? <LinePickerDialog /> : null}
+        <div className="flex flex-wrap items-end justify-between gap-5">
+          <div>
+            <h1 className="font-display text-[1.75rem] leading-tight font-semibold tracking-tight sm:text-[2rem]">
+              Genel bakış
+            </h1>
+            <p className="text-body mt-1">
+              {membership.organization_name} henüz bir temsilci kurmadı.
+            </p>
+          </div>
+          <Link
+            href="/app/plans"
+            className="bg-ink inline-flex min-h-11 items-center gap-2 rounded-full px-5 text-sm font-semibold text-white transition hover:bg-black"
+          >
+            Planları gör
+            <ArrowUpRight aria-hidden="true" className="size-4" />
+          </Link>
+        </div>
+        {askLine ? <LineReminder /> : null}
+        <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
+          <FirstAgentHero />
+          <SubscriptionCard quota={data.quota} planBadge={planBadge} />
+        </div>
+        <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-3">
+          <div className="lg:col-span-2">
+            <SuggestedSteps line={line} />
+          </div>
+          <IntegrationCatalog line={line} limit={4} />
+        </div>
+      </div>
+    );
+
   const month = monthName.format(data.window.now);
   const handoffShare =
     data.conversations.current > 0
@@ -412,7 +493,8 @@ export default async function WorkspacePage() {
   const metricsFailed = data.failed.includes("metrics");
 
   return (
-    <div className="px-5 pt-7 sm:px-8 sm:pt-9">
+    <div className="px-5 pt-7 pb-10 sm:px-8 sm:pt-9">
+      {askLine ? <LinePickerDialog /> : null}
       <div className="flex flex-wrap items-end justify-between gap-5">
         <div>
           <h1 className="font-display text-[1.75rem] leading-tight font-semibold tracking-tight sm:text-[2rem]">
@@ -487,6 +569,15 @@ export default async function WorkspacePage() {
         <RecentCard data={data} />
         <AgentCard data={data} />
         <QuotaCard data={data} />
+      </div>
+
+      {lineState.status === "unset" && canChoose ? <LineReminder /> : null}
+
+      <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-3">
+        <div className="lg:col-span-2">
+          <SuggestedSteps line={line} />
+        </div>
+        <IntegrationCatalog line={line} limit={4} />
       </div>
 
       <Link

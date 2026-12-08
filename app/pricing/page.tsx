@@ -1,13 +1,13 @@
 import { Check, Minus } from "lucide-react";
 import Link from "next/link";
 
-import { PlanExplorer } from "@/components/content/PlanExplorer";
 import {
   IndexedPageHeader,
   IndexedPageIntro,
   IndexedPageLayout,
   IndexedPageSection,
 } from "@/components/layout/IndexedPage";
+import { PlanCatalog } from "@/components/pricing/PlanCatalog";
 import { pricingFaq } from "@/data/faq";
 import {
   INCLUDED,
@@ -61,10 +61,10 @@ export default function PricingPage() {
           <IndexedPageIntro
             id="planlar"
             title="Size uyan yerden başlayın"
-            description="Tek bir ajanla deneyin; ekip, kanal ve çalışma alanı ihtiyacınız büyüdüğünde planı birlikte genişletin."
+            description="Asistanınızın ne için olduğunu seçin: Genel, E-ticaret veya Konaklama. Tek bir ajanla ücretsiz deneyin; ihtiyacınız büyüdüğünde planı birlikte genişletin."
           />
           <div className="mt-10">
-            <PlanExplorer />
+            <PlanCatalog initialLine="universal" selectableLine level={3} />
           </div>
           <p className="text-body mt-10 max-w-2xl text-[0.9375rem] leading-relaxed">
             Cael erken erişimde ve bazı plan özellikleri hâlâ geliştiriliyor.
@@ -113,7 +113,9 @@ export default function PricingPage() {
                     </th>
                     {pricingPlans.map((plan) => (
                       <td key={plan.id} className="px-5 py-5">
-                        <CellValue value={row.values[plan.id] ?? NOT_INCLUDED} />
+                        <CellValue
+                          value={row.values[plan.id] ?? NOT_INCLUDED}
+                        />
                       </td>
                     ))}
                   </tr>

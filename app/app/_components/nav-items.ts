@@ -53,7 +53,9 @@ export const navSections: NavSection[] = [
     icon: UserRound,
     pages: [
       { href: "/app/billing", label: "Plan ve kullanım" },
+      { href: "/app/plans", label: "Planlar" },
       { href: "/app/onboarding", label: "Kurulum" },
+      { href: "/app/business", label: "İşletme türü" },
       { href: "/app/privacy", label: "Gizlilik", audience: "admin" },
     ],
   },

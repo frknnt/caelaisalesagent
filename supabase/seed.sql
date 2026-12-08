@@ -321,3 +321,8 @@ cross join lateral public.assign_experiment_variant(
   (select id from public.experiments where experiment_key = 'budget-copy')
 );
 reset role;
+
+-- "Asistanınız ne için?" is answered for the seed tenants, so the first-visit
+-- dialog stays out of unrelated suites; the assistant-line E2E clears it itself.
+update public.organizations set assistant_line = 'universal', assistant_line_set_at = now()
+where id in ('a0000000-0000-4000-8000-000000000001', 'b0000000-0000-4000-8000-000000000001');

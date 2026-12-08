@@ -5283,6 +5283,8 @@ export type Database = {
       };
       organizations: {
         Row: {
+          assistant_line: string | null;
+          assistant_line_set_at: string | null;
           created_at: string;
           id: string;
           name: string;
@@ -5292,6 +5294,8 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          assistant_line?: string | null;
+          assistant_line_set_at?: string | null;
           created_at?: string;
           id?: string;
           name: string;
@@ -5300,6 +5304,8 @@ export type Database = {
           updated_at?: string;
         };
         Update: {
+          assistant_line?: string | null;
+          assistant_line_set_at?: string | null;
           created_at?: string;
           id?: string;
           name?: string;
@@ -8426,6 +8432,10 @@ export type Database = {
       };
       set_agent_operation_mode: {
         Args: { p_agent_id: string; p_mode: string; p_reason_code: string };
+        Returns: string;
+      };
+      set_assistant_line: {
+        Args: { p_line: string; p_organization_id: string };
         Returns: string;
       };
       set_entitlement_override: {

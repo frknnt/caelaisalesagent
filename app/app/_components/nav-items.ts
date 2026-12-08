@@ -48,7 +48,11 @@ export const navSections: NavSection[] = [
   {
     label: "Konuşmalar",
     icon: MessagesSquare,
-    pages: [{ href: "/app/inbox", label: "Gelen kutusu" }],
+    pages: [
+      { href: "/app/inbox", label: "Gelen kutusu" },
+      { href: "/app/conversations", label: "Sohbet kayıtları" },
+      { href: "/app/leads", label: "Potansiyel müşteriler" },
+    ],
   },
   {
     label: "Hesap",

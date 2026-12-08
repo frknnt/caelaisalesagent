@@ -558,3 +558,12 @@ Baslangic anindaki durum (2026-11-20): Henuz uygulama task'i baslatilmadi; `NEXT
 - Denenemeyen: Gercek musteri sitesinde (alan adi dogrulamasi gerekir) gorunum.
 - Risk: Uzun dugme yazisi (40 karakter) 320 px ekranda iki satira kayabilir. Geri alma: yeni migration ile RPC kaldirilir; kolonlar null kalirsa widget eski gorunumune doner.
 - NEXT_TASK: `P1.1` - degismedi.
+
+### 2026-12-09 - P3.5 uzantisi - Sohbet kayitlari ve potansiyel musteriler
+
+- Task: ChatLab panel incelemesinin 3. asamasi: etiket ve puan filtreli iki liste. P3.5 durumu ve `NEXT_TASK` degismedi.
+- Degisiklik: `app/app/conversations` (Sohbet kayitlari: donem 7/30/90 gun; etiketler devir, kaynak gosteremedi, olumsuz/olumlu degerlendirme, nitelikli musteri; ziyaretci ilk mesaji; inbox yetkisi olana "Sohbeti ac"), `app/app/leads` (Potansiyel musteriler: sohbet basina en yeni nitelendirme; band ve onerilen yol filtresi; puan, ozet). `lib/workspace/conversation-log.ts` (filtreler, etiketler, satirlar), `conversation-log-repository.ts` (uyenin istemcisi, RLS; PostgREST 1000 satir sinirina takilmamak icin etiket basina hedefli sorgular, mesaj sayisi `visitor_message_count`), `app/app/_components/FilterChips.tsx` (JS'siz baglanti filtreleri). Menude Konusmalar › Sohbet kayitlari, Potansiyel musteriler. Migration/env/dependency yok.
+- Kanit: Vitest `conversation-log.test.ts`; E2E `conversation-log.spec.ts` gercek widget oturumuyla 375/1440 px (etiket ve band/yol filtresi, klavye, axe, tasma; viewer listeyi gorur, inbox baglantisini gormez). Ekranlar `docs/evidence/conversation-log/`.
+- Denenemeyen: CSV disa aktarma (ayri is).
+- Risk: Sayfa basina en yeni 100 sohbet; fazlasi icin donem daraltilir (sayfada yazar). Etiket filtresi bu 100 kayit icinde uygulanir.
+- NEXT_TASK: `P1.1` - degismedi.

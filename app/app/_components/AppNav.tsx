@@ -1,27 +1,33 @@
 "use client";
 
+import { Bot, ChevronDown } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useRef } from "react";
 
 import { cn } from "@/lib/cn";
 
 import {
+  activeAssistantPage,
   activeSection,
+  assistantMenu,
   isActive,
   navSections,
   visiblePages,
   type Viewer,
 } from "./nav-items";
 
-/** Four section icons; each label shows on hover and focus. */
-export function RailNav() {
-  const current = activeSection(usePathname());
+/** Four section icons; their ChatLab-style flyouts expose every page. */
+export function RailNav({ viewer }: { viewer: Viewer }) {
+  const pathname = usePathname();
+  const current = activeSection(pathname);
   return (
     <nav aria-label="Çalışma alanı">
       <ul className="flex flex-col items-center gap-2">
         {navSections.map((section) => {
           const active = section === current;
           const Icon = section.icon;
+          const pages = visiblePages(section, viewer);
           return (
             <li key={section.label} className="group relative">
               <Link
@@ -37,12 +43,40 @@ export function RailNav() {
               >
                 <Icon aria-hidden="true" className="size-5" />
               </Link>
-              <span
-                aria-hidden="true"
-                className="bg-night pointer-events-none absolute top-1/2 left-[calc(100%+0.75rem)] z-30 -translate-x-1 -translate-y-1/2 rounded-lg px-2.5 py-1.5 text-[0.8125rem] font-medium whitespace-nowrap text-white opacity-0 shadow-lg transition duration-150 group-focus-within:translate-x-0 group-focus-within:opacity-100 group-hover:translate-x-0 group-hover:opacity-100"
-              >
-                {section.label}
-              </span>
+              <div className="pointer-events-none absolute top-1/2 left-[calc(100%+0.75rem)] z-40 w-64 -translate-x-1 -translate-y-1/2 opacity-0 transition duration-150 before:absolute before:top-0 before:-left-3 before:h-full before:w-3 group-focus-within:pointer-events-auto group-focus-within:translate-x-0 group-focus-within:opacity-100 group-hover:pointer-events-auto group-hover:translate-x-0 group-hover:opacity-100">
+                <div className="border-line bg-paper shadow-float rounded-2xl border p-2 text-ink">
+                  <p className="px-3 pt-2 pb-1 text-xs font-semibold tracking-[0.08em] text-body uppercase">
+                    {section.label}
+                  </p>
+                  <ul className="mt-1 space-y-0.5">
+                    {pages.map((page) => {
+                      const pageActive = isActive(pathname, page.href);
+                      return (
+                        <li key={page.href}>
+                          <Link
+                            href={page.href}
+                            aria-current={pageActive ? "page" : undefined}
+                            className={cn(
+                              "focus-ring flex min-h-11 items-center justify-between rounded-xl px-3 text-sm font-medium transition-colors",
+                              pageActive
+                                ? "bg-night text-white"
+                                : "hover:bg-mist text-ink",
+                            )}
+                          >
+                            {page.label}
+                            {pageActive ? (
+                              <span
+                                aria-hidden="true"
+                                className="size-1.5 rounded-full bg-cael"
+                              />
+                            ) : null}
+                          </Link>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              </div>
             </li>
           );
         })}
@@ -118,5 +152,56 @@ export function SectionTabs({ viewer }: { viewer: Viewer }) {
         })}
       </ul>
     </nav>
+  );
+}
+
+/** ChatLab's "Asistan ▾" menu: every assistant page in one list, same order. */
+export function AssistantMenu() {
+  const pathname = usePathname();
+  const menu = useRef<HTMLDetailsElement>(null);
+  const current = activeAssistantPage(pathname);
+  return (
+    <details ref={menu} className="group/assistant relative shrink-0">
+      <summary
+        aria-label={`Asistan menüsü${current ? `, şu an: ${current.label}` : ""}`}
+        className="border-line hover:border-edge flex min-h-10 list-none items-center gap-2 rounded-full border py-1 pr-3 pl-1.5 text-sm font-semibold transition-colors [&::-webkit-details-marker]:hidden"
+      >
+        <span className="bg-night grid size-7 place-items-center rounded-full text-white">
+          <Bot aria-hidden="true" className="size-4" />
+        </span>
+        <span className="max-w-[9rem] truncate">
+          {current ? current.label : "Asistan"}
+        </span>
+        <ChevronDown
+          aria-hidden="true"
+          className="text-body size-4 transition group-open/assistant:rotate-180"
+        />
+      </summary>
+      <nav
+        aria-label="Asistan sayfaları"
+        className="border-line bg-paper shadow-float absolute top-[calc(100%+0.5rem)] left-0 z-40 w-64 rounded-2xl border p-2"
+      >
+        <ul className="space-y-0.5">
+          {assistantMenu.map((page) => {
+            const active = current?.href === page.href;
+            return (
+              <li key={page.href}>
+                <Link
+                  href={page.href}
+                  aria-current={active ? "page" : undefined}
+                  onClick={() => menu.current?.removeAttribute("open")}
+                  className={cn(
+                    "focus-ring flex min-h-10 items-center justify-between rounded-xl px-3 text-sm font-medium transition-colors",
+                    active ? "bg-night text-white" : "hover:bg-mist text-ink",
+                  )}
+                >
+                  {page.label}
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
+    </details>
   );
 }

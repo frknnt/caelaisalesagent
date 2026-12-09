@@ -8168,6 +8168,10 @@ export type Database = {
         Args: { p_template_id: string; p_version_id: string };
         Returns: string;
       };
+      purge_site_conversations: {
+        Args: { p_confirmation: string; p_site_id: string };
+        Returns: Json;
+      };
       purge_widget_runtime: {
         Args: Record<PropertyKey, never>;
         Returns: {

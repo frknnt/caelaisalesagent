@@ -567,3 +567,21 @@ Baslangic anindaki durum (2026-11-20): Henuz uygulama task'i baslatilmadi; `NEXT
 - Denenemeyen: CSV disa aktarma (ayri is).
 - Risk: Sayfa basina en yeni 100 sohbet; fazlasi icin donem daraltilir (sayfada yazar). Etiket filtresi bu 100 kayit icinde uygulanir.
 - NEXT_TASK: `P1.1` - degismedi.
+
+### 2026-12-09 - P3.5 uzantisi - ChatLab tarzi baglamsal calisma alani menuleri
+
+- Task: Claude'un tamamladigi ChatLab panel aktariminin devami; sol raydaki dort ana bolumden alt sayfalara dogrudan erisim. P3.5 durumu ve `NEXT_TASK` degismedi.
+- Degisiklik: `app/app/_components/AppNav.tsx` masaustunde hover ve klavye odagiyla acilan, aktif sayfayi gosteren ve `admin`/`agency` gorunurluk kurallarini koruyan baglamsal alt menuler kazandi; `AppShell.tsx` goruntuleyici yetkisini raya iletir. Mobil bolum navigasyonu ve ust sekmeler korunur. Yeni migration, env, secret veya dependency yok.
+- Kanit: ESLint ve typecheck temiz; tam Vitest paketi 76 dosya, 933/933 PASS; `tests/component/app-nav.test.tsx` 2/2 PASS (aktif sayfa ve audience filtreleri); gercek Chrome E2E `tests/e2e/harness/app-navigation.spec.ts` sign-in dahil 3/3 PASS (1440 px hover/klavye, 375 px mobil, axe ve yatay tasma). Iki production E2E build'i PASS.
+- Denenemeyen: ChatLab sekmesi Claude uygulamasi kapandiginda onunla birlikte kapandi; aktarim, Claude'un commitledigi uc asama ve mevcut rota hiyerarsisi uzerinden tamamlandi.
+- Risk: Masaustu alt menu hover/focus ile gecici acilir; kalici sabit yan panel istenirse ayri tasarim karari gerekir. Geri alma: `RailNav` flyout'u kaldirilip ikon tooltip davranisina donulur.
+- NEXT_TASK: `P1.1` - degismedi.
+
+### 2026-12-09 - P3.5 uzantisi - ChatLab asistan menusu ve alti yeni sayfa
+
+- Task: ChatLab asistan menusunun tamami; ozellik envanteri ve ilk grup (menu, Ekip, Tehlikeli bolge, Test ve yayin, Ses, Arama widget'i, Baglantilar). P3.5 durumu ve `NEXT_TASK` degismedi.
+- Degisiklik: `docs/CHATLAB_OZELLIK_ENVANTERI.md` (13 sayfa, 80 ozellik; var/kismen/yok ve gereken backend; onerilen sira). Ust cubukta ChatLab sirasiyla 13 sayfalik "Asistan" acilir menusu (`AssistantMenu`, `assistantMenu`); Gorunum, Ayarlar altinda sayilir. Yeni sayfalar: `/app/team` (davet, bekleyen davetler ve geri alma, rol degistirme, onayli cikarma; mevcut RBAC RPC'leri), `/invite/[id]` (davet kabul), `/app/deploy` (ortama gore alan adi dogrulama durumu, kurulum kodu ve platform rehberleri), `/app/danger-zone` (konusma saklama suresi mevcut `set_retention_policy` ile; sahip icin site adini yazarak tum konusmalari silme), `/app/voice`, `/app/search-widget`, `/app/connections` (mevcut CRM/takvim/webhook kayitlari listelenir). Backend'i olmayan her ozellik "Henuz bagli degil" rozeti ve sonraki adimla gosterilir. Migration `20261209120000_danger_zone_conversation_purge.sql`: `purge_site_conversations(site, onay)` yalniz sahip, onay metni site adi, P3.4 `erase_subjects` ile siler ve denetim kaydi yazar. Env/dependency yok.
+- Kanit: pgTAP `danger_zone_test.sql` 9/9 (admin, editor, diger tenant sahibi ret; yanlis onay hicbir sey silmez; sahip siler; denetim kaydi); tum pgTAP 1461/1461. Vitest 77 dosya 959/959 (`team.test.ts` rol kurallari, `app-nav.test.tsx` menu sirasi). E2E `assistant-menu.spec.ts`: klavyeyle menu, 1440/375 px, axe, tasma, davet bagi ve geri alma, viewer salt okunur, yanlis onayla silme reddi. Ekranlar `docs/evidence/assistant-menu/`.
+- Denenemeyen: Paylasilabilir test baglantisi ve QR kod (widget yalniz dogrulanmis alan adinda acilir; barindirilan test sayfasi icin sureli izin ve guvenlik incelemesi gerekir), ses saglayicisi, magaza baglantilari, e-posta ve mesajlasma kanallari, asistan silme, yalniz lead silme.
+- Risk: Toplu silme buyuk sitelerde tek islemde calisir; cok buyuk hacimde parcali calisma gerekebilir. Davet e-postasi yalniz yeni adreslere gider; kayitli adrese baglanti elle iletilir (ekranda yazar). Geri alma: yeni migration ile fonksiyon kaldirilir, sayfalar silinir.
+- NEXT_TASK: `P1.1` - degismedi.

@@ -7,7 +7,7 @@ import { logout, switchOrganization } from "@/lib/auth/actions";
 import type { MembershipContext } from "@/lib/auth/guard";
 import { cn } from "@/lib/cn";
 
-import { MobileNav, RailNav, SectionTabs } from "./AppNav";
+import { AssistantMenu, MobileNav, RailNav, SectionTabs } from "./AppNav";
 
 export type ShellUser = { name: string; email: string | null };
 
@@ -173,7 +173,7 @@ export function AppShell({
         >
           <LogoMark tone="dark" className="size-10" />
         </Link>
-        <RailNav />
+        <RailNav viewer={{ isAdmin, isAgency }} />
         {user ? (
           <div className="mt-auto pt-4">
             <UserMenu user={user} placement="rail" />
@@ -197,8 +197,11 @@ export function AppShell({
 
       <div className="border-line bg-paper shadow-card min-w-0 flex-1 rounded-[1.75rem] border lg:min-h-[calc(100dvh-1.5rem)]">
         <div className="border-line flex min-h-16 items-center justify-between gap-4 border-b px-5 sm:px-8">
-          <div className="min-w-0">
-            <SectionTabs viewer={{ isAdmin, isAgency }} />
+          <div className="flex min-w-0 items-center gap-3">
+            <AssistantMenu />
+            <div className="min-w-0">
+              <SectionTabs viewer={{ isAdmin, isAgency }} />
+            </div>
           </div>
           <OrganizationPill active={active} memberships={memberships} />
         </div>

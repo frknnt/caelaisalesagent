@@ -38,11 +38,15 @@ export const navSections: NavSection[] = [
       { href: "/app/assistant", label: "Genel bakış" },
       { href: "/app/agent", label: "Ayarlar" },
       { href: "/app/appearance", label: "Görünüm" },
+      { href: "/app/voice", label: "Ses" },
       { href: "/app/knowledge", label: "Bilgi" },
+      { href: "/app/search-widget", label: "Arama widget'ı" },
       { href: "/app/flows", label: "Akışlar" },
       { href: "/app/conversions", label: "Formlar" },
       { href: "/app/improvements", label: "İyileştirmeler" },
       { href: "/app/experiments", label: "Deneyler" },
+      { href: "/app/connections", label: "Bağlantılar" },
+      { href: "/app/deploy", label: "Test ve yayın" },
     ],
   },
   {
@@ -62,10 +66,35 @@ export const navSections: NavSection[] = [
       { href: "/app/plans", label: "Planlar" },
       { href: "/app/onboarding", label: "Kurulum" },
       { href: "/app/business", label: "İşletme türü" },
+      { href: "/app/team", label: "Ekip" },
       { href: "/app/privacy", label: "Gizlilik", audience: "admin" },
+      { href: "/app/danger-zone", label: "Tehlikeli bölge" },
     ],
   },
 ];
+
+/** Every assistant page, in the same order as ChatLab's assistant menu. */
+export const assistantMenu: NavPage[] = [
+  { href: "/app/assistant", label: "Genel bakış" },
+  { href: "/app/agent", label: "Ayarlar" },
+  { href: "/app/voice", label: "Ses" },
+  { href: "/app/knowledge", label: "Bilgi" },
+  { href: "/app/search-widget", label: "Arama widget'ı" },
+  { href: "/app/analytics", label: "Analiz" },
+  { href: "/app/conversations", label: "Sohbet kayıtları" },
+  { href: "/app/inbox", label: "Gelen kutusu" },
+  { href: "/app/leads", label: "Potansiyel müşteriler" },
+  { href: "/app/team", label: "Ekip" },
+  { href: "/app/connections", label: "Bağlantılar" },
+  { href: "/app/deploy", label: "Test ve yayın" },
+  { href: "/app/danger-zone", label: "Tehlikeli bölge" },
+];
+
+/** The assistant page the path belongs to; Görünüm counts as Ayarlar. */
+export function activeAssistantPage(pathname: string) {
+  if (isActive(pathname, "/app/appearance")) return assistantMenu[1];
+  return assistantMenu.find((page) => isActive(pathname, page.href)) ?? null;
+}
 
 export function isActive(pathname: string, href: string) {
   if (href === "/app") return pathname === "/app";

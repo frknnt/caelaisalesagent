@@ -1,4 +1,4 @@
-import { ArrowRight, CircleCheck } from "lucide-react";
+import { ArrowRight, CircleCheck, Pause, Play } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -14,6 +14,9 @@ import {
   tagRows,
 } from "@/lib/workspace/assistant-hub";
 import { loadAgentHub } from "@/lib/workspace/assistant-hub-repository";
+import { filterHref } from "@/lib/workspace/conversation-log";
+
+import { setAgentEmergencyStop } from "../agent/actions";
 
 export const metadata: Metadata = {
   title: "Temsilci",
@@ -27,6 +30,13 @@ const dateTime = new Intl.DateTimeFormat("tr-TR", {
   dateStyle: "medium",
   timeStyle: "short",
 });
+
+/** Each overview tag opens the chat log filtered to it for the same 7 days. */
+const logTagOf = {
+  uncited: "uncited",
+  handedOff: "handed_off",
+  negative: "negative",
+} as const;
 
 const statusTone = {
   live: "bg-cael-soft text-cael-ink",
@@ -104,6 +114,30 @@ export default async function AssistantPage({
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-3">
+          {hub.agentId &&
+          hasPermission(context.activeMembership.role, "agent:manage") ? (
+            <form action={setAgentEmergencyStop}>
+              <input type="hidden" name="siteId" value={hub.site.id} />
+              <input type="hidden" name="agentId" value={hub.agentId} />
+              <input
+                type="hidden"
+                name="enabled"
+                value={hub.emergencyStop ? "false" : "true"}
+              />
+              <input type="hidden" name="returnTo" value="assistant" />
+              <button
+                type="submit"
+                className="border-line hover:border-edge focus-ring inline-flex min-h-11 items-center gap-2 rounded-full border px-5 text-sm font-semibold"
+              >
+                {hub.emergencyStop ? (
+                  <Play aria-hidden="true" className="size-4" />
+                ) : (
+                  <Pause aria-hidden="true" className="size-4" />
+                )}
+                {hub.emergencyStop ? "Sürdür" : "Duraklat"}
+              </button>
+            </form>
+          ) : null}
           {hub.sites.length > 1 ? (
             <nav aria-label="Temsilci seç" className="flex flex-wrap gap-2">
               {hub.sites.map((site) => (
@@ -225,6 +259,17 @@ export default async function AssistantPage({
               ["Durum", agentStatusLabels[status]],
               ["Model", hub.model ?? "—"],
               [
+                "Bu dönem mesaj",
+                hub.messageUsage
+                  ? `${number.format(hub.messageUsage.used)}${
+                      hub.messageUsage.limit === null
+                        ? ""
+                        : ` / ${number.format(hub.messageUsage.limit)}`
+                    }`
+                  : "Alınamadı",
+              ],
+              ["Plan", hub.messageUsage?.planName ?? "—"],
+              [
                 "Onaylı bilgi kaynağı",
                 number.format(hub.facts.approvedSources),
               ],
@@ -271,9 +316,23 @@ export default async function AssistantPage({
                     </span>
                     <span className="text-body block text-xs">{row.hint}</span>
                   </span>
-                  <span className="text-lg font-semibold tabular-nums">
-                    {number.format(hub.counts![row.key])}
-                  </span>
+                  {row.key in logTagOf ? (
+                    <Link
+                      href={filterHref("/app/conversations", {
+                        site: hub.site.id,
+                        days: 7,
+                        tag: logTagOf[row.key as keyof typeof logTagOf],
+                      })}
+                      aria-label={`${row.label}: ${number.format(hub.counts![row.key])}, sohbet kayıtlarında aç`}
+                      className="focus-ring text-lg font-semibold tabular-nums underline underline-offset-4"
+                    >
+                      {number.format(hub.counts![row.key])}
+                    </Link>
+                  ) : (
+                    <span className="text-lg font-semibold tabular-nums">
+                      {number.format(hub.counts![row.key])}
+                    </span>
+                  )}
                 </li>
               ))}
             </ul>

@@ -17,16 +17,16 @@ bu talebin listesinde yok; ayrı karar gerekir.
 
 ## 1. Genel bakış (Overview) – `/app/assistant`
 
-| #   | Özellik                                                                 | Durum  | Backend / not                                        |
-| --- | ----------------------------------------------------------------------- | ------ | ---------------------------------------------------- |
-| 1.1 | Asistan durumu (aktif) + Duraklat                                       | Kısmen | Duraklat `/app/agent`'ta var; genel bakışa taşınmalı |
-| 1.2 | Kopya oluştur (asistanı çoğalt)                                         | Yok    | Site + kurulum + sürüm kopyalama RPC'si, migration   |
-| 1.3 | "Asistanı test et" kısayolu                                             | Var    | Sihirbazın test adımı                                |
-| 1.4 | Öneriler listesi (mağazayı bağla, asistanı test et)                     | Kısmen | Genel bakışta kontrol listesi var                    |
-| 1.5 | Etikete göre konuşmalar (çözüldü / bilmedi / insan istedi), 7 gün       | Kısmen | Sohbet kayıtları etiketleri var; özet kartı yok      |
-| 1.6 | Bir bakışta: konuşma, mesaj, insan desteği istenen                      | Kısmen | analytics_events'ten sayılabilir                     |
-| 1.7 | Bu ayki mesaj kredisi kullanımı                                         | Var    | `/app/billing` kullanım verisi                       |
-| 1.8 | Asistan ayrıntıları: model, plan, son güncelleme, eğitim boyutu, kimlik | Kısmen | Model adı ve eğitim karakter sayısı gösterilmiyor    |
+| #   | Özellik                                                                 | Durum  | Backend / not                                                                        |
+| --- | ----------------------------------------------------------------------- | ------ | ------------------------------------------------------------------------------------ |
+| 1.1 | Asistan durumu (aktif) + Duraklat                                       | Var    | Genel bakışta Duraklat / Sürdür (acil durdurma)                                      |
+| 1.2 | Kopya oluştur (asistanı çoğalt)                                         | Yok    | Site + kurulum + sürüm kopyalama RPC'si, migration                                   |
+| 1.3 | "Asistanı test et" kısayolu                                             | Var    | Sihirbazın test adımı                                                                |
+| 1.4 | Öneriler listesi (mağazayı bağla, asistanı test et)                     | Kısmen | Genel bakışta kontrol listesi var                                                    |
+| 1.5 | Etikete göre konuşmalar (çözüldü / bilmedi / insan istedi), 7 gün       | Var    | 7 gün sayıları; her sayı süzülmüş sohbet kayıtlarını açar                            |
+| 1.6 | Bir bakışta: konuşma, mesaj, insan desteği istenen                      | Var    | Sohbet ve mesaj, son 7 gün                                                           |
+| 1.7 | Bu ayki mesaj kredisi kullanımı                                         | Var    | Genel bakışta bu dönemin mesaj kullanımı ve plan                                     |
+| 1.8 | Asistan ayrıntıları: model, plan, son güncelleme, eğitim boyutu, kimlik | Kısmen | Model, plan, son güncelleme var; eğitim karakter sayısı yok (toplama RPC'si gerekir) |
 
 ## 2. Ayarlar (Settings) – `/app/agent` + `/app/appearance`
 
@@ -89,12 +89,12 @@ ChatLab'da 15 alt sekme var.
 
 ## 6. Analiz (Analytics) – `/app/analytics`
 
-| #   | Özellik                                                                      | Durum  | Backend / not                       |
-| --- | ---------------------------------------------------------------------------- | ------ | ----------------------------------- |
-| 6.1 | Tarih aralığı                                                                | Var    |                                     |
-| 6.2 | Konuşma ve mesaj sayıları                                                    | Kısmen | analytics_events                    |
-| 6.3 | Olumlu/olumsuz puan, lead, canlı sohbet, insan desteği, API çağrısı sayıları | Kısmen | Olaylar var; sayaç kartları yok     |
-| 6.4 | AI içgörüleri sekmesi                                                        | Yok    | Model çağrısı; onaylı içerik kuralı |
+| #   | Özellik                                                                      | Durum  | Backend / not                                                                     |
+| --- | ---------------------------------------------------------------------------- | ------ | --------------------------------------------------------------------------------- |
+| 6.1 | Tarih aralığı                                                                | Var    |                                                                                   |
+| 6.2 | Konuşma ve mesaj sayıları                                                    | Var    | Analizde sohbet istatistikleri kartı                                              |
+| 6.3 | Olumlu/olumsuz puan, lead, canlı sohbet, insan desteği, API çağrısı sayıları | Kısmen | Puan, lead, insan desteği, bağlayıcı çağrısı var; canlı sohbet oturumu sayısı yok |
+| 6.4 | AI içgörüleri sekmesi                                                        | Yok    | Model çağrısı; onaylı içerik kuralı                                               |
 
 ## 7. Sohbet kayıtları (Chatlogs) – `/app/conversations`
 
@@ -165,7 +165,7 @@ ChatLab'da 15 alt sekme var.
 ## Özet
 
 - Toplam **80** özellik satırı (yakın alt maddeler tek satırda toplandı).
-- **Var: 16 · Kısmen: 34 · Yok: 30.**
+- **Var: 20 · Kısmen: 30 · Yok: 30** (2. grup sonrası; ilk durum 16 / 34 / 30).
 - "Yok" olan 30 satırın tamamı yeni backend (migration, RPC veya sağlayıcı)
   ister. "Kısmen" olanların çoğunda backend hazır; eksik olan panel ekranıdır.
 - 9 satır bir dış sağlayıcı veya hesap gerektirir: ses (3.1–3.3), mağazalar

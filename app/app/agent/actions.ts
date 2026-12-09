@@ -151,6 +151,10 @@ export async function setAgentEmergencyStop(formData: FormData) {
   });
   if (error) fail(siteId, "EMERGENCY_STOP_FAILED");
   revalidatePath("/app/agent");
+  revalidatePath("/app/assistant");
+  // The overview's pause button returns to the overview.
+  if (value(formData, "returnTo") === "assistant")
+    redirect(`/app/assistant?site=${siteId}`);
   redirect(`/app/agent?site=${siteId}&notice=emergency-stop-updated`);
 }
 

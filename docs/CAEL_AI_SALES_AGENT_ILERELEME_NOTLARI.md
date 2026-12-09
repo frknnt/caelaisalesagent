@@ -585,3 +585,12 @@ Baslangic anindaki durum (2026-11-20): Henuz uygulama task'i baslatilmadi; `NEXT
 - Denenemeyen: Paylasilabilir test baglantisi ve QR kod (widget yalniz dogrulanmis alan adinda acilir; barindirilan test sayfasi icin sureli izin ve guvenlik incelemesi gerekir), ses saglayicisi, magaza baglantilari, e-posta ve mesajlasma kanallari, asistan silme, yalniz lead silme.
 - Risk: Toplu silme buyuk sitelerde tek islemde calisir; cok buyuk hacimde parcali calisma gerekebilir. Davet e-postasi yalniz yeni adreslere gider; kayitli adrese baglanti elle iletilir (ekranda yazar). Geri alma: yeni migration ile fonksiyon kaldirilir, sayfalar silinir.
 - NEXT_TASK: `P1.1` - degismedi.
+
+### 2026-12-09 - P3.5 uzantisi - Genel bakis ve Analiz sayaclari (ChatLab 2. grup)
+
+- Task: ChatLab ozellik envanterinin 2. grubu: asistan genel bakisi ve analiz sayaclari. P3.5 durumu ve `NEXT_TASK` degismedi.
+- Degisiklik: Genel bakis basliginda Duraklat / Surdur (mevcut `set_agent_emergency_stop`; yalniz `agent:manage`; `returnTo=assistant` ile genel bakisa doner). "Son 7 gunde" sayilari ilgili etiketle suzulmus sohbet kayitlarini acar. Temsilci ayrintilarinda bu donemin mesaj kullanimi ve plan (mevcut faturalama ozeti; okunamazsa "Alinamadi"). Analizde secili ay icin "Sohbet istatistikleri": sohbet, mesaj, olumlu/olumsuz degerlendirme, potansiyel musteri puanlamasi, insan destegi, baglayici cagrisi (`lib/analytics/conversation-stats*`). RLS gorunmeyen satiri hatasiz gizledigi icin baglayici sayisi yetkisiz rollerde sorgulanmaz ve "—" gosterilir, 0 yazilmaz. Envanter guncellendi (Var 20, Kismen 30, Yok 30). Migration/env/dependency yok.
+- Kanit: Vitest 78 dosya 961/961 (`conversation-stats.test.ts`). E2E `assistant-overview-stats.spec.ts` 2/2: duraklat ve klavyeyle surdur (DB'de dogrulandi), etiket bagi, 1440/375 px, axe, tasma, viewer'da duraklat dugmesi yok ve baglayici sayisi gizli. Ekranlar `docs/evidence/assistant-overview-stats/`.
+- Denenemeyen / bilinen: Egitim karakter sayisi ve canli sohbet oturumu sayisi (toplama RPC'si gerekir). Eski `analytics.spec.ts` ve `agent-settings.spec.ts` panel Turkcelestirmesinden (96510a6) beri Ingilizce baslik bekliyor ve bu degisiklikten bagimsiz olarak kirmizi.
+- Risk: Analiz sayaclari tum siteleri toplar; site secimi ayri is. Geri alma: panel bileseni ve sorgular kaldirilir.
+- NEXT_TASK: `P1.1` - degismedi.

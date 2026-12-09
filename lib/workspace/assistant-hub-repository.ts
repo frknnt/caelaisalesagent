@@ -1,5 +1,6 @@
 import "server-only";
 
+import { loadBillingOverview } from "@/lib/billing/repository";
 import { createClient } from "@/lib/supabase/server";
 
 import { isAssistantLine } from "./assistant-line";
@@ -13,7 +14,11 @@ export type HubSite = { id: string; name: string };
 export type AgentHub = {
   sites: HubSite[];
   site: HubSite;
+  agentId: string | null;
+  emergencyStop: boolean;
   agentName: string | null;
+  /** This billing period's messages; null when billing could not be read. */
+  messageUsage: { planName: string; used: number; limit: number | null } | null;
   model: string | null;
   updatedAt: string | null;
   hasWizardSetup: boolean;
@@ -65,7 +70,7 @@ export async function loadAgentHub(
     client
       .from("agents")
       .select(
-        "published_version_id, draft_version_id, emergency_stop, operation_mode, updated_at",
+        "id, published_version_id, draft_version_id, emergency_stop, operation_mode, updated_at",
       )
       .eq("site_id", site.id)
       .maybeSingle(),
@@ -99,7 +104,10 @@ export async function loadAgentHub(
         .maybeSingle()
     : { data: null };
 
-  const counts = await loadCounts(client, site.id, sinceIso);
+  const [counts, messageUsage] = await Promise.all([
+    loadCounts(client, site.id, sinceIso),
+    loadMessageUsage(organizationId),
+  ]);
   const approved = (sources ?? []).filter(
     (source) => source.publication_status === "approved",
   ).length;
@@ -108,7 +116,10 @@ export async function loadAgentHub(
   return {
     sites: sites ?? [],
     site,
+    agentId: agent?.id ?? null,
+    emergencyStop: agent?.emergency_stop ?? false,
     agentName: version?.agent_name ?? null,
+    messageUsage,
     model: version?.model ?? null,
     updatedAt: agent?.updated_at ?? null,
     hasWizardSetup: Boolean(setup),
@@ -187,4 +198,20 @@ async function loadCounts(
     negative,
     formsSubmitted: forms,
   };
+}
+
+async function loadMessageUsage(organizationId: string) {
+  try {
+    const overview = await loadBillingOverview(organizationId);
+    const message = overview.usage.find((item) => item.metric === "message");
+    return message
+      ? {
+          planName: overview.planName,
+          used: message.used,
+          limit: message.hardLimit,
+        }
+      : null;
+  } catch {
+    return null;
+  }
 }

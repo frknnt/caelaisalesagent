@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 
 import { Panel } from "@/components/ui/Panel";
 import type { AnalyticsReport } from "@/lib/analytics/report";
@@ -40,10 +41,13 @@ export function AnalyticsDashboard({
   report,
   month,
   timezone,
+  stats,
 }: {
   report: AnalyticsReport;
   month: string;
   timezone: string;
+  /** Conversation counters for the same month, rendered under the filters. */
+  stats?: ReactNode;
 }) {
   const metrics = [
     ["Ham olaylar", report.rawEventCount],
@@ -104,6 +108,7 @@ export function AnalyticsDashboard({
           Raporu güncelle
         </button>
       </form>
+      {stats}
       <section
         aria-label="Aylık özet"
         className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4"

@@ -5,6 +5,11 @@ import {
   filterHref,
   parseLeadFilters,
   parseLogFilters,
+  parseLogSearch,
+  likePattern,
+  shortId,
+  visitorLabel,
+  durationLabel,
 } from "@/lib/workspace/conversation-log";
 
 const conversation = (id: string, handedOff = false) => ({
@@ -56,5 +61,53 @@ describe("chat logs", () => {
       filterHref("/app/leads", { site: "s", days: 30, band: null, route: "" }),
     ).toBe("/app/leads?site=s&days=30");
     expect(filterHref("/app/leads", {})).toBe("/app/leads");
+  });
+});
+
+describe("chat log search and labels", () => {
+  it("reads search, assignee and a valid date range", () => {
+    expect(
+      parseLogSearch({
+        q: "  kargo   ücreti ",
+        assignee: "unassigned",
+        from: "2026-12-01",
+        to: "2026-12-09",
+      }),
+    ).toEqual({
+      q: "kargo ücreti",
+      assignee: "unassigned",
+      from: "2026-12-01",
+      to: "2026-12-09",
+    });
+  });
+
+  it("drops a reversed, partial or malformed range and odd assignees", () => {
+    const none = { q: "", assignee: null, from: null, to: null };
+    expect(parseLogSearch({ from: "2026-12-09", to: "2026-12-01" })).toEqual(
+      none,
+    );
+    expect(parseLogSearch({ from: "2026-12-01" })).toEqual(none);
+    expect(
+      parseLogSearch({ from: "2026-13-45", to: "x", assignee: "x' or 1=1" }),
+    ).toEqual(none);
+    expect(parseLogSearch({ q: "a".repeat(300) }).q).toHaveLength(100);
+    const member = "a1111111-1111-4111-8111-111111111111";
+    expect(parseLogSearch({ assignee: member }).assignee).toBe(member);
+  });
+
+  it("escapes LIKE wildcards", () => {
+    expect(likePattern("100%_a\\b")).toBe("%100\\%\\_a\\\\b%");
+  });
+
+  it("labels ids and durations", () => {
+    expect(shortId("1a2b3c4d-0000")).toBe("#1a2b3c4d");
+    expect(visitorLabel("abcdef12-9")).toBe("Anonim ziyaretçi #abcdef12");
+    const at = (s: number) =>
+      new Date(Date.UTC(2026, 0, 1, 0, 0, s)).toISOString();
+    expect(durationLabel(at(0), at(45))).toBe("45 sn");
+    expect(durationLabel(at(0), at(720))).toBe("12 dk");
+    expect(durationLabel(at(0), at(3 * 3600 + 300))).toBe("3 sa 5 dk");
+    expect(durationLabel(at(0), at(2 * 86400))).toBe("2 gün");
+    expect(durationLabel(at(10), at(0))).toBe("0 sn");
   });
 });

@@ -145,3 +145,68 @@ export function filterHref(
   const text = query.toString();
   return text ? `${path}?${text}` : path;
 }
+
+/** The search box, the assignee select and an exact date range. */
+export type LogSearch = {
+  q: string;
+  /** "unassigned", a member's user id, or null for everyone. */
+  assignee: string | null;
+  /** Both set and in order, or both null: a range replaces the window. */
+  from: string | null;
+  to: string | null;
+};
+
+const isoDay = /^\d{4}-\d{2}-\d{2}$/;
+const validDay = (value: unknown) =>
+  typeof value === "string" &&
+  isoDay.test(value) &&
+  !Number.isNaN(Date.parse(`${value}T00:00:00Z`))
+    ? value
+    : null;
+
+export function parseLogSearch(params: Record<string, unknown>): LogSearch {
+  const q =
+    typeof params.q === "string"
+      ? params.q.replace(/\s+/g, " ").trim().slice(0, 100)
+      : "";
+  const from = validDay(params.from);
+  const to = validDay(params.to);
+  const range =
+    from && to && from <= to ? { from, to } : { from: null, to: null };
+  const assignee =
+    params.assignee === "unassigned" ||
+    (typeof params.assignee === "string" &&
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+        params.assignee,
+      ))
+      ? (params.assignee as string)
+      : null;
+  return { q, assignee, ...range };
+}
+
+/** A LIKE pattern that matches the text literally. */
+export function likePattern(text: string) {
+  return `%${text.replace(/[\\%_]/g, (char) => `\\${char}`)}%`;
+}
+
+/** "#1a2b3c4d": the first eight characters of an id. */
+export const shortId = (id: string) => `#${id.slice(0, 8)}`;
+
+/** A visitor has no name; the label says so and tells visitors apart. */
+export const visitorLabel = (visitorId: string) =>
+  `Anonim ziyaretçi ${shortId(visitorId)}`;
+
+/** "45 sn", "12 dk", "3 sa 5 dk", "2 gün". */
+export function durationLabel(fromIso: string, toIso: string) {
+  const seconds = Math.max(
+    0,
+    Math.round((Date.parse(toIso) - Date.parse(fromIso)) / 1000),
+  );
+  if (seconds < 60) return `${seconds} sn`;
+  const minutes = Math.floor(seconds / 60);
+  if (minutes < 60) return `${minutes} dk`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24)
+    return minutes % 60 ? `${hours} sa ${minutes % 60} dk` : `${hours} sa`;
+  return `${Math.floor(hours / 24)} gün`;
+}

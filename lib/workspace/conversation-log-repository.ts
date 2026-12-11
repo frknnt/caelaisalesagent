@@ -8,8 +8,10 @@ import {
   type LeadBand,
   type LeadFilters,
   type LeadRoute,
+  likePattern,
   type LogFilters,
   type LogRow,
+  type LogSearch,
 } from "./conversation-log";
 
 const DAY = 86_400_000;
@@ -43,10 +45,16 @@ async function pickSite(
   return site ? { sites: sites ?? [], site } : null;
 }
 
+export type LogEntry = LogRow & {
+  visitorId: string;
+  /** The stored conversation summary; null until one is written. */
+  summary: string | null;
+};
+
 export type ConversationLog = {
   sites: HubSite[];
   site: HubSite;
-  rows: LogRow[];
+  rows: LogEntry[];
   /** True when the window holds more conversations than one page. */
   more: boolean;
 };
@@ -57,21 +65,45 @@ export async function loadConversationLog(
   requested: string,
   filters: LogFilters,
   now = new Date(),
+  search: LogSearch = { q: "", assignee: null, from: null, to: null },
 ): Promise<ConversationLog | null> {
   const client = await createClient();
   const picked = await pickSite(client, organizationId, requested);
   if (!picked) return null;
-  const since = new Date(now.getTime() - filters.days * DAY).toISOString();
+  // An exact range (whole days, UTC) replaces the window.
+  const since = search.from
+    ? `${search.from}T00:00:00.000Z`
+    : new Date(now.getTime() - filters.days * DAY).toISOString();
+  const until = search.to ? `${search.to}T23:59:59.999Z` : null;
+
+  // "Search messages": conversations of this site with a matching message.
+  let matching: string[] | null = null;
+  if (search.q) {
+    const { data, error } = await client
+      .from("messages")
+      .select("conversation_id, conversations!inner(site_id)")
+      .eq("conversations.site_id", picked.site.id)
+      .gte("created_at", since)
+      .ilike("body", likePattern(search.q))
+      .limit(1000);
+    if (error) throw new Error("conversation_log_unavailable");
+    matching = [...new Set((data ?? []).map((row) => row.conversation_id))];
+    if (!matching.length) return { ...picked, rows: [], more: false };
+  }
 
   let query = client
     .from("conversations")
     .select(
-      "id, created_at, last_message_at, handed_off_at, visitor_message_count",
+      "id, created_at, last_message_at, handed_off_at, visitor_message_count, visitor_id, summary",
     )
     .eq("site_id", picked.site.id)
     .gte("created_at", since)
     .order("created_at", { ascending: false })
     .limit(LOG_LIMIT + 1);
+  if (until) query = query.lte("created_at", until);
+  if (search.assignee === "unassigned") query = query.is("assigned_to", null);
+  else if (search.assignee) query = query.eq("assigned_to", search.assignee);
+  if (matching) query = query.in("id", matching.slice(0, 500));
   if (filters.tag === "handed_off")
     query = query.not("handed_off_at", "is", null);
   const { data: conversations, error } = await query;
@@ -127,12 +159,115 @@ export async function loadConversationLog(
     qualified: ofIds(results?.[3].data ?? null),
     openings,
   });
+  const extra = new Map(page.map((row) => [row.id, row]));
   return {
     ...picked,
-    rows: filters.tag
-      ? rows.filter((row) => row.tags.includes(filters.tag!))
-      : rows,
+    rows: rows
+      .filter((row) => !filters.tag || row.tags.includes(filters.tag))
+      .map((row) => ({
+        ...row,
+        visitorId: extra.get(row.id)!.visitor_id,
+        summary: extra.get(row.id)!.summary,
+      })),
     more: (conversations ?? []).length > LOG_LIMIT,
+  };
+}
+
+/** Members a conversation can be assigned to, for the assignee filter. */
+export async function loadAssignableMembers(organizationId: string) {
+  const client = await createClient();
+  const { data } = await client
+    .from("memberships")
+    .select("user_id, profiles(display_name)")
+    .eq("organization_id", organizationId)
+    .order("created_at", { ascending: true });
+  return (data ?? []).map((member) => ({
+    id: member.user_id,
+    name: member.profiles?.display_name ?? "Adsız üye",
+  }));
+}
+
+export type ThreadMessage = {
+  id: string;
+  role: string;
+  /** Who wrote it when a person did: "human" for a team member. */
+  senderType: string | null;
+  body: string;
+  createdAt: string;
+  feedback: number | null;
+  cited: boolean;
+};
+
+export type ConversationThread = {
+  id: string;
+  visitorId: string;
+  startedAt: string;
+  lastMessageAt: string;
+  status: string;
+  handedOffAt: string | null;
+  summary: string | null;
+  messages: ThreadMessage[];
+  positive: number;
+  negative: number;
+  /** The visitor's earliest conversation on this site that the member sees. */
+  firstSeenAt: string;
+};
+
+/** One conversation of a site, its messages oldest first, read under RLS. */
+export async function loadConversationThread(
+  siteId: string,
+  conversationId: string,
+): Promise<ConversationThread | null> {
+  if (!/^[0-9a-f-]{36}$/i.test(conversationId)) return null;
+  const client = await createClient();
+  const { data: conversation, error } = await client
+    .from("conversations")
+    .select(
+      "id, visitor_id, created_at, last_message_at, status, handed_off_at, summary",
+    )
+    .eq("site_id", siteId)
+    .eq("id", conversationId)
+    .maybeSingle();
+  if (error) throw new Error("conversation_log_unavailable");
+  if (!conversation) return null;
+  const [messages, first] = await Promise.all([
+    client
+      .from("messages")
+      .select("id, role, sender_type, body, created_at, feedback, citations")
+      .eq("conversation_id", conversation.id)
+      .order("created_at", { ascending: true })
+      .limit(500),
+    client
+      .from("conversations")
+      .select("created_at")
+      .eq("site_id", siteId)
+      .eq("visitor_id", conversation.visitor_id)
+      .order("created_at", { ascending: true })
+      .limit(1)
+      .maybeSingle(),
+  ]);
+  if (messages.error) throw new Error("conversation_log_unavailable");
+  const rows = (messages.data ?? []).map((message) => ({
+    id: message.id,
+    role: message.role,
+    senderType: message.sender_type,
+    body: message.body,
+    createdAt: message.created_at,
+    feedback: message.feedback,
+    cited: Array.isArray(message.citations) && message.citations.length > 0,
+  }));
+  return {
+    id: conversation.id,
+    visitorId: conversation.visitor_id,
+    startedAt: conversation.created_at,
+    lastMessageAt: conversation.last_message_at,
+    status: conversation.status,
+    handedOffAt: conversation.handed_off_at,
+    summary: conversation.summary,
+    messages: rows,
+    positive: rows.filter((message) => message.feedback === 1).length,
+    negative: rows.filter((message) => message.feedback === -1).length,
+    firstSeenAt: first.data?.created_at ?? conversation.created_at,
   };
 }
 

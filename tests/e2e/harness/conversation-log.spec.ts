@@ -154,14 +154,16 @@ test.describe.serial("chat logs and leads", () => {
         fullPage: true,
       });
 
-      // Keyboard: the tag chips are links in reading order.
-      await page.getByRole("link", { name: "Olumsuz değerlendirme" }).focus();
-      await page.keyboard.press("Enter");
+      // Keyboard: choosing a tag reloads the list, no apply button.
+      await page.getByLabel("Etiket").focus();
+      await page.locator("form[data-ready]").waitFor();
+      await page.getByLabel("Etiket").selectOption("negative");
       await expect(page).toHaveURL(/tag=negative/);
       await expect(
         page.getByRole("listitem").filter({ hasText: opening }),
       ).toHaveCount(0);
-      await page.getByRole("link", { name: "Nitelikli müşteri" }).click();
+      await page.locator("form[data-ready]").waitFor();
+      await page.getByLabel("Etiket").selectOption("qualified");
       await expect(page).toHaveURL(/tag=qualified/);
       await expect(
         page.getByRole("listitem").filter({ hasText: opening }),
@@ -199,6 +201,63 @@ test.describe.serial("chat logs and leads", () => {
       await page.getByRole("link", { name: "Gelişiyor" }).click();
       await expect(page).toHaveURL(/band=developing/);
       await expect(page.locator(`a[href*="${conversationId}"]`)).toHaveCount(0);
+    });
+
+  for (const width of [375, 1440])
+    test(`chat log thread, details and search at ${width}px`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(
+        `/app/conversations?site=${siteId}&days=7&c=${conversationId}`,
+      );
+      const card = page.getByRole("listitem").filter({ hasText: opening });
+      await expect(card.getByText("AI", { exact: true })).toBeVisible();
+      await expect(
+        card.getByRole("link", { name: /Anonim ziyaretçi #/ }),
+      ).toHaveAttribute("aria-current", "true");
+      const messages = page.getByRole("group", { name: "Mesajlar" });
+      await expect(messages).toContainText(opening);
+      await expect(messages).toContainText("Ziyaretçi");
+      const details = page.getByRole("complementary", { name: "Detaylar" });
+      await expect(details).toContainText(conversationId);
+      await expect(details.getByText("Toplanmadı")).toHaveCount(0);
+      await expect(page.getByText(/henüz bağlı değil/)).toHaveCount(0);
+      expect(await overflows(page)).toBe(false);
+      await expectAccessible(page);
+      await page.screenshot({
+        path: `${evidence}/thread-${width}.png`,
+        fullPage: true,
+      });
+
+      // Search matches message text literally; a miss shows no rows.
+      await expect(page.getByRole("button", { name: "Uygula" })).toHaveCount(0);
+      await expect(page.getByLabel("Derecelendirme")).toHaveCount(0);
+      await page.getByLabel("Mesajları ara").fill(opening.slice(-8));
+      await page.getByLabel("Mesajları ara").press("Enter");
+      await expect(page).toHaveURL(/q=/);
+      await expect(card).toBeVisible();
+      await page.getByLabel("Mesajları ara").fill("%_yok_boyle_bir_mesaj");
+      await page.getByLabel("Mesajları ara").press("Enter");
+      await expect(page.getByText("Bu filtrelerle sohbet yok.")).toBeVisible();
+
+      // The seeded conversation is unassigned: a member filter hides it.
+      await page.goto(`/app/conversations?site=${siteId}&days=7`);
+      await page.locator("form[data-ready]").waitFor();
+      await page.getByLabel("Atanan kişi").selectOption("unassigned");
+      await expect(page).toHaveURL(/assignee=unassigned/);
+      await expect(card).toBeVisible();
+      await page.locator("form[data-ready]").waitFor();
+      await page
+        .getByLabel("Atanan kişi")
+        .selectOption("a1111111-1111-4111-8111-111111111111");
+      await expect(page).toHaveURL(/assignee=a1111111/);
+      await expect(card).toHaveCount(0);
+
+      // Changing a date sends an exact range.
+      await page.locator("form[data-ready]").waitFor();
+      await page.getByLabel("Başlangıç tarihi").fill("2020-01-01");
+      await expect(page).toHaveURL(/from=2020-01-01&to=/);
     });
 
   test("a viewer sees the lists without the inbox links", async ({

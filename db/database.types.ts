@@ -8143,6 +8143,212 @@ export type Database = {
         };
         Returns: string;
       };
+      platform_action_log: {
+        Args: { p_organization_id?: string };
+        Returns: {
+          action: string;
+          action_id: string;
+          after_value: Json;
+          before_value: Json;
+          created_at: string;
+          justification: string;
+          organization_id: string;
+          organization_name: string;
+          reason_code: string;
+          staff_name: string;
+          staff_role: string;
+          target_id: string;
+          target_type: string;
+        }[];
+      };
+      platform_change_plan: {
+        Args: {
+          p_justification: string;
+          p_organization_id: string;
+          p_plan_id: string;
+          p_reason_code: string;
+        };
+        Returns: number;
+      };
+      platform_context: { Args: Record<PropertyKey, never>; Returns: Json };
+      platform_end_support_grant: {
+        Args: {
+          p_grant_id: string;
+          p_justification: string;
+          p_reason_code: string;
+        };
+        Returns: undefined;
+      };
+      platform_grant_staff: {
+        Args: { p_justification: string; p_role: string; p_user_id: string };
+        Returns: undefined;
+      };
+      platform_list_staff: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          created_at: string;
+          display_name: string;
+          revoked_at: string;
+          role: string;
+          user_id: string;
+        }[];
+      };
+      platform_marketplace_queue: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          author_organization: string;
+          created_at: string;
+          definition: Json;
+          description: string;
+          finding_count: number;
+          partner_name: string;
+          review_note: string;
+          review_status: string;
+          reviewed_at: string;
+          scan_status: string;
+          template_id: string;
+          template_name: string;
+          version: number;
+          version_id: string;
+        }[];
+      };
+      platform_organization_detail: {
+        Args: { p_organization_id: string };
+        Returns: Json;
+      };
+      platform_organizations: {
+        Args: { p_search?: string };
+        Returns: {
+          active_overrides: number;
+          active_support_grants: number;
+          billing_mode: string;
+          conversations_30d: number;
+          created_at: string;
+          last_activity_at: string;
+          limits_reached: number;
+          member_count: number;
+          name: string;
+          organization_id: string;
+          plan_id: string;
+          plan_name: string;
+          site_count: number;
+          slug: string;
+          subscription_status: string;
+        }[];
+      };
+      platform_pilot_sites: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          baseline_recorded: boolean;
+          created_at: string;
+          critical_issues: number;
+          evidence_kind: string;
+          interviews: number;
+          last_review_week: string;
+          open_issues: number;
+          organization_id: string;
+          organization_name: string;
+          paid_intent: number;
+          participation_consent: boolean;
+          pilot_site_id: string;
+          setup_minutes: number;
+          site_name: string;
+          status: string;
+          vertical: string;
+        }[];
+      };
+      platform_release_gate_reports: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          acceptance_threshold: number;
+          agent_id: string;
+          created_at: string;
+          critical_violations: number;
+          dataset_version: string;
+          failures: string[];
+          model: string;
+          organization_id: string;
+          organization_name: string;
+          pass_rate: number;
+          passed: boolean;
+          provider: string;
+          report_id: string;
+          rubric_version: string;
+          simulated: boolean;
+          site_name: string;
+          total_cases: number;
+        }[];
+      };
+      platform_review_template: {
+        Args: {
+          p_decision: string;
+          p_justification: string;
+          p_reason_code: string;
+          p_version_id: string;
+        };
+        Returns: string;
+      };
+      platform_revoke_entitlement_override: {
+        Args: {
+          p_justification: string;
+          p_metric: string;
+          p_organization_id: string;
+          p_reason_code: string;
+        };
+        Returns: undefined;
+      };
+      platform_revoke_staff: {
+        Args: { p_justification: string; p_user_id: string };
+        Returns: undefined;
+      };
+      platform_set_entitlement_override: {
+        Args: {
+          p_expires_at: string;
+          p_grace_amount: number;
+          p_hard_limit: number;
+          p_justification: string;
+          p_metric: string;
+          p_organization_id: string;
+          p_reason_code: string;
+          p_soft_limit: number;
+        };
+        Returns: string;
+      };
+      platform_set_pilot_status: {
+        Args: {
+          p_justification: string;
+          p_pilot_site_id: string;
+          p_reason_code: string;
+          p_status: string;
+        };
+        Returns: string;
+      };
+      platform_support_conversations: {
+        Args: { p_organization_id: string };
+        Returns: {
+          conversation_id: string;
+          last_message_at: string;
+          message_count: number;
+          site_name: string;
+          started_at: string;
+          status: string;
+        }[];
+      };
+      platform_support_grants: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          active: boolean;
+          expires_at: string;
+          grant_id: string;
+          is_mine: boolean;
+          organization_id: string;
+          organization_name: string;
+          reason: string;
+          revoked_at: string;
+          starts_at: string;
+          support_user: string;
+        }[];
+      };
       publish_agent_version: {
         Args: { p_agent_id: string; p_version_id: string };
         Returns: string;

@@ -37,7 +37,11 @@ export async function updateSession(request: NextRequest) {
   // Verified claims, never getSession(), establish the refresh boundary.
   const { data } = await supabase.auth.getClaims();
   const path = request.nextUrl.pathname;
-  const protectedPath = path === "/app" || path.startsWith("/app/");
+  const protectedPath =
+    path === "/app" ||
+    path.startsWith("/app/") ||
+    path === "/admin" ||
+    path.startsWith("/admin/");
   const authPath = path === "/login";
 
   if (protectedPath && !data?.claims) {

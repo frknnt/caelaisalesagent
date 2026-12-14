@@ -1,7 +1,10 @@
 # ADR: Müşteri paneli ile Cael yönetim panelinin ayrılması
 
-Durum: **Önerildi — kullanıcı onayı bekliyor.** Müşteri paneli kısmı (1. bölüm)
-uygulandı; yönetim paneli (2. bölüm) henüz kodlanmadı.
+Durum: **Kabul edildi.** Müşteri paneli kısmı (1. bölüm) uygulandı. Yönetim
+paneli (2. bölüm) P7.1 olarak 2026-12-14'te kodlandı (`/admin`, migration
+`20261214100000_p7_1_platform_admin.sql`, runbook
+`docs/runbooks/CAEL_YONETIM_PANELI.md`). Açık kalan: pilot veri girişinin
+müşteri panelinden taşınması.
 
 ## Bağlam
 
@@ -34,7 +37,7 @@ bazlı audit izi yok.
 - Gizleme yalnız gezinmedir; yetki her sayfanın kendi `requireAuthorization`
   kontrolünde ve RLS'te kalır.
 
-### 2. Cael yönetim paneli — önerilen
+### 2. Cael yönetim paneli — uygulandı (pilot veri girişi hariç)
 
 - Ayrı rota ağacı (`/admin`), ayrı layout; müşteri kabuğunu ve müşteri rollerini
   kullanmaz.

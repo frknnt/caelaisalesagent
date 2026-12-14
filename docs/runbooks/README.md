@@ -22,3 +22,4 @@ Deploy, rollback, incident, restore, connector ve production operasyonlari bu di
 - `EXPERIMENT_ENGINE.md` (P5.2)
 - `HUMAN_APPROVED_IMPROVEMENTS.md` (P5.3)
 - `FLOW_CANVAS_TEMPLATE_MARKETPLACE.md` (P6.3)
+- `CAEL_YONETIM_PANELI.md` (P7.1)

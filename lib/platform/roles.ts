@@ -13,8 +13,13 @@ export const platformRoleLabels: Record<PlatformRole, string> = {
 
 /** Panel sections. The database enforces the same split in every RPC. */
 export const platformSections = {
-  customers: {
+  overview: {
     href: "/admin",
+    label: "Genel bakış",
+    roles: ["platform_admin", "platform_support", "platform_billing"],
+  },
+  customers: {
+    href: "/admin/customers",
     label: "Müşteriler",
     roles: ["platform_admin", "platform_support", "platform_billing"],
   },

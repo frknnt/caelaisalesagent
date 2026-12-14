@@ -13,6 +13,8 @@ import {
 
 export type PlatformContext = {
   userId: string;
+  /** The staff member's own sign-in address, shown only to them. */
+  email: string | null;
   role: PlatformRole;
   mfa: boolean;
 };
@@ -36,6 +38,7 @@ export async function getPlatformContext(): Promise<
     signedIn: true,
     context: {
       userId: userData.user.id,
+      email: userData.user.email ?? null,
       role: value.role,
       mfa: value.mfa === true,
     },

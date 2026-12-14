@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { KeyRound } from "lucide-react";
 import { redirect } from "next/navigation";
 
 import { requirePlatformStaff } from "@/lib/platform/guard";
@@ -24,11 +25,14 @@ export default async function AdminMfaPage({
   return (
     <section
       aria-labelledby="mfa-title"
-      className="mx-auto max-w-lg rounded-2xl border border-line bg-paper p-6 sm:p-8"
+      className="mx-auto mt-4 max-w-lg rounded-[1.625rem] border border-line bg-paper p-6 shadow-card sm:mt-10 sm:p-8"
     >
+      <span className="mb-5 grid size-12 place-items-center rounded-2xl bg-cael-soft text-cael-ink">
+        <KeyRound aria-hidden="true" className="size-6" />
+      </span>
       <h1
         id="mfa-title"
-        className="text-2xl font-semibold tracking-tight text-ink"
+        className="font-display text-[1.75rem] leading-tight font-semibold tracking-tight text-ink"
       >
         İki adımlı doğrulama
       </h1>

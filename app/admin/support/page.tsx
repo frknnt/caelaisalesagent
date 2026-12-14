@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { LifeBuoy } from "lucide-react";
 import Link from "next/link";
 
 import { Badge } from "@/components/ui/Badge";
@@ -82,6 +83,7 @@ export default async function AdminSupportPage({
   return (
     <>
       <AdminHeader
+        icon={LifeBuoy}
         title="Destek erişimi"
         description="Konuşma içeriği yalnız müşterinin Gizlilik sayfasından verdiği, en fazla 72 saatlik erişimle açılır. Her konuşma okuması müşterinin denetim kaydına yazılır."
       />

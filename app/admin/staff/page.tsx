@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { UsersRound } from "lucide-react";
 
 import { Badge } from "@/components/ui/Badge";
 import { requirePlatformSection } from "@/lib/platform/guard";
@@ -23,6 +24,7 @@ export default async function AdminStaffPage() {
   return (
     <>
       <AdminHeader
+        icon={UsersRound}
         title="Personel"
         description="Yönetim paneline erişen Cael ekibi. Personel yalnız operatör script'iyle eklenir veya çıkarılır; panelden kimse kendine yetki veremez."
       />

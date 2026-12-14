@@ -121,7 +121,9 @@ async function signInWithMfa(page: Page) {
   ).toBeVisible();
   await page.getByLabel("Doğrulama kodu").fill(await totp());
   await page.getByRole("button", { name: "Doğrula" }).click();
-  await expect(page.getByRole("heading", { name: "Müşteriler" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Genel bakış", exact: true }),
+  ).toBeVisible();
 }
 
 test.describe("a customer", () => {
@@ -159,6 +161,31 @@ for (const width of [375, 1440])
     await signInWithMfa(page);
     const nav = page.getByRole("navigation", { name: "Yönetim menüsü" });
     await expect(nav.getByRole("link", { name: "Personel" })).toBeVisible();
+    // Overview: headline tiles and the numbered sections, no overflow.
+    await expect(
+      page.getByRole("heading", { name: /Dikkat gerektirenler/ }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: /Plan dağılımı/ }),
+    ).toBeVisible();
+    await expectAccessible(page);
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth > window.innerWidth,
+      ),
+    ).toBe(false);
+    await mkdir(evidence, { recursive: true });
+    await page.screenshot({
+      path: `${evidence}/overview-${width}.png`,
+      fullPage: true,
+    });
+
+    await nav.getByRole("link", { name: "Müşteriler" }).click();
+    await expect(page).toHaveURL(/\/admin\/customers$/);
+    await expect(nav.getByRole("link", { name: "Müşteriler" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
     await expect(
       page.getByRole("link", { name: "Tenant A Internal" }),
     ).toBeVisible();
@@ -186,7 +213,6 @@ for (const width of [375, 1440])
         () => document.documentElement.scrollWidth > window.innerWidth,
       ),
     ).toBe(false);
-    await mkdir(evidence, { recursive: true });
     await page.screenshot({
       path: `${evidence}/customer-${width}.png`,
       fullPage: true,
@@ -205,7 +231,11 @@ test("a limit override is audited for the tenant and can be revoked", async ({
   await expect(
     page.getByRole("heading", { name: "Tenant A Internal" }),
   ).toBeVisible();
-  await expect(page.getByText("@example.test")).toHaveCount(0);
+  // No customer address in the working area (the staff card shows only
+  // the signed-in staff member's own address).
+  await expect(
+    page.locator("[data-admin-content]").getByText("@example.test"),
+  ).toHaveCount(0);
 
   const form = page.getByRole("form", { name: "Limit değiştir" });
   await form.getByLabel("Limit", { exact: true }).selectOption("connector");
@@ -264,6 +294,8 @@ test("every admin page renders with keyboard navigation", async ({ page }) => {
   test.setTimeout(90_000);
   await signInWithMfa(page);
   for (const [path, heading] of [
+    ["/admin/customers", "Müşteriler"],
+    ["/admin/log", "İşlem kaydı"],
     ["/admin/pilot", "Pilot programı"],
     ["/admin/marketplace", "Şablon onayı"],
     ["/admin/release-gate", "Yayın kapısı raporları"],
@@ -286,6 +318,6 @@ test("every admin page renders with keyboard navigation", async ({ page }) => {
   await expect(
     page
       .getByRole("navigation", { name: "Yönetim menüsü" })
-      .getByRole("link", { name: "Pilot programı" }),
+      .getByRole("link", { name: "Müşteriler" }),
   ).toBeFocused();
 });

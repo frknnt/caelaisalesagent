@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ScrollText } from "lucide-react";
 import Link from "next/link";
 
 import { requirePlatformSection } from "@/lib/platform/guard";
@@ -14,20 +15,10 @@ import {
   td,
   th,
 } from "../_components/ui";
+import { actionLabels } from "../_components/labels";
 
 export const metadata: Metadata = { title: "İşlem kaydı" };
 export const dynamic = "force-dynamic";
-
-const actionLabels: Record<string, string> = {
-  "platform.plan_changed": "Plan değişti",
-  "platform.entitlement_override_set": "Limit değişti",
-  "platform.entitlement_override_revoked": "Özel limit kaldırıldı",
-  "platform.pilot_status_changed": "Pilot durumu değişti",
-  "platform.template_reviewed": "Şablon incelendi",
-  "platform.support_grant_ended": "Destek erişimi kapatıldı",
-  "platform.staff_granted": "Personel yetkisi verildi",
-  "platform.staff_revoked": "Personel yetkisi kaldırıldı",
-};
 
 function Change({ value }: { value: unknown }) {
   if (!value || typeof value !== "object")
@@ -48,6 +39,7 @@ export default async function AdminLogPage() {
   return (
     <>
       <AdminHeader
+        icon={ScrollText}
         title="İşlem kaydı"
         description={
           context.role === "platform_admin"

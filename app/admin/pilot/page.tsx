@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { FlaskConical } from "lucide-react";
 import Link from "next/link";
 
 import { Badge } from "@/components/ui/Badge";
@@ -11,6 +12,7 @@ import { ActionForm } from "../_components/ActionForm";
 import { JustificationFields } from "../_components/JustificationFields";
 import {
   AdminHeader,
+  Meter,
   DataTable,
   EmptyState,
   fieldClass,
@@ -49,22 +51,39 @@ export default async function AdminPilotPage() {
   return (
     <>
       <AdminHeader
+        icon={FlaskConical}
         title="Pilot programı"
         description="Tüm müşterilerdeki pilot siteler. Ayrıntılı form metrikleri müşterinin kendi pilot kaydında tutulur."
       />
-      <dl className="mb-6 grid gap-3 sm:grid-cols-4">
-        {[
-          ["Pilot site", sites.length],
-          ["Gerçek müşteri", realCustomers],
-          ["Canlı", live],
-          ["Ücretli devam niyeti", paidIntent],
-        ].map(([label, value]) => (
+      <dl className="mb-6 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+        {(
+          [
+            ["Pilot site", sites.length, null],
+            ["Gerçek müşteri", realCustomers, 10],
+            ["Canlı", live, null],
+            ["Ücretli devam niyeti", paidIntent, 4],
+          ] as const
+        ).map(([label, value, goal]) => (
           <div
             key={label}
-            className="rounded-2xl border border-line bg-paper px-4 py-3"
+            className="flex flex-col rounded-[1.375rem] border border-line bg-paper p-4 shadow-card sm:p-5"
           >
-            <dt className="text-sm text-body">{label}</dt>
-            <dd className="text-2xl font-semibold text-ink">{value}</dd>
+            <dt className="order-2 mt-2 text-sm font-medium text-ink">
+              {label}
+            </dt>
+            <dd className="order-1 font-display text-[1.75rem] leading-none sm:text-[2rem] font-semibold tracking-tight text-ink tabular-nums">
+              {value}
+              {goal ? (
+                <span className="ml-1 text-base font-medium text-body">
+                  / {goal} hedef
+                </span>
+              ) : null}
+            </dd>
+            {goal ? (
+              <dd className="order-3 mt-3">
+                <Meter value={value} max={goal} />
+              </dd>
+            ) : null}
           </div>
         ))}
       </dl>

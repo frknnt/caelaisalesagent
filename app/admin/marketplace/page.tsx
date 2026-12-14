@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { LayoutTemplate } from "lucide-react";
 
 import { Badge } from "@/components/ui/Badge";
 import { requirePlatformSection } from "@/lib/platform/guard";
@@ -34,6 +35,7 @@ export default async function AdminMarketplacePage() {
   return (
     <>
       <AdminHeader
+        icon={LayoutTemplate}
         title="Şablon onayı"
         description="Herkese açık akış şablonları güvenlik taramasından geçtikten sonra burada onaylanır. Üyesi olduğunuz müşterinin şablonunu onaylayamazsınız."
       />

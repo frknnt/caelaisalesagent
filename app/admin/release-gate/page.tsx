@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ShieldCheck } from "lucide-react";
 import Link from "next/link";
 
 import { Badge } from "@/components/ui/Badge";
@@ -26,6 +27,7 @@ export default async function AdminReleaseGatePage() {
   return (
     <>
       <AdminHeader
+        icon={ShieldCheck}
         title="Yayın kapısı raporları"
         description="Asistan değişiklikleri canlıya çıkmadan önce değerlendirme setinden geçer. En yeni 200 rapor."
       >

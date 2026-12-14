@@ -12,7 +12,7 @@ import { visibleSections } from "@/lib/platform/roles";
 describe("admin navigation", () => {
   it("shows a support member only their sections and marks the current one", () => {
     const items = visibleSections("platform_support").map(
-      ({ href, label }) => ({ href, label }),
+      ({ key, href, label }) => ({ key, href, label }),
     );
     render(<AdminNav items={items} />);
     const nav = screen.getByRole("navigation", { name: "Yönetim menüsü" });
@@ -24,6 +24,12 @@ describe("admin navigation", () => {
         .getByRole("link", { name: "Müşteriler" })
         .getAttribute("aria-current"),
     ).toBe("page");
+    // The overview lives at /admin; it must not light up for sub-pages.
+    expect(
+      screen
+        .getByRole("link", { name: "Genel bakış" })
+        .getAttribute("aria-current"),
+    ).toBeNull();
     expect(
       screen
         .getByRole("link", { name: "Destek erişimi" })

@@ -1,4 +1,11 @@
 import type { Metadata } from "next";
+import {
+  ChevronRight,
+  Globe,
+  MessagesSquare,
+  SlidersHorizontal,
+  Users,
+} from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
@@ -21,8 +28,9 @@ import {
 } from "../../_actions";
 import { ActionForm } from "../../_components/ActionForm";
 import { JustificationFields } from "../../_components/JustificationFields";
+import { actionLabels, subscriptionLabels } from "../../_components/labels";
 import {
-  AdminHeader,
+  Avatar,
   DataTable,
   EmptyState,
   Panel,
@@ -31,6 +39,8 @@ import {
   formatDateTime,
   formatNumber,
   labelClass,
+  Meter,
+  StatTile,
   td,
   th,
 } from "../../_components/ui";
@@ -74,20 +84,83 @@ export default async function AdminCustomerPage({
   const canWrite = billingWriters.includes(context.role);
   const sub = detail.subscription;
   const memberTotal = Object.values(detail.members).reduce((a, b) => a + b, 0);
+  const conversations30d = detail.sites.reduce(
+    (sum, site) => sum + site.conversations_30d,
+    0,
+  );
+  const fullLimits = detail.usage.filter(
+    (row) => row.hard_limit !== null && row.used >= row.hard_limit,
+  ).length;
   return (
     <>
-      <p className="mb-3 text-sm">
-        <Link
-          href="/admin"
-          className="focus-ring rounded text-body underline underline-offset-4"
-        >
-          Müşteriler
-        </Link>
-      </p>
-      <AdminHeader
-        title={detail.organization.name}
-        description={`${detail.organization.slug} · ${formatDate(detail.organization.created_at)} tarihinde açıldı`}
-      />
+      <nav aria-label="Konum" className="mb-5 text-sm">
+        <ol className="flex flex-wrap items-center gap-1.5 text-body">
+          <li>
+            <Link
+              href="/admin/customers"
+              className="focus-ring rounded underline underline-offset-4 hover:text-ink"
+            >
+              Müşteriler
+            </Link>
+          </li>
+          <li aria-hidden="true">
+            <ChevronRight className="size-3.5" />
+          </li>
+          <li aria-current="page" className="text-ink">
+            {detail.organization.name}
+          </li>
+        </ol>
+      </nav>
+      <header className="flex flex-wrap items-center gap-4 pb-7">
+        <Avatar name={detail.organization.name} size="lg" />
+        <div className="min-w-0 flex-1">
+          <h1 className="font-display text-[1.75rem] leading-tight font-semibold tracking-tight text-ink sm:text-[2rem]">
+            {detail.organization.name}
+          </h1>
+          <p className="mt-1 text-body">
+            {detail.organization.slug} ·{" "}
+            {formatDate(detail.organization.created_at)} tarihinde açıldı
+          </p>
+        </div>
+        <p className="flex flex-wrap gap-2">
+          <Badge tone="cyan">
+            {sub?.plan_name ?? sub?.plan_id ?? "Plan yok"}
+          </Badge>
+          <Badge tone={sub?.status === "active" ? "mint" : "amber"}>
+            {subscriptionLabels[sub?.status ?? ""] ?? "Abonelik yok"}
+          </Badge>
+          {fullLimits ? (
+            <Badge tone="amber">{fullLimits} limit dolu</Badge>
+          ) : null}
+        </p>
+      </header>
+
+      <div className="mb-5 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+        <StatTile
+          icon={Globe}
+          label="Site"
+          value={detail.sites.length}
+          hint={`${detail.sites.filter((site) => site.is_active).length} açık`}
+        />
+        <StatTile
+          icon={MessagesSquare}
+          tone="violet"
+          label="Konuşma · son 30 gün"
+          value={conversations30d}
+        />
+        <StatTile
+          icon={Users}
+          tone="mint"
+          label="Ekip üyesi"
+          value={memberTotal}
+        />
+        <StatTile
+          icon={SlidersHorizontal}
+          tone="cyan"
+          label="Etkin özel limit"
+          value={detail.overrides.length}
+        />
+      </div>
 
       <div className="grid gap-5 lg:grid-cols-3">
         <Panel title="Abonelik">
@@ -120,12 +193,20 @@ export default async function AdminCustomerPage({
           )}
         </Panel>
         <Panel title="Ekip">
-          <p className="text-2xl font-semibold text-ink">{memberTotal}</p>
-          <p className="mt-1 text-sm text-body">
-            {Object.entries(detail.members)
-              .map(([role, count]) => `${count} ${roleLabels[role] ?? role}`)
-              .join(" · ") || "Üye yok"}
-          </p>
+          {memberTotal ? (
+            <ul className="flex flex-wrap gap-2">
+              {Object.entries(detail.members).map(([role, count]) => (
+                <li key={role}>
+                  <Badge>
+                    <span className="font-semibold">{count}</span>
+                    {roleLabels[role] ?? role}
+                  </Badge>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-sm text-body">Üye yok.</p>
+          )}
         </Panel>
         <Panel title="Destek erişimi (30 gün)">
           {detail.support_grants.length ? (
@@ -153,7 +234,7 @@ export default async function AdminCustomerPage({
         </Panel>
       </div>
 
-      <h2 className="mt-8 mb-3 text-lg font-semibold text-ink">
+      <h2 className="mt-9 mb-3 text-lg font-semibold tracking-tight text-ink">
         Kullanım ve limitler
       </h2>
       <DataTable caption="Kullanım ve limitler">
@@ -188,12 +269,20 @@ export default async function AdminCustomerPage({
                   {metricLabel(row.metric)}
                 </th>
                 <td className={td}>
-                  {formatNumber(row.used)}{" "}
-                  {full ? (
-                    <Badge tone="amber" className="ml-1">
-                      Dolu
-                    </Badge>
-                  ) : null}
+                  <span className="block w-40">
+                    <span className="flex items-center gap-2 tabular-nums">
+                      {formatNumber(row.used)}
+                      <span className="text-body">
+                        / {formatNumber(row.hard_limit)}
+                      </span>
+                      {full ? <Badge tone="amber">Dolu</Badge> : null}
+                    </span>
+                    <Meter
+                      value={row.used}
+                      max={row.hard_limit}
+                      className="mt-1.5"
+                    />
+                  </span>
                 </td>
                 <td className={td}>{formatNumber(row.soft_limit)}</td>
                 <td className={td}>{formatNumber(row.hard_limit)}</td>
@@ -422,7 +511,9 @@ export default async function AdminCustomerPage({
         </p>
       )}
 
-      <h2 className="mt-8 mb-3 text-lg font-semibold text-ink">Siteler</h2>
+      <h2 className="mt-9 mb-3 text-lg font-semibold tracking-tight text-ink">
+        Siteler
+      </h2>
       {detail.sites.length ? (
         <DataTable caption="Siteler">
           <thead>
@@ -468,7 +559,7 @@ export default async function AdminCustomerPage({
         <EmptyState title="Site yok" />
       )}
 
-      <h2 className="mt-8 mb-3 text-lg font-semibold text-ink">
+      <h2 className="mt-9 mb-3 text-lg font-semibold tracking-tight text-ink">
         Cael işlemleri
       </h2>
       {actions.length ? (
@@ -480,7 +571,8 @@ export default async function AdminCustomerPage({
             >
               <span className="font-medium text-ink">{item.staff_name}</span>{" "}
               <span className="text-body">
-                · {formatDateTime(item.created_at)} · {item.action}
+                · {formatDateTime(item.created_at)} ·{" "}
+                {actionLabels[item.action] ?? item.action}
               </span>
               <span className="block text-ink">{item.justification}</span>
             </li>

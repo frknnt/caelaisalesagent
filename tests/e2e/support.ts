@@ -40,9 +40,9 @@ export const test = base.extend<{ externalRequests: string[] }>({
 export { expect };
 
 export async function signIn(page: Page, email = ownerA) {
-  await page.getByLabel("Work email").fill(email);
-  await page.getByLabel("Password").fill(seedPassword);
-  await page.getByRole("button", { name: "Sign In" }).click();
+  await page.getByLabel("İş e-postası").fill(email);
+  await page.getByLabel("Şifre", { exact: true }).fill(seedPassword);
+  await page.getByRole("button", { name: "Giriş yap" }).click();
 }
 
 /**

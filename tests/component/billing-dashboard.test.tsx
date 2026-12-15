@@ -11,85 +11,22 @@ const overview: BillingOverview = {
   periodStart: "2026-12-01T00:00:00.000Z",
   periodEnd: "2027-01-01T00:00:00.000Z",
   ledgerEntries: 4,
-  usage: [
-    { metric: "agent", used: 1, softLimit: 2, hardLimit: 3, graceAmount: 1 },
-    {
-      metric: "site",
-      used: 1,
-      softLimit: null,
-      hardLimit: null,
-      graceAmount: 0,
-    },
-    {
-      metric: "message",
-      used: 2,
-      softLimit: null,
-      hardLimit: null,
-      graceAmount: 0,
-    },
-    {
-      metric: "ingestion",
-      used: 0,
-      softLimit: null,
-      hardLimit: null,
-      graceAmount: 0,
-    },
-    {
-      metric: "storage",
-      used: 1_048_576,
-      softLimit: null,
-      hardLimit: null,
-      graceAmount: 0,
-    },
-    {
-      metric: "seat",
-      used: 1,
-      softLimit: null,
-      hardLimit: null,
-      graceAmount: 0,
-    },
-    {
-      metric: "connector",
-      used: 0,
-      softLimit: null,
-      hardLimit: null,
-      graceAmount: 0,
-    },
-  ],
+  usage: [],
   alerts: [],
 };
 
 describe("BillingDashboard", () => {
-  it("renders manual invoice usage and the empty alert state", () => {
-    render(<BillingDashboard overview={overview} />);
+  it("renders the pricing-themed plan catalog with current plan badge and renewal date", () => {
+    render(<BillingDashboard overview={overview} line="ecommerce" />);
     expect(
-      screen.getByRole("heading", { name: "Faturalandırma kontrolleri" }),
+      screen.getByRole("heading", { name: "Planınızı seçin" }),
     ).toBeTruthy();
-    expect(screen.getByText("Manuel fatura", { selector: "dd" })).toBeTruthy();
-    expect(screen.getByText("Açık kullanım uyarısı yok.")).toBeTruthy();
-    expect(screen.getByText("1 MB", { exact: false })).toBeTruthy();
-  });
-
-  it("renders a soft usage alert without billing payload data", () => {
-    render(
-      <BillingDashboard
-        overview={{
-          ...overview,
-          alerts: [
-            {
-              id: 1,
-              metric: "message",
-              kind: "soft_limit",
-              used: 8,
-              threshold: 8,
-              createdAt: "2026-12-04T00:00:00Z",
-            },
-          ],
-        }}
-      />,
-    );
+    expect(screen.getByText("E-ticaret · Manuel fatura")).toBeTruthy();
+    expect(screen.getByText("Aktif")).toBeTruthy();
+    expect(screen.getByText(/1 Ocak 2027/)).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Ek paketler" })).toBeTruthy();
     expect(
-      screen.getByText(/Mesajlar, 8 sınırının 8 değerine ulaştı/),
-    ).toBeTruthy();
+      screen.queryByRole("heading", { name: "Faturalandırma kontrolleri" }),
+    ).toBeNull();
   });
 });

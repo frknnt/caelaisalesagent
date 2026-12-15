@@ -172,3 +172,105 @@ export async function listStaff() {
   return rows((client) => client.rpc("platform_list_staff"));
 }
 export type StaffRow = Awaited<ReturnType<typeof listStaff>>[number];
+
+// Plans and add-ons (P7.2) ------------------------------------------------
+
+export type AdminPlan = {
+  id: string;
+  name: string;
+  active: boolean;
+  visibility: "public" | "hidden";
+  recommended: boolean;
+  sort_order: number;
+  billing_mode: string;
+  audience: string;
+  description: string;
+  features: string[];
+  trial_days: number | null;
+  price_id: string | null;
+  monthly_kurus: number | null;
+  annual_kurus: number | null;
+  price_since: string | null;
+  limits: Record<
+    string,
+    {
+      soft_limit: number | null;
+      hard_limit: number | null;
+      grace_amount: number;
+    }
+  >;
+  subscribers: number;
+  subscribers_on_old_price: number;
+};
+
+export async function listPlanCatalog() {
+  const client = await createClient();
+  const { data, error } = await client.rpc("platform_plan_catalog");
+  if (error) throw new PlatformReadError(error.message);
+  return (Array.isArray(data) ? data : []) as unknown as AdminPlan[];
+}
+
+export type AdminAddon = {
+  key: string;
+  title: string;
+  detail: string;
+  metric: string;
+  quantity: number;
+  price_kurus: number;
+  active: boolean;
+  sort_order: number;
+};
+
+export async function loadAddons() {
+  const client = await createClient();
+  const { data, error } = await client.rpc("platform_addons");
+  if (error) throw new PlatformReadError(error.message);
+  const value = (data ?? {}) as { monthly_cap?: number; addons?: AdminAddon[] };
+  return {
+    monthlyCap: Number(value.monthly_cap ?? 0),
+    addons: Array.isArray(value.addons) ? value.addons : [],
+  };
+}
+
+export async function listAddonPurchases(includeInvoiced = false) {
+  return rows((client) =>
+    client.rpc(
+      "platform_addon_purchases",
+      includeInvoiced ? { p_include_invoiced: true } : {},
+    ),
+  );
+}
+export type AddonPurchaseRow = Awaited<
+  ReturnType<typeof listAddonPurchases>
+>[number];
+
+type PriceSnapshot = {
+  monthly_kurus: number;
+  annual_kurus: number | null;
+  since: string;
+} | null;
+export type OrganizationBilling = {
+  locked: PriceSnapshot;
+  current: PriceSnapshot;
+  addons: {
+    id: string;
+    title: string;
+    metric: string;
+    quantity: number;
+    price_kurus: number;
+    status: "active" | "pending" | "rejected";
+    period_start: string;
+    period_end: string;
+    invoiced_at: string | null;
+    created_at: string;
+  }[];
+};
+
+export async function loadOrganizationBilling(organizationId: string) {
+  const client = await createClient();
+  const { data, error } = await client.rpc("platform_organization_billing", {
+    p_organization_id: organizationId,
+  });
+  if (error) throw new PlatformReadError(error.message);
+  return data as unknown as OrganizationBilling;
+}

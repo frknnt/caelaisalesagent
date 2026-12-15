@@ -6,6 +6,8 @@ import {
   LayoutDashboard,
   LayoutTemplate,
   LifeBuoy,
+  Package,
+  PackagePlus,
   ScrollText,
   ShieldCheck,
   UsersRound,
@@ -26,6 +28,8 @@ export type AdminNavItem = {
 const icons: Record<PlatformSection, LucideIcon> = {
   overview: LayoutDashboard,
   customers: Building2,
+  plans: Package,
+  addons: PackagePlus,
   pilot: FlaskConical,
   marketplace: LayoutTemplate,
   releaseGate: ShieldCheck,

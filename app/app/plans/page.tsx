@@ -3,6 +3,10 @@ import { redirect } from "next/navigation";
 
 import { PageContainer } from "@/components/layout/PageContainer";
 import { AuthorizationError, requireAuthorization } from "@/lib/auth/guard";
+import {
+  loadPlanSummary,
+  loadPublicCatalog,
+} from "@/lib/billing/catalog-repository";
 import { lineDefinitions, lineOrDefault } from "@/lib/workspace/assistant-line";
 import { loadAssistantLine } from "@/lib/workspace/assistant-line-repository";
 
@@ -23,9 +27,12 @@ export default async function PlansPage() {
       redirect("/login?next=/app/plans");
     throw error;
   }
-  const state = await loadAssistantLine(
-    context.activeMembership.organization_id,
-  );
+  const organizationId = context.activeMembership.organization_id;
+  const [state, catalog, summary] = await Promise.all([
+    loadAssistantLine(organizationId),
+    loadPublicCatalog(),
+    loadPlanSummary(organizationId),
+  ]);
   if (state.status === "error") throw new Error("assistant_line_unavailable");
   const line =
     lineDefinitions[
@@ -34,7 +41,12 @@ export default async function PlansPage() {
 
   return (
     <PageContainer width="wide" className="pt-8 pb-16 sm:pt-12">
-      <PlansView line={line} />
+      <PlansView
+        line={line}
+        catalog={catalog}
+        summary={summary}
+        now={new Date().toISOString()}
+      />
     </PageContainer>
   );
 }

@@ -23,6 +23,16 @@ export const platformSections = {
     label: "Müşteriler",
     roles: ["platform_admin", "platform_support", "platform_billing"],
   },
+  plans: {
+    href: "/admin/plans",
+    label: "Planlar ve fiyatlar",
+    roles: ["platform_admin", "platform_billing"],
+  },
+  addons: {
+    href: "/admin/addons",
+    label: "Ek paketler",
+    roles: ["platform_admin", "platform_billing"],
+  },
   pilot: {
     href: "/admin/pilot",
     label: "Pilot programı",

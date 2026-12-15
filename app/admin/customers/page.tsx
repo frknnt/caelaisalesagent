@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Badge } from "@/components/ui/Badge";
 import { requirePlatformSection } from "@/lib/platform/guard";
 import { listOrganizations } from "@/lib/platform/repository";
+import { billingWriters } from "@/lib/platform/roles";
 
 import {
   AdminHeader,
@@ -19,6 +20,8 @@ import {
 } from "../_components/ui";
 import { subscriptionLabels } from "../_components/labels";
 
+import { NewCustomerForm } from "./NewCustomerForm";
+
 export const metadata: Metadata = { title: "Müşteriler" };
 export const dynamic = "force-dynamic";
 
@@ -27,7 +30,7 @@ export default async function AdminCustomersPage({
 }: {
   searchParams: Promise<{ q?: string | string[] }>;
 }) {
-  await requirePlatformSection("customers", "/admin/customers");
+  const context = await requirePlatformSection("customers", "/admin/customers");
   const params = await searchParams;
   const query =
     typeof params.q === "string" ? params.q.trim().slice(0, 80) : "";
@@ -36,6 +39,9 @@ export default async function AdminCustomersPage({
     1,
     ...organizations.map((org) => org.conversations_30d),
   );
+  const pendingPlans = organizations.filter(
+    (org) => org.subscription_status === "pending",
+  ).length;
   const needAttention = organizations.filter(
     (org) => org.limits_reached > 0,
   ).length;
@@ -46,6 +52,7 @@ export default async function AdminCustomersPage({
         title="Müşteriler"
         description="Plan, kullanım ve sağlık durumu. Konuşma içeriği ve ziyaretçi bilgileri burada gösterilmez."
       />
+      {billingWriters.includes(context.role) ? <NewCustomerForm /> : null}
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <form
           role="search"
@@ -79,6 +86,9 @@ export default async function AdminCustomersPage({
         </form>
         <p className="flex flex-wrap gap-2 text-sm">
           <Badge>{organizations.length} müşteri</Badge>
+          {pendingPlans ? (
+            <Badge tone="amber">{pendingPlans} plan bekliyor</Badge>
+          ) : null}
           {needAttention ? (
             <Badge tone="amber">{needAttention} limiti dolu</Badge>
           ) : null}
@@ -180,6 +190,9 @@ export default async function AdminCustomersPage({
                 <td className={td}>{formatDateTime(org.last_activity_at)}</td>
                 <td className={td}>
                   <span className="flex flex-wrap gap-1.5">
+                    {org.subscription_status === "pending" ? (
+                      <Badge tone="amber">Plan bekliyor</Badge>
+                    ) : null}
                     {org.limits_reached > 0 ? (
                       <Badge tone="amber">
                         {org.limits_reached} limit dolu
@@ -193,10 +206,11 @@ export default async function AdminCustomersPage({
                     {org.active_support_grants > 0 ? (
                       <Badge tone="cyan">Destek erişimi açık</Badge>
                     ) : null}
-                    {org.limits_reached +
+                    {org.subscription_status !== "pending" &&
+                    org.limits_reached +
                       org.active_overrides +
                       org.active_support_grants ===
-                    0 ? (
+                      0 ? (
                       <Badge tone="mint">Normal</Badge>
                     ) : null}
                   </span>

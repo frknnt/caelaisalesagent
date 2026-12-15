@@ -600,6 +600,79 @@ export type Database = {
           },
         ];
       };
+      billing_addon_purchases: {
+        Row: {
+          addon_key: string;
+          created_at: string;
+          currency: string;
+          decided_at: string | null;
+          id: string;
+          invoiced_at: string | null;
+          metric: string;
+          organization_id: string;
+          period_end: string;
+          period_start: string;
+          price_confirmed_at: string;
+          price_kurus: number;
+          purchased_by: string | null;
+          quantity: number;
+          status: string;
+          title: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          addon_key: string;
+          created_at?: string;
+          currency?: string;
+          decided_at?: string | null;
+          id?: string;
+          invoiced_at?: string | null;
+          metric: string;
+          organization_id: string;
+          period_end: string;
+          period_start: string;
+          price_confirmed_at: string;
+          price_kurus: number;
+          purchased_by?: string | null;
+          quantity: number;
+          status: string;
+          title: string;
+        };
+        Update: {
+          addon_key?: string;
+          created_at?: string;
+          currency?: string;
+          decided_at?: string | null;
+          id?: string;
+          invoiced_at?: string | null;
+          metric?: string;
+          organization_id?: string;
+          period_end?: string;
+          period_start?: string;
+          price_confirmed_at?: string;
+          price_kurus?: number;
+          purchased_by?: string | null;
+          quantity?: number;
+          status?: string;
+          title?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "billing_addon_purchases_organization_id_fkey";
+            columns: ["organization_id"];
+            isOneToOne: false;
+            referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "billing_addon_purchases_purchased_by_fkey";
+            columns: ["purchased_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       billing_plans: {
         Row: {
           active: boolean;
@@ -607,6 +680,9 @@ export type Database = {
           created_at: string;
           id: string;
           name: string;
+          recommended: boolean;
+          sort_order: number;
+          visibility: string;
         };
         ComputedFields: never;
         Insert: {
@@ -615,6 +691,9 @@ export type Database = {
           created_at?: string;
           id: string;
           name: string;
+          recommended?: boolean;
+          sort_order?: number;
+          visibility?: string;
         };
         Update: {
           active?: boolean;
@@ -622,6 +701,9 @@ export type Database = {
           created_at?: string;
           id?: string;
           name?: string;
+          recommended?: boolean;
+          sort_order?: number;
+          visibility?: string;
         };
         Relationships: [];
       };
@@ -633,6 +715,7 @@ export type Database = {
           last_event_sequence: number;
           organization_id: string;
           plan_id: string;
+          plan_price_id: string | null;
           provider: string | null;
           provider_customer_ref: string | null;
           provider_subscription_ref: string | null;
@@ -648,6 +731,7 @@ export type Database = {
           last_event_sequence?: number;
           organization_id: string;
           plan_id: string;
+          plan_price_id?: string | null;
           provider?: string | null;
           provider_customer_ref?: string | null;
           provider_subscription_ref?: string | null;
@@ -662,6 +746,7 @@ export type Database = {
           last_event_sequence?: number;
           organization_id?: string;
           plan_id?: string;
+          plan_price_id?: string | null;
           provider?: string | null;
           provider_customer_ref?: string | null;
           provider_subscription_ref?: string | null;
@@ -1663,11 +1748,13 @@ export type Database = {
           last_message_at: string;
           lead_context: NonNullable<Json>;
           organization_id: string;
+          priority: string;
           site_id: string;
           sla_due_at: string | null;
           status: string;
           summarized_through: string | null;
           summary: string | null;
+          tags: string[];
           visitor_id: string;
           visitor_message_count: number;
         };
@@ -1685,11 +1772,13 @@ export type Database = {
           last_message_at?: string;
           lead_context?: NonNullable<Json>;
           organization_id: string;
+          priority?: string;
           site_id: string;
           sla_due_at?: string | null;
           status?: string;
           summarized_through?: string | null;
           summary?: string | null;
+          tags?: string[];
           visitor_id: string;
           visitor_message_count?: number;
         };
@@ -1706,11 +1795,13 @@ export type Database = {
           last_message_at?: string;
           lead_context?: NonNullable<Json>;
           organization_id?: string;
+          priority?: string;
           site_id?: string;
           sla_due_at?: string | null;
           status?: string;
           summarized_through?: string | null;
           summary?: string | null;
+          tags?: string[];
           visitor_id?: string;
           visitor_message_count?: number;
         };
@@ -4571,6 +4662,83 @@ export type Database = {
           },
         ];
       };
+      knowledge_corrections: {
+        Row: {
+          conversation_id: string | null;
+          created_at: string;
+          created_by: string | null;
+          id: string;
+          message_id: string | null;
+          organization_id: string;
+          site_id: string;
+          source_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          conversation_id?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          message_id?: string | null;
+          organization_id: string;
+          site_id: string;
+          source_id: string;
+        };
+        Update: {
+          conversation_id?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          message_id?: string | null;
+          organization_id?: string;
+          site_id?: string;
+          source_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "knowledge_corrections_conversation_id_fkey";
+            columns: ["conversation_id"];
+            isOneToOne: false;
+            referencedRelation: "conversations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "knowledge_corrections_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "knowledge_corrections_message_id_fkey";
+            columns: ["message_id"];
+            isOneToOne: false;
+            referencedRelation: "messages";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "knowledge_corrections_organization_id_fkey";
+            columns: ["organization_id"];
+            isOneToOne: false;
+            referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "knowledge_corrections_organization_id_source_id_fkey";
+            columns: ["organization_id", "source_id"];
+            isOneToOne: false;
+            referencedRelation: "knowledge_sources";
+            referencedColumns: ["organization_id", "id"];
+          },
+          {
+            foreignKeyName: "knowledge_corrections_site_id_fkey";
+            columns: ["site_id"];
+            isOneToOne: false;
+            referencedRelation: "sites";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       knowledge_sources: {
         Row: {
           approved_at: string | null;
@@ -6471,11 +6639,19 @@ export type Database = {
       };
       sites: {
         Row: {
+          conversation_summaries_enabled: boolean;
           created_at: string;
+          cross_conversation_personalization_enabled: boolean;
+          customer_profile_memory_enabled: boolean;
           default_locale: string;
           handoff_url: string | null;
           id: string;
           is_active: boolean;
+          live_chat_enabled: boolean;
+          live_chat_offline_message: string;
+          live_chat_online_message: string;
+          live_chat_schedule: NonNullable<Json>;
+          live_chat_time_zone: string;
           name: string;
           organization_id: string;
           public_name: string;
@@ -6491,11 +6667,19 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          conversation_summaries_enabled?: boolean;
           created_at?: string;
+          cross_conversation_personalization_enabled?: boolean;
+          customer_profile_memory_enabled?: boolean;
           default_locale?: string;
           handoff_url?: string | null;
           id?: string;
           is_active?: boolean;
+          live_chat_enabled?: boolean;
+          live_chat_offline_message?: string;
+          live_chat_online_message?: string;
+          live_chat_schedule?: NonNullable<Json>;
+          live_chat_time_zone?: string;
           name: string;
           organization_id: string;
           public_name: string;
@@ -6510,11 +6694,19 @@ export type Database = {
           widget_title: string;
         };
         Update: {
+          conversation_summaries_enabled?: boolean;
           created_at?: string;
+          cross_conversation_personalization_enabled?: boolean;
+          customer_profile_memory_enabled?: boolean;
           default_locale?: string;
           handoff_url?: string | null;
           id?: string;
           is_active?: boolean;
+          live_chat_enabled?: boolean;
+          live_chat_offline_message?: string;
+          live_chat_online_message?: string;
+          live_chat_schedule?: NonNullable<Json>;
+          live_chat_time_zone?: string;
           name?: string;
           organization_id?: string;
           public_name?: string;
@@ -7329,6 +7521,10 @@ export type Database = {
           source_total: number;
         }[];
       };
+      billing_plan_summary: {
+        Args: { p_organization_id: string };
+        Returns: Json;
+      };
       billing_usage_overview: {
         Args: { p_organization_id: string };
         Returns: {
@@ -7820,6 +8016,10 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      delete_knowledge_sources: {
+        Args: { p_organization_id: string; p_source_ids: string[] };
+        Returns: Json;
+      };
       enqueue_calendar_booking: {
         Args: {
           p_connector_config_id: string;
@@ -7963,6 +8163,42 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      inbox_add_tag: {
+        Args: { p_conversation_id: string; p_tag: string };
+        Returns: string[];
+      };
+      inbox_assign_conversation: {
+        Args: { p_assignee_user_id?: string; p_conversation_id: string };
+        Returns: {
+          assigned_to: string | null;
+          assignment_version: number;
+          closed_at: string | null;
+          created_at: string;
+          first_human_response_at: string | null;
+          handed_off_at: string | null;
+          handoff_reason: string | null;
+          handoff_state: string;
+          id: string;
+          last_message_at: string;
+          lead_context: NonNullable<Json>;
+          organization_id: string;
+          priority: string;
+          site_id: string;
+          sla_due_at: string | null;
+          status: string;
+          summarized_through: string | null;
+          summary: string | null;
+          tags: string[];
+          visitor_id: string;
+          visitor_message_count: number;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "conversations";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       inbox_close_conversation: {
         Args: { p_conversation_id: string; p_expected_version: number };
         Returns: {
@@ -7978,11 +8214,13 @@ export type Database = {
           last_message_at: string;
           lead_context: NonNullable<Json>;
           organization_id: string;
+          priority: string;
           site_id: string;
           sla_due_at: string | null;
           status: string;
           summarized_through: string | null;
           summary: string | null;
+          tags: string[];
           visitor_id: string;
           visitor_message_count: number;
         };
@@ -8022,11 +8260,13 @@ export type Database = {
           last_message_at: string;
           lead_context: NonNullable<Json>;
           organization_id: string;
+          priority: string;
           site_id: string;
           sla_due_at: string | null;
           status: string;
           summarized_through: string | null;
           summary: string | null;
+          tags: string[];
           visitor_id: string;
           visitor_message_count: number;
         };
@@ -8036,6 +8276,10 @@ export type Database = {
           isOneToOne: true;
           isSetofReturn: false;
         };
+      };
+      inbox_remove_tag: {
+        Args: { p_conversation_id: string; p_tag: string };
+        Returns: string[];
       };
       inbox_request_agent_handoff: {
         Args: { p_conversation_id: string };
@@ -8073,6 +8317,10 @@ export type Database = {
         Args: { p_context: Json; p_conversation_id: string };
         Returns: boolean;
       };
+      inbox_set_priority: {
+        Args: { p_conversation_id: string; p_priority: string };
+        Returns: string;
+      };
       inbox_takeover: {
         Args: {
           p_conversation_id: string;
@@ -8093,11 +8341,13 @@ export type Database = {
           last_message_at: string;
           lead_context: NonNullable<Json>;
           organization_id: string;
+          priority: string;
           site_id: string;
           sla_due_at: string | null;
           status: string;
           summarized_through: string | null;
           summary: string | null;
+          tags: string[];
           visitor_id: string;
           visitor_message_count: number;
         };
@@ -8107,6 +8357,14 @@ export type Database = {
           isOneToOne: true;
           isSetofReturn: false;
         };
+      };
+      knowledge_source_sizes: {
+        Args: { p_organization_id: string };
+        Returns: {
+          character_count: number;
+          chunk_count: number;
+          source_id: string;
+        }[];
       };
       link_conversion_session_conversation: {
         Args: { p_conversation_id: string; p_session_id: string };
@@ -8161,6 +8419,34 @@ export type Database = {
           target_type: string;
         }[];
       };
+      platform_activate_subscription: {
+        Args: {
+          p_justification: string;
+          p_organization_id: string;
+          p_plan_id: string;
+          p_reason_code: string;
+        };
+        Returns: number;
+      };
+      platform_addon_purchases: {
+        Args: { p_include_invoiced?: boolean };
+        Returns: {
+          addon_key: string;
+          created_at: string;
+          invoiced_at: string;
+          metric: string;
+          organization_id: string;
+          organization_name: string;
+          period_end: string;
+          period_start: string;
+          price_kurus: number;
+          purchase_id: string;
+          quantity: number;
+          status: string;
+          title: string;
+        }[];
+      };
+      platform_addons: { Args: Record<PropertyKey, never>; Returns: Json };
       platform_change_plan: {
         Args: {
           p_justification: string;
@@ -8171,6 +8457,25 @@ export type Database = {
         Returns: number;
       };
       platform_context: { Args: Record<PropertyKey, never>; Returns: Json };
+      platform_create_customer: {
+        Args: {
+          p_justification: string;
+          p_name: string;
+          p_owner_email: string;
+          p_reason_code: string;
+          p_slug: string;
+        };
+        Returns: Json;
+      };
+      platform_decide_addon_purchase: {
+        Args: {
+          p_decision: string;
+          p_justification: string;
+          p_purchase_id: string;
+          p_reason_code: string;
+        };
+        Returns: string;
+      };
       platform_end_support_grant: {
         Args: {
           p_grant_id: string;
@@ -8193,6 +8498,14 @@ export type Database = {
           user_id: string;
         }[];
       };
+      platform_mark_addon_invoiced: {
+        Args: {
+          p_justification: string;
+          p_purchase_id: string;
+          p_reason_code: string;
+        };
+        Returns: string;
+      };
       platform_marketplace_queue: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -8211,6 +8524,10 @@ export type Database = {
           version: number;
           version_id: string;
         }[];
+      };
+      platform_organization_billing: {
+        Args: { p_organization_id: string };
+        Returns: Json;
       };
       platform_organization_detail: {
         Args: { p_organization_id: string };
@@ -8257,6 +8574,10 @@ export type Database = {
           vertical: string;
         }[];
       };
+      platform_plan_catalog: {
+        Args: Record<PropertyKey, never>;
+        Returns: Json;
+      };
       platform_release_gate_reports: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -8301,6 +8622,42 @@ export type Database = {
         Args: { p_justification: string; p_user_id: string };
         Returns: undefined;
       };
+      platform_save_addon: {
+        Args: {
+          p_active: boolean;
+          p_detail: string;
+          p_justification: string;
+          p_key: string;
+          p_metric: string;
+          p_price_kurus: number;
+          p_quantity: number;
+          p_reason_code: string;
+          p_sort_order: number;
+          p_title: string;
+        };
+        Returns: string;
+      };
+      platform_save_plan: {
+        Args: {
+          p_active: boolean;
+          p_audience: string;
+          p_description: string;
+          p_features: Json;
+          p_justification: string;
+          p_name: string;
+          p_plan_id: string;
+          p_reason_code: string;
+          p_recommended: boolean;
+          p_sort_order: number;
+          p_trial_days: number;
+          p_visibility: string;
+        };
+        Returns: string;
+      };
+      platform_set_addon_cap: {
+        Args: { p_cap: number; p_justification: string; p_reason_code: string };
+        Returns: number;
+      };
       platform_set_entitlement_override: {
         Args: {
           p_expires_at: string;
@@ -8320,6 +8677,25 @@ export type Database = {
           p_pilot_site_id: string;
           p_reason_code: string;
           p_status: string;
+        };
+        Returns: string;
+      };
+      platform_set_plan_limits: {
+        Args: {
+          p_justification: string;
+          p_limits: Json;
+          p_plan_id: string;
+          p_reason_code: string;
+        };
+        Returns: number;
+      };
+      platform_set_plan_price: {
+        Args: {
+          p_annual_kurus: number;
+          p_justification: string;
+          p_monthly_kurus: number;
+          p_plan_id: string;
+          p_reason_code: string;
         };
         Returns: string;
       };
@@ -8349,6 +8725,7 @@ export type Database = {
           support_user: string;
         }[];
       };
+      public_plan_catalog: { Args: Record<PropertyKey, never>; Returns: Json };
       publish_agent_version: {
         Args: { p_agent_id: string; p_version_id: string };
         Returns: string;
@@ -8373,6 +8750,14 @@ export type Database = {
       publish_result_template_version: {
         Args: { p_template_id: string; p_version_id: string };
         Returns: string;
+      };
+      purchase_addon: {
+        Args: {
+          p_addon_key: string;
+          p_confirmed_price_kurus: number;
+          p_organization_id: string;
+        };
+        Returns: Json;
       };
       purge_site_conversations: {
         Args: { p_confirmation: string; p_site_id: string };
@@ -8425,6 +8810,10 @@ export type Database = {
           p_variant_key?: string;
         };
         Returns: boolean;
+      };
+      record_knowledge_correction: {
+        Args: { p_message_id: string; p_source_id: string };
+        Returns: string;
       };
       record_lead_qualification: {
         Args: {

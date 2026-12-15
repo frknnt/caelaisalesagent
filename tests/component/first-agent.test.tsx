@@ -35,6 +35,7 @@ describe("first agent screen", () => {
       <SubscriptionCard
         planBadge="E-ticaret · Manual invoice"
         quota={{
+          status: "active",
           planName: "Manual invoice",
           used: 40,
           limit: 100,
@@ -52,10 +53,32 @@ describe("first agent screen", () => {
     expect(within(card).getByText("1 kaldı")).toBeTruthy();
     expect(within(card).getByText("60 kaldı")).toBeTruthy();
     expect(within(card).getByText("Limitsiz")).toBeTruthy();
+    expect(within(card).queryByRole("note")).toBeNull();
     expect(within(card).getByRole("link", { name: /Yönet/ })).toHaveProperty(
       "pathname",
       "/app/billing",
     );
+  });
+
+  it("tells a customer waiting for a plan that the agent is not live yet", () => {
+    render(
+      <SubscriptionCard
+        planBadge="Genel · Manual invoice"
+        quota={{
+          status: "pending",
+          planName: "Manual invoice",
+          used: 0,
+          limit: null,
+          periodEnd: "2027-01-01T00:00:00Z",
+          meters: [{ metric: "message", used: 0, limit: null }],
+        }}
+      />,
+    );
+    const note = within(
+      screen.getByRole("region", { name: "Abonelik" }),
+    ).getByRole("note");
+    expect(note.textContent).toMatch(/atanmayı bekliyor/);
+    expect(note.textContent).toMatch(/canlı yanıt vermez/);
   });
 
   it("says so when usage cannot be read", () => {

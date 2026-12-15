@@ -40,6 +40,7 @@ declare
   -- Insert timestamps of tables without created_at. Each is filled by a
   -- server default, never by the caller.
   inserted_at constant jsonb := '{
+    "private.plan_catalog": "updated_at",
     "private.platform_support_staff": "added_at",
     "private.widget_rate_counters": "window_start",
     "public.analytics_events": "recorded_at",
@@ -67,6 +68,7 @@ declare
   -- Tables with no insert timestamp. Reference rows come from migrations;
   -- tenant rows go with their parent in the foreign key sweep.
   untimed constant text[] := array[
+    'private.billing_settings',
     'private.personal_data_inventory',
     'public.agent_version_sources',
     'public.billing_subscriptions',

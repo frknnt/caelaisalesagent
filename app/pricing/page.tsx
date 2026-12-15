@@ -8,6 +8,12 @@ import {
   IndexedPageSection,
 } from "@/components/layout/IndexedPage";
 import { PlanCatalog } from "@/components/pricing/PlanCatalog";
+import {
+  cardLimitMetrics,
+  limitValue,
+  publishedPlans,
+} from "@/lib/billing/catalog";
+import { loadPublicCatalog } from "@/lib/billing/catalog-repository";
 import { pricingFaq } from "@/data/faq";
 import {
   INCLUDED,
@@ -23,6 +29,10 @@ export const metadata = pageMetadata({
     "İlk ajanınızı ücretsiz kurun. Team ve Scale planları ajan, kanal ve konuşma sayısına göre fiyatlandırılır.",
   path: "/pricing",
 });
+
+// Prices come from the database catalog; refresh it at most once a minute
+// (a panel change also revalidates this page).
+export const revalidate = 60;
 
 const toc = [
   { id: "planlar", nav: "Planlar" },
@@ -48,7 +58,23 @@ function CellValue({ value }: { value: string }) {
   return <span className="font-medium">{value}</span>;
 }
 
-export default function PricingPage() {
+export default async function PricingPage() {
+  const catalog = publishedPlans(await loadPublicCatalog());
+  // Comparison follows the published catalog when there is one.
+  const columns = catalog
+    ? catalog.plans.map((plan) => ({ id: plan.id, name: plan.name }))
+    : pricingPlans.map((plan) => ({ id: plan.id, name: plan.name }));
+  const rows = catalog
+    ? cardLimitMetrics.map(([metric, label]) => ({
+        label,
+        values: Object.fromEntries(
+          catalog.plans.map((plan) => [
+            plan.id,
+            limitValue(plan.limits[metric]),
+          ]),
+        ) as Record<string, string>,
+      }))
+    : pricingRows;
   return (
     <>
       <IndexedPageHeader
@@ -64,7 +90,12 @@ export default function PricingPage() {
             description="Asistanınızın ne için olduğunu seçin: Genel, E-ticaret veya Konaklama. Tek bir ajanla ücretsiz deneyin; ihtiyacınız büyüdüğünde planı birlikte genişletin."
           />
           <div className="mt-10">
-            <PlanCatalog initialLine="universal" selectableLine level={3} />
+            <PlanCatalog
+              initialLine="universal"
+              selectableLine
+              level={3}
+              catalog={catalog}
+            />
           </div>
           <p className="text-body mt-10 max-w-2xl text-[0.9375rem] leading-relaxed">
             Cael erken erişimde ve bazı plan özellikleri hâlâ geliştiriliyor.
@@ -89,12 +120,13 @@ export default function PricingPage() {
           <div className="mt-10 hidden md:block">
             <table className="w-full text-left">
               <caption className="sr-only">
-                Her planın içeriği: Build, Team ve Scale
+                Her planın içeriği:{" "}
+                {columns.map((plan) => plan.name).join(", ")}
               </caption>
               <thead>
                 <tr className="border-b-2 border-[#141517]">
                   <td className="w-[34%] py-5" />
-                  {pricingPlans.map((plan) => (
+                  {columns.map((plan) => (
                     <th
                       key={plan.id}
                       scope="col"
@@ -106,12 +138,12 @@ export default function PricingPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#d5d7db]">
-                {pricingRows.map((row) => (
+                {rows.map((row) => (
                   <tr key={row.label}>
                     <th scope="row" className="py-5 pr-5 font-medium">
                       {row.label}
                     </th>
-                    {pricingPlans.map((plan) => (
+                    {columns.map((plan) => (
                       <td key={plan.id} className="px-5 py-5">
                         <CellValue
                           value={row.values[plan.id] ?? NOT_INCLUDED}
@@ -125,7 +157,7 @@ export default function PricingPage() {
           </div>
 
           <div className="mt-8 space-y-8 md:hidden">
-            {pricingRows.map((row) => {
+            {rows.map((row) => {
               const headingId = `pricing-${row.label
                 .toLocaleLowerCase("tr-TR")
                 .replaceAll(" ", "-")}`;
@@ -139,7 +171,7 @@ export default function PricingPage() {
                     {row.label}
                   </h3>
                   <dl className="mt-2 divide-y divide-[#d5d7db]">
-                    {pricingPlans.map((plan) => (
+                    {columns.map((plan) => (
                       <div
                         key={plan.id}
                         className="flex items-center justify-between gap-4 py-3"

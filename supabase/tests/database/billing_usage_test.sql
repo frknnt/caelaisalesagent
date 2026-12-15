@@ -58,6 +58,8 @@ from unnest(array['agent','site','message','ingestion','storage','seat','connect
 -- Tenant C: soft, grace, hard and durable alerts ------------------------------
 insert into public.organizations(id,name,public_name,slug)
 values('c0000000-0000-4000-8000-000000000001','Tenant C Internal','Tenant C','tenant-c');
+-- New organizations start pending (20261215140000); staff activated this one.
+update public.billing_subscriptions set status='active' where organization_id='c0000000-0000-4000-8000-000000000001';
 select ok(public.change_subscription_plan('c0000000-0000-4000-8000-000000000001','test_limited','SALES_APPROVED') > 1, 'operator changes a manual invoice plan');
 insert into public.sites(id,organization_id,name,public_name,widget_title)
 values('c0000000-0000-4000-8000-000000000101','c0000000-0000-4000-8000-000000000001','C Site One','C Site One','C Assistant');
@@ -155,6 +157,8 @@ select throws_ok($$select public.change_subscription_plan('c0000000-0000-4000-80
 -- Tenant D: plan downgrade keeps history and blocks the next over-limit action.
 insert into public.organizations(id,name,public_name,slug)
 values('d0000000-0000-4000-8000-000000000001','Tenant D Internal','Tenant D','tenant-d');
+-- New organizations start pending (20261215140000); staff activated this one.
+update public.billing_subscriptions set status='active' where organization_id='d0000000-0000-4000-8000-000000000001';
 do $$ begin perform public.change_subscription_plan('d0000000-0000-4000-8000-000000000001','test_limited','SALES_APPROVED'); end $$;
 insert into public.sites(id,organization_id,name,public_name,widget_title) values
 ('d0000000-0000-4000-8000-000000000101','d0000000-0000-4000-8000-000000000001','D Site One','D Site One','D Assistant'),
@@ -180,6 +184,8 @@ select is((select overridden from public.billing_usage_overview('d0000000-0000-4
 reset role;
 insert into public.organizations(id,name,public_name,slug)
 values('e0000000-0000-4000-8000-000000000001','Tenant E Internal','Tenant E','tenant-e');
+-- New organizations start pending (20261215140000); staff activated this one.
+update public.billing_subscriptions set status='active' where organization_id='e0000000-0000-4000-8000-000000000001';
 do $$ begin perform public.change_subscription_plan('e0000000-0000-4000-8000-000000000001','test_flow','SALES_APPROVED'); end $$;
 select is((select string_agg(outcome, ',' order by n) from (
   select 1 n, outcome from private.consume_entitlement('e0000000-0000-4000-8000-000000000001','message',1,'message:e-proof-1','message','e-proof-1')

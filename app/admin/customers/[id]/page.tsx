@@ -10,9 +10,16 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { Badge } from "@/components/ui/Badge";
+import { readRuntimeConfig } from "@/lib/env";
 import { requirePlatformSection } from "@/lib/platform/guard";
 import {
+  formatKurus,
+  formatPlanPrice,
+  quantityLabel,
+} from "@/lib/billing/catalog";
+import {
   listActionLog,
+  loadOrganizationBilling,
   loadOrganizationDetail,
 } from "@/lib/platform/repository";
 import { billingWriters } from "@/lib/platform/roles";
@@ -22,6 +29,7 @@ import {
 } from "@/lib/platform/validation";
 
 import {
+  activateSubscriptionAction,
   changePlanAction,
   revokeOverrideAction,
   setOverrideAction,
@@ -67,22 +75,44 @@ const metricLabel = (metric: string) =>
 
 export default async function AdminCustomerPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{
+    created?: string | string[];
+    invite?: string | string[];
+  }>;
 }) {
   const { id } = await params;
+  const { created, invite } = await searchParams;
   const context = await requirePlatformSection(
     "customers",
     `/admin/customers/${id}`,
   );
   if (!UUID.test(id)) notFound();
-  const [detail, actions] = await Promise.all([
+  const [detail, actions, billing] = await Promise.all([
     loadOrganizationDetail(id),
     listActionLog(id),
+    // Roles without billing access still open the customer page.
+    loadOrganizationBilling(id).catch(() => null),
   ]);
   if (!detail) notFound();
   const canWrite = billingWriters.includes(context.role);
   const sub = detail.subscription;
+  const pending = sub?.status === "pending";
+  // Shown once after opening the customer; the link is only needed when the
+  // owner already had an account and Supabase sent no e-mail.
+  const runtime = readRuntimeConfig(
+    process.env,
+    process.env.NODE_ENV === "production" ? "production" : "development",
+  );
+  const inviteLink =
+    created === "manual" &&
+    typeof invite === "string" &&
+    UUID.test(invite) &&
+    runtime.ok
+      ? `${runtime.value.appBaseUrl}/invite/${invite}`
+      : null;
   const memberTotal = Object.values(detail.members).reduce((a, b) => a + b, 0);
   const conversations30d = detail.sites.reduce(
     (sum, site) => sum + site.conversations_30d,
@@ -134,6 +164,33 @@ export default async function AdminCustomerPage({
           ) : null}
         </p>
       </header>
+
+      {created === "mailed" || created === "manual" ? (
+        <p
+          role="status"
+          className="mb-5 rounded-2xl bg-mint-soft p-4 text-sm leading-snug text-ink"
+        >
+          Müşteri açıldı.{" "}
+          {created === "mailed"
+            ? "Sahibine davet e-postası gönderildi."
+            : "Bu e-posta adresi zaten kayıtlı olduğu için davet e-postası gönderilmedi; bağlantıyı sahibine kendiniz iletin."}
+          {inviteLink ? (
+            <span className="mt-2 block font-mono text-xs break-all">
+              {inviteLink}
+            </span>
+          ) : null}
+        </p>
+      ) : null}
+      {pending ? (
+        <p
+          role="note"
+          className="mb-5 rounded-2xl bg-amber-soft p-4 text-sm leading-snug text-ink"
+        >
+          Plan bekliyor: müşteri paneli ve önizlemeyi kullanabilir, ama temsilci
+          sitede canlı yanıt vermez; ziyaretçi mesajları gelen kutusuna düşer.
+          Aşağıdan planı atayıp etkinleştirin.
+        </p>
+      ) : null}
 
       <div className="mb-5 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <StatTile
@@ -187,11 +244,68 @@ export default async function AdminCustomerPage({
                   {formatDate(sub.current_period_end)}
                 </dd>
               </div>
+              {billing ? (
+                <div className="flex justify-between gap-3">
+                  <dt className="text-body">Kilitli fiyat</dt>
+                  <dd className="text-right text-ink">
+                    {billing.locked
+                      ? `${formatPlanPrice(billing.locked.monthly_kurus)} / ay`
+                      : "Fiyat kaydı yok"}
+                    {billing.current &&
+                    billing.locked &&
+                    billing.current.monthly_kurus !==
+                      billing.locked.monthly_kurus ? (
+                      <span className="block text-xs text-amber-ink">
+                        Güncel liste:{" "}
+                        {formatKurus(billing.current.monthly_kurus)} + KDV
+                      </span>
+                    ) : null}
+                  </dd>
+                </div>
+              ) : null}
             </dl>
           ) : (
             <p className="text-sm text-body">Abonelik kaydı yok.</p>
           )}
         </Panel>
+        {billing ? (
+          <Panel title="Ek paketler (180 gün)">
+            {billing.addons.length ? (
+              <ul className="grid gap-2 text-sm">
+                {billing.addons.map((addon) => (
+                  <li key={addon.id} className="flex justify-between gap-3">
+                    <span>
+                      <span className="font-medium text-ink">
+                        {addon.title}
+                      </span>
+                      <span className="block text-xs text-body">
+                        {quantityLabel(addon.metric, addon.quantity)} ·{" "}
+                        {formatDate(addon.period_start)} –{" "}
+                        {formatDate(addon.period_end)}
+                      </span>
+                    </span>
+                    <span className="text-right">
+                      <span className="block text-ink">
+                        {formatKurus(addon.price_kurus)}
+                      </span>
+                      <span className="text-xs text-body">
+                        {addon.status === "pending"
+                          ? "Onay bekliyor"
+                          : addon.status === "rejected"
+                            ? "Reddedildi"
+                            : addon.invoiced_at
+                              ? "Faturalandı"
+                              : "Faturalanacak"}
+                      </span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-sm text-body">Ek paket alımı yok.</p>
+            )}
+          </Panel>
+        ) : null}
         <Panel title="Ekip">
           {memberTotal ? (
             <ul className="flex flex-wrap gap-2">
@@ -402,7 +516,54 @@ export default async function AdminCustomerPage({
           </Panel>
 
           <div className="grid gap-5">
-            {sub ? (
+            {sub && pending ? (
+              <Panel
+                title="Planı ata ve etkinleştir"
+                description="Fatura veya sözleşme tamamlandıysa planı seçin. Etkinleşince temsilci müşterinin sitesinde canlı yanıt vermeye başlar."
+              >
+                <ActionForm
+                  action={activateSubscriptionAction}
+                  label="Planı ata ve etkinleştir"
+                  submitLabel="Planı ata ve etkinleştir"
+                  pendingLabel="Etkinleştiriliyor…"
+                >
+                  <input
+                    type="hidden"
+                    name="organizationId"
+                    value={detail.organization.id}
+                  />
+                  <div>
+                    <label htmlFor="activate-plan-id" className={labelClass}>
+                      Plan
+                    </label>
+                    <select
+                      id="activate-plan-id"
+                      name="planId"
+                      required
+                      defaultValue=""
+                      className={fieldClass}
+                    >
+                      <option value="" disabled>
+                        Seçin
+                      </option>
+                      {detail.plans.map((plan) => (
+                        <option key={plan.id} value={plan.id}>
+                          {plan.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <JustificationFields
+                    idPrefix="activate"
+                    reasons={[
+                      "SALES_AGREEMENT",
+                      "PILOT_PROGRAM",
+                      "CUSTOMER_REQUEST",
+                    ]}
+                  />
+                </ActionForm>
+              </Panel>
+            ) : sub ? (
               <Panel
                 title="Plan değiştir"
                 description={

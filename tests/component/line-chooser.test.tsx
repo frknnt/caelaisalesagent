@@ -14,12 +14,13 @@ const choose = vi.mocked(chooseAssistantLine);
 describe("LineChooser", () => {
   beforeEach(() => choose.mockReset());
 
-  it("shows three lines, honest planned tags and the free plan note", () => {
+  it("shows three lines, honest planned tags and no free-plan promise", () => {
     render(<LineChooser />);
     for (const name of ["Genel", "E-ticaret", "Konaklama"])
       expect(screen.getByRole("heading", { name })).toBeTruthy();
     expect(screen.getAllByText("Planlanan")).toHaveLength(3);
-    expect(screen.getByText(/Kredi kartı gerekmez/)).toBeTruthy();
+    expect(screen.getByText(/Planınızı Cael ekibi atar/)).toBeTruthy();
+    expect(screen.queryByText(/ücretsiz|Kredi kartı gerekmez/i)).toBeNull();
   });
 
   it("saves the pressed line with the keyboard and reports it", async () => {

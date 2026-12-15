@@ -58,7 +58,11 @@ test.describe.serial("assistant line", () => {
         name: "Asistanınız ne için?",
       });
       await expect(dialog).toBeVisible();
-      await expect(dialog.getByText(/Kredi kartı gerekmez/)).toBeVisible();
+      // No free plan: Cael staff assign it (ADR-20261215).
+      await expect(dialog.getByText(/Planınızı Cael ekibi atar/)).toBeVisible();
+      await expect(
+        dialog.getByText(/ücretsiz|Kredi kartı gerekmez/i),
+      ).toHaveCount(0);
       await expect(dialog.getByText("Planlanan")).toHaveCount(3);
       expect(await noHorizontalScroll(page)).toBe(false);
       await expectAccessible(page);

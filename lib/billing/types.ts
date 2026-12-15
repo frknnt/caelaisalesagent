@@ -20,7 +20,7 @@ export type BillingUsage = {
 
 export type BillingOverview = {
   planName: string;
-  status: "active" | "grace" | "paused" | "cancelled";
+  status: "pending" | "active" | "grace" | "paused" | "cancelled";
   billingMode: "manual_invoice" | "provider";
   periodStart: string;
   periodEnd: string;

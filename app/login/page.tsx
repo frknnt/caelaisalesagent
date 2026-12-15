@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { LogoMark } from "@/components/brand/Logo";
 import { TextField } from "@/components/forms/Field";
+import { PasswordInput } from "@/components/forms/PasswordFields";
 import { SubmitButton } from "@/components/forms/SubmitButton";
 import { PageContainer } from "@/components/layout/PageContainer";
 import { Panel } from "@/components/ui/Panel";
@@ -12,8 +13,8 @@ import { readSupabasePublicConfig } from "@/lib/env";
 import { pageMetadata } from "@/lib/site/metadata";
 
 export const metadata = pageMetadata({
-  title: "Sign In",
-  description: "Sign in to your Cael AI Sales Agent workspace.",
+  title: "Giriş yap",
+  description: "Cael AI Sales Agent çalışma alanınıza giriş yapın.",
   path: "/login",
   noIndex: true,
 });
@@ -27,16 +28,18 @@ interface LoginPageProps {
 
 const errorMessages: Record<string, string> = {
   invalid_credentials:
-    "That email and password do not match. Check both and try again.",
+    "E-posta ve şifre eşleşmiyor. İkisini de kontrol edip tekrar deneyin.",
   callback:
-    "That sign-in link is no longer valid. Ask for a new one, or sign in below.",
+    "Bu giriş bağlantısı artık geçerli değil. Yenisini isteyin ya da aşağıdan giriş yapın.",
+  link_expired:
+    "Bu bağlantının süresi dolmuş veya daha önce kullanılmış. Davet edenden yeni bir davet isteyin.",
 };
 
 export default async function LoginPage({ searchParams }: LoginPageProps) {
   const { error, next } = await searchParams;
   const configured = readSupabasePublicConfig(process.env) !== null;
   const message = !configured
-    ? "Sign-in is not connected in this environment yet."
+    ? "Bu ortamda giriş henüz bağlı değil."
     : typeof error === "string"
       ? errorMessages[error]
       : undefined;
@@ -48,10 +51,10 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
           <div className="flex flex-col justify-between gap-12 px-5 py-9 sm:px-10 sm:py-12">
             <LogoMark className="size-14" />
             <div>
-              <h1 className="display-lg font-normal">Welcome back</h1>
+              <h1 className="display-lg font-normal">Tekrar hoş geldiniz</h1>
               <p className="mt-4 max-w-sm text-[1.0625rem] text-[#454b55]">
-                Pick up the conversations that need you, with the context
-                already written.
+                Sizi bekleyen konuşmalara, bağlamı hazır şekilde kaldığınız
+                yerden devam edin.
               </p>
             </div>
           </div>
@@ -76,42 +79,40 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
                 id="email"
                 name="email"
                 type="email"
-                label="Work email"
+                label="İş e-postası"
                 autoComplete="username"
                 required
               />
-              <TextField
+              <PasswordInput
                 id="password"
                 name="password"
-                type="password"
-                label="Password"
-                autoComplete="current-password"
-                required
+                label="Şifre"
+                toggleLabel="Şifreyi"
               />
               <SubmitButton
-                label="Sign In"
-                pendingLabel="Signing in…"
+                label="Giriş yap"
+                pendingLabel="Giriş yapılıyor…"
                 disabled={!configured}
                 className="w-full"
               />
             </form>
             <div className="border-line mt-8 space-y-1 border-t pt-6">
               <p className="text-body">
-                New to Cael?{" "}
+                Cael’de yeni misiniz?{" "}
                 <Link
                   href={routes.startFree}
                   className="text-ink inline-flex min-h-11 items-center font-semibold underline underline-offset-4"
                 >
-                  Start free
+                  Ücretsiz başlayın
                 </Link>
               </p>
               <p className="text-body">
-                Trouble signing in?{" "}
+                Giriş yapamıyor musunuz?{" "}
                 <Link
                   href="/support"
                   className="text-ink inline-flex min-h-11 items-center font-semibold underline underline-offset-4"
                 >
-                  Visit support
+                  Destek sayfasına gidin
                 </Link>
               </p>
             </div>

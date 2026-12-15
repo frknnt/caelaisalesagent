@@ -295,6 +295,8 @@ test("every admin page renders with keyboard navigation", async ({ page }) => {
   await signInWithMfa(page);
   for (const [path, heading] of [
     ["/admin/customers", "Müşteriler"],
+    ["/admin/plans", "Planlar ve fiyatlar"],
+    ["/admin/addons", "Ek paketler"],
     ["/admin/log", "İşlem kaydı"],
     ["/admin/pilot", "Pilot programı"],
     ["/admin/marketplace", "Şablon onayı"],
@@ -320,4 +322,230 @@ test("every admin page renders with keyboard navigation", async ({ page }) => {
       .getByRole("navigation", { name: "Yönetim menüsü" })
       .getByRole("link", { name: "Müşteriler" }),
   ).toBeFocused();
+});
+
+// P7.2 -----------------------------------------------------------------------
+
+/** Puts the shared local catalog back the way other suites expect it. */
+async function restoreCatalog(page: Page) {
+  const reason = async (form: ReturnType<Page["getByRole"]>, code: string) => {
+    await form.getByLabel("Gerekçe türü").selectOption(code);
+    await form
+      .getByLabel("Gerekçe", { exact: true })
+      .fill(`E2E ${Date.now()}: deneme sonrası eski hale dönüldü`);
+  };
+  await page.goto("/admin/plans/e2e_ozel");
+  const info = page.getByRole("form", { name: "Plan bilgileri" });
+  if (await info.count()) {
+    await info.getByLabel("Görünürlük").selectOption("hidden");
+    await reason(info, "POLICY_REVIEW");
+    await info.getByRole("button", { name: "Bilgileri kaydet" }).click();
+    await expect(info.getByRole("status")).toContainText("Plan kaydedildi");
+  }
+  await page.goto("/admin/addons");
+  await page.locator("summary", { hasText: "Ek kullanıcı" }).click();
+  const seat = page.getByRole("form", { name: "Ek kullanıcı düzenle" });
+  await seat.getByLabel("Müşteriler satın alabilsin").uncheck();
+  await reason(seat, "POLICY_REVIEW");
+  await seat.getByRole("button", { name: "Kaydet" }).click();
+  await expect(seat.getByRole("status")).toContainText("Ek paket kaydedildi");
+  const cap = page.getByRole("form", { name: "Aylık anlık alım sınırı" });
+  await cap.getByLabel("Dönem başına").fill("3");
+  await reason(cap, "POLICY_REVIEW");
+  await cap.getByRole("button", { name: "Sınırı kaydet" }).click();
+  await expect(cap.getByRole("status")).toContainText("güncellendi");
+}
+
+test("plans, prices and add-ons reach the site and the customer", async ({
+  page,
+  browser,
+}) => {
+  test.setTimeout(180_000);
+  const run = Date.now();
+  const say = (text: string) => `E2E ${run}: ${text}`;
+  const reason = async (
+    form: ReturnType<Page["getByRole"]>,
+    code: string,
+    text: string,
+  ) => {
+    await form.getByLabel("Gerekçe türü").selectOption(code);
+    await form.getByLabel("Gerekçe", { exact: true }).fill(say(text));
+  };
+  // A different price each run: the same price twice is refused.
+  const monthly = 1000 + (run % 8000);
+  const db = localDatabase();
+  let purchaseId: string | null = null;
+  await signInWithMfa(page);
+
+  try {
+    // A plan: created hidden, priced, limited, then published.
+    await page
+      .getByRole("navigation", { name: "Yönetim menüsü" })
+      .getByRole("link", { name: "Planlar ve fiyatlar" })
+      .click();
+    await expect(
+      page.getByRole("heading", { name: "Planlar ve fiyatlar", exact: true }),
+    ).toBeVisible();
+    await page.getByRole("link", { name: "Yeni plan" }).click();
+    const create = page.getByRole("form", { name: "Yeni plan" });
+    await create.getByLabel("Plan adı").fill("E2E Özel");
+    await create.getByLabel("Kısa ad").fill("e2e_ozel");
+    await create.getByLabel("Kimin için").fill("Uçtan uca test müşterisi");
+    await create
+      .getByLabel("Özellikler")
+      .fill("Ortak gelen kutusu\nCRM bağlantıları");
+    await reason(create, "SALES_AGREEMENT", "özel paket denemesi açıldı");
+    await create.getByRole("button", { name: "Planı oluştur" }).click();
+    await expect(page).toHaveURL(/\/admin\/plans\/e2e_ozel/);
+    await expect(
+      page.getByRole("heading", { name: "E2E Özel", exact: true }),
+    ).toBeVisible();
+
+    const price = page.getByRole("form", { name: "Plan fiyatı" });
+    await price.getByLabel("Aylık fiyat (TL, KDV hariç)").fill(String(monthly));
+    await price.getByLabel("Yıllık fiyat (TL, KDV hariç)").fill("");
+    await reason(price, "POLICY_REVIEW", "deneme fiyatı girildi");
+    await price.getByRole("button", { name: "Yeni fiyatı kaydet" }).click();
+    await expect(price.getByRole("status")).toContainText(
+      "Mevcut müşteriler kilitli fiyatlarında kalır",
+    );
+
+    const limits = page.getByRole("form", { name: "Plan limitleri" });
+    await limits.getByLabel("Kullanıcı sert limiti").fill("5");
+    await reason(limits, "POLICY_REVIEW", "deneme limiti girildi");
+    await limits.getByRole("button", { name: "Limitleri kaydet" }).click();
+    await expect(limits.getByRole("status")).toContainText(
+      "Limitler kaydedildi",
+    );
+
+    const info = page.getByRole("form", { name: "Plan bilgileri" });
+    await info.getByLabel("Görünürlük").selectOption("public");
+    await reason(info, "POLICY_REVIEW", "deneme planı yayınlandı");
+    await info.getByRole("button", { name: "Bilgileri kaydet" }).click();
+    await expect(info.getByRole("status")).toContainText("Plan kaydedildi");
+    await page.reload();
+    await expectAccessible(page);
+    await mkdir(evidence, { recursive: true });
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    await page.screenshot({
+      path: `${evidence}/plan-1440.png`,
+      fullPage: true,
+    });
+
+    // The pricing page shows the published price without a session.
+    const visitor = await browser.newContext();
+    const site = await visitor.newPage();
+    await site.goto("/pricing");
+    const card = site.getByRole("listitem", { name: "E2E Özel" });
+    await expect(card).toBeVisible();
+    await expect(card.getByText("+ KDV / ay")).toBeVisible();
+    await expect(card.getByText(/\d\.?\d{3}/).first()).toBeVisible();
+    await visitor.close();
+
+    // An add-on: priced, on sale, with room for repeated local runs.
+    await page.goto("/admin/addons");
+    await expect(
+      page.getByRole("heading", { name: "Ek paketler", exact: true }),
+    ).toBeVisible();
+    await page.locator("summary", { hasText: "Ek kullanıcı" }).click();
+    const seat = page.getByRole("form", { name: "Ek kullanıcı düzenle" });
+    await seat.getByLabel("Fiyat (TL, KDV hariç)").fill("500");
+    await seat.getByLabel("Müşteriler satın alabilsin").check();
+    await reason(seat, "POLICY_REVIEW", "ek kullanıcı satışa açıldı");
+    await seat.getByRole("button", { name: "Kaydet" }).click();
+    await expect(seat.getByRole("status")).toContainText("Ek paket kaydedildi");
+    const cap = page.getByRole("form", { name: "Aylık anlık alım sınırı" });
+    await cap.getByLabel("Dönem başına").fill("100");
+    await reason(cap, "POLICY_REVIEW", "deneme için sınır yükseltildi");
+    await cap.getByRole("button", { name: "Sınırı kaydet" }).click();
+    await expect(cap.getByRole("status")).toContainText("güncellendi");
+
+    // The tenant owner buys it after confirming the price.
+    const owner = await browser.newContext({ storageState: ownerAState });
+    const panel = await owner.newPage();
+    await panel.setViewportSize({ width: 1440, height: 1000 });
+    await panel.goto("/app/plans");
+    await panel.getByRole("button", { name: "Ek kullanıcı ekle" }).click();
+    const dialog = panel.getByRole("dialog", {
+      name: "Ek kullanıcı eklensin mi?",
+    });
+    await expect(dialog.getByText(/500.*\+ KDV/).first()).toBeVisible();
+    await expect(dialog.getByText(/Bu dönem, .* tarihine kadar/)).toBeVisible();
+    await expectAccessible(panel);
+    await panel.screenshot({ path: `${evidence}/addon-confirm-1440.png` });
+    await dialog.getByRole("button", { name: "Onayla ve ekle" }).click();
+    // Nothing is bought without ticking the confirmation.
+    await expect(
+      dialog.getByRole("heading", { name: "Ek kullanıcı eklensin mi?" }),
+    ).toBeVisible();
+    await dialog.getByRole("checkbox").check();
+    await dialog.getByRole("button", { name: "Onayla ve ekle" }).click();
+    const done = panel.getByRole("dialog", { name: "Ek kullanıcı eklendi" });
+    await expect(done.getByRole("status")).toContainText("Ek paket açıldı");
+    await done.getByRole("button", { name: "Kapat" }).first().click();
+    await expect(panel.getByText("Bu dönem aldıklarınız")).toBeVisible();
+    await panel.setViewportSize({ width: 375, height: 812 });
+    await panel.screenshot({
+      path: `${evidence}/customer-plans-375.png`,
+      fullPage: true,
+    });
+    await owner.close();
+
+    const { data: audit } = await db
+      .from("audit_events")
+      .select("action,metadata")
+      .eq("organization_id", tenantAId)
+      .eq("action", "billing.addon_purchased")
+      .order("occurred_at", { ascending: false })
+      .limit(1);
+    expect((audit?.[0]?.metadata as Record<string, string>).addon_key).toBe(
+      "seat",
+    );
+    const { data: bought } = await db
+      .from("billing_addon_purchases")
+      .select("id,status,price_kurus")
+      .eq("organization_id", tenantAId)
+      .order("created_at", { ascending: false })
+      .limit(1);
+    expect(bought?.[0]).toMatchObject({ status: "active", price_kurus: 50000 });
+    purchaseId = bought![0]!.id;
+
+    // Cael sees it on the to-invoice list and closes it.
+    await page.goto("/admin/addons");
+    const invoices = page.getByRole("region", { name: /Faturalanacaklar/ });
+    // Oldest first would be any earlier run's; pick this run's purchase.
+    const item = invoices
+      .getByRole("listitem")
+      .filter({ has: page.locator(`input[value="${purchaseId!}"]`) });
+    await expect(item).toContainText("Ek kullanıcı");
+    await item.locator("summary").click();
+    const invoice = item.getByRole("form");
+    await reason(invoice, "WORK_COMPLETED", "aralık faturasına eklendi");
+    await invoice.getByRole("button", { name: "Faturalandı" }).click();
+    // An invoiced purchase leaves the list.
+    await expect(item).toHaveCount(0);
+    await expect
+      .poll(async () => {
+        const { data } = await db
+          .from("billing_addon_purchases")
+          .select("invoiced_at")
+          .eq("id", purchaseId!)
+          .single();
+        return data?.invoiced_at ?? null;
+      })
+      .not.toBeNull();
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.reload();
+    await expectAccessible(page);
+    await page.screenshot({
+      path: `${evidence}/addons-375.png`,
+      fullPage: true,
+    });
+  } finally {
+    // Local test data only: other suites expect tenant A without add-ons.
+    if (purchaseId)
+      await db.from("billing_addon_purchases").delete().eq("id", purchaseId);
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    await restoreCatalog(page);
+  }
 });

@@ -84,6 +84,8 @@ export type WorkspaceOverview = {
   agent: { status: AgentStatus; mode: string | null; count: number };
   unanswered: number;
   quota: {
+    /** "pending" until Cael staff assign the plan: no live replies yet. */
+    status: string;
     planName: string;
     used: number;
     limit: number | null;
@@ -272,6 +274,7 @@ async function loadQuota(organizationId: string) {
   const billing = await loadBillingOverview(organizationId);
   const usage = billing.usage.find((item) => item.metric === "message");
   return {
+    status: billing.status,
     planName: billing.planName,
     used: usage?.used ?? 0,
     limit: usage?.hardLimit ?? usage?.softLimit ?? null,

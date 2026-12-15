@@ -55,11 +55,12 @@ export type LineDefinition = {
   templatePacks: TemplatePackKey[];
 };
 
-const freePlan = pricingPlans.find((plan) => plan.id === "build");
-/** "Her hesap ücretsiz planla başlar. Kredi kartı gerekmez." from pricing. */
-export const freePlanNote = freePlan
-  ? `Her hesap ${freePlan.name} planıyla başlar: ${freePlan.price.toLocaleLowerCase("tr-TR")}. ${freePlan.priceNote}.`
-  : null;
+/**
+ * Cael has no free plan: staff assign the plan (subscription "pending" until
+ * then). Shown under the line chooser so nobody expects a free start.
+ */
+export const planStartNote =
+  "Planınızı Cael ekibi atar. Plan atanana kadar kurulumu yapıp önizlemede deneyebilirsiniz; temsilci sitenizde canlı yanıt vermez.";
 
 /** Name of the cheapest plan that includes a pricing row, if any. */
 function planFor(rowLabel: string): string | undefined {

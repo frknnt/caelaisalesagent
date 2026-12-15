@@ -1,6 +1,7 @@
 import { ArrowUpRight, Check, Rocket } from "lucide-react";
 import Link from "next/link";
 
+import { PENDING_PLAN_NOTICE } from "@/lib/billing/pending";
 import { cn } from "@/lib/cn";
 import { onboardingSteps } from "@/lib/onboarding/steps";
 import type { WorkspaceOverview } from "@/lib/workspace/overview";
@@ -121,6 +122,14 @@ export function SubscriptionCard({
           <ArrowUpRight aria-hidden="true" className="size-3.5" />
         </Link>
       </div>
+      {quota?.status === "pending" ? (
+        <p
+          role="note"
+          className="bg-amber-soft mx-6 mt-4 rounded-2xl p-4 text-sm leading-snug"
+        >
+          {PENDING_PLAN_NOTICE}
+        </p>
+      ) : null}
       {quota ? (
         <dl className="divide-line divide-y px-6">
           {quota.meters.map((meter) => {
@@ -152,8 +161,12 @@ export function SubscriptionCard({
                   >
                     <span
                       className={cn(
-                        "bg-ink block h-full rounded-full",
-                        ratio === null && "w-0",
+                        "block h-full rounded-full",
+                        ratio === null
+                          ? "bg-ink w-0"
+                          : ratio >= 1
+                            ? "bg-rose-ink"
+                            : "bg-ink",
                       )}
                       style={
                         ratio === null

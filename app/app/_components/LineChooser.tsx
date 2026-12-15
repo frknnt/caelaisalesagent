@@ -14,7 +14,7 @@ import { useActionState, useEffect, useState } from "react";
 import { cn } from "@/lib/cn";
 import {
   assistantLines,
-  freePlanNote,
+  planStartNote,
   lineDefinitions,
   type AssistantLine,
 } from "@/lib/workspace/assistant-line";
@@ -157,9 +157,7 @@ export function LineChooser({
           {state.message}
         </p>
       )}
-      {freePlanNote ? (
-        <p className="text-body mt-4 text-center text-sm">{freePlanNote}</p>
-      ) : null}
+      <p className="text-body mt-4 text-center text-sm">{planStartNote}</p>
     </form>
   );
 }

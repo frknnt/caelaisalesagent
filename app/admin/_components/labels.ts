@@ -1,5 +1,6 @@
 /** Subscription status names shown to Cael staff. */
 export const subscriptionLabels: Record<string, string> = {
+  pending: "Plan bekliyor",
   active: "Aktif",
   grace: "Ek süre",
   paused: "Duraklatıldı",
@@ -9,6 +10,8 @@ export const subscriptionLabels: Record<string, string> = {
 /** Cael log action names. */
 export const actionLabels: Record<string, string> = {
   "platform.plan_changed": "Plan değişti",
+  "platform.customer_created": "Müşteri açıldı",
+  "platform.subscription_activated": "Plan atandı ve etkinleşti",
   "platform.entitlement_override_set": "Limit değişti",
   "platform.entitlement_override_revoked": "Özel limit kaldırıldı",
   "platform.pilot_status_changed": "Pilot durumu değişti",

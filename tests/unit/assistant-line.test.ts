@@ -3,12 +3,11 @@ import path from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { pricingPlans } from "@/data/pricing";
 import { templatePacks } from "@/lib/onboarding/template-packs";
 import {
   assistantLines,
   DEFAULT_LINE,
-  freePlanNote,
+  planStartNote,
   isAssistantLine,
   lineDefinitions,
   lineOrDefault,
@@ -30,11 +29,10 @@ describe("assistant lines", () => {
     expect(lineOrDefault("hospitality")).toBe("hospitality");
   });
 
-  it("takes the free plan note from pricing, not from new copy", () => {
-    const build = pricingPlans.find((plan) => plan.id === "build");
-    expect(build).toBeDefined();
-    expect(freePlanNote).toContain(build!.name);
-    expect(freePlanNote).toContain(build!.priceNote);
+  it("promises no free plan: staff assign it and the agent waits", () => {
+    expect(planStartNote).not.toMatch(/ücretsiz|kredi kartı/i);
+    expect(planStartNote).toContain("Cael ekibi atar");
+    expect(planStartNote).toContain("canlı yanıt vermez");
   });
 
   it("never marks a store or booking system as available", () => {

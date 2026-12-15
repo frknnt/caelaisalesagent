@@ -13,15 +13,10 @@ import {
   assertRequestedOrganization,
   requireAuthorization,
 } from "./guard";
+import { safeNextPath, validateNewPassword } from "./password";
 import { roles, type OrganizationRole } from "./permissions";
 
-function safeNext(value: FormDataEntryValue | null) {
-  return typeof value === "string" &&
-    value.startsWith("/") &&
-    !value.startsWith("//")
-    ? value
-    : "/app";
-}
+const safeNext = (value: FormDataEntryValue | null) => safeNextPath(value);
 
 export async function login(formData: FormData) {
   const email = String(formData.get("email") ?? "").trim();
@@ -42,6 +37,40 @@ export async function login(formData: FormData) {
     );
   }
   logger.info("auth.login_succeeded");
+  redirect(next);
+}
+
+/**
+ * Sets the password of the user an e-mail link just signed in (invite or
+ * reset). The link's session is the proof; the old password is not asked.
+ */
+export async function setPassword(formData: FormData) {
+  const password = String(formData.get("password") ?? "");
+  const repeat = String(formData.get("password_confirm") ?? "");
+  const next = safeNextPath(formData.get("next"));
+  const back = (error: string) =>
+    redirect(
+      `/auth/set-password?error=${error}&next=${encodeURIComponent(next)}`,
+    );
+  const invalid = validateNewPassword(password, repeat);
+  if (invalid) back(invalid);
+
+  const supabase = await createClient();
+  const { data } = await supabase.auth.getUser();
+  if (!data.user) redirect(`/login?next=${encodeURIComponent(next)}`);
+  const { error } = await supabase.auth.updateUser({ password });
+  const logger = createLogger({
+    context: readRequestContext(await headers()),
+  });
+  // Re-entering the password the account already has is not a failure.
+  if (error && error.code !== "same_password") {
+    logger.warn("auth.password_set_failed", {
+      code: error.code ?? "unknown",
+      status: error.status ?? null,
+    });
+    back(error.code === "weak_password" ? "weak" : "failed");
+  }
+  logger.info("auth.password_set");
   redirect(next);
 }
 

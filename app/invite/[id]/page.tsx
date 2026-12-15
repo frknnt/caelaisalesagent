@@ -6,6 +6,8 @@ import { acceptInvitation } from "@/lib/auth/actions";
 import { pageMetadata } from "@/lib/site/metadata";
 import { createClient } from "@/lib/supabase/server";
 
+import { ForwardLinkSession } from "./ForwardLinkSession";
+
 export const metadata = pageMetadata({
   title: "Ekip daveti",
   description: "Cael çalışma alanı davetini kabul edin.",
@@ -28,12 +30,16 @@ export default async function InvitePage({
   if (!UUID.test(id)) redirect("/app");
   const supabase = await createClient();
   const { data } = await supabase.auth.getUser();
-  if (!data.user)
-    redirect(`/login?next=${encodeURIComponent(`/invite/${id}`)}`);
+  const next = `/invite/${id}`;
+  // The invite e-mail's session arrives in the URL fragment, which the server
+  // cannot read: /auth/confirm sets it (or sends a visitor without one to
+  // the login page). A redirect keeps the fragment.
+  if (!data.user) redirect(`/auth/confirm?next=${encodeURIComponent(next)}`);
   const accept = acceptInvitation.bind(null, id);
 
   return (
     <PageContainer width="text" className="pt-16 pb-24">
+      <ForwardLinkSession next={next} />
       <section className="border-line bg-paper rounded-[1.5rem] border p-7">
         <h1 className="display-sm">Ekip daveti</h1>
         <p className="text-body mt-3">

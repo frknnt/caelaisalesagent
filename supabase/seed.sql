@@ -155,6 +155,21 @@ values
   ('b0000000-0000-4000-8000-000000000001', 'Tenant B Internal', 'Tenant B', 'tenant-b')
 on conflict (id) do nothing;
 
+-- A and B model existing, activated customers. New organizations in the
+-- provisioning tests still start pending through create_default_subscription.
+update public.billing_subscriptions
+set status = 'active'
+where organization_id in (
+  'a0000000-0000-4000-8000-000000000001',
+  'b0000000-0000-4000-8000-000000000001'
+) and status = 'pending' and plan_id = 'manual_default';
+
+-- The demo account has six members and one spare seat for invitation flows.
+insert into public.entitlement_overrides (organization_id,metric,hard_limit,reason_code)
+select organization_id,'seat',7,'F06_LEGACY_STOCK' from public.billing_subscriptions
+where organization_id='a0000000-0000-4000-8000-000000000001' and plan_id='manual_default'
+on conflict (organization_id,metric) where revoked_at is null do nothing;
+
 insert into public.memberships (organization_id, user_id, role)
 values
   ('a0000000-0000-4000-8000-000000000001', 'a1111111-1111-4111-8111-111111111111', 'owner'),

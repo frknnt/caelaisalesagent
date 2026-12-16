@@ -188,9 +188,11 @@ export default async function AdminPlanPage({
             aside={`${plan.subscribers} aboneye hemen uygulanır`}
           >
             <p className="mb-4 text-sm text-body">
-              Boş bırakılan limit sınırsızdır. Uyarı limitinde müşteri uyarılır,
-              sert limitte işlem durur; tolerans sert limitin üstünde kısa bir
-              pay bırakır.
+              {plan.id === "manual_default"
+                ? "İç planda her metrik için sert limit gerekir."
+                : "Boş bırakılan limit sınırsızdır."}{" "}
+              Uyarı limitinde müşteri uyarılır, sert limitte işlem durur;
+              tolerans sert limitin üstünde kısa bir pay bırakır.
             </p>
             <ActionForm
               action={setPlanLimitsAction}
@@ -236,10 +238,19 @@ export default async function AdminPlanPage({
                                 >
                                   <input
                                     name={`${prefix}_${metric}`}
+                                    required={
+                                      plan.id === "manual_default" &&
+                                      prefix === "hard"
+                                    }
                                     inputMode="decimal"
                                     aria-label={`${label} ${prefix === "soft" ? "uyarı" : prefix === "hard" ? "sert" : "tolerans"} limiti`}
                                     placeholder={
-                                      prefix === "grace" ? "0" : "Sınırsız"
+                                      prefix === "grace"
+                                        ? "0"
+                                        : prefix === "hard" &&
+                                            plan.id === "manual_default"
+                                          ? "Zorunlu"
+                                          : "Sınırsız"
                                     }
                                     defaultValue={display(
                                       metric,

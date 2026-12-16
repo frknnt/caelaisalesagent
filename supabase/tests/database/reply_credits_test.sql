@@ -31,7 +31,7 @@ select is_empty(
   'every existing plan has a credits entitlement');
 select is(
   (select hard_limit from public.plan_entitlements where plan_id = 'manual_default' and metric = 'credits'),
-  null::bigint, 'existing plans stay unlimited until limits are assigned');
+  2400::bigint, 'the default plan now has a finite monthly credit budget');
 
 -- Fixtures ----------------------------------------------------------------------
 -- Fixtures are written as the owner; the RPCs run as the server role below.

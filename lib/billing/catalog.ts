@@ -4,7 +4,13 @@
  * missing catalog means the site falls back to its written plan wording.
  */
 
+/** Plans created for automated tests; they never reach a public catalog. */
+export function isTestPlanId(id: string): boolean {
+  return /^(e2e_|race_)/i.test(id);
+}
+
 export const ADDON_METRICS = [
+  "credits",
   "agent",
   "site",
   "message",
@@ -56,6 +62,7 @@ export function fromDisplayQuantity(metric: string, quantity: number) {
 }
 
 const metricUnits: Record<string, string> = {
+  credits: "yanıt kredisi",
   agent: "asistan",
   site: "site",
   message: "mesaj",
@@ -137,7 +144,12 @@ export function normalizeCatalog(raw: unknown): PlanCatalogData {
     plans: plans.flatMap((item) => {
       const plan = item as Record<string, unknown>;
       const monthly = asNumber(plan.monthly_kurus);
-      if (typeof plan.id !== "string" || !Number.isFinite(monthly)) return [];
+      if (
+        typeof plan.id !== "string" ||
+        isTestPlanId(plan.id) ||
+        !Number.isFinite(monthly)
+      )
+        return [];
       return [
         {
           id: plan.id,
@@ -182,6 +194,7 @@ export function normalizeCatalog(raw: unknown): PlanCatalogData {
 
 /** Limit rows shown on a plan card, in this order. */
 export const cardLimitMetrics = [
+  ["credits", "Yanıt kredisi / ay"],
   ["agent", "Asistan"],
   ["site", "Site"],
   ["message", "Mesaj / ay"],

@@ -2,6 +2,14 @@ begin;
 \ir _support/seed_baseline.psql
 select plan(47);
 
+-- Reserve one seat for the extra member exercised inside this transaction.
+select public.set_entitlement_override('b0000000-0000-4000-8000-000000000001',
+  'seat',null,3,0,'MEMBERSHIP_FIXTURE');
+-- The accepted invitation below needs a spare seat in tenant A. An upgraded
+-- database caps it at the members it had during F06, the seed at one more.
+select public.set_entitlement_override('a0000000-0000-4000-8000-000000000001',
+  'seat',null,7,0,'MEMBERSHIP_FIXTURE');
+
 -- Contract -------------------------------------------------------------------
 
 select ok(

@@ -326,6 +326,19 @@ test("every admin page renders with keyboard navigation", async ({ page }) => {
 
 // P7.2 -----------------------------------------------------------------------
 
+test("default plan limits show a required credit ceiling", async ({ page }) => {
+  await signInWithMfa(page);
+  await page.goto("/admin/plans/manual_default");
+  const form = page.getByRole("form", { name: "Plan limitleri" });
+  const credits = form.getByLabel("Yanıt kredisi sert limiti");
+  await expect(credits).toHaveValue("2400");
+  await expect(form.locator("input[required][name^=hard_]")).toHaveCount(9);
+  await credits.fill("");
+  await credits.press("Enter");
+  await expect(credits).toBeFocused();
+  await expect(form.locator("input[name=hard_credits]:invalid")).toHaveCount(1);
+});
+
 /** Puts the shared local catalog back the way other suites expect it. */
 async function restoreCatalog(page: Page) {
   const reason = async (form: ReturnType<Page["getByRole"]>, code: string) => {
@@ -334,7 +347,7 @@ async function restoreCatalog(page: Page) {
       .getByLabel("Gerekçe", { exact: true })
       .fill(`E2E ${Date.now()}: deneme sonrası eski hale dönüldü`);
   };
-  await page.goto("/admin/plans/e2e_ozel");
+  await page.goto("/admin/plans/ekip_plus");
   const info = page.getByRole("form", { name: "Plan bilgileri" });
   if (await info.count()) {
     await info.getByLabel("Görünürlük").selectOption("hidden");
@@ -361,6 +374,10 @@ test("plans, prices and add-ons reach the site and the customer", async ({
   browser,
 }) => {
   test.setTimeout(180_000);
+  if (!process.env.CI && !process.env.E2E_SUPABASE_WORKDIR)
+    throw new Error(
+      "Katalog yayın testi için ayrı bir E2E_SUPABASE_WORKDIR kullanın.",
+    );
   const run = Date.now();
   const say = (text: string) => `E2E ${run}: ${text}`;
   const reason = async (
@@ -390,15 +407,25 @@ test("plans, prices and add-ons reach the site and the customer", async ({
     const create = page.getByRole("form", { name: "Yeni plan" });
     await create.getByLabel("Plan adı").fill("E2E Özel");
     await create.getByLabel("Kısa ad").fill("e2e_ozel");
-    await create.getByLabel("Kimin için").fill("Uçtan uca test müşterisi");
+    await create.getByLabel("Görünürlük").selectOption("public");
+    await reason(create, "POLICY_REVIEW", "test planı yayın engeli");
+    await create.getByRole("button", { name: "Planı oluştur" }).click();
+    await expect(create.getByRole("alert")).toContainText(
+      "Test planları herkese açık yayınlanamaz.",
+    );
+    await page.reload();
+    await create.getByLabel("Görünürlük").selectOption("hidden");
+    await create.getByLabel("Plan adı").fill("Ekip Plus");
+    await create.getByLabel("Kısa ad").fill("ekip_plus");
+    await create.getByLabel("Kimin için").fill("Büyüyen ekipler");
     await create
       .getByLabel("Özellikler")
       .fill("Ortak gelen kutusu\nCRM bağlantıları");
     await reason(create, "SALES_AGREEMENT", "özel paket denemesi açıldı");
     await create.getByRole("button", { name: "Planı oluştur" }).click();
-    await expect(page).toHaveURL(/\/admin\/plans\/e2e_ozel/);
+    await expect(page).toHaveURL(/\/admin\/plans\/ekip_plus/);
     await expect(
-      page.getByRole("heading", { name: "E2E Özel", exact: true }),
+      page.getByRole("heading", { name: "Ekip Plus", exact: true }),
     ).toBeVisible();
 
     const price = page.getByRole("form", { name: "Plan fiyatı" });
@@ -411,6 +438,7 @@ test("plans, prices and add-ons reach the site and the customer", async ({
     );
 
     const limits = page.getByRole("form", { name: "Plan limitleri" });
+    await limits.getByLabel("Yanıt kredisi sert limiti").fill("2400");
     await limits.getByLabel("Kullanıcı sert limiti").fill("5");
     await reason(limits, "POLICY_REVIEW", "deneme limiti girildi");
     await limits.getByRole("button", { name: "Limitleri kaydet" }).click();
@@ -436,10 +464,20 @@ test("plans, prices and add-ons reach the site and the customer", async ({
     const visitor = await browser.newContext();
     const site = await visitor.newPage();
     await site.goto("/pricing");
-    const card = site.getByRole("listitem", { name: "E2E Özel" });
+    const card = site.getByRole("listitem", { name: "Ekip Plus" });
     await expect(card).toBeVisible();
+    await expect(card.getByText("Yanıt kredisi / ay")).toBeVisible();
+    await expect(card.getByText("2.400", { exact: true })).toBeVisible();
+    await expect(site.getByText("E2E Özel")).toHaveCount(0);
     await expect(card.getByText("+ KDV / ay")).toBeVisible();
     await expect(card.getByText(/\d\.?\d{3}/).first()).toBeVisible();
+    await site.setViewportSize({ width: 375, height: 812 });
+    await expect(card).toBeVisible();
+    await expect(site.getByText("E2E Özel")).toHaveCount(0);
+    await site.screenshot({
+      path: "test-results/screens/f05-pricing-375.png",
+      fullPage: true,
+    });
     await visitor.close();
 
     // An add-on: priced, on sale, with room for repeated local runs.
@@ -465,6 +503,17 @@ test("plans, prices and add-ons reach the site and the customer", async ({
     const panel = await owner.newPage();
     await panel.setViewportSize({ width: 1440, height: 1000 });
     await panel.goto("/app/plans");
+    const customerCard = panel.getByRole("listitem", { name: "Ekip Plus" });
+    await expect(customerCard.getByText("+ KDV / ay")).toBeVisible();
+    await expect(customerCard.getByText("Yanıt kredisi / ay")).toBeVisible();
+    await expect(
+      customerCard.getByText("2.400", { exact: true }),
+    ).toBeVisible();
+    await expect(panel.getByText("E2E Özel")).toHaveCount(0);
+    await panel.screenshot({
+      path: "test-results/screens/f05-plans-1440.png",
+      fullPage: true,
+    });
     await panel.getByRole("button", { name: "Ek kullanıcı ekle" }).click();
     const dialog = panel.getByRole("dialog", {
       name: "Ek kullanıcı eklensin mi?",

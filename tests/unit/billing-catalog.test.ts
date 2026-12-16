@@ -87,6 +87,30 @@ describe("price display", () => {
 });
 
 describe("normalizeCatalog", () => {
+  it.each(["e2e_ozel", "race_123", "E2E_ozel"])(
+    "keeps %s private even with stale catalog data",
+    (planId) => {
+      const fields = { planId, name: "Test", features: "CRM" };
+      expect(
+        parsePlan(form({ ...fields, visibility: "public" })),
+      ).toMatchObject({
+        ok: false,
+        errors: { visibility: "Test planları herkese açık yayınlanamaz." },
+      });
+      expect(parsePlan(form({ ...fields, visibility: "hidden" })).ok).toBe(
+        true,
+      );
+      const plans = [planId, "racer", "team_e2e_x"].map((id) => ({
+        id,
+        monthly_kurus: 463300,
+      }));
+      expect(normalizeCatalog({ plans }).plans.map((plan) => plan.id)).toEqual([
+        "racer",
+        "team_e2e_x",
+      ]);
+    },
+  );
+
   it("keeps valid entries and drops malformed ones", () => {
     const catalog = normalizeCatalog({
       plans: [
@@ -128,6 +152,52 @@ describe("normalizeCatalog", () => {
 });
 
 describe("plan and add-on forms", () => {
+  it("requires a finite default plan and accepts credit limits", () => {
+    const data = form({ planId: "manual_default" });
+    for (const metric of [
+      "agent",
+      "site",
+      "message",
+      "ingestion",
+      "storage",
+      "seat",
+      "connector",
+      "llm_cost_micros",
+    ])
+      data.set("hard_" + metric, "10");
+    expect(parsePlanLimits(data)).toMatchObject({
+      ok: false,
+      errors: { hard_credits: "İç planda sert limit zorunludur." },
+    });
+    data.set("hard_credits", "1500");
+    expect(parsePlanLimits(data)).toMatchObject({
+      ok: true,
+      value: { limits: { credits: { hard_limit: 1500 } } },
+    });
+  });
+
+  it("preserves reply credit add-ons from the management form through the catalog", () => {
+    const fields = {
+      key: "credits",
+      title: "Ek kredi paketi",
+      metric: "credits",
+      quantity: "1000",
+      price: "250",
+      active: "on",
+    };
+    expect(parseAddon(form(fields))).toMatchObject({
+      ok: true,
+      value: { metric: "credits", quantity: 1000 },
+    });
+    const catalog = normalizeCatalog({
+      addons: [{ ...fields, quantity: 1000, price_kurus: 25000 }],
+    });
+    expect(catalog.addons).toMatchObject([
+      { metric: "credits", quantity: 1000 },
+    ]);
+    expect(quantityLabel("credits", 1000)).toBe("1.000 yanıt kredisi");
+  });
+
   it("parses a plan with one feature per line", () => {
     const parsed = parsePlan(
       form({

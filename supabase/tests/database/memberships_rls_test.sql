@@ -2,6 +2,10 @@ begin;
 \ir _support/seed_baseline.psql
 select plan(11);
 
+-- Reserve one seat for the extra member exercised inside this transaction.
+select public.set_entitlement_override('a0000000-0000-4000-8000-000000000001',
+  'seat',null,7,0,'MEMBERSHIP_FIXTURE');
+
 set local role anon;
 select throws_ok($$select * from public.memberships$$, '42501', null, 'anon cannot read memberships');
 

@@ -1,6 +1,7 @@
 import {
   ADDON_METRICS,
   fromDisplayQuantity,
+  isTestPlanId,
   parseLira,
   type AddonMetric,
 } from "@/lib/billing/catalog";
@@ -25,6 +26,7 @@ export const reasonCodes = {
 export type ReasonCode = keyof typeof reasonCodes;
 
 export const entitlementMetrics = {
+  credits: "Yanıt kredisi",
   agent: "Asistan",
   site: "Site",
   message: "Mesaj (dönem)",
@@ -288,6 +290,8 @@ export function parsePlan(
   const visibility = text(form, "visibility");
   if (visibility !== "public" && visibility !== "hidden")
     errors.visibility = "Görünürlük seçin.";
+  else if (visibility === "public" && isTestPlanId(planId))
+    errors.visibility = "Test planları herkese açık yayınlanamaz.";
   const sortOrder =
     optionalInteger(
       form,
@@ -381,6 +385,8 @@ export function parsePlanLimits(form: FormData): Parsed<{
     const soft = read("soft");
     const hard = read("hard");
     const grace = read("grace") ?? 0;
+    if (planId === "manual_default" && hard === null)
+      errors[`hard_${metric}`] ??= "İç planda sert limit zorunludur.";
     if (soft !== null && hard !== null && soft > hard)
       errors[`soft_${metric}`] = "Uyarı limiti sert limitten büyük olamaz.";
     limits[metric] = {

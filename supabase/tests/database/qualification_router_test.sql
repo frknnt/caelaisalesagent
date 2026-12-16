@@ -2,6 +2,10 @@ begin;
 \ir _support/seed_baseline.psql
 select plan(25);
 
+-- Reserve one seat for the extra member exercised inside this transaction.
+select public.set_entitlement_override('a0000000-0000-4000-8000-000000000001',
+  'seat',null,7,0,'MEMBERSHIP_FIXTURE');
+
 insert into auth.users (
   instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
   raw_app_meta_data, raw_user_meta_data, created_at, updated_at

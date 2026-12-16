@@ -661,3 +661,21 @@ Baslangic anindaki durum (2026-11-20): Henuz uygulama task'i baslatilmadi; `NEXT
 - Denenemeyen ve açık: Plan kartı ve ek paket formundaki kredi alanı commit edilmemiş F05/F06 katalog işiyle iç içe olduğu için onunla birlikte gelecek. Ücretli model çağrısı yapılmadı.
 - Risk ve geri alma: Aynı yanıtın tekrarları kısa süre birbirini bekler. Geri alma için fonksiyon yeni bir migration ile 20261216120000 tanımına döndürülür. Defter kayıtları silinmez.
 - NEXT_TASK: P1.1 değişmedi.
+
+### 2026-12-16 - F05 (P1) - Test planlarının yayınını engelleme
+
+- Task: 16 Aralık 2026, yaklaşık 10 dakika (Codex) ve commit doğrulaması, DONE. Yerel katalogda e2e_ozel gizlendi. Test önekli yayın sayısı 1'den 0'a indi.
+- Değişiklik: supabase/migrations/20261216170000_f05_test_plan_visibility.sql (F08 yeniden deneme migration'ından sonra), lib/billing/catalog.ts `isTestPlanId` ve katalog filtresi, lib/platform/validation.ts yayın reddi, test_plan_visibility_test.sql, billing-catalog birim testi ve admin-panel E2E. Env, secret, API imzası veya bağımlılık yok.
+- Kanıt: Temiz HEAD kopyasında yükseltme pgTAP 1644/1644, sıfır DB 1653/1653, test_plan_visibility 6/6. Playwright 11/13, yayın reddi ve kartta test planının görünmemesi 375/1440 px geçti. tsc ve ESLint temiz, Vitest 1058/1059. docs/evidence/F05/README.md.
+- Denenemeyen ve açık: HEAD'in eski billing.spec.ts başlık kontrolü (2 test) ve app-nav birim testi F05 dışı kırmızı. Üretim dağıtımı yapılmadı.
+- Risk ve geri alma: Yalnız e2e_ ve race_ ile başlayan kısa adlar ayrılır. Geri alma yeni migration ile billing_plans_test_visibility kısıtını ve koddaki isTestPlanId kontrollerini kaldırır. Gizlenen planlar tekrar yayınlanmaz.
+- NEXT_TASK: P1.1 değişmedi.
+
+### 2026-12-16 - F06 (P1) - Varsayılan plan limitleri
+
+- Task: 16 Aralık 2026, yaklaşık 18 dakika (Codex) ve commit doğrulaması, DONE. İç plan ChatLab Universal Start esasına göre 2.400 yanıt kredisi, 2 asistan, 2 kullanıcı ve altı teknik sınırla dokuz metrikte sonlu. Yereldeki 14 kuruluşun mevcut kullanımı F06_LEGACY_STOCK ile korundu.
+- Değişiklik: 20261216170500_f06_manual_default_limits.sql ve 20261216171000_f06_universal_limits.sql. Bağımlı olarak 20261216165000_stock_metering_after_insert.sql: stok sayaçları kayıt eklendikten sonra çalışır, taslak kaydı hayalet asistan saymaz. seed.sql A ve B örnek kuruluşlarını etkinleştirir, A'ya bir boş koltuk verir. lib/platform/validation.ts iç planda sert limit zorunluluğu ve kredi metriği, yönetim plan formu, kredi ek paketi seçeneği, plan kartında kredi satırı. pgTAP test verisi dört dosyada koltuk ayırır. Env, secret, API imzası veya bağımlılık yok.
+- Kanıt: audit_events_test 25-26 kök nedeni yükseltilmiş DB'de A'nın koltuk sınırının mevcut üyeye eşit olması; test verisi koltuk ayırıyor. default_limits_test 19/19 (kredi, mesaj, koltuk red ve kabul, yetki). Temiz HEAD kopyasında yükseltme 1644/1644, sıfır DB 1653/1653. Yerel DB 1720/1721. Playwright 11/13, iç plan formu, kota yarışı ve son krediden sonra devir geçti. docs/evidence/F06/README.md.
+- Denenemeyen ve açık: Abonelik ekranındaki kalan kredi satırı commit edilmemiş abonelik ekranı işiyle gelecek. privacy_data_rights_test.sql #10 F06 dışı. Ticari paket yayını, ücretli çağrı, üretim geçişi ve karakter bazlı eğitim kotası yapılmadı.
+- Risk ve geri alma: Özel stok hakları plan değişiminde kapanır. Geri dönüşte yeni migration ile F06 tetikleyicisi ve manual_default_requires_limit kısıtı kaldırılır, yalnız geçişte değişen haklar geri alınır.
+- NEXT_TASK: P1.1 değişmedi.

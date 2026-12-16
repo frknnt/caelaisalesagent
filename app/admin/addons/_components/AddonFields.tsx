@@ -4,6 +4,7 @@ import type { AdminAddon } from "@/lib/platform/repository";
 import { fieldClass, labelClass } from "../../_components/ui";
 
 const metricOptions = [
+  ["credits", "Yanıt kredisi (dönem)"],
   ["message", "Mesaj (dönem)"],
   ["ingestion", "Bilgi işleme (dönem)"],
   ["storage", "Depolama (GB)"],

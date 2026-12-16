@@ -5,6 +5,7 @@ Bu dosya task durumlarinin, `NEXT_TASK` alaninin ve degismez uygulama kurallarin
 ## Mevcut durum
 
 - Aktif task: `P1.1`
+- Denetim F04 (P1) ACTIVE, 2026-12-16. Eğitim formları seçili siteyi koruyor; metin, soru-cevap, bağlantı, hata ve başka tenant reddi E2E ile geçti. Dosya senaryosu yerel Storage 503 nedeniyle açık.
 - NEXT_TASK: `P1.1` (Demo kapisinin P1.4 testleri yesil; kapi P1.1 kapanis kanitini bekliyor). P5.1-P5.4 DONE (Moat kapisi task'lari tamam). P3.4 DONE; P3.5 `ACTIVE`: kod tamam, Lighthouse/screen reader/yavas ag testleri bekliyor. P4.1 `BLOCKED`: uygulama/testler tamam, 100+ gercek pilot karari bekleniyor. P4.2 `ACTIVE`: kod/testler tamam; gercek API olcumu kullanici onayi bekliyor. P4.3 `BLOCKED`: araclar ve rapor tamam; 10 gercek pilot site, 4 ucretli devam niyeti ve kurulum suresi saha kaniti bekliyor. P4.4 `BLOCKED`: yerel production-readiness araci/runbook'lari tamam; restore drill ve tam E2E kirmizi, gercek deploy/restore/incident kaniti yok. P6.2 DONE (fake voice/commerce); P6.3 DONE (schema uyumlu canvas ve fail-closed marketplace). P6.1 Meta/hukuki dis onayi bekliyor; kullanici talimatiyla P6.2/P6.3 once tamamlandi.
 - Son tamamlanan task: `P6.3`
 - Release kapisi: Demo (P1.1 kapanis kanitini bekliyor)

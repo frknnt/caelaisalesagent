@@ -652,3 +652,12 @@ Baslangic anindaki durum (2026-11-20): Henuz uygulama task'i baslatilmadi; `NEXT
 - Denenemeyen ve açık: Ücretli gerçek API çağrısı yapılmadı. Yönetim panelinde kredi limiti ve müşteri özetinde kredi satırı yok (F06). Deneme paketindeki "300 toplam" dönem içi akış olarak tanımlandı. privacy_data_rights_test.sql #10 bilinen durumda. shadow-review, agent-settings ve inbox E2E 2/6. Kırmızılar kredi yoluna ulaşmadan duruyor: paylaşılan DB'de ajan silme FK hatası, fixture yayın sürümü, gelen kutusu başlığı ve axe. F08 dışı.
 - Risk ve geri alma: Yarışta son krediyi kaçıran yanıtın akış parçaları ziyaretçiye ulaşmış olabilir, yanıt kaydedilmez ve konuşma devredilir. Kredi satırı olmayan plan yanıt veremez. Geri alma yeni migration ile fonksiyonları önceki tanımlarına döndürmek ve agent-runtime.ts içindeki kredi bağlantısını çıkarmaktır. Defter kayıtları silinmez.
 - NEXT_TASK: P1.1 değişmedi.
+
+### 2026-12-16 - F08 (P1) - Aynı yanıtın eşzamanlı kredi tekrarı
+
+- Task: 16 Aralık 2026, yaklaşık 30 dakika, DONE. Codex'te yarım kalan doğrulama tamamlandı.
+- Değişiklik: supabase/migrations/20261216163500_f08_reply_credit_retry.sql consume_reply_credits içinde yanıt mesajını defter aramasından önce kilitler. Aynı yanıtın eşzamanlı ikinci işlemi rejected yerine duplicate döner. docs/evidence/F08/credit-race.sh bu senaryoyu da sınar ve sonuçları doğrular. API imzası, env ve paket değişmedi.
+- Kanıt: credit-race.sh yerel yığında 15 consumed, 5 rejected, aynı Sonnet yanıtının tekrarı duplicate, defter 16 satır, 25 kredi. Tüm pgTAP 1716/1719: reply_credits_test.sql ve billing_usage_test.sql yeşil. Kırmızılar F08 dışı: privacy_data_rights #10 bilinen durumda. audit_events 25-26, commit edilmemiş F06 koltuk sınırı yüzünden quota_exceeded veriyor.
+- Denenemeyen ve açık: Plan kartı ve ek paket formundaki kredi alanı commit edilmemiş F05/F06 katalog işiyle iç içe olduğu için onunla birlikte gelecek. Ücretli model çağrısı yapılmadı.
+- Risk ve geri alma: Aynı yanıtın tekrarları kısa süre birbirini bekler. Geri alma için fonksiyon yeni bir migration ile 20261216120000 tanımına döndürülür. Defter kayıtları silinmez.
+- NEXT_TASK: P1.1 değişmedi.

@@ -36,9 +36,17 @@ API çağrısı yapılmadı. Model yolu demo ve sahte adaptörle denendi.
   ```
        15 consumed
         5 rejected
-  ledger credits: 15
-  ledger rows: 15
+  Sonnet retry: duplicate; ledger rows/credits: 16/25
   ```
+
+- Aynı yanıtın eşzamanlı tekrarı: betik son 10 krediyi kullanan bir Sonnet
+  yanıtını ilk oturumda açık tutarken aynı yanıtı ikinci oturumda yeniden
+  düşürüyor. Düzeltmeden önce ikinci işlem `rejected` dönüyordu. Kredi iki kez
+  düşmüyordu ama ajan yanıtı atıp konuşmayı yanlışlıkla insana
+  devredebiliyordu. `20261216163500_f08_reply_credit_retry.sql` aynı yanıtın
+  işlemlerini mesaj satırı kilidiyle sıraya alıyor. Şimdi ikinci işlem
+  `duplicate` dönüyor, defterde tek 10 kredilik satır var. Farklı yanıtlar
+  yine kuruluş kilidiyle korunuyor.
 
 - `supabase db advisors` güvenlik ve performans: sorun yok.
 

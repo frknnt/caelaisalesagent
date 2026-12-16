@@ -75,6 +75,7 @@ declare
     'public.conversation_reads',
     'public.conversion_session_fields',
     'public.crm_sync_states',
+    'public.model_credit_rates',
     'public.plan_entitlements',
     'public.retention_policies'
   ];

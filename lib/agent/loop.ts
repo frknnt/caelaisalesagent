@@ -13,6 +13,7 @@ import type { Logger } from "@/lib/observability/logger";
 import type { RequestContext } from "@/lib/observability/request-context";
 
 import { startOfUtcDay, type BudgetLedger } from "./budget";
+import type { ReplyCredits } from "./credits";
 import {
   buildConversationWindow,
   buildSystemPrompt,
@@ -25,6 +26,10 @@ export type AgentHandoffReason =
   | LlmFailure
   | "emergency_stop"
   | "budget_unavailable"
+  /** F08: the plan has no credit left for this model's reply. */
+  | "credits_exhausted"
+  /** F08: unknown model or unreadable credit ledger; fail closed. */
+  | "credits_unavailable"
   | "circuit_open"
   | "invalid_tool_call"
   | "tool_loop_limit"
@@ -69,6 +74,12 @@ export interface AgentTurnInput {
   config: LlmConfig;
   breaker: CircuitBreaker;
   budget: BudgetLedger;
+  /**
+   * Reply credits (F08). Checked before the first provider call and charged
+   * once the answer is accepted, before any side effect. Omitted for internal
+   * calls that sell no reply (panel preview, improvement drafts).
+   */
+  credits?: ReplyCredits;
   tools: ToolRegistry;
   idempotency: IdempotencyStore;
   metrics: LlmMetricsSink;
@@ -139,6 +150,23 @@ export async function runAgentTurn(
   };
 
   if (input.config.emergencyStop) return handoff("emergency_stop");
+
+  if (input.credits) {
+    try {
+      const verdict = await input.credits.canReply(
+        input.turn.organizationId,
+        input.port.model,
+      );
+      if (!verdict.allowed)
+        return handoff(
+          verdict.reason === "unknown_model"
+            ? "credits_unavailable"
+            : "credits_exhausted",
+        );
+    } catch {
+      return handoff("credits_unavailable");
+    }
+  }
 
   let spentToday: number;
   let planRemaining: number | null = null;
@@ -228,6 +256,24 @@ export async function runAgentTurn(
 
     const completion = result.completion;
     if (completion.finish !== "tool_calls") {
+      // The reply exists now: charge it before anything acts on it. A refusal
+      // (a concurrent turn took the last credit) drops the answer.
+      if (input.credits) {
+        try {
+          const charge = await input.credits.charge(
+            input.turn.turnId,
+            input.port.model,
+          );
+          if (!charge.charged)
+            return handoff(
+              charge.reason === "rejected" || charge.reason === "inactive"
+                ? "credits_exhausted"
+                : "credits_unavailable",
+            );
+        } catch {
+          return handoff("credits_unavailable");
+        }
+      }
       const effects: {
         tool: string;
         status: "executed" | "duplicate" | "dry_run";

@@ -23,7 +23,7 @@ select ok(
   and not has_function_privilege('anon','public.widget_post_message_metered(uuid,uuid,text)','execute')
   and not has_function_privilege('authenticated','private.consume_entitlement(uuid,text,bigint,text,text,text,timestamptz,boolean)','execute'),
   'browser roles cannot run billing or metering RPCs');
-select is((select count(*) from public.plan_entitlements where plan_id='manual_default'),8::bigint,'all required entitlement metrics exist');
+select is((select count(*) from public.plan_entitlements where plan_id='manual_default'),9::bigint,'all required entitlement metrics exist');
 select is((select billing_mode from public.billing_subscriptions where organization_id='a0000000-0000-4000-8000-000000000001'),'manual_invoice','existing tenant receives manual invoice mode');
 select ok(not exists(select 1 from information_schema.columns where table_schema='public' and table_name='billing_webhook_events' and column_name in ('payload','email','secret')), 'webhook ledger stores no payload, PII or secret');
 select is(

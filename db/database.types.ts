@@ -5304,6 +5304,31 @@ export type Database = {
           },
         ];
       };
+      model_credit_rates: {
+        Row: {
+          credits_per_reply: number;
+          id: string;
+          model: string;
+          valid_from: string;
+          valid_to: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          credits_per_reply: number;
+          id?: string;
+          model: string;
+          valid_from?: string;
+          valid_to?: string | null;
+        };
+        Update: {
+          credits_per_reply?: number;
+          id?: string;
+          model?: string;
+          valid_from?: string;
+          valid_to?: string | null;
+        };
+        Relationships: [];
+      };
       onboarding_preview_evidence: {
         Row: {
           agent_version_id: string;
@@ -7828,6 +7853,15 @@ export type Database = {
         Args: { p_token_hash: string };
         Returns: Json;
       };
+      consume_reply_credits: {
+        Args: { p_model: string; p_reply_id: string };
+        Returns: {
+          credits: number;
+          hard_limit: number;
+          outcome: string;
+          used: number;
+        }[];
+      };
       create_data_subject_export_link: {
         Args: {
           p_expires_at: string;
@@ -8671,6 +8705,15 @@ export type Database = {
         };
         Returns: string;
       };
+      platform_set_model_credit_rate: {
+        Args: {
+          p_credits: number;
+          p_justification: string;
+          p_model: string;
+          p_reason_code: string;
+        };
+        Returns: number;
+      };
       platform_set_pilot_status: {
         Args: {
           p_justification: string;
@@ -8962,6 +9005,16 @@ export type Database = {
       remove_organization_member: {
         Args: { p_organization_id: string; p_user_id: string };
         Returns: undefined;
+      };
+      reply_credit_check: {
+        Args: { p_model: string; p_organization_id: string };
+        Returns: {
+          allowed: boolean;
+          credits: number;
+          hard_limit: number;
+          reason: string;
+          used: number;
+        }[];
       };
       request_client_approval: {
         Args: {

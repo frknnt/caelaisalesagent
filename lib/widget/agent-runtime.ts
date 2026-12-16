@@ -18,6 +18,7 @@ import {
 import { SYSTEM_PROMPT_VERSION } from "@/lib/agent/prompt";
 import { formStateForConversation } from "@/lib/conversion-state/repository";
 import { supabaseBudgetLedger } from "@/lib/agent/supabase-budget";
+import { supabaseReplyCredits } from "@/lib/billing/supabase-credits";
 import { ToolRegistry } from "@/lib/agent/tools";
 import { createEmbeddingProvider } from "@/lib/knowledge/embeddings";
 import { SupabaseRetrievalRepository } from "@/lib/knowledge/supabase-retrieval";
@@ -122,6 +123,8 @@ export function createWidgetAgentRunner(context: RequestContext): AgentRunner {
       config: effectiveConfig,
       breaker,
       budget: supabaseBudgetLedger,
+      // F08: no credit, no model call; the turn hands off to a person.
+      credits: supabaseReplyCredits,
       tools,
       idempotency,
       metrics: supabaseLlmMetricsSink,

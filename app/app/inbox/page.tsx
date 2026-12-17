@@ -458,7 +458,7 @@ export default async function InboxPage({
                   <span
                     className={cn(
                       "tabular-nums",
-                      tab.active ? "text-white/75" : "text-body/80",
+                      tab.active ? "text-white/75" : "text-body",
                     )}
                   >
                     {tab.count}
@@ -831,7 +831,7 @@ export default async function InboxPage({
                               : "border-line bg-paper text-ink rounded-br-md border shadow-xs",
                         )}
                       >
-                        <p className="mb-1 text-[0.6875rem] font-semibold tracking-wide uppercase opacity-70">
+                        <p className="mb-1 text-[0.6875rem] font-semibold tracking-wide uppercase">
                           {isVisitor
                             ? selectedRequester !== "Anonim"
                               ? selectedRequester

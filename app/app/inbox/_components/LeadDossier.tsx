@@ -116,7 +116,7 @@ export function LeadDossier({
               <dd
                 className={cn(
                   "break-words",
-                  value ? "font-medium text-ink" : "text-body/80",
+                  value ? "font-medium text-ink" : "text-body",
                 )}
               >
                 {value ?? "Yakalanmadı"}
@@ -130,7 +130,7 @@ export function LeadDossier({
             className={
               qualification.dossier.objections.length
                 ? "font-medium text-ink"
-                : "text-body/80"
+                : "text-body"
             }
           >
             {qualification.dossier.objections.join(", ") || "Yakalanmadı"}
@@ -142,7 +142,7 @@ export function LeadDossier({
             className={
               qualification.dossier.consent.purposes.length
                 ? "font-medium text-ink"
-                : "text-body/80"
+                : "text-body"
             }
           >
             {qualification.dossier.consent.purposes.join(", ") ||
@@ -160,7 +160,7 @@ export function LeadDossier({
           <p className="text-body mt-1 leading-relaxed">
             {qualification.narrativeSummary}
           </p>
-          <p className="text-body/80 mt-1.5 text-[0.6875rem]">
+          <p className="text-body mt-1.5 text-[0.6875rem]">
             Bu metin puanlama kanıtı değildir.
           </p>
         </div>

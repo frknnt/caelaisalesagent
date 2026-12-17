@@ -67,7 +67,7 @@ export function Footer() {
                 Demo planla
               </span>
             </Link>
-            <p className="mt-3 text-[0.75rem] text-[#8a8e95]">
+            <p className="mt-3 text-[0.75rem] text-body">
               Hesabınızı Cael ekibi açar. Verilerinizi nasıl işlediğimiz{" "}
               <Link
                 href="/privacy"
@@ -121,7 +121,7 @@ export function Footer() {
           )}
         </div>
 
-        <div className="flex flex-col gap-2 border-t border-[#ececee] py-6 text-[0.75rem] text-[#8a8e95] sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-2 border-t border-[#ececee] py-6 text-[0.75rem] text-body sm:flex-row sm:items-center sm:justify-between">
           <p>© 2026 Cael AI Sales Agent. Tüm hakları saklıdır.</p>
           <div className="flex flex-wrap gap-x-5 gap-y-1">
             <Link href="/privacy" className="hover:text-[#14161a]">

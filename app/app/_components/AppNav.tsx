@@ -116,7 +116,7 @@ export function HubTopNav({
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "focus-ring inline-flex min-h-10 items-center gap-2 rounded-full px-3.5 text-sm font-medium whitespace-nowrap transition-colors",
+                  "focus-ring inline-flex min-h-11 items-center gap-2 rounded-full px-3.5 text-sm font-medium whitespace-nowrap transition-colors",
                   active
                     ? "bg-night text-white"
                     : "text-body hover:bg-mist hover:text-ink",

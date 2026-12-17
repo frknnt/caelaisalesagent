@@ -94,7 +94,7 @@ export function ShellFrame({
         lockViewport && "lg:h-dvh lg:overflow-hidden",
       )}
     >
-      <aside className="bg-night relative z-30 hidden w-[4.5rem] shrink-0 flex-col items-center rounded-[1.75rem] py-4 lg:sticky lg:top-3 lg:flex lg:min-h-[calc(100dvh-1.5rem)]">
+      <aside aria-label="Temsilci menüsü" className="bg-night relative z-30 hidden w-[4.5rem] shrink-0 flex-col items-center rounded-[1.75rem] py-4 lg:sticky lg:top-3 lg:flex lg:min-h-[calc(100dvh-1.5rem)]">
         <Link
           href="/app"
           aria-label="Cael, temsilcilerim"

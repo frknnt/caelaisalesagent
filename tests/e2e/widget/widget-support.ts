@@ -51,16 +51,19 @@ const testHosts = [
   "shop-b.localhost",
 ];
 
+const fixtureKeys = new Map<string, Set<string>>([
+  ["owner-a@example.test", new Set()],
+  ["owner-b@example.test", new Set()],
+]);
 async function removeFixtures() {
   const admin = localDatabase();
   await check(admin.from("domains").delete().in("hostname", testHosts));
-  for (const email of ["owner-a@example.test", "owner-b@example.test"]) {
+  for (const [email, ids] of fixtureKeys) {
+    if (!ids.size) continue;
     const owner = await signedIn(email);
-    const { data } = await check(
-      owner.from("site_keys").select("id").is("revoked_at", null),
-    );
-    for (const { id } of data ?? []) {
+    for (const id of ids) {
       await check(owner.rpc("revoke_site_key", { p_key_id: id }));
+      ids.delete(id);
     }
     await owner.auth.signOut({ scope: "local" });
   }
@@ -128,6 +131,7 @@ export async function createFixtures(): Promise<WidgetKeys> {
       p_environment: "production",
     }),
   );
+  if (keyA.data) fixtureKeys.get("owner-a@example.test")!.add(keyA.data.id);
   const previewA = await check(
     ownerA.rpc("create_site_key", {
       p_site_id: siteA,
@@ -135,6 +139,8 @@ export async function createFixtures(): Promise<WidgetKeys> {
       p_expires_at: tomorrow,
     }),
   );
+  if (previewA.data)
+    fixtureKeys.get("owner-a@example.test")!.add(previewA.data.id);
   const ownerB = await signedIn("owner-b@example.test");
   const keyB = await check(
     ownerB.rpc("create_site_key", {
@@ -142,6 +148,7 @@ export async function createFixtures(): Promise<WidgetKeys> {
       p_environment: "production",
     }),
   );
+  if (keyB.data) fixtureKeys.get("owner-b@example.test")!.add(keyB.data.id);
   return {
     a: keyA.data?.public_key ?? "",
     aId: keyA.data?.id ?? "",
@@ -163,6 +170,7 @@ export async function createKeyA() {
       p_environment: "production",
     }),
   );
+  if (data) fixtureKeys.get("owner-a@example.test")!.add(data.id);
   return { id: data?.id ?? "", key: data?.public_key ?? "" };
 }
 
@@ -177,9 +185,11 @@ export function visitorAddress() {
 export const test = base.extend<object, { keys: WidgetKeys }>({
   keys: [
     async ({}, provide) => {
-      const keys = await createFixtures();
-      await provide(keys);
-      await removeFixtures();
+      try {
+        await provide(await createFixtures());
+      } finally {
+        await removeFixtures();
+      }
     },
     { scope: "worker" },
   ],

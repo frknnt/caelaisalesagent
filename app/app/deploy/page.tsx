@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 
 import { AuthorizationError, requireAuthorization } from "@/lib/auth/guard";
 import { createClient } from "@/lib/supabase/server";
+import { hostReady, widgetDeployment } from "@/lib/widget/deployment";
 import { embedSnippet, installGuides } from "@/lib/workspace/assistant-setup";
 
 import {
@@ -12,6 +13,7 @@ import {
   card,
 } from "../_components/AssistantPage";
 import { FilterChips } from "../_components/FilterChips";
+import { WidgetHealthAlert } from "../_components/WidgetHealthAlert";
 import { InstallCode } from "./_components/InstallCode";
 
 export const metadata: Metadata = {
@@ -24,6 +26,12 @@ const environments = [
   { key: "production", label: "Canlı" },
   { key: "preview", label: "Önizleme" },
 ] as const;
+const keyErrors: Record<string, string> = {
+  KEY_ROTATION_FAILED:
+    "Yeni anahtar oluşturulamadı. Sayfayı yenileyip tekrar deneyin.",
+  TOO_MANY_KEYS:
+    "Bu site için en fazla beş etkin canlı anahtar olabilir. Kullanılmayan bir anahtarı iptal edin.",
+};
 
 export default async function DeployPage({
   searchParams,
@@ -53,23 +61,34 @@ export default async function DeployPage({
   if (!site) redirect("/app/setup");
 
   const [
-    { data: keys, error: keyError },
+    { data: siteKeys, error: keyError },
     { data: domains, error: domainError },
   ] = await Promise.all([
     client
       .from("site_keys")
-      .select("public_key, environment, created_at")
+      .select("public_key, environment, created_at, revoked_at, expires_at")
+      .eq("organization_id", organizationId)
       .eq("site_id", site.id)
-      .is("revoked_at", null)
-      .or(`expires_at.is.null,expires_at.gt.${new Date().toISOString()}`)
       .order("created_at", { ascending: false }),
     client
       .from("domains")
-      .select("hostname, environment, verified_at")
+      .select(
+        "hostname, environment, verified_at, verification_method, expires_at",
+      )
+      .eq("organization_id", organizationId)
       .eq("site_id", site.id)
       .order("created_at", { ascending: true }),
   ]);
   if (keyError || domainError) throw new Error("deploy_unavailable");
+  const now = new Date().getTime();
+  // Revoked and expired keys never reach the install code.
+  const { active: keys } = widgetDeployment(
+    siteKeys,
+    process.env.CAEL_WIDGET_SITE_KEY,
+    now,
+  );
+  const rotationError =
+    typeof params.error === "string" ? keyErrors[params.error] : null;
   const origin = (process.env.APP_BASE_URL ?? "").replace(/\/$/, "");
 
   return (
@@ -87,6 +106,30 @@ export default async function DeployPage({
             active: item.id === site.id,
           }))}
         />
+      ) : null}
+
+      <WidgetHealthAlert
+        organizationId={organizationId}
+        role={context.activeMembership.role}
+        siteId={site.id}
+        withActions
+      />
+      {params.notice === "key-rotated" ? (
+        <p
+          role="status"
+          className="border-mint bg-mint-soft text-mint-ink border px-4 py-3"
+        >
+          Yeni canlı anahtar oluşturuldu. Aşağıdaki canlı kurulum kodunu
+          sitenize ekleyin; eski kod yeni anahtarla değişene kadar açılmaz.
+        </p>
+      ) : null}
+      {rotationError ? (
+        <p
+          role="alert"
+          className="border-rose-ink bg-rose-soft text-rose-ink border px-4 py-3"
+        >
+          {rotationError}
+        </p>
       ) : null}
 
       <section className={card} aria-labelledby="test-title">
@@ -110,6 +153,7 @@ export default async function DeployPage({
         const hosts = domains.filter(
           (item) => item.environment === environment.key,
         );
+        const isReady = (host: (typeof hosts)[number]) => hostReady(host, now);
         return (
           <section
             key={environment.key}
@@ -132,16 +176,33 @@ export default async function DeployPage({
                     <span className="font-medium">{host.hostname}</span>
                     <span
                       className={
-                        host.verified_at
+                        isReady(host)
                           ? "bg-cael-soft text-cael-ink rounded-full px-3 py-1 text-xs font-semibold"
                           : "bg-amber-soft text-amber-ink rounded-full px-3 py-1 text-xs font-semibold"
                       }
                     >
-                      {host.verified_at ? "Doğrulandı" : "Doğrulama bekliyor"}
+                      {environment.key === "preview"
+                        ? isReady(host)
+                          ? "Önizleme açık"
+                          : "Süresi doldu"
+                        : isReady(host)
+                          ? "Doğrulandı"
+                          : "Doğrulama bekliyor"}
                     </span>
-                    {host.verified_at ? (
+                    {isReady(host) ? (
                       <a
-                        href={`https://${host.hostname}`}
+                        href={
+                          // Local development serves *.localhost on the app port.
+                          host.hostname.endsWith(".localhost") &&
+                          /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(
+                            origin,
+                          )
+                            ? origin.replace(
+                                /localhost|127\.0\.0\.1/,
+                                host.hostname,
+                              )
+                            : `https://${host.hostname}`
+                        }
                         target="_blank"
                         rel="noreferrer"
                         className="focus-ring text-cael-ink underline underline-offset-4"

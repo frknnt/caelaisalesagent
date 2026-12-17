@@ -26,3 +26,4 @@ Her kayit en az baglam, karar, alternatifler, sonuclar, riskler ve geri alma yol
 - `ADR-20261207-flow-canvas-template-marketplace.md`
 - `ADR-20261207-musteri-paneli-ve-cael-yonetim-paneli.md`
 - `ADR-20261216-yanit-kredisi-ve-model-carpani.md`
+- `ADR-20261217-widget-ret-sayaci-ve-panel-uyarisi.md`

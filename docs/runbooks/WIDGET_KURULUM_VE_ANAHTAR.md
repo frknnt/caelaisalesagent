@@ -2,8 +2,9 @@
 
 Kararlar ve tehdit modeli:
 [`ADR-20261124-widget-embed-domain-kilidi-ve-public-session.md`](../decisions/ADR-20261124-widget-embed-domain-kilidi-ve-public-session.md).
-Panel ekranı yoktur (P1.6 / P3.5). Aşağıdaki çağrılar giriş yapmış kullanıcının
-kendi oturumuyla yapılır; service role anahtarı elle kullanılmaz.
+Alan adı doğrulama ekranı yoktur (P1.6 / P3.5). Canlı anahtar yenileme ve widget
+durumu **Test ve yayın** sayfasındadır (F07). Aşağıdaki çağrılar giriş yapmış
+kullanıcının kendi oturumuyla yapılır; service role anahtarı elle kullanılmaz.
 
 ## Sunucu ayarı
 
@@ -68,10 +69,51 @@ uygulamanın kendisi loopback'teyken kabul edilir.
 
 ## Rotasyon
 
-- **Site anahtarı**: yenisini üret → siteyi güncelle →
+- **Site anahtarı**: **Test ve yayın** → uyarıdaki **Yeni canlı anahtar
+  oluştur** (owner, admin; editor ve altı düğmeyi görmez, veritabanı da
+  reddeder) veya `rpc('create_site_key', ...)` → siteyi yeni kodla güncelle →
   `rpc('revoke_site_key', { p_key_id })`. İptal, açık oturumları da kapatır.
+  Yenileme eski anahtarları iptal etmez; sitede beşten fazla etkin canlı anahtar
+  olamaz.
 - **İmza anahtarı**: `k2:...,k1:...` → deploy → 30 dakika bekle (en uzun oturum)
   → `k1` çıkar → deploy.
+
+## Widget açılmıyor (F07)
+
+Ziyaretçi sayfası her reddi aynı genel `403 WIDGET_DENIED` ile alır; ayrıntı
+dışarı verilmez ve sayfada betik hatası oluşmaz. Tanınan bir anahtarın reddi
+`widget_denial_counts` tablosunda site, neden ve saat başına sayılır: alan adı,
+anahtar, IP veya ziyaretçi bilgisi tutulmaz, yedi günden eski satırlar silinir.
+Nedenler: `revoked_key`, `expired_key`, `domain_not_allowed`, `site_inactive`.
+Bilinmeyen anahtar hiçbir siteye yazılmaz.
+
+Owner ve admin **Genel bakış** ile **Test ve yayın** sayfasında görür:
+
+| Durum                                                         | Uyarı   | Adım                                          |
+| ------------------------------------------------------------- | ------- | --------------------------------------------- |
+| Son 24 saatte en yeni canlı anahtardan sonra iptal/süre reddi | Kırmızı | Yeni anahtar oluştur, sitedeki kodu yenile    |
+| Etkin anahtar için doğrulanmış veya açık önizleme alanı yok   | Kırmızı | Alan adını ekle ve doğrula                    |
+| Etkin anahtar yok                                             | Kırmızı | Yeni canlı anahtar oluştur                    |
+| Yalnız izinsiz alan adı reddi                                 | Sarı    | Alan adlarını ve kodun kopyalarını kontrol et |
+
+Yenilemeden sonra eski kodlu sayfa yeniden istek atarsa uyarı tekrar kırmızı
+olur. Sayaçlar destek için service role ile okunup silinebilir; yazılamaz.
+
+## Pazarlama sitesinde 403
+
+Kuruluş sahibi veya yöneticisi, **Test ve yayın** sayfasında ilgili siteyi
+seçer. Sunucudaki `CAEL_WIDGET_SITE_KEY` o sitenin iptal edilmiş veya süresi
+dolmuş canlı anahtarıysa kırmızı uyarı görünür. Başka bir etkin anahtarın
+bulunması bu uyarıyı kapatmaz. Müşteri sitesinin kodu dışarıdan okunamaz.
+Tanımlı anahtarla eşleşme yoksa yalnızca hiçbir etkin canlı anahtar kalmadığında
+son canlı kaydın durumu gösterilir.
+
+Yerel geliştirmede örnek kuruluş A için `node scripts/dev-widget-key.mjs`
+komutunu sadece ilk kurulum veya rotasyon için kullanın. Üretilen satırla
+`.env.local` içindeki ilgili değeri değiştirin. Sunucu ayarları yeniden
+yüklendiğinde `http://cael.localhost:3000` üzerinden kontrol edin.
+`localhost:3000` ayrı bir hosttur. İzin verilmeyen hostlarda widget'ın
+açılmaması beklenir. DNS ve CORS kurallarını gevşetmeyin.
 
 ## Olay adımları
 

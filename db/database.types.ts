@@ -7177,6 +7177,42 @@ export type Database = {
           },
         ];
       };
+      widget_denial_counts: {
+        Row: {
+          bucket: string;
+          denials: number;
+          last_denied_at: string;
+          organization_id: string;
+          reason: string;
+          site_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          bucket: string;
+          denials?: number;
+          last_denied_at?: string;
+          organization_id: string;
+          reason: string;
+          site_id: string;
+        };
+        Update: {
+          bucket?: string;
+          denials?: number;
+          last_denied_at?: string;
+          organization_id?: string;
+          reason?: string;
+          site_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "widget_denial_counts_organization_id_site_id_fkey";
+            columns: ["organization_id", "site_id"];
+            isOneToOne: false;
+            referencedRelation: "sites";
+            referencedColumns: ["organization_id", "id"];
+          },
+        ];
+      };
       widget_sessions: {
         Row: {
           bootstrap_id: string;

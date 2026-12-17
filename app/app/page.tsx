@@ -39,6 +39,7 @@ import {
 } from "./_components/overview/FirstAgent";
 import { IntegrationCatalog, SuggestedSteps } from "./_components/LineSections";
 import { QuotaGauge, Sparkline } from "./_components/overview/charts";
+import { WidgetHealthAlert } from "./_components/WidgetHealthAlert";
 
 export const metadata: Metadata = {
   title: "Genel bakış",
@@ -472,6 +473,12 @@ export default async function WorkspacePage() {
           </Link>
         </div>
         {askLine ? <LineReminder /> : null}
+        <div className="mt-6 empty:hidden">
+          <WidgetHealthAlert
+            organizationId={membership.organization_id}
+            role={membership.role}
+          />
+        </div>
         <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
           <FirstAgentHero />
           <SubscriptionCard quota={data.quota} planBadge={planBadge} />
@@ -520,6 +527,13 @@ export default async function WorkspacePage() {
             Kaynak ekle
           </Link>
         </div>
+      </div>
+
+      <div className="mt-6 empty:hidden">
+        <WidgetHealthAlert
+          organizationId={membership.organization_id}
+          role={membership.role}
+        />
       </div>
 
       {metricsFailed ? (

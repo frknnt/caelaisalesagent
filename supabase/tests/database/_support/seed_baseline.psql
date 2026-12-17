@@ -77,7 +77,8 @@ declare
     'public.crm_sync_states',
     'public.model_credit_rates',
     'public.plan_entitlements',
-    'public.retention_policies'
+    'public.retention_policies',
+    'public.widget_denial_counts'
   ];
 begin
   select organization.created_at into seed_started_at

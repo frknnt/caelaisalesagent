@@ -4,7 +4,7 @@
 //
 //   node scripts/dev-widget-key.mjs
 //
-// The widget E2E fixtures revoke tenant A's keys; run this again afterwards.
+// Run only for initial setup or rotation. Widget E2E cleans up its own keys.
 import { createClient } from "@supabase/supabase-js";
 
 process.loadEnvFile(".env.local");

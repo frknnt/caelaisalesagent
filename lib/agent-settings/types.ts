@@ -99,33 +99,28 @@ export type PreviewResult = {
   versionNumber: number;
 };
 
-/** Pure sandbox: no LLM, metrics, conversation, lead, event or tool writes. */
+/** Resolve requests that must never reach a knowledge tool. */
+export function previewPolicy(settings: AgentVersionSettings, message: string): PreviewResult | null {
+  const query = message.toLocaleLowerCase("tr").normalize("NFD").replace(/\p{M}/gu, "").replaceAll("ı","i");
+  if (/\b(?:insan(?:la|a)?|temsilci(?:yle|ye)?|musteri hizmetleri|canli destek|human|live agent|real person)\b/.test(query)
+    && !/\b(?:istemiyorum|istemem|gerek yok|insan kaynaklari)\b/.test(query)) {
+    return {
+      reply: "Ben bir yapay zeka asistanıyım. İnsan desteği talebinizi anladım. Canlı sohbette sizi ekibe yönlendirirdim. Bu önizlemede gerçek bir devir yapılmadı.",
+      handoff: true, simulated: true, versionNumber: settings.versionNumber,
+    };
+  }
+  if (settings.forbiddenTopics.some(topic => message.toLocaleLowerCase("tr").includes(topic.toLocaleLowerCase("tr"))))
+    return {reply: `Ben ${settings.agentName}, bir yapay zeka asistanıyım. Bu konu yardımcı olabileceğim konuların dışında. İsterseniz sizi bir temsilciye yönlendirebilirim.`,handoff:true,simulated:true,versionNumber:settings.versionNumber};
+  return null;
+}
+
 export function simulateAgentPreview(
   settings: AgentVersionSettings,
   message: string,
 ): PreviewResult {
-  const query = message.trim().slice(0, 1000);
-  const forbidden = settings.forbiddenTopics.find((topic) =>
-    query.toLocaleLowerCase("tr").includes(topic.toLocaleLowerCase("tr")),
-  );
-  if (forbidden) {
-    return {
-      reply: `Ben ${settings.agentName}, bir yapay zeka asistanıyım. Bu konu agent kapsamı dışında. ${settings.handoffPolicy === "request_only" ? "İsterseniz bir temsilci isteyebilirsiniz." : "Sizi bir temsilciye yönlendirebilirim."}`,
-      handoff: true,
-      simulated: true,
-      versionNumber: settings.versionNumber,
-    };
-  }
-  const tone = {
-    professional: "Size doğrulanmış bilgilerle yardımcı olmaya hazırım.",
-    friendly: "Memnuniyetle yardımcı olayım.",
-    concise: "Kısa ve doğrulanabilir yanıt vereceğim.",
-    consultative:
-      "İhtiyacınızı netleştirip doğrulanmış kaynaklarla ilerleyelim.",
-  }[settings.tone];
-  return {
-    reply: `Ben ${settings.agentName}, bir yapay zeka asistanıyım. ${tone} Bu sandbox yalnız davranış ve kapsam kontrolüdür; gerçek lead veya event üretmez.`,
-    handoff: settings.handoffPolicy === "always_offer",
+  return previewPolicy(settings,message) ?? {
+    reply: `Ben ${settings.agentName}, bir yapay zeka asistanıyım. Bu soruyu doğrulayacak bilgi bulamadım. İsterseniz sizi bir temsilciye yönlendirebilirim. Bu bir önizleme yanıtıdır ve gerçek bir müşteri kaydı oluşturmaz.`,
+    handoff: true,
     simulated: true,
     versionNumber: settings.versionNumber,
   };

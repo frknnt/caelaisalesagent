@@ -57,7 +57,8 @@ describe("P1.6 agent settings", () => {
       settings,
       "Hangi hizmetleri sunuyorsunuz?",
     );
-    expect(result.reply).toContain("sandbox");
-    expect(result.reply).toContain("gerçek lead veya event üretmez");
+    expect(result.reply).toContain("önizleme yanıtıdır");
+    expect(result.reply).toContain("gerçek bir müşteri kaydı oluşturmaz");
+    expect(result.reply).not.toMatch(/sandbox|lead|event|agent/i);
   });
 });

@@ -42,10 +42,17 @@ function integer(env: Env, key: string, fallback: number, max: number) {
 export function readLlmConfig(env: Env): LlmConfigResult {
   // Unset means unconfigured: no adapter has this name, so every turn hands off.
   const provider = env.LLM_PROVIDER?.trim() || "unconfigured";
-  const model = env.LLM_MODEL?.trim() || "unconfigured";
+  const model =
+    env.LLM_MODEL?.trim() ||
+    (provider === "anthropic" ? "claude-haiku-5-5" : "unconfigured");
   if (!NAME.test(provider))
     return { ok: false, code: "LLM_CONFIG_INVALID", field: "LLM_PROVIDER" };
   if (!MODEL.test(model))
+    return { ok: false, code: "LLM_CONFIG_INVALID", field: "LLM_MODEL" };
+  if (
+    provider === "anthropic" &&
+    !["claude-haiku-5-5", "claude-sonnet-5-5"].includes(model)
+  )
     return { ok: false, code: "LLM_CONFIG_INVALID", field: "LLM_MODEL" };
 
   const numbers = {

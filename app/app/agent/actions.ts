@@ -11,6 +11,7 @@ import {
   type PreviewResult,
 } from "@/lib/agent-settings/types";
 import { requireAuthorization } from "@/lib/auth/guard";
+import { draftRuntime } from "@/lib/llm/registry";
 import { createClient } from "@/lib/supabase/server";
 
 const uuid =
@@ -18,12 +19,10 @@ const uuid =
 
 const value = (form: FormData, key: string) =>
   String(form.get(key) ?? "").trim();
-const fail = (siteId: string, code: string): never =>
-  redirect(`/app/agent?site=${siteId}&error=${encodeURIComponent(code)}`);
-const moneyMicros = (raw: string) => {
-  if (!/^\d+(?:\.\d{1,6})?$/.test(raw)) return Number.NaN;
-  return Math.round(Number(raw) * 1_000_000);
-};
+const destination = (form: FormData) =>
+  value(form, "returnTo") === "deploy" ? "/app/deploy" : "/app/agent";
+const fail = (siteId: string, code: string, pathname = "/app/agent"): never =>
+  redirect(`${pathname}?site=${siteId}&error=${encodeURIComponent(code)}`);
 
 export async function saveAgentDraft(formData: FormData) {
   const context = await requireAuthorization("agent:manage");
@@ -33,23 +32,14 @@ export async function saveAgentDraft(formData: FormData) {
     .getAll("sourceIds")
     .map(String)
     .filter((id) => uuid.test(id));
-  const settings = {
+  const editableSettings = {
     agentName: value(formData, "agentName"),
     tone: value(formData, "tone"),
     welcomeMessage: value(formData, "welcomeMessage"),
     forbiddenTopics: parseTopics(value(formData, "forbiddenTopics")),
     handoffPolicy: value(formData, "handoffPolicy"),
-    provider: value(formData, "provider"),
-    model: value(formData, "model"),
-    perCallCostLimitMicros: moneyMicros(value(formData, "perCallCostLimit")),
-    dailyCostLimitMicros: moneyMicros(value(formData, "dailyCostLimit")),
-    rateLimitPerMinute: Number(value(formData, "rateLimitPerMinute")),
   };
-  if (
-    !uuid.test(siteId) ||
-    (expectedDraftId && !uuid.test(expectedDraftId)) ||
-    !validateAgentSettings(settings)
-  )
+  if (!uuid.test(siteId) || (expectedDraftId && !uuid.test(expectedDraftId)))
     fail(siteId, "INVALID_AGENT_SETTINGS");
 
   const client = await createClient();
@@ -60,6 +50,39 @@ export async function saveAgentDraft(formData: FormData) {
     .eq("organization_id", context.activeMembership.organization_id)
     .maybeSingle();
   if (!site) fail(siteId, "SITE_NOT_FOUND");
+  const { data: agent, error: agentError } = await client
+    .from("agents")
+    .select("draft_version_id, published_version_id")
+    .eq("site_id", siteId)
+    .eq("organization_id", context.activeMembership.organization_id)
+    .maybeSingle();
+  if (agentError) fail(siteId, "SAVE_FAILED");
+  const baseVersionId = agent?.draft_version_id ?? agent?.published_version_id;
+  const { data: baseVersion, error: baseVersionError } = baseVersionId
+    ? await client
+        .from("agent_versions")
+        .select(
+          "provider, model, per_call_cost_limit_micros, daily_cost_limit_micros, rate_limit_per_minute",
+        )
+        .eq("id", baseVersionId)
+        .maybeSingle()
+    : { data: null, error: null };
+  if (baseVersionError) fail(siteId, "SAVE_FAILED");
+  const runtime = draftRuntime({
+    provider: baseVersion?.provider ?? "demo",
+    model: baseVersion?.model ?? "grounded-demo-v1",
+    perCallCostLimitMicros: Number(
+      baseVersion?.per_call_cost_limit_micros ?? 0,
+    ),
+    dailyCostLimitMicros: Number(baseVersion?.daily_cost_limit_micros ?? 0),
+  });
+  if (!runtime) return fail(siteId, "SAVE_FAILED");
+  const settings = {
+    ...editableSettings,
+    ...runtime,
+    rateLimitPerMinute: baseVersion?.rate_limit_per_minute ?? 30,
+  };
+  if (!validateAgentSettings(settings)) fail(siteId, "INVALID_AGENT_SETTINGS");
   const { error } = await client.rpc("save_agent_draft", {
     p_site_id: siteId,
     p_expected_draft_id: (expectedDraftId || null) as string,
@@ -86,8 +109,9 @@ async function versionTarget(formData: FormData) {
   const siteId = value(formData, "siteId");
   const agentId = value(formData, "agentId");
   const versionId = value(formData, "versionId");
+  const pathname = destination(formData);
   if (![siteId, agentId, versionId].every((item) => uuid.test(item)))
-    fail(siteId, "INVALID_ACTION");
+    fail(siteId, "INVALID_ACTION", pathname);
   const client = await createClient();
   const { data: agent } = await client
     .from("agents")
@@ -96,8 +120,8 @@ async function versionTarget(formData: FormData) {
     .eq("site_id", siteId)
     .eq("organization_id", context.activeMembership.organization_id)
     .maybeSingle();
-  if (!agent) fail(siteId, "AGENT_NOT_FOUND");
-  return { client, siteId, agentId, versionId };
+  if (!agent) fail(siteId, "AGENT_NOT_FOUND", pathname);
+  return { client, siteId, agentId, versionId, pathname };
 }
 
 export async function publishAgentVersion(formData: FormData) {
@@ -110,9 +134,11 @@ export async function publishAgentVersion(formData: FormData) {
     fail(
       target.siteId,
       error.code === "40001" ? "PUBLISH_CONFLICT" : "PUBLISH_FAILED",
+      target.pathname,
     );
   revalidatePath("/app/agent");
-  redirect(`/app/agent?site=${target.siteId}&notice=published`);
+  revalidatePath("/app/deploy");
+  redirect(`${target.pathname}?site=${target.siteId}&notice=published`);
 }
 
 export async function rollbackAgentVersion(formData: FormData) {
@@ -125,17 +151,20 @@ export async function rollbackAgentVersion(formData: FormData) {
     fail(
       target.siteId,
       error.code === "40001" ? "ROLLBACK_CONFLICT" : "ROLLBACK_FAILED",
+      target.pathname,
     );
   revalidatePath("/app/agent");
-  redirect(`/app/agent?site=${target.siteId}&notice=rolled-back`);
+  revalidatePath("/app/deploy");
+  redirect(`${target.pathname}?site=${target.siteId}&notice=rolled-back`);
 }
 
 export async function setAgentEmergencyStop(formData: FormData) {
   const context = await requireAuthorization("agent:manage");
   const siteId = value(formData, "siteId");
   const agentId = value(formData, "agentId");
+  const pathname = destination(formData);
   if (![siteId, agentId].every((item) => uuid.test(item)))
-    fail(siteId, "INVALID_ACTION");
+    fail(siteId, "INVALID_ACTION", pathname);
   const client = await createClient();
   const { data: agent } = await client
     .from("agents")
@@ -144,18 +173,19 @@ export async function setAgentEmergencyStop(formData: FormData) {
     .eq("site_id", siteId)
     .eq("organization_id", context.activeMembership.organization_id)
     .maybeSingle();
-  if (!agent) fail(siteId, "AGENT_NOT_FOUND");
+  if (!agent) fail(siteId, "AGENT_NOT_FOUND", pathname);
   const { error } = await client.rpc("set_agent_emergency_stop", {
     p_agent_id: agentId,
     p_enabled: value(formData, "enabled") === "true",
   });
-  if (error) fail(siteId, "EMERGENCY_STOP_FAILED");
+  if (error) fail(siteId, "EMERGENCY_STOP_FAILED", pathname);
   revalidatePath("/app/agent");
+  revalidatePath("/app/deploy");
   revalidatePath("/app/assistant");
   // The overview's pause button returns to the overview.
   if (value(formData, "returnTo") === "assistant")
     redirect(`/app/assistant?site=${siteId}`);
-  redirect(`/app/agent?site=${siteId}&notice=emergency-stop-updated`);
+  redirect(`${pathname}?site=${siteId}&notice=emergency-stop-updated`);
 }
 
 export async function setAgentOperationMode(formData: FormData) {

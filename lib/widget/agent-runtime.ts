@@ -23,20 +23,19 @@ import { ToolRegistry } from "@/lib/agent/tools";
 import { createEmbeddingProvider } from "@/lib/knowledge/embeddings";
 import { SupabaseRetrievalRepository } from "@/lib/knowledge/supabase-retrieval";
 import type { EmbeddingProvider } from "@/lib/knowledge/types";
-import { demoLlmAdapter } from "@/lib/llm/adapters/demo";
-import { createLlmPort, readLlmConfig } from "@/lib/llm/config";
+import { readLlmConfig } from "@/lib/llm/config";
+import { serverLlm, widgetConfig } from "@/lib/llm/registry";
 import { CircuitBreaker } from "@/lib/llm/resilience";
 import type { RequestContext } from "@/lib/observability/request-context";
 import { supabaseLlmMetricsSink } from "@/lib/observability/supabase-sinks";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { loadConversationMemory } from "@/lib/memory/conversation-memory";
 
 import type { AgentRunner } from "./conversation";
 
-/** Registered adapters. A real provider is added here, nothing else changes. */
-const adapters = { demo: demoLlmAdapter };
-
-// Process-local, like the breaker in the ADR: one per server instance.
-const breaker = new CircuitBreaker();
+// A demo turn must never reset (or trip) the paid provider's circuit.
+const demoBreaker = new CircuitBreaker();
+const providerBreaker = new CircuitBreaker();
 // The widget offers no side-effecting tool yet; durable store is P2.7.
 const idempotency = createMemoryIdempotencyStore();
 
@@ -79,23 +78,15 @@ export function createWidgetAgentRunner(context: RequestContext): AgentRunner {
       logger.error("agent.misconfigured", null, { field: config.field });
       return { ...refuse(), deliveryMode };
     }
-    const effectiveConfig = published
-      ? {
-          ...config.value,
-          provider: published.provider,
-          model: published.model,
-          perCallMaxCostMicros: published.perCallCostLimitMicros,
-          dailyBudgetMicros: published.dailyCostLimitMicros,
-          emergencyStop: published.emergencyStop || config.value.emergencyStop,
-        }
-      : config.value;
+    const effectiveConfig = widgetConfig(config.value, published);
+    if (!effectiveConfig) return { ...refuse(), deliveryMode };
     if (published && !(await consumeAgentRateLimit(published))) {
       logger.warn("agent.rate_limited", { siteId: session.siteId });
       return { ...refuse(), deliveryMode };
     }
     let port;
     try {
-      port = createLlmPort(effectiveConfig, adapters);
+      port = serverLlm(effectiveConfig);
     } catch {
       logger.error("agent.provider_unavailable", null, {
         provider: effectiveConfig.provider,
@@ -118,10 +109,21 @@ export function createWidgetAgentRunner(context: RequestContext): AgentRunner {
           })
         : []),
     ]);
+    const memory = await loadConversationMemory({
+      organizationId: session.organizationId,
+      siteId: session.siteId,
+      widgetSessionId: session.sessionId,
+      currentConversationId: conversationId,
+    }).catch((error) => {
+      logger.warn("agent.memory_unavailable", {
+        reason: error instanceof Error ? error.name : "unknown",
+      });
+      return null;
+    });
     const result = await runAgentTurn({
       port,
       config: effectiveConfig,
-      breaker,
+      breaker: port.isSimulated ? demoBreaker : providerBreaker,
       budget: supabaseBudgetLedger,
       // F08: no credit, no model call; the turn hands off to a person.
       credits: supabaseReplyCredits,
@@ -151,6 +153,7 @@ export function createWidgetAgentRunner(context: RequestContext): AgentRunner {
         : null,
       history,
       summary,
+      memory,
       // With commerce the price guard must see the whole answer before the
       // visitor does, so the answer is not streamed.
       onTextDelta:

@@ -95,6 +95,8 @@ export interface AgentTurnInput {
   formState?: { known: readonly string[]; missing: readonly string[] } | null;
   history: readonly ConversationTurn[];
   summary: string | null;
+  /** Consent-aware context from older conversations; always wrapped as data. */
+  memory?: string | null;
   limits?: {
     maxSteps?: number;
     maxInvalidToolCalls?: number;
@@ -183,9 +185,13 @@ export async function runAgentTurn(
   }
 
   const toolNames = input.tools.names();
+  const requireEvidence =
+    !input.port.isSimulated && toolNames.includes("search_knowledge");
+  let supported = false;
   const window = buildConversationWindow({
     history: input.history,
     summary: input.summary,
+    memory: input.memory ?? null,
     maxTurns: input.limits?.windowTurns ?? 12,
     maxChars: input.limits?.windowChars ?? 12_000,
   });
@@ -228,7 +234,7 @@ export async function runAgentTurn(
           messages: [...messages],
           maxOutputTokens: input.limits?.maxOutputTokens ?? 800,
           tools: input.tools.specs(),
-          onTextDelta: input.onTextDelta,
+          onTextDelta: requireEvidence ? undefined : input.onTextDelta,
         },
         tenant: {
           organizationId: input.turn.organizationId,
@@ -256,6 +262,7 @@ export async function runAgentTurn(
 
     const completion = result.completion;
     if (completion.finish !== "tool_calls") {
+      if (requireEvidence && !supported) return handoff("invalid_output");
       // The reply exists now: charge it before anything acts on it. A refusal
       // (a concurrent turn took the last credit) drops the answer.
       if (input.credits) {
@@ -366,6 +373,21 @@ export async function runAgentTurn(
         output = await tool.execute(validation.args, input.turn);
       } catch {
         return handoff("tool_failed");
+      }
+      if (requireEvidence && call.name === "search_knowledge") {
+        const evidence = output as {
+          status?: unknown;
+          citations?: unknown;
+          handoff?: unknown;
+        } | null;
+        if (
+          evidence?.status !== "supported" ||
+          evidence.handoff !== false ||
+          !Array.isArray(evidence.citations) ||
+          !evidence.citations.length
+        )
+          return handoff("tool_failed");
+        supported = true;
       }
       toolOutputs.push({ tool: call.name, output });
       messages.push({

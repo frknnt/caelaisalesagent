@@ -87,7 +87,7 @@ async function seedSubject(email: string, phone: string) {
 
 function requestCard(page: Page, title: string, status: string) {
   return page
-    .getByRole("article", { name: `${title} request` })
+    .getByRole("article", { name: `${title} talebi` })
     .filter({ has: page.getByText(status, { exact: true }) })
     .first();
 }
@@ -145,16 +145,22 @@ test("an empty workspace shows empty states at 375px and 1440px", async ({
       await page.setViewportSize({ width, height: width === 375 ? 812 : 1000 });
       await page.goto("/app/privacy");
       await expect(
-        page.getByRole("heading", { name: "Privacy and data rights" }),
+        page.getByRole("heading", { name: "Gizlilik ve veri hakları" }),
       ).toBeVisible();
       await expect(
-        page.getByText("No data subject requests yet."),
+        page.getByText("Henüz ilgili kişi talebi yok."),
       ).toBeVisible();
-      await expect(page.getByText("No retention run yet.")).toBeVisible();
-      await expect(page.getByText("No support access granted.")).toBeVisible();
-      await expect(page.getByText("No consent recorded yet.")).toBeVisible();
       await expect(
-        page.getByText("Platform defaults apply until you save a policy."),
+        page.getByText("Henüz saklama çalışması yok."),
+      ).toBeVisible();
+      await expect(
+        page.getByText("Henüz destek erişimi verilmedi."),
+      ).toBeVisible();
+      await expect(page.getByText("Henüz izin kaydı yok.")).toBeVisible();
+      await expect(
+        page.getByText(
+          "Bir politika kaydedene kadar platform varsayılanları uygulanır.",
+        ),
       ).toBeVisible();
       await expectAccessible(page);
       await expectNoOverflow(page);
@@ -190,65 +196,67 @@ test("an owner verifies and completes an erasure request with the keyboard", asy
   await page.goto("/app/privacy");
 
   const form = page.getByRole("form", {
-    name: "Record a data subject request",
+    name: "İlgili kişi talebi kaydet",
   });
   // Error state: a malformed contact is refused and nothing is stored.
-  await form.getByLabel("Request type").selectOption("erasure");
-  await form.getByLabel("Email or phone").fill("not-a-contact");
-  await form.getByRole("button", { name: "Record request" }).click();
+  await form.getByLabel("Talep türü").selectOption("erasure");
+  await form.getByLabel("E-posta veya telefon").fill("not-a-contact");
+  await form.getByRole("button", { name: "Talebi kaydet" }).click();
   await expect(form.getByRole("alert")).toHaveText(
-    "Enter a valid email address or a phone number with 7 to 15 digits.",
+    "Geçerli bir e-posta adresi veya 7–15 haneli telefon numarası girin.",
   );
 
   // Loading state: the submit button reports progress while the action runs.
-  await form.getByLabel("Email or phone").fill(email);
+  await form.getByLabel("E-posta veya telefon").fill(email);
   let release = () => {};
   const held = new Promise<void>((resolve) => (release = resolve));
   await page.route("**/app/privacy", async (route) => {
     if (route.request().method() === "POST") await held;
     await route.continue();
   });
-  await form.getByLabel("Email or phone").press("Enter");
+  await form.getByLabel("E-posta veya telefon").press("Enter");
   await expect(
-    form.getByRole("button", { name: "Matching..." }),
+    form.getByRole("button", { name: "Eşleştiriliyor..." }),
   ).toBeDisabled();
   release();
-  await expect(form.getByRole("status")).toContainText("30 day deadline");
+  await expect(form.getByRole("status")).toContainText("30 günlük süreyle");
   await page.unroute("**/app/privacy");
 
   await page.reload();
-  const received = requestCard(page, "Erasure", "Received");
-  await expect(received).toContainText("1 matched record(s)");
-  const verify = received.getByRole("form", { name: "Verify requester" });
-  await verify.getByLabel("Verification method").focus();
+  const received = requestCard(page, "Silme", "Alındı");
+  await expect(received).toContainText("1 eşleşen kayıt");
+  const verify = received.getByRole("form", { name: "talep sahibini doğrula" });
+  await verify.getByLabel("Doğrulama yöntemi").focus();
   await page.keyboard.press("Tab");
   await expect(
-    verify.getByRole("button", { name: "Mark verified" }),
+    verify.getByRole("button", { name: "Doğrulandı olarak işaretle" }),
   ).toBeFocused();
   await page.keyboard.press("Enter");
   // The request moves on, so its badge is the lasting confirmation.
-  await expect(requestCard(page, "Erasure", "Verified")).toBeVisible();
+  await expect(requestCard(page, "Silme", "Doğrulandı")).toBeVisible();
 
   await page.reload();
-  const verified = requestCard(page, "Erasure", "Verified");
-  const erase = verified.getByRole("form", { name: "Erase subject data" });
+  const verified = requestCard(page, "Silme", "Doğrulandı");
+  const erase = verified.getByRole("form", {
+    name: "talebin kişi verilerini sil",
+  });
   // The browser blocks an empty confirmation; the server refuses a wrong one.
-  await erase.getByRole("button", { name: "Erase permanently" }).click();
+  await erase.getByRole("button", { name: "Kalıcı olarak sil" }).click();
   expect(
     await erase
-      .getByLabel("Type ERASE to confirm")
+      .getByLabel("Onaylamak için ERASE yazın")
       .evaluate((input: HTMLInputElement) => input.validity.valueMissing),
   ).toBe(true);
-  await erase.getByLabel("Type ERASE to confirm").fill("erase");
-  await erase.getByRole("button", { name: "Erase permanently" }).click();
+  await erase.getByLabel("Onaylamak için ERASE yazın").fill("erase");
+  await erase.getByRole("button", { name: "Kalıcı olarak sil" }).click();
   await expect(erase.getByRole("alert")).toHaveText(
-    "Type ERASE to confirm the permanent erasure.",
+    "Kalıcı silmeyi onaylamak için ERASE yazın.",
   );
-  await erase.getByLabel("Type ERASE to confirm").fill("ERASE");
-  await erase.getByRole("button", { name: "Erase permanently" }).click();
-  const completed = requestCard(page, "Erasure", "Completed");
-  await expect(completed).toContainText("Conversations");
-  await expect(completed).toContainText("Visitor identities");
+  await erase.getByLabel("Onaylamak için ERASE yazın").fill("ERASE");
+  await erase.getByRole("button", { name: "Kalıcı olarak sil" }).click();
+  const completed = requestCard(page, "Silme", "Tamamlandı");
+  await expect(completed).toContainText("Konuşmalar");
+  await expect(completed).toContainText("Ziyaretçi kimlikleri");
   await expectAccessible(page);
   await expectNoOverflow(page);
   await page.screenshot({
@@ -303,23 +311,25 @@ test("an access request is exported and shared through a signed one-time link", 
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto("/app/privacy");
   const form = page.getByRole("form", {
-    name: "Record a data subject request",
+    name: "İlgili kişi talebi kaydet",
   });
-  await form.getByLabel("Request type").selectOption("access_export");
-  await form.getByLabel("Email or phone").fill(email);
-  await form.getByRole("button", { name: "Record request" }).click();
-  await expect(form.getByRole("status")).toContainText("30 day deadline");
+  await form.getByLabel("Talep türü").selectOption("access_export");
+  await form.getByLabel("E-posta veya telefon").fill(email);
+  await form.getByRole("button", { name: "Talebi kaydet" }).click();
+  await expect(form.getByRole("status")).toContainText("30 günlük süreyle");
   await page.reload();
-  await requestCard(page, "Access export", "Received")
-    .getByRole("button", { name: "Mark verified" })
+  await requestCard(page, "Erişim ve dışa aktarma", "Alındı")
+    .getByRole("button", { name: "Doğrulandı olarak işaretle" })
     .click();
-  await expect(requestCard(page, "Access export", "Verified")).toBeVisible();
+  await expect(
+    requestCard(page, "Erişim ve dışa aktarma", "Doğrulandı"),
+  ).toBeVisible();
   await page.reload();
 
-  const verified = requestCard(page, "Access export", "Verified");
+  const verified = requestCard(page, "Erişim ve dışa aktarma", "Doğrulandı");
   const downloadPromise = page.waitForEvent("download");
   await verified
-    .getByRole("button", { name: "Download export (JSON)" })
+    .getByRole("button", { name: "Dışa aktarımı indir (JSON)" })
     .click();
   const officerExport = JSON.parse(
     await readFile((await (await downloadPromise).path()) ?? "", "utf8"),
@@ -332,21 +342,29 @@ test("an access request is exported and shared through a signed one-time link", 
   ).toContain(subject.conversationId);
 
   await page.reload();
-  const completed = requestCard(page, "Access export", "Completed");
+  const completed = requestCard(page, "Erişim ve dışa aktarma", "Tamamlandı");
   const linkForm = completed.getByRole("form", {
-    name: "Create download link",
+    name: "için indirme bağlantısı oluştur",
   });
-  await linkForm.getByLabel("Valid for (days)").fill("8");
-  await linkForm.getByRole("button", { name: "Create signed link" }).click();
+  await linkForm.getByLabel("Geçerlilik süresi (gün)").fill("8");
+  await linkForm
+    .getByRole("button", { name: "İmzalı bağlantı oluştur" })
+    .click();
   expect(
     await linkForm
-      .getByLabel("Valid for (days)")
+      .getByLabel("Geçerlilik süresi (gün)")
       .evaluate((input: HTMLInputElement) => input.validity.rangeOverflow),
   ).toBe(true);
-  await expect(linkForm.getByLabel("One-time download link")).toHaveCount(0);
-  await linkForm.getByLabel("Valid for (days)").fill("7");
-  await linkForm.getByRole("button", { name: "Create signed link" }).click();
-  const link = await linkForm.getByLabel("One-time download link").inputValue();
+  await expect(
+    linkForm.getByLabel("Tek kullanımlık indirme bağlantısı"),
+  ).toHaveCount(0);
+  await linkForm.getByLabel("Geçerlilik süresi (gün)").fill("7");
+  await linkForm
+    .getByRole("button", { name: "İmzalı bağlantı oluştur" })
+    .click();
+  const link = await linkForm
+    .getByLabel("Tek kullanımlık indirme bağlantısı")
+    .inputValue();
   expect(link).toMatch(/\/privacy-export#[A-Za-z0-9_-]{43}$/);
   const token = link.split("#")[1] ?? "";
   await expectAccessible(page);
@@ -355,7 +373,7 @@ test("an access request is exported and shared through a signed one-time link", 
     path: "docs/evidence/P3.4/screenshots/privacy-export-1440.png",
     fullPage: true,
     // Evidence must not carry a usable download token.
-    mask: [linkForm.getByLabel("One-time download link")],
+    mask: [linkForm.getByLabel("Tek kullanımlık indirme bağlantısı")],
   });
 
   // The requester has no Cael account: a clean browser context.
@@ -406,11 +424,13 @@ test("an access request is exported and shared through a signed one-time link", 
   expect(links).toEqual({ download_count: 3, max_downloads: 3 });
   await page.reload();
   await page
-    .getByRole("form", { name: "Revoke download link" })
+    .getByRole("form", { name: "indirme bağlantısını iptal et" })
     .first()
-    .getByRole("button", { name: "Revoke" })
+    .getByRole("button", { name: "İptal et" })
     .click();
-  await expect(page.getByText("Revoked · 3/3 downloads").first()).toBeVisible();
+  await expect(
+    page.getByText("İptal edildi · 3/3 indirme").first(),
+  ).toBeVisible();
   await expectNotLogged(email, token);
 });
 
@@ -453,9 +473,9 @@ test.describe("a viewer", () => {
     await page.goto("/app/privacy");
     await signIn(page, "member-a@example.test");
     await expect(
-      page.getByRole("heading", { name: "Owner or admin role required" }),
+      page.getByRole("heading", { name: "Sahip veya yönetici rolü gerekli" }),
     ).toBeVisible();
-    await expect(page.getByText("Record a request")).toHaveCount(0);
+    await expect(page.getByText("Talep kaydet")).toHaveCount(0);
   });
 });
 

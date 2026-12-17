@@ -36,19 +36,25 @@ async function publishedDefinition(versionId: string) {
 function proposalCard(page: Page, origin: string, name: string) {
   return page
     .getByRole("region")
-    .filter({ hasText: `${origin} · ${name} · drafted by` })
+    .filter({
+      hasText: `${origin} · ${name} · ${origin === "İstekten forma" ? "demo" : "cael-analytics"} tarafından oluşturuldu`,
+    })
     .last();
 }
 
 async function draftFromPrompt(page: Page, name: string, prompt: string) {
   await page.goto(`/app/improvements?site=${siteId}`);
-  await page.getByLabel("What should the form collect?").fill(prompt);
-  await page.getByLabel("New form name").fill(name);
-  await page.getByRole("button", { name: "Generate draft" }).click();
+  await page.getByLabel("Form hangi bilgileri toplamalı?").fill(prompt);
+  await page.getByLabel("Yeni form adı").fill(name);
+  await page
+    .getByRole("button", { name: "Taslak oluştur", exact: true })
+    .click();
   await expect(
-    page.getByText("Draft created. Nothing changed for visitors"),
+    page.getByText(
+      "Taslak oluşturuldu. Ziyaretçiler için hiçbir şey değişmedi",
+    ),
   ).toBeVisible();
-  return proposalCard(page, "Prompt to form", name);
+  return proposalCard(page, "İstekten forma", name);
 }
 
 async function approve(
@@ -56,11 +62,11 @@ async function approve(
   risks: string[],
   note: string,
 ) {
-  const form = card.getByRole("form", { name: /^Publish / });
+  const form = card.getByRole("form", { name: / yayınla$/ });
   for (const risk of risks)
-    await form.getByLabel(`I reviewed ${risk.replaceAll("_", " ")}`).check();
-  await form.getByLabel("Review note").fill(note);
-  await form.getByRole("button", { name: "Approve and publish" }).click();
+    await form.getByLabel(`${risk} riskini inceledim`).check();
+  await form.getByLabel("İnceleme notu").fill(note);
+  await form.getByRole("button", { name: "Onayla ve yayınla" }).click();
 }
 
 for (const width of [375, 1440])
@@ -76,15 +82,15 @@ for (const width of [375, 1440])
       "Lead form with budget, kimlik number and KVKK marketing consent",
     );
 
-    await expect(card.getByText("Draft – awaiting review")).toBeVisible();
-    await expect(card.getByText("high · sensitive_field")).toBeVisible();
-    await expect(card.getByText("high · consent_changed")).toBeVisible();
+    await expect(card.getByText("Taslak – inceleme bekliyor")).toBeVisible();
+    await expect(card.getByText("yüksek · hassas alan")).toBeVisible();
+    await expect(card.getByText("yüksek · onay değişti")).toBeVisible();
     await expect(
       card
-        .getByRole("region", { name: /diff$/ })
+        .getByRole("region", { name: /farkı$/ })
         .getByText("fields.national_id"),
     ).toBeVisible();
-    await expect(card.getByText(/^Quality \d+\/100/)).toBeVisible();
+    await expect(card.getByText(/^Kalite \d+\/100/)).toBeVisible();
     // No auto publish: the AI draft created no form yet.
     expect(await schemaRow(name)).toHaveLength(0);
 
@@ -103,18 +109,18 @@ for (const width of [375, 1440])
     });
 
     // Every risk must be acknowledged before the browser submits.
-    const form = card.getByRole("form", { name: /^Publish / });
-    await form.getByLabel("Review note").fill("Checked fields with legal");
-    await form.getByRole("button", { name: "Approve and publish" }).click();
+    const form = card.getByRole("form", { name: / yayınla$/ });
+    await form.getByLabel("İnceleme notu").fill("Checked fields with legal");
+    await form.getByRole("button", { name: "Onayla ve yayınla" }).click();
     expect(await schemaRow(name)).toHaveLength(0);
 
     await approve(
       card,
-      ["sensitive_field", "consent_changed"],
+      ["hassas alan", "onay değişti"],
       "Checked fields with legal",
     );
     await expect(
-      page.getByText("Published as a new form version."),
+      page.getByText("Yeni form sürümü olarak yayınlandı."),
     ).toBeVisible();
     const [row] = await schemaRow(name);
     expect(row?.published_version_id).toBeTruthy();
@@ -135,7 +141,7 @@ test("an evidence-backed suggestion is published as a new version and rolled bac
   );
   await approve(card, [], "First version reviewed");
   await expect(
-    page.getByText("Published as a new form version."),
+    page.getByText("Yeni form sürümü olarak yayınlandı."),
   ).toBeVisible();
   const [first] = await schemaRow(name);
   const firstVersion = first!.published_version_id!;
@@ -163,17 +169,19 @@ test("an evidence-backed suggestion is published as a new version and rolled bac
   );
 
   await page.goto(`/app/improvements?site=${siteId}`);
-  const group = page.getByRole("group", { name: `Suggestions for ${name}` });
-  await expect(group.getByText(/Evidence: question drop off/)).toBeVisible();
-  await group.getByRole("button", { name: "Create draft for need" }).click();
+  const group = page.getByRole("group", { name: `${name} için öneriler` });
+  await expect(group.getByText(/Kanıt: soru ayrılma oranı/)).toBeVisible();
+  await group.getByRole("button", { name: "need için taslak oluştur" }).click();
   await expect(
-    page.getByText("Draft created. Nothing changed for visitors"),
+    page.getByText(
+      "Taslak oluşturuldu. Ziyaretçiler için hiçbir şey değişmedi",
+    ),
   ).toBeVisible();
-  const suggestion = proposalCard(page, "Analytics suggestion", name);
-  await expect(suggestion.getByText(/sample \d+, window/)).toBeVisible();
+  const suggestion = proposalCard(page, "Analiz önerisi", name);
+  await expect(suggestion.getByText(/örneklem \d+, aralık/)).toBeVisible();
   await expect(
     suggestion
-      .getByRole("region", { name: /diff$/ })
+      .getByRole("region", { name: /farkı$/ })
       .getByText("fields.need.required"),
   ).toBeVisible();
   // Still on the first version until a human approves.
@@ -181,7 +189,7 @@ test("an evidence-backed suggestion is published as a new version and rolled bac
 
   await approve(suggestion, [], "Drop-off evidence reviewed");
   await expect(
-    page.getByText("Published as a new form version."),
+    page.getByText("Yeni form sürümü olarak yayınlandı."),
   ).toBeVisible();
   const second = (await schemaRow(name))[0]!.published_version_id!;
   expect(second).not.toBe(firstVersion);
@@ -195,15 +203,15 @@ test("an evidence-backed suggestion is published as a new version and rolled bac
     ).fields.find((field) => field.id === "need")?.required,
   ).toBe(false);
 
-  const published = proposalCard(page, "Analytics suggestion", name);
-  const rollback = published.getByRole("form", { name: /^Roll back / });
-  await rollback.getByLabel("Rollback reason").fill("Lead quality dropped");
-  await rollback.getByRole("button", { name: "Roll back" }).click();
+  const published = proposalCard(page, "Analiz önerisi", name);
+  const rollback = published.getByRole("form", { name: / geri al$/ });
+  await rollback.getByLabel("Geri alma nedeni").fill("Lead quality dropped");
+  await rollback.getByRole("button", { name: "Geri al" }).click();
   await expect(
-    page.getByText("Rolled back to the previous published version."),
+    page.getByText("Önceki yayınlanmış sürüme geri dönüldü."),
   ).toBeVisible();
   await expect(
-    proposalCard(page, "Analytics suggestion", name).getByText("Rolled back", {
+    proposalCard(page, "Analiz önerisi", name).getByText("Geri alındı", {
       exact: true,
     }),
   ).toBeVisible();

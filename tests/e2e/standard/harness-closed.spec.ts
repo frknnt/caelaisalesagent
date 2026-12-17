@@ -41,7 +41,7 @@ test("harness routes are 404 for a signed-in owner of the standard build", async
   await signIn(page);
   await expect(page).toHaveURL(/\/app$/);
   await expect(
-    page.getByRole("heading", { level: 1, name: "Tenant A Internal" }),
+    page.getByRole("heading", { level: 1, name: "Temsilcilerim" }),
   ).toBeVisible();
 
   for (const path of ["/app/test-harness", "/app/test-harness/preview"]) {

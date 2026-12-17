@@ -53,7 +53,7 @@ test.describe.serial("assistant line", () => {
         width,
         height: width === 375 ? 812 : 1000,
       });
-      await page.goto("/app");
+      await page.goto("/app/overview");
       const dialog = page.getByRole("dialog", {
         name: "Asistanınız ne için?",
       });
@@ -96,21 +96,24 @@ test.describe.serial("assistant line", () => {
       // The plans of the chosen line come next, without made-up prices.
       await expect(page).toHaveURL(/\/app\/plans$/);
       await expect(
-        page.getByRole("heading", { level: 1, name: "Planınızı seçin" }),
+        page.getByRole("heading", { level: 1, name: "Planlar" }),
       ).toBeVisible();
       await expect(
-        page.getByText("E-ticaret hattı için planlar.", { exact: false }),
+        page.getByRole("region", { name: "E-ticaret hattında temsilciniz" }),
       ).toBeVisible();
       await expect(page.getByRole("radiogroup")).toHaveCount(0);
-      await expect(page.getByText("Yakında", { exact: true })).toHaveCount(5);
+      await expect(
+        page.getByRole("heading", { name: "Planlar teklifle belirlenir" }),
+      ).toBeVisible();
+      await expect(page.getByText(/Ücretsiz|Yakında|Build/i)).toHaveCount(0);
       expect(await noHorizontalScroll(page)).toBe(false);
       await expectAccessible(page);
       await page.screenshot({
         path: `${evidence}/plans-ecommerce-${width}.png`,
         fullPage: true,
       });
-      await page.getByRole("link", { name: /Ücretsiz devam et/ }).click();
-      await expect(page).toHaveURL(/\/app$/);
+      await page.getByRole("link", { name: /Genel bakışa dön/ }).click();
+      await expect(page).toHaveURL(/\/app\/overview$/);
       await expect(dialog).toHaveCount(0);
       await expect(
         page.getByRole("heading", { name: "E-ticaret için önerilen adımlar" }),
@@ -158,7 +161,7 @@ test.describe.serial("assistant line", () => {
       fullPage: true,
     });
 
-    await page.goto("/app");
+    await page.goto("/app/overview");
     await expect(
       page.getByRole("heading", { name: "Konaklama için önerilen adımlar" }),
     ).toBeVisible();
@@ -177,6 +180,7 @@ test.describe.serial("assistant line", () => {
     await page.goto("/login");
     await signIn(page, "member-a@example.test");
     await expect(page).toHaveURL(/\/app$/);
+    await page.goto("/app/overview");
     await expect(
       page.getByRole("heading", { name: "Genel için önerilen adımlar" }),
     ).toBeVisible();
@@ -219,9 +223,10 @@ test.describe.serial("assistant line", () => {
     await page.getByRole("button", { name: /İlk temsilcinizi kurun/ }).click();
     const create = page.getByRole("dialog", { name: "Yeni temsilci oluştur" });
     await expect(create).toBeVisible();
+    // The wizard is the single setup path; no manual checklist is offered.
     await expect(
-      create.getByRole("link", { name: /Manuel kurulumu aç/ }),
-    ).toHaveAttribute("href", "/app/onboarding");
+      create.getByRole("link", { name: /Manuel kurulum/ }),
+    ).toHaveCount(0);
     await create.getByRole("link", { name: /Sihirbazla oluştur/ }).click();
     await expect(page).toHaveURL(/\/app\/setup$/);
     await context.close();

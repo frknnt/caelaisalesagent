@@ -24,30 +24,30 @@ async function completeForm(
   expectCompleteScreen = true,
 ) {
   await expect(root.getByRole("button", { name: "Continue" })).toBeEnabled();
-  await root.getByLabel("Full name *").fill("Ada Lovelace");
+  await root.getByLabel("Ad soyad *").fill("Ada Lovelace");
   await root
-    .getByLabel("Work email *")
+    .getByLabel("İş e-postası *")
     .fill(invalidFirst ? "not-an-email" : "ada@example.test");
   await root.getByRole("button", { name: "Continue" }).click();
+  await root.getByLabel("Neyle ilgileniyorsunuz? *").selectOption("pricing");
   await root
-    .getByLabel("What are you interested in? *")
-    .selectOption("pricing");
-  await root.getByLabel(/I agree to receive relevant product updates/).check();
+    .getByLabel(/İlgili ürün güncellemelerini almayı kabul ediyorum/)
+    .check();
   await root.getByRole("button", { name: "Review" }).click();
   if (invalidFirst) {
     // The server validates the value before it can be confirmed (P2.3).
-    await root.getByRole("button", { name: "Confirm Work email" }).click();
+    await root.getByRole("button", { name: "Confirm İş e-postası" }).click();
     await expect(root.locator("#conversion-work_email-error")).toHaveText(
-      "Invalid email.",
+      "Geçersiz e-posta adresi.",
     );
-    await root.getByRole("button", { name: "Edit Work email" }).click();
-    await root.getByLabel("Work email *").fill("ada@example.test");
+    await root.getByRole("button", { name: "Edit İş e-postası" }).click();
+    await root.getByLabel("İş e-postası *").fill("ada@example.test");
     await root.getByRole("button", { name: "Continue" }).click();
     await root.getByRole("button", { name: "Review" }).click();
   }
   // P2.3: a critical value reaches the submission only once confirmed.
   await expect(root.getByRole("button", { name: "Submit" })).toBeDisabled();
-  await root.getByRole("button", { name: "Confirm Work email" }).click();
+  await root.getByRole("button", { name: "Confirm İş e-postası" }).click();
   await expect(root.getByText("Confirmed", { exact: true })).toBeVisible();
   await root.getByRole("button", { name: "Submit" }).click();
   if (expectCompleteScreen)
@@ -61,17 +61,19 @@ test("publishes one schema for all P2.2 surfaces", async ({ page }) => {
   await page.goto(
     "/app/conversions?site=a0000000-0000-4000-8000-000000000101&new=1",
   );
-  await page.getByLabel("Schema name").fill(schemaName);
-  await page.getByLabel("Form title").fill("Talk to the Cael team");
-  await page.getByRole("button", { name: "Save new draft" }).click();
+  await page.getByLabel("Form adı").fill(schemaName);
+  await page.getByLabel("Form başlığı").fill("Talk to the Cael team");
+  await page.getByRole("button", { name: "Yeni taslağı kaydet" }).click();
   // Until the save lands, the release controls still belong to the schema an
   // earlier file left on this page; publishing then would miss this schema.
   await expect(
-    page.getByText("Draft saved. Published forms are unchanged."),
+    page.getByText("Taslak kaydedildi. Yayındaki formlar değişmedi."),
   ).toBeVisible();
-  await page.getByRole("button", { name: /Publish draft v\d+/ }).click();
+  await page
+    .getByRole("button", { name: /Taslak v\d+ sürümünü yayınla/ })
+    .click();
   await expect(
-    page.getByText("Draft published for new sessions."),
+    page.getByText("Taslak yeni oturumlar için yayınlandı."),
   ).toBeVisible();
   const { data } = await localDatabase()
     .from("conversion_schemas")

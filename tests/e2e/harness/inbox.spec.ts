@@ -105,37 +105,35 @@ test("representative takes over with context, replies, notes and returns to bot"
     `/app/inbox?conversation=${conversationId}&q=${encodeURIComponent(visitorMessage)}`,
   );
   await expect(
-    page.getByRole("heading", { name: "Conversation inbox" }),
+    page.getByRole("heading", { name: "Konuşma gelen kutusu" }),
   ).toBeVisible();
-  await expect(page.getByText("Live updates on")).toBeVisible();
+  await expect(page.getByText("Canlı güncellemeler açık")).toBeVisible();
   await expect(
     page
-      .getByRole("region", { name: "Conversations" })
+      .getByRole("region", { name: "Konuşmalar" })
       .locator(`a[href*="conversation=${conversationId}"]`),
   ).toBeVisible();
   await expect(page.getByText(visitorMessage).first()).toBeVisible();
   await expect(page.getByText(/"score": 82/)).toBeVisible();
-  await page.getByLabel("Handoff reason").selectOption("high_intent");
-  await page.getByRole("button", { name: "Take over" }).click();
-  await expect(
-    page.getByText("Conversation updated: taken-over."),
-  ).toBeVisible();
-  await expect(page.getByText("Human control · high_intent")).toBeVisible();
+  await page.getByLabel("Devir nedeni").selectOption("high_intent");
+  await page.getByRole("button", { name: "Devral" }).click();
+  await expect(page.getByText("Konuşma devralındı.")).toBeVisible();
+  await expect(page.getByText("İnsan kontrolü · yüksek niyet")).toBeVisible();
 
   await page
-    .getByLabel("Reply as representative")
+    .getByLabel("Temsilci olarak yanıtla")
     .fill("Merhaba, demo icin size yardimci olacagim.");
-  await page.getByRole("button", { name: "Send reply" }).click();
+  await page.getByRole("button", { name: "Yanıtı gönder" }).click();
   await expect(
     page
-      .getByRole("list", { name: "Messages" })
+      .getByRole("list", { name: "Mesajlar" })
       .getByText("Merhaba, demo icin size yardimci olacagim."),
   ).toBeVisible();
-  await page.getByLabel("Add note").fill("Takvim tercihlerini sor.");
-  await page.getByRole("button", { name: "Save note" }).click();
+  await page.getByLabel("Not ekle").fill("Takvim tercihlerini sor.");
+  await page.getByRole("button", { name: "Notu kaydet" }).click();
   await expect(page.getByText("Takvim tercihlerini sor.")).toBeVisible();
-  await page.getByRole("button", { name: "Return to bot" }).click();
-  await expect(page.getByText("Bot control")).toBeVisible();
+  await page.getByRole("button", { name: "AI temsilcisine döndür" }).click();
+  await expect(page.getByText("AI kontrolü")).toBeVisible();
   await expectAccessible(page);
 });
 
@@ -150,7 +148,7 @@ test("inbox covers mobile, desktop, empty and action-error states", async ({
     );
     await expect(
       page
-        .getByRole("region", { name: "Conversations" })
+        .getByRole("region", { name: "Konuşmalar" })
         .locator(`a[href*="conversation=${conversationId}"]`),
     ).toBeVisible();
     expect(
@@ -170,11 +168,11 @@ test("inbox covers mobile, desktop, empty and action-error states", async ({
     `/app/inbox?conversation=${conversationId}&error=ASSIGNMENT_CONFLICT`,
   );
   await expect(page.locator('p[role="alert"]')).toContainText(
-    "Refresh before retrying",
+    "Yeniden denemeden önce sayfayı yenileyin",
   );
   await page.goto("/app/inbox?q=no-conversation-can-match-this-query");
   await expect(
-    page.getByRole("heading", { name: "Inbox is clear" }),
+    page.getByRole("heading", { name: "Gelen kutusu temiz" }),
   ).toBeVisible();
   await expectAccessible(page);
   await page.screenshot({

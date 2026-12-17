@@ -11,12 +11,16 @@ for (const width of [375, 1440])
     await page.setViewportSize({ width, height: width === 375 ? 812 : 1000 });
     await page.goto("/app/analytics");
     await expect(
-      page.getByRole("heading", { name: "Lead journey report" }),
+      page.getByRole("heading", { name: "Müşteri yolculuğu raporu" }),
     ).toBeVisible();
-    await expect(page.getByText("view · page · winter-demo")).toBeVisible();
-    await expect(page.getByText("route · inline · winter-demo")).toBeVisible();
     await expect(
-      page.getByRole("region", { name: "Monthly summary" }).getByText("100%"),
+      page.getByText("Görüntüleme · Sayfa · winter-demo"),
+    ).toBeVisible();
+    await expect(
+      page.getByText("Yönlendirme · Satır içi · winter-demo"),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("region", { name: "Aylık özet" }).getByText("%100"),
     ).toBeVisible();
     await expectAccessible(page);
     expect(
@@ -39,19 +43,19 @@ test("monthly report supports keyboard filters, empty range, timezone and CSV", 
   await page.goto("/app/analytics");
   // focus() does not wait for visibility; a streamed form that is not
   // revealed yet cannot take focus and Tab would start from the page top.
-  await expect(page.getByLabel("Timezone")).toBeVisible();
-  await page.getByLabel("Timezone").focus();
+  await expect(page.getByLabel("Saat dilimi")).toBeVisible();
+  await page.getByLabel("Saat dilimi").focus();
   await page.keyboard.press("Tab");
   await expect(
-    page.getByRole("button", { name: "Update report" }),
+    page.getByRole("button", { name: "Raporu güncelle" }),
   ).toBeFocused();
-  await page.getByLabel("Timezone").selectOption("UTC");
-  await page.getByLabel("Month", { exact: true }).fill("2000-01");
-  await page.getByRole("button", { name: "Update report" }).click();
-  await expect(page.getByText("No events in this date range.")).toBeVisible();
+  await page.getByLabel("Saat dilimi").selectOption("UTC");
+  await page.getByLabel("Ay", { exact: true }).fill("2000-01");
+  await page.getByRole("button", { name: "Raporu güncelle" }).click();
+  await expect(page.getByText("Bu tarih aralığında olay yok.")).toBeVisible();
   await page.goto("/app/analytics");
   const download = page.waitForEvent("download");
-  await page.getByRole("link", { name: "Export CSV" }).click();
+  await page.getByRole("link", { name: "CSV olarak dışa aktar" }).click();
   expect((await download).suggestedFilename()).toMatch(
     /^cael-analytics-\d{4}-\d{2}\.csv$/,
   );
@@ -62,7 +66,7 @@ test("invalid timezone fails safely without changing events", async ({
 }) => {
   await page.goto("/app/analytics?timezone=Mars%2FOlympus");
   await expect(
-    page.getByRole("heading", { name: "Analytics unavailable" }),
+    page.getByRole("heading", { name: "Analizler kullanılamıyor" }),
   ).toBeVisible();
-  await expect(page.getByText("No events were changed.")).toBeVisible();
+  await expect(page.getByText("Hiçbir olay değiştirilmedi.")).toBeVisible();
 });

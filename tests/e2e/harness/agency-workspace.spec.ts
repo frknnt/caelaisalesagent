@@ -13,9 +13,9 @@ for (const width of [375, 1440]) {
     await expect(
       page.getByRole("heading", { name: "Tenant A Internal" }),
     ).toBeVisible();
-    await expect(page.getByText("Agency → client → site")).toBeVisible();
+    await expect(page.getByText("Ajans → müşteri → site")).toBeVisible();
     await expect(
-      page.getByRole("button", { name: "Clone workspace" }),
+      page.getByRole("button", { name: "Çalışma alanını kopyala" }),
     ).toBeVisible();
     await expectAccessible(page);
     const overflow = await page.evaluate(
@@ -36,18 +36,18 @@ test("agency owner clones an independent client workspace with keyboard controls
   page,
 }) => {
   await page.goto("/app/portfolio");
-  await page.getByRole("combobox", { name: "Client", exact: true }).focus();
+  await page.getByRole("combobox", { name: "Müşteri", exact: true }).focus();
   await page.keyboard.press("Tab");
   await expect(
-    page.getByRole("combobox", { name: "Template", exact: true }),
+    page.getByRole("combobox", { name: "Şablon", exact: true }),
   ).toBeFocused();
   await page.keyboard.press("Tab");
-  await expect(page.getByLabel("Site name")).toBeFocused();
+  await expect(page.getByLabel("Site adı")).toBeFocused();
   const siteName = `P3.1 browser ${Date.now()}`;
-  await page.getByLabel("Site name").fill(siteName);
-  await page.getByRole("button", { name: "Clone workspace" }).click();
+  await page.getByLabel("Site adı").fill(siteName);
+  await page.getByRole("button", { name: "Çalışma alanını kopyala" }).click();
   await expect(
-    page.getByText(`${siteName} · Live · Domain pending`),
+    page.getByText(`${siteName} · Yayında · Alan adı bekleniyor`),
   ).toBeVisible();
   const { data: site } = await localDatabase()
     .from("sites")

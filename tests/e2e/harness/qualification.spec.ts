@@ -109,33 +109,31 @@ test("sales sees evidence-backed score and records one allowed next action", asy
   await page.setViewportSize({ width: 375, height: 900 });
   await page.goto(`/app/inbox?conversation=${conversationId}`);
   await expect(
-    page.getByRole("heading", { name: "Next best action" }),
+    page.getByRole("heading", { name: "En iyi sonraki aksiyon" }),
   ).toBeVisible();
   await expect(page.getByText("100").first()).toBeVisible();
-  await expect(page.getByText("Recommended: Human follow-up")).toBeVisible();
-  await expect(page.getByText("AI summary — context only")).toBeVisible();
+  await expect(page.getByText("Önerilen: İnsan takibi")).toBeVisible();
+  await expect(page.getByText("AI özeti — yalnızca bağlam")).toBeVisible();
   await expect(
-    page.getByText("This text is not scoring evidence."),
+    page.getByText("Bu metin puanlama kanıtı değildir."),
   ).toBeVisible();
-  await page.getByText(/Reasons and evidence/).click();
+  await page.getByText(/Nedenler ve kanıtlar/).click();
   await expect(page.getByText("QUAL_BUDGET_CAPTURED")).toBeVisible();
   await expect(page.getByText("confirmed", { exact: true })).toHaveCount(0);
-  await page.getByText(/Reasons and evidence/).focus();
+  await page.getByText(/Nedenler ve kanıtlar/).focus();
   await page.keyboard.press("Tab");
   await expect(
-    page.getByRole("button", { name: "Recommended · Human follow-up" }),
+    page.getByRole("button", { name: "Önerilen · İnsan takibi" }),
   ).toBeFocused();
   await expectAccessible(page);
 
-  await page
-    .getByRole("button", { name: "Recommended · Human follow-up" })
-    .click();
+  await page.getByRole("button", { name: "Önerilen · İnsan takibi" }).click();
   await expect(
-    page.getByText("Conversation updated: route-human."),
+    page.getByText("İnsan takibi yönlendirmesi kaydedildi."),
   ).toBeVisible();
   await expect(
-    page.getByRole("status").filter({ hasText: "Recorded route" }),
-  ).toContainText("Human follow-up");
+    page.getByRole("status").filter({ hasText: "Kaydedilen yönlendirme" }),
+  ).toContainText("İnsan takibi");
   const database = localDatabase();
   const { data: qualifications } = await database
     .from("lead_qualifications")
@@ -179,19 +177,19 @@ test("missing criteria and safe route error remain explicit", async ({
 }) => {
   const conversationId = await seedLead(false);
   await page.goto(`/app/inbox?conversation=${conversationId}`);
-  await page.getByText(/Reasons and evidence/).click();
+  await page.getByText(/Nedenler ve kanıtlar/).click();
   await expect(page.getByText("QUAL_NEED_MISSING")).toBeVisible();
   await expect(
-    page.getByText("No qualifying evidence captured."),
+    page.getByText("Nitelendirme kanıtı yakalanmadı."),
   ).toBeVisible();
   await expect(
-    page.getByRole("button", { name: "Recommended · Send self-service" }),
+    page.getByRole("button", { name: "Önerilen · Self servis gönder" }),
   ).toBeVisible();
   await page.goto(
     `/app/inbox?conversation=${conversationId}&error=ROUTE_NOT_ALLOWED`,
   );
   await expect(page.locator('p[role="alert"]')).toContainText(
-    "ROUTE_NOT_ALLOWED",
+    "Bu yönlendirmeye izin verilmiyor.",
   );
   await expectAccessible(page);
 });

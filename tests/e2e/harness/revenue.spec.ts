@@ -15,16 +15,16 @@ for (const width of [375, 1440])
     await page.setViewportSize({ width, height: width === 375 ? 812 : 1000 });
     await page.goto("/app/revenue");
     await expect(
-      page.getByRole("heading", { name: "CRM outcome and revenue" }),
+      page.getByRole("heading", { name: "CRM sonucu ve gelir" }),
     ).toBeVisible();
     await expect(
-      page.getByRole("region", { name: "Revenue summary" }).getByText("100%"),
+      page.getByRole("region", { name: "Gelir özeti" }).getByText("%100"),
     ).toBeVisible();
     await expect(
-      page.getByRole("heading", { name: "Totals by currency" }),
+      page.getByRole("heading", { name: "Para birimine göre toplamlar" }),
     ).toBeVisible();
     await expect(
-      page.getByRole("heading", { name: "Record a verified sales outcome" }),
+      page.getByRole("heading", { name: "Doğrulanmış satış sonucunu kaydet" }),
     ).toBeVisible();
     await expectAccessible(page);
     expect(
@@ -47,18 +47,16 @@ test("revenue filters are keyboard reachable and empty data is not zero", async 
   await page.goto("/app/revenue");
   // focus() does not wait for visibility; a streamed form that is not
   // revealed yet cannot take focus and Tab would start from the page top.
-  await expect(page.getByLabel("Timezone")).toBeVisible();
-  await page.getByLabel("Timezone").focus();
+  await expect(page.getByLabel("Saat dilimi")).toBeVisible();
+  await page.getByLabel("Saat dilimi").focus();
   await page.keyboard.press("Tab");
   await expect(
-    page.getByRole("button", { name: "Update report" }),
+    page.getByRole("button", { name: "Raporu güncelle" }),
   ).toBeFocused();
-  await page.getByLabel("Month", { exact: true }).fill("2000-01");
-  await page.getByRole("button", { name: "Update report" }).click();
-  await expect(
-    page.getByText("Revenue has not been synced yet."),
-  ).toBeVisible();
-  await expect(page.getByText("No data").first()).toBeVisible();
+  await page.getByLabel("Ay", { exact: true }).fill("2000-01");
+  await page.getByRole("button", { name: "Raporu güncelle" }).click();
+  await expect(page.getByText("Gelir henüz eşitlenmedi.")).toBeVisible();
+  await expect(page.getByText("Veri yok").first()).toBeVisible();
 });
 
 test("invalid revenue timezone fails without mutating CRM data", async ({
@@ -66,10 +64,10 @@ test("invalid revenue timezone fails without mutating CRM data", async ({
 }) => {
   await page.goto("/app/revenue?timezone=Mars%2FOlympus");
   await expect(
-    page.getByRole("heading", { name: "Revenue report unavailable" }),
+    page.getByRole("heading", { name: "Gelir raporu kullanılamıyor" }),
   ).toBeVisible();
   await expect(
-    page.getByText("No CRM outcomes or revenue records were changed.", {
+    page.getByText("Hiçbir CRM sonucu veya gelir kaydı değiştirilmedi.", {
       exact: false,
     }),
   ).toBeVisible();

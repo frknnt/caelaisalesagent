@@ -18,22 +18,22 @@ test("manager builds, previews, publishes and rolls back a multi-step schema", a
 }) => {
   await page.goto("/app/conversions");
   await expect(
-    page.getByRole("heading", { name: "Conversion schemas" }),
+    page.getByRole("heading", { name: "Dönüşüm formları" }),
   ).toBeVisible();
-  const newSchema = page.getByRole("link", { name: "New schema" });
+  const newSchema = page.getByRole("link", { name: "Yeni form" });
   if ((await newSchema.count()) > 0) await newSchema.click();
-  await expect(page.getByText("No versions yet.")).toBeVisible();
-  await page.getByLabel("Schema name").fill(managerSchemaName);
-  await page.getByLabel("Form title").fill("Book a consultation");
-  await page.getByRole("button", { name: "+ phone" }).click();
-  await page.getByLabel("Label").last().fill("Phone number");
-  await page.getByRole("button", { name: "Preview form" }).click();
+  await expect(page.getByText("Henüz sürüm yok.")).toBeVisible();
+  await page.getByLabel("Form adı").fill(managerSchemaName);
+  await page.getByLabel("Form başlığı").fill("Book a consultation");
+  await page.getByRole("button", { name: "+ telefon" }).click();
+  await page.getByLabel("Etiket").last().fill("Phone number");
+  await page.getByRole("button", { name: "Formu önizle" }).click();
   await expect(
-    page.getByRole("region", { name: "Form preview" }),
+    page.getByRole("region", { name: "Form önizlemesi" }),
   ).toContainText("Book a consultation");
-  await page.getByRole("button", { name: "Save new draft" }).click();
+  await page.getByRole("button", { name: "Yeni taslağı kaydet" }).click();
   await expect(
-    page.getByText("Draft saved. Published forms are unchanged."),
+    page.getByText("Taslak kaydedildi. Yayındaki formlar değişmedi."),
   ).toBeVisible();
 
   const database = localDatabase();
@@ -43,9 +43,11 @@ test("manager builds, previews, publishes and rolls back a multi-step schema", a
     .eq("name", managerSchemaName)
     .single();
   expect(aggregate?.published_version_id).toBeNull();
-  await page.getByRole("button", { name: "Publish draft v1" }).click();
+  await page
+    .getByRole("button", { name: "Taslak v1 sürümünü yayınla" })
+    .click();
   await expect(
-    page.getByText("Draft published for new sessions."),
+    page.getByText("Taslak yeni oturumlar için yayınlandı."),
   ).toBeVisible();
   ({ data: aggregate } = await database
     .from("conversion_schemas")
@@ -55,18 +57,20 @@ test("manager builds, previews, publishes and rolls back a multi-step schema", a
   const versionOne = aggregate?.published_version_id;
   expect(versionOne).toBeTruthy();
 
-  await page.getByLabel("Form title").fill("Book a guided consultation");
-  await page.getByRole("button", { name: "Save new draft" }).click();
+  await page.getByLabel("Form başlığı").fill("Book a guided consultation");
+  await page.getByRole("button", { name: "Yeni taslağı kaydet" }).click();
   ({ data: aggregate } = await database
     .from("conversion_schemas")
     .select("*")
     .eq("name", managerSchemaName)
     .single());
   expect(aggregate?.published_version_id).toBe(versionOne);
-  await page.getByRole("button", { name: "Publish draft v2" }).click();
-  await page.getByRole("button", { name: "Rollback to v1" }).click();
+  await page
+    .getByRole("button", { name: "Taslak v2 sürümünü yayınla" })
+    .click();
+  await page.getByRole("button", { name: "v1 sürümüne dön" }).click();
   await expect(
-    page.getByText(/Open sessions keep their original version/),
+    page.getByText(/Açık oturumlar başladıkları sürümü kullanmaya devam eder/),
   ).toBeVisible();
   ({ data: aggregate } = await database
     .from("conversion_schemas")
@@ -75,14 +79,14 @@ test("manager builds, previews, publishes and rolls back a multi-step schema", a
     .single());
   expect(aggregate?.published_version_id).toBe(versionOne);
 
-  await page.getByLabel("Schema name").focus();
+  await page.getByLabel("Form adı").focus();
   await page.keyboard.press("Tab");
-  await expect(page.getByLabel("Form title")).toBeFocused();
+  await expect(page.getByLabel("Form başlığı")).toBeFocused();
   await page.goto(
     `/app/conversions?site=${aggregate?.site_id}&schema=${aggregate?.id}&error=SAVE_FAILED`,
   );
   await expect(page.locator('p[role="alert"]')).toContainText(
-    "Refresh before retrying",
+    "Yeniden denemeden önce sayfayı yenileyin",
   );
   await mkdir("docs/evidence/P2.1/screenshots", { recursive: true });
   for (const width of [375, 1440]) {
@@ -121,11 +125,11 @@ test("editor can save while viewer remains read-only", async ({ page }) => {
   await signIn(page, "editor-a@example.test");
   await expect(page).toHaveURL(/\/app(?:[/?#]|$)/);
   await page.goto("/app/conversions");
-  await page.getByRole("link", { name: "New schema" }).click();
-  await page.getByLabel("Schema name").fill(editorSchemaName);
-  await page.getByRole("button", { name: "Save new draft" }).click();
+  await page.getByRole("link", { name: "Yeni form" }).click();
+  await page.getByLabel("Form adı").fill(editorSchemaName);
+  await page.getByRole("button", { name: "Yeni taslağı kaydet" }).click();
   await expect(
-    page.getByText("Draft saved. Published forms are unchanged."),
+    page.getByText("Taslak kaydedildi. Yayındaki formlar değişmedi."),
   ).toBeVisible();
 
   await page.context().clearCookies();
@@ -133,12 +137,14 @@ test("editor can save while viewer remains read-only", async ({ page }) => {
   await signIn(page, "member-a@example.test");
   await expect(page).toHaveURL(/\/app(?:[/?#]|$)/);
   await page.goto("/app/conversions");
-  await expect(page.getByText("Viewer access is read-only.")).toBeVisible();
   await expect(
-    page.getByRole("button", { name: "Save new draft" }),
+    page.getByText("Görüntüleyici erişimi salt okunurdur."),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Yeni taslağı kaydet" }),
   ).toHaveCount(0);
   await expect(
-    page.getByRole("button", { name: /Publish draft|Rollback to/ }),
+    page.getByRole("button", { name: /sürümünü yayınla|sürümüne dön/ }),
   ).toHaveCount(0);
   await expectAccessible(page);
 });

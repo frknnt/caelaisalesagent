@@ -316,11 +316,9 @@ test("qualified lead reaches CRM, signed webhook and calendar exactly once with 
   const conversationId = await seedLead(client);
   await page.setViewportSize({ width: 375, height: 900 });
   await page.goto(`/app/inbox?conversation=${conversationId}`);
-  await page
-    .getByRole("button", { name: "Recommended · Human follow-up" })
-    .click();
+  await page.getByRole("button", { name: "Önerilen · İnsan takibi" }).click();
   await expect(
-    page.getByText("Conversation updated: route-human."),
+    page.getByText("İnsan takibi yönlendirmesi kaydedildi."),
   ).toBeVisible();
 
   expect(await drainConnectorJobs(request)).toEqual({
@@ -331,7 +329,7 @@ test("qualified lead reaches CRM, signed webhook and calendar exactly once with 
     errors: ["ConnectorFailure:MAPPING_FAILED"],
   });
   await page.reload();
-  await expect(page.getByText("Error: MAPPING_FAILED")).toBeVisible();
+  await expect(page.getByText("Hata: MAPPING_FAILED")).toBeVisible();
   await expect(
     page.getByText(/^crm-contact-[a-f0-9]{16}$/).first(),
   ).toBeVisible();
@@ -346,9 +344,9 @@ test("qualified lead reaches CRM, signed webhook and calendar exactly once with 
     secret: "",
     expiresAt: new Date(Date.now() + 86_400_000).toISOString(),
   });
-  await page.getByRole("button", { name: "Retry delivery" }).click();
+  await page.getByRole("button", { name: "Teslimatı yeniden dene" }).click();
   await expect(
-    page.getByText("Conversation updated: connector-retry-queued."),
+    page.getByText("Bağlayıcı teslimatı yeniden kuyruğa alındı."),
   ).toBeVisible();
   expect(await drainConnectorJobs(request)).toEqual({
     claimed: 1,
@@ -359,9 +357,9 @@ test("qualified lead reaches CRM, signed webhook and calendar exactly once with 
   });
 
   await page.reload();
-  await page.getByRole("button", { name: "Offer booking" }).click();
+  await page.getByRole("button", { name: "Randevu sun" }).click();
   await expect(
-    page.getByText("Calendar unavailable: EXPIRED_TOKEN"),
+    page.getByText("Takvim kullanılamıyor: EXPIRED_TOKEN"),
   ).toBeVisible();
   await configure(client, {
     kind: "calendar",
@@ -406,7 +404,7 @@ test("qualified lead reaches CRM, signed webhook and calendar exactly once with 
   expect(booking.error).toBeNull();
   expect((await drainConnectorJobs(request)).claimed).toBe(4);
   await page.reload();
-  await expect(page.getByText(/Appointment booked/)).toBeVisible();
+  await expect(page.getByText(/Randevu rezerve edildi/)).toBeVisible();
   await expect(page.getByText(/^booking-[a-f0-9]{16}$/).first()).toBeVisible();
 
   expect((await drainConnectorJobs(request)).claimed).toBe(0);

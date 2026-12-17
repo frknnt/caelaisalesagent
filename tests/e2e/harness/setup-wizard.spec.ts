@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { mkdir } from "node:fs/promises";
 
 import {
@@ -132,9 +133,22 @@ test.describe.serial("setup wizard", () => {
         fullPage: true,
       });
       await page.getByRole("button", { name: "Devam et" }).click();
+
+      // Yayın: an explicit publish step with a summary from real records.
+      await expect(
+        page.getByRole("heading", { name: "Temsilcinizi yayınlayın" }),
+      ).toBeVisible();
+      await expect(
+        page.getByRole("list", { name: "Yayın öncesi özet" }),
+      ).toContainText("Kurulum kodu hazır");
+      await page.getByRole("button", { name: "Yayınla" }).click();
+      await expect(
+        page.getByRole("heading", { name: "Temsilcinizi sitenize ekleyin" }),
+      ).toBeVisible();
       await expect(
         page.getByText(/data-site-key="cael_pk_[0-9a-f]{32}"/),
       ).toBeVisible();
+      await expect(page.getByText("Kurulum bekleniyor.")).toBeVisible();
       await page.getByRole("tab", { name: "Shopify" }).click();
       await expect(page.getByText(/theme\.liquid/)).toBeVisible();
       expect(await overflows(page)).toBe(false);
@@ -161,11 +175,25 @@ test.describe.serial("setup wizard", () => {
       });
       expect(setup?.conversation_starters[0]).toBe("Kargo ne zaman gelir?");
 
-      await page.getByRole("button", { name: "Tamam, sitemde" }).click();
-      await expect(page).toHaveURL(/\/app$/);
+      // Nobody declares it installed: the setup waits for the widget to load.
       await expect(
-        page.getByRole("heading", { name: "İlk temsilcinizi kuralım" }),
+        page.getByRole("button", { name: "Tamam, sitemde" }),
       ).toHaveCount(0);
+      const db = localDatabase();
+      const { data: waiting } = await db
+        .from("assistant_setups")
+        .select("site_id, status")
+        .eq("organization_id", tenantBId)
+        .single();
+      expect(waiting?.status).toBe("draft");
+      const { data: agent } = await db
+        .from("agents")
+        .select("published_version_id")
+        .eq("site_id", waiting?.site_id ?? "")
+        .single();
+      expect(agent?.published_version_id).toBeTruthy();
+      await page.getByRole("link", { name: "Panele dön" }).click();
+      await expect(page).toHaveURL(/\/app$/);
 
       // The agent overview lists what is still open, from real records.
       await page.goto("/app/assistant");
@@ -179,10 +207,10 @@ test.describe.serial("setup wizard", () => {
       await expect(
         todos.getByRole("heading", { name: "Alan adınızı doğrulayın" }),
       ).toBeVisible();
-      // Installed through the wizard, so that step is no longer listed.
+      // Not loaded on the site yet, so installing is still to do.
       await expect(
         todos.getByRole("heading", { name: "Sitenize ekleyin" }),
-      ).toHaveCount(0);
+      ).toBeVisible();
       await expect(
         page
           .getByRole("region", { name: /Son 7 günde/ })
@@ -194,5 +222,31 @@ test.describe.serial("setup wizard", () => {
         path: `${evidence}/assistant-${line}-${width}.png`,
         fullPage: true,
       });
+
+      // The widget opening on the site (the server's own session call)
+      // is what marks it installed.
+      const { data: key } = await db
+        .from("site_keys")
+        .select("id")
+        .eq("site_id", waiting?.site_id ?? "")
+        .limit(1)
+        .single();
+      const { data: opened, error: openError } = await db.rpc(
+        "create_widget_session",
+        {
+          p_site_key_id: key?.id ?? "",
+          p_hostname: `wizard-${line}.example.test`,
+          p_origin: `https://wizard-${line}.example.test`,
+          p_bootstrap_id: randomUUID(),
+          p_client_hash: null as unknown as string,
+          p_ttl_seconds: 600,
+        },
+      );
+      expect(openError).toBeNull();
+      expect(opened?.[0]?.outcome).toBe("allowed");
+      await page.reload();
+      await expect(
+        todos.getByRole("heading", { name: "Sitenize ekleyin" }),
+      ).toHaveCount(0);
     });
 });

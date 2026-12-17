@@ -355,11 +355,11 @@ test("review screen is responsive and accessible on its own", async ({
       await page.getByRole("button", { name: "Review" }).click();
       await page.getByRole("button", { name: "Confirm Work email" }).click();
       await expect(page.locator("#conversion-work_email-error")).toHaveText(
-        "Invalid email.",
+        "Geçersiz e-posta adresi.",
       );
       await expect(
         page.getByRole("alert").filter({ hasText: "There is a problem" }),
-      ).toContainText("Invalid email.");
+      ).toContainText("Geçersiz e-posta adresi.");
       await expectAccessible(page);
       await page.screenshot({
         path: `${evidence}/review-error-375.png`,

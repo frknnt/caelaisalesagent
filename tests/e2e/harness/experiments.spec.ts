@@ -65,18 +65,20 @@ for (const width of [375, 1440])
     await page.setViewportSize({ width, height: width === 375 ? 812 : 1000 });
     await page.goto("/app/experiments");
     await expect(
-      page.getByRole("heading", { name: "Experiments", exact: true }),
+      page.getByRole("heading", { name: "Deneyler", exact: true }),
     ).toBeVisible();
     const card = page.getByRole("region", { name: "Budget question copy" });
-    await expect(card.getByText("Low sample.")).toBeVisible();
+    await expect(card.getByText("Düşük örneklem.")).toBeVisible();
     await expect(
-      card.getByText("Publishing a winner unlocks when every variant reaches"),
+      card.getByText("ziyaretçiye ulaştığında kazanan yayınlanabilir"),
     ).toBeVisible();
     await expect(
-      card.getByText(/Confidence note: Sample is below the minimum/),
+      card.getByText(
+        /Güven notu: En az bir varyant için örneklem minimumun altında/,
+      ),
     ).toBeVisible();
     await expect(
-      card.getByRole("button", { name: "Publish winner" }),
+      card.getByRole("button", { name: "Kazananı yayınla" }),
     ).toHaveCount(0);
     await expectAccessible(page);
     expect(
@@ -110,22 +112,24 @@ test("one visitor keeps one variant and the winner needs human approval", async 
 
   await page.goto("/app/experiments");
   const card = page.getByRole("region", { name });
-  await expect(card.getByText("Low sample.")).toHaveCount(0);
-  const form = card.getByRole("form", { name: `Publish a winner for ${name}` });
+  await expect(card.getByText("Düşük örneklem.")).toHaveCount(0);
+  const form = card.getByRole("form", {
+    name: `${name} için kazananı yayınla`,
+  });
   await form
-    .getByLabel("Winner to publish")
+    .getByLabel("Yayınlanacak kazanan")
     .selectOption({ label: "Short copy" });
   await form
-    .getByLabel("Decision note")
+    .getByLabel("Karar notu")
     .fill("Reviewed interval and confidence note with the team");
   await form
     .getByLabel(
-      "I read the confidence note and accept that this result is an estimate.",
+      "Güven notunu okudum ve bu sonucun bir tahmin olduğunu kabul ediyorum.",
     )
     .check();
-  await form.getByRole("button", { name: "Publish winner" }).click();
-  await expect(card.getByText("Winner published")).toBeVisible();
-  await expect(card.getByText("Published winner:")).toBeVisible();
+  await form.getByRole("button", { name: "Kazananı yayınla" }).click();
+  await expect(card.getByText("Kazanan yayınlandı")).toBeVisible();
+  await expect(card.getByText("Yayınlanan kazanan:")).toBeVisible();
 
   const served = await assign(database, id, randomUUID());
   expect(`${served.serve_reason}:${served.variant_key}`).toBe(
@@ -138,21 +142,19 @@ test("pause and rollback serve the current question", async ({ page }) => {
   await assign(database, id, randomUUID());
   await page.goto("/app/experiments");
   const card = page.getByRole("region", { name });
-  await card.getByRole("button", { name: "Pause experiment" }).click();
+  await card.getByRole("button", { name: "Deneyi duraklat" }).click();
   await expect(
-    card.getByText("Paused – visitors see the current question"),
+    card.getByText("Duraklatıldı – ziyaretçiler mevcut soruyu görür"),
   ).toBeVisible();
   const paused = await assign(database, id, randomUUID());
   expect(`${paused.serve_reason}:${paused.variant_key}`).toBe("paused:control");
-  await card.getByLabel("Rollback reason").fill("Copy confused visitors");
-  await card
-    .getByRole("button", { name: "Roll back to current question" })
-    .click();
+  await card.getByLabel("Geri alma nedeni").fill("Copy confused visitors");
+  await card.getByRole("button", { name: "Mevcut soruya geri dön" }).click();
   await expect(
-    card.getByText("Rolled back – visitors see the current question"),
+    card.getByText("Geri alındı – ziyaretçiler mevcut soruyu görür"),
   ).toBeVisible();
   await expect(
-    card.getByText("Rollback reason: Copy confused visitors"),
+    card.getByText("Geri alma nedeni: Copy confused visitors"),
   ).toBeVisible();
   const rolledBack = await assign(database, id, randomUUID());
   expect(rolledBack.serve_reason).toBe("rolled_back");

@@ -18,7 +18,7 @@ test("pilot page: empty state, one registered test site and an honest report", a
       await page.goto("/app/pilot");
       await expect(page.getByTestId("empty-state")).toBeVisible();
       await expect(page.getByTestId("closure-state")).toContainText(
-        "Exit criteria not met: 0/10 gercek pilot site",
+        "Çıkış kriterleri karşılanmadı: 0/10 gercek pilot site",
       );
       await expectAccessible(page);
       await page.screenshot({
@@ -28,23 +28,21 @@ test("pilot page: empty state, one registered test site and an honest report", a
     }
     await page.setViewportSize({ width: 1440, height: 1000 });
     await page.goto("/app/pilot");
-    await page.getByLabel("Evidence kind").selectOption("internal_test");
-    await page.getByRole("button", { name: "Register site" }).click();
+    await page.getByLabel("Kanıt türü").selectOption("internal_test");
+    await page.getByRole("button", { name: "Siteyi kaydet" }).click();
     await expect(page.getByRole("status")).toContainText(
-      "Pilot site registered.",
+      "Pilot site kaydedildi.",
     );
-    await expect(
-      page.getByText("internal test (not pilot evidence)"),
-    ).toBeVisible();
+    await expect(page.getByText("iç test (pilot kanıtı değil)")).toBeVisible();
     await expect(page.getByTestId("closure-state")).toContainText(
       "0/10 gercek pilot site",
     );
     // An internal test site never raises the real-site count.
     await expect(
-      page.getByText("Internal test sites", { exact: true }),
+      page.getByText("İç test siteleri", { exact: true }),
     ).toBeVisible();
     await expect(
-      page.getByText(/No data yet|Sample too small/).first(),
+      page.getByText(/Henüz veri yok|Örneklem çok küçük/).first(),
     ).toBeVisible();
     await expectAccessible(page);
     for (const width of [375, 1440]) {

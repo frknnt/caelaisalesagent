@@ -144,49 +144,45 @@ test("human sends, edits or rejects shadow drafts with durable evidence", async 
 }) => {
   await page.goto(`/app/inbox?conversation=${conversationId}`);
   await expect(
-    page.getByRole("heading", { name: "Shadow drafts awaiting human review" }),
+    page.getByRole("heading", {
+      name: "İnsan incelemesi bekleyen gölge taslaklar",
+    }),
   ).toBeVisible();
   await expect(
-    page.getByText("1 tool proposal(s) · dry-run only"),
+    page.getByText("1 araç önerisi · yalnızca deneme modu"),
   ).toBeVisible();
 
   const unchanged = page.getByRole("article").filter({ hasText: drafts[0] });
-  await unchanged.getByRole("button", { name: "Send unchanged" }).focus();
+  await unchanged.getByRole("button", { name: "Değiştirmeden gönder" }).focus();
   await expect(
-    unchanged.getByRole("button", { name: "Send unchanged" }),
+    unchanged.getByRole("button", { name: "Değiştirmeden gönder" }),
   ).toBeFocused();
   await page.keyboard.press("Enter");
+  await expect(page.getByText("Taslak değişmeden gönderildi.")).toBeVisible();
   await expect(
-    page.getByText("Conversation updated: shadow-send."),
-  ).toBeVisible();
-  await expect(
-    page.getByRole("list", { name: "Messages" }).getByText(drafts[0]),
+    page.getByRole("list", { name: "Mesajlar" }).getByText(drafts[0]),
   ).toBeVisible();
 
   const edited = page.getByRole("article").filter({ hasText: drafts[1] });
   await edited
-    .getByLabel("Edit before sending")
+    .getByLabel("Göndermeden önce düzenle")
     .fill("Fiyat ve indirim temsilci tarafindan teyit edilecek.");
-  await edited.getByLabel("Edit reason").selectOption("corrected");
-  await edited.getByRole("button", { name: "Edit and send" }).click();
-  await expect(
-    page.getByText("Conversation updated: shadow-edit_send."),
-  ).toBeVisible();
+  await edited.getByLabel("Düzenleme nedeni").selectOption("corrected");
+  await edited.getByRole("button", { name: "Düzenle ve gönder" }).click();
+  await expect(page.getByText("Taslak düzenlenip gönderildi.")).toBeVisible();
   await expect(
     page.getByText("Fiyat ve indirim temsilci tarafindan teyit edilecek."),
   ).toBeVisible();
 
   const rejected = page.getByRole("article").filter({ hasText: drafts[2] });
-  await rejected.getByLabel("Reject reason").selectOption("unsupported");
-  await rejected.getByRole("button", { name: "Reject draft" }).click();
+  await rejected.getByLabel("Ret nedeni").selectOption("unsupported");
+  await rejected.getByRole("button", { name: "Taslağı reddet" }).click();
+  await expect(page.getByText("Taslak reddedildi.")).toBeVisible();
   await expect(
-    page.getByText("Conversation updated: shadow-reject."),
+    page.getByText("İnceleme bekleyen gölge taslak yok."),
   ).toBeVisible();
   await expect(
-    page.getByText("No shadow drafts awaiting review."),
-  ).toBeVisible();
-  await expect(
-    page.getByRole("list", { name: "Messages" }).getByText(drafts[2]),
+    page.getByRole("list", { name: "Mesajlar" }).getByText(drafts[2]),
   ).toHaveCount(0);
 
   const { data: reviews, error } = await localDatabase()
@@ -214,12 +210,14 @@ test("automatic mode is rejected on the server without a passing release gate", 
   page,
 }) => {
   await page.goto(`/app/agent?site=${siteId}`);
-  await expect(page.getByText(/Release gate: no report/)).toBeVisible();
-  await page.getByLabel("Delivery mode").selectOption("automatic");
-  await page.getByLabel("Change reason").selectOption("approved_automation");
-  await page.getByRole("button", { name: "Update mode" }).click();
+  await expect(page.getByText(/Yayın kapısı: rapor yok/)).toBeVisible();
+  await page.getByLabel("Teslim modu").selectOption("automatic");
+  await page
+    .getByLabel("Değişiklik nedeni")
+    .selectOption("approved_automation");
+  await page.getByRole("button", { name: "Modu güncelle" }).click();
   await expect(page.locator('p[role="alert"]')).toContainText(
-    "MODE_GATE_REQUIRED",
+    "Otomatik mod için yayın kapısı henüz geçilmedi.",
   );
   const { data: agent } = await localDatabase()
     .from("agents")
@@ -234,22 +232,22 @@ test("mode and review UI cover mobile, desktop, empty and error states", async (
 }) => {
   await mkdir("docs/evidence/P4.1/screenshots", { recursive: true });
   await page.goto(`/app/agent?site=${siteId}`);
-  await expect(page.getByText(/Pilot gate remains open/)).toBeVisible();
-  await page.getByLabel("Delivery mode").selectOption("off");
-  await page.getByLabel("Change reason").selectOption("pause");
-  await page.getByRole("button", { name: "Update mode" }).click();
+  await expect(page.getByText(/pilot kapısı açık kalır/)).toBeVisible();
+  await page.getByLabel("Teslim modu").selectOption("off");
+  await page.getByLabel("Değişiklik nedeni").selectOption("pause");
+  await page.getByRole("button", { name: "Modu güncelle" }).click();
   await expect(
-    page.getByText("Operation mode updated and audited."),
+    page.getByText("Çalışma modu güncellendi ve denetim kaydına işlendi."),
   ).toBeVisible();
-  await page.getByLabel("Delivery mode").selectOption("shadow");
-  await page.getByLabel("Change reason").selectOption("pilot_start");
-  await page.getByRole("button", { name: "Update mode" }).click();
+  await page.getByLabel("Teslim modu").selectOption("shadow");
+  await page.getByLabel("Değişiklik nedeni").selectOption("pilot_start");
+  await page.getByRole("button", { name: "Modu güncelle" }).click();
 
   for (const width of [375, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto(`/app/inbox?conversation=${conversationId}`);
     await expect(
-      page.getByText("No shadow drafts awaiting review."),
+      page.getByText("İnceleme bekleyen gölge taslak yok."),
     ).toBeVisible();
     expect(
       await page.evaluate(
@@ -269,7 +267,7 @@ test("mode and review UI cover mobile, desktop, empty and error states", async (
     `/app/inbox?conversation=${conversationId}&error=REVIEW_CONFLICT`,
   );
   await expect(page.locator('p[role="alert"]')).toContainText(
-    "Refresh before retrying",
+    "Yeniden denemeden önce sayfayı yenileyin",
   );
   await expectAccessible(page);
 });

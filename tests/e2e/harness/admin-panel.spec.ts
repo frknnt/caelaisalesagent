@@ -514,6 +514,31 @@ test("plans, prices and add-ons reach the site and the customer", async ({
       path: "test-results/screens/f05-plans-1440.png",
       fullPage: true,
     });
+    await expect(
+      customerCard.getByText(monthly.toLocaleString("tr-TR"), { exact: false }),
+    ).toBeVisible();
+    await expect(
+      customerCard.getByRole("button", { name: "Bu planı talep et" }),
+    ).toBeVisible();
+    await expectAccessible(panel);
+    await expect(
+      panel.getByRole("button", { name: "Talebi geri al" }),
+    ).toHaveCount(0);
+    const request = customerCard.getByRole("button", {
+      name: "Bu planı talep et",
+    });
+    await request.focus();
+    await panel.keyboard.press("Enter");
+    await expect(
+      customerCard.getByText("Talep edildi · Cael inceliyor"),
+    ).toBeVisible();
+    await panel.getByRole("button", { name: "Talebi geri al" }).click();
+    await expect(request).toBeVisible();
+    await panel
+      .getByRole("link", { name: "Abonelik", exact: true })
+      .last()
+      .click();
+    await expect(panel).toHaveURL(/\/app\/billing$/);
     await panel.getByRole("button", { name: "Ek kullanıcı ekle" }).click();
     const dialog = panel.getByRole("dialog", {
       name: "Ek kullanıcı eklensin mi?",

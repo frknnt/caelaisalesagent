@@ -47,25 +47,24 @@ test.describe("assistant menu and new assistant pages", () => {
   }) => {
     await login(page, "owner-a@example.test");
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto("/app/voice");
+    await page.goto("/app/knowledge");
 
     const summary = page.getByLabel(/Asistan menüsü/);
     await summary.focus();
     await page.keyboard.press("Enter");
     const menu = page.getByRole("navigation", { name: "Asistan sayfaları" });
-    await expect(menu.getByRole("link")).toHaveCount(13);
-    await expect(menu.getByRole("link", { name: "Ses" })).toHaveAttribute(
+    // Setup is the wizard, not a menu page; an owner sees the inbox too.
+    await expect(menu.getByRole("link")).toHaveCount(10);
+    await expect(menu.getByRole("link", { name: "Eğitim" })).toHaveAttribute(
       "aria-current",
       "page",
     );
+    await expect(menu.getByRole("link", { name: "Kurulum" })).toHaveCount(0);
     await page.screenshot({ path: `${evidence}/menu-1440.png` });
 
-    await menu.getByRole("link", { name: "Test ve yayın" }).focus();
+    await menu.getByRole("link", { name: "Analiz" }).focus();
     await page.keyboard.press("Enter");
-    await expect(page).toHaveURL(/\/app\/deploy/);
-    await expect(
-      page.getByRole("heading", { name: "Test ve yayın", level: 1 }),
-    ).toBeVisible();
+    await expect(page).toHaveURL(/\/app\/analytics/);
     await expect(menu).toBeHidden();
     // The seed site has a live key and verified domains.
     await page.goto("/app/deploy?site=a0000000-0000-4000-8000-000000000101");
@@ -82,7 +81,6 @@ test.describe("assistant menu and new assistant pages", () => {
     await expectAccessible(page);
 
     for (const [path, heading] of [
-      ["/app/voice", "Ses"],
       ["/app/search-widget", "Arama widget'ı"],
       ["/app/connections", "Bağlantılar"],
     ] as const) {

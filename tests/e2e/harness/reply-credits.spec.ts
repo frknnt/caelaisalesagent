@@ -1,5 +1,7 @@
+import { mkdir } from "node:fs/promises";
+
 import { serverUrl } from "../../../scripts/e2e-environment.mjs";
-import { localDatabase } from "../support";
+import { expectAccessible, localDatabase } from "../support";
 import {
   expect,
   frame,
@@ -106,3 +108,30 @@ test("a reply consumes a credit and the next one hands off without a model call"
     .gte("recorded_at", new Date(Date.now() - 60_000).toISOString());
   expect(charges).toEqual([{ quantity: 1, source: "reply" }]);
 });
+
+for (const width of [375, 1440])
+  test(`billing shows remaining credits at ${width}px`, async ({ page }) => {
+    const used = await creditsUsed();
+    await limitCredits(used + 1_500);
+    await page.setViewportSize({ width, height: width === 375 ? 812 : 1000 });
+    await page.goto(`${app}/app/billing`);
+    const usage = page.getByRole("region", { name: "Kullanım" });
+    await expect(usage.getByText("Kredi (bu dönem)")).toBeVisible();
+    await expect(usage.getByText("Kalan 1.500 kredi")).toBeVisible();
+    await expect(
+      usage.getByRole("meter", { name: "Kredi (bu dönem)" }),
+    ).toHaveAttribute("aria-valuemax", String(used + 1_500));
+    expect(
+      await page.evaluate(
+        () =>
+          document.documentElement.scrollWidth >
+          document.documentElement.clientWidth,
+      ),
+    ).toBe(false);
+    await expectAccessible(page);
+    await mkdir("docs/evidence/F08", { recursive: true });
+    await page.screenshot({
+      path: `docs/evidence/F08/billing-credits-${width}.png`,
+      fullPage: true,
+    });
+  });

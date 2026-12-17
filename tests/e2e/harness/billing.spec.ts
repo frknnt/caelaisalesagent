@@ -10,18 +10,19 @@ for (const width of [375, 1440])
     await page.setViewportSize({ width, height: width === 375 ? 812 : 1000 });
     await page.goto("/app/billing");
     await expect(
-      page.getByRole("heading", { name: "Billing controls" }),
+      page.getByRole("heading", { name: "Abonelik", level: 1, exact: true }),
     ).toBeVisible();
-    await expect(page.locator("dd").getByText("Manual invoice")).toBeVisible();
+    await expect(page.getByText(/Özel plan/).first()).toBeVisible();
     await expect(
-      page
-        .getByRole("region", { name: "Usage by entitlement" })
-        .getByText("Agents"),
+      page.getByRole("region", { name: "Kullanım" }).getByText("Temsilci"),
     ).toBeVisible();
-    await expect(page.getByText("No open usage alerts.")).toBeVisible();
-    await page.getByRole("link", { name: "Back to workspace" }).focus();
+    const usage = page.getByRole("region", { name: "Kullanım" });
+    await expect(usage.getByText(/sınırsız/i)).toHaveCount(0);
+    await expect(usage).toContainText("2.400");
+    await expect(page.getByText("Açık kullanım uyarısı yok.")).toBeVisible();
+    await page.getByRole("link", { name: "Planları gör" }).focus();
     await expect(
-      page.getByRole("link", { name: "Back to workspace" }),
+      page.getByRole("link", { name: "Planları gör" }),
     ).toBeFocused();
     await expectAccessible(page);
     expect(
@@ -31,6 +32,19 @@ for (const width of [375, 1440])
           document.documentElement.clientWidth,
       ),
     ).toBe(false);
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/\/app\/plans$/);
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Planlar" }),
+    ).toBeVisible();
+    await expect(
+      page.getByText(/Ücretsiz devam et|manual_default|Manual invoice/i),
+    ).toHaveCount(0);
+    await expectAccessible(page);
+    await page.goBack();
+    await expect(
+      page.getByRole("heading", { name: "Abonelik", level: 1 }),
+    ).toBeVisible();
     await mkdir("docs/evidence/P3.3/screenshots", { recursive: true });
     await page.screenshot({
       path: `docs/evidence/P3.3/screenshots/billing-${width}.png`,

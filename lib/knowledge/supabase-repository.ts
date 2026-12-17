@@ -44,6 +44,9 @@ export class SupabaseWorkerRepository implements WorkerRepository {
       .eq("version_id", job.versionId)
       .not("storage_path", "is", null)
       .maybeSingle();
+    // The upload action enqueues before inserting the private file record.
+    // A fast poll can arrive in between. Use the queue's bounded retry.
+    if (!error && !data) throw new IngestionError("SOURCE_FILE_PENDING", true);
     if (error || !data?.storage_bucket || !data.storage_path)
       throw new IngestionError("SOURCE_FILE_MISSING", false);
     const download = await this.client.storage

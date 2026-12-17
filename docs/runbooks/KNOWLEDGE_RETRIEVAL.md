@@ -1,5 +1,29 @@
 # Knowledge retrieval ve freshness runbook
 
+## Yerel model
+
+`compose.embeddings.yaml` dosyası,
+[Hugging Face TEI](https://huggingface.co/docs/text-embeddings-inference/quick_tour)
+CPU sunucusunu ve
+[çok dilli MiniLM](https://huggingface.co/sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2)
+modelini sabit sürümle kullanır. Bağlantı yalnız yerel makineden yapılır.
+Sunucuda tutulan ayrı bir `EMBEDDING_PROVIDER_TOKEN` ile şu ayarları kullanın.
+
+```dotenv
+EMBEDDING_PROVIDER_FORMAT=tei
+EMBEDDING_PROVIDER_URL=http://127.0.0.1:58380/embed
+EMBEDDING_MODEL=sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2
+```
+
+TEI modeli sunucu başlatılırken seçilir. Saklanan model adı sunucudaki modelle
+aynı olmalıdır. Uzun metinler 120 karakterlik pencerelere ayrılır. En çok 32
+pencere birlikte gönderilir ve parça başına tek vektör için uzunlukla
+ağırlıklandırılmış ortalama normalize edilir. Arama ve eğitim aynı adaptörü
+kullanır. Model değişirse eski kaynakları tekrar indeksleyin. Yerel servisi
+durdurmak için
+`docker compose --env-file .env.local -f compose.embeddings.yaml stop`
+çalıştırın.
+
 ## Production yapılandırması
 
 - `EMBEDDING_PROVIDER_URL`: HTTPS server-side hook.
@@ -9,7 +33,8 @@
 - `INGESTION_WORKER_TOKEN`: ingestion, retention ve recrawl endpoint'leri için
   en az 32 byte server-only token.
 
-Embedding hook isteği:
+Özel HTTP servisi için `EMBEDDING_PROVIDER_FORMAT=hook` kullanın veya boş
+bırakın. Embedding hook isteği:
 
 ```json
 { "model": "model-id", "dimensions": 384, "input": ["chunk text"] }
@@ -21,8 +46,9 @@ Yanıt aynı sırada ve her biri 384 finite sayı olan vektörleri taşır:
 { "embeddings": [[0.01, 0.02]] }
 ```
 
-Eksik boyut, NaN, satır sayısı farkı, timeout veya 4xx/5xx retryable ve
-fail-closed'dur. Test hash provider'ını production'da açmayın.
+Eksik ayar, geçersiz adres veya 401/403 hatasında iş başarısız olur. Eksik
+boyut, NaN, satır sayısı farkı, zaman aşımı ve geçici servis hatalarında kuyruk
+sınırlı tekrar yapar. Test hash sağlayıcısını production'da açmayın.
 
 ## Yayın akışı
 

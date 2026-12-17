@@ -53,6 +53,17 @@ export default defineConfig({
       dependencies: ["sign-in"],
       use: { baseURL: serverUrl("harness") },
     },
+    // Separate server mode to avoid racing tests that drive the POST manually.
+    ...(process.env.E2E_INGESTION
+      ? [
+          {
+            name: "ingestion",
+            testMatch: "ingestion/*.spec.ts",
+            dependencies: ["sign-in"],
+            use: { baseURL: serverUrl("harness") },
+          },
+        ]
+      : []),
     {
       name: "standard-build",
       testMatch: "standard/*.spec.ts",

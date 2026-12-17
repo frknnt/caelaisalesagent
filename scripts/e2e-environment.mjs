@@ -82,6 +82,9 @@ export function readLocalSupabase() {
 
 /** Environment of one build and of the server that runs it. */
 export function serverEnvironment(name, supabase) {
+  const training = name === "harness" && process.env.E2E_INGESTION;
+  if (training && !["tei", "missing"].includes(training))
+    throw new Error("E2E_INGESTION must be tei or missing");
   return {
     ...process.env,
     ...supabase,
@@ -97,6 +100,17 @@ export function serverEnvironment(name, supabase) {
     WIDGET_CLIENT_IP_HEADER: widgetTestIpHeader,
     WIDGET_TOKEN_SECRETS: widgetTestSecrets,
     INGESTION_WORKER_TOKEN: knowledgeWorkerTestToken,
+    INGESTION_SCHEDULER: training ? "on" : "off",
+    // No real hook or ambient cloud credentials in the ordinary E2E suite.
+    EMBEDDING_PROVIDER_FORMAT: training ? "tei" : "",
+    EMBEDDING_PROVIDER_URL:
+      training === "tei" ? "http://127.0.0.1:58380/embed" : "",
+    EMBEDDING_MODEL:
+      training === "tei"
+        ? "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
+        : "",
+    ...(training === "tei" ? {} : { EMBEDDING_PROVIDER_TOKEN: "" }),
+    CRON_SECRET: "",
     INGESTION_MALWARE_SCANNER_URL: "",
     INGESTION_MALWARE_SCANNER_TOKEN: "",
     CONNECTOR_WORKER_TOKEN: connectorWorkerTestToken,

@@ -1,0 +1,19 @@
+name: cael-embeddings
+services:
+  embeddings:
+    image: ghcr.io/huggingface/text-embeddings-inference:cpu-1.10@sha256:65757d88b73e0a897d63716e4069116e90789b3dd7524dab420133f175e3718f
+    ports:
+      - "127.0.0.1:58380:80"
+    volumes:
+      - model:/data
+    environment:
+      API_KEY: ${EMBEDDING_PROVIDER_TOKEN:?Set a local embedding token}
+      HF_HUB_DISABLE_TELEMETRY: "1"
+      RUST_LOG: warn
+    command:
+      - --model-id
+      - sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2
+      - --revision
+      - e8f8c211226b894fcb81acc59f3b34ba3efd5f42
+volumes:
+  model:

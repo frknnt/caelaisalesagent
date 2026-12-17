@@ -172,6 +172,37 @@ describe("worker retry and idempotent persistence boundary", () => {
     maxAttempts: 3,
   };
 
+  it("claims a job before recording missing configuration as a permanent, retryable-by-user failure", async () => {
+    const repository: WorkerRepository = {
+      claim: vi.fn().mockResolvedValueOnce(null).mockResolvedValueOnce(job),
+      loadFile: vi.fn(),
+      allowedHosts: vi.fn(),
+      setProgress: vi.fn(),
+      replaceDocuments: vi.fn(),
+      complete: vi.fn(),
+      fail: vi.fn(),
+    };
+    vi.stubEnv("CAEL_TEST_HARNESS", "");
+    vi.stubEnv("EMBEDDING_PROVIDER_URL", "");
+    try {
+      const worker = new IngestionWorker(repository, { scan: vi.fn() });
+      await expect(worker.processNext()).resolves.toBe(false);
+      expect(repository.fail).not.toHaveBeenCalled();
+      await expect(worker.processNext()).resolves.toBe(true);
+      expect(repository.fail).toHaveBeenCalledWith(
+        job,
+        expect.objectContaining({
+          code: "EMBEDDING_PROVIDER_UNAVAILABLE",
+          retryable: false,
+        }),
+      );
+      expect(repository.replaceDocuments).not.toHaveBeenCalled();
+      expect(repository.complete).not.toHaveBeenCalled();
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
   it("persists once, reports progress and completes", async () => {
     const repository: WorkerRepository = {
       claim: vi.fn(async () => job),

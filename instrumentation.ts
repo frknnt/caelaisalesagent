@@ -4,9 +4,20 @@ import { installConsoleGuard } from "@/lib/observability/console-guard";
 import { createLogger } from "@/lib/observability/logger";
 import { readRequestContext } from "@/lib/observability/request-context";
 
-export function register() {
+export async function register() {
   // Development keeps full messages in the local terminal.
   if (process.env.NODE_ENV === "production") installConsoleGuard();
+  if (process.env.NEXT_RUNTIME === "nodejs") {
+    const { scheduleIngestion, shouldSchedule } =
+      await import("@/lib/knowledge/ingestion-scheduler");
+    const runtime = globalThis as typeof globalThis & {
+      caelIngestionScheduled?: boolean;
+    };
+    if (!runtime.caelIngestionScheduled && shouldSchedule(process.env)) {
+      scheduleIngestion();
+      runtime.caelIngestionScheduled = true;
+    }
+  }
 }
 
 /** Every uncaught server error: render, route handler, action and proxy. */

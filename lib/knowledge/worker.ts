@@ -8,6 +8,7 @@ import { sha256 } from "./hash";
 import { validateFile } from "./file-validation";
 import {
   IngestionError,
+  type EmbeddingProvider,
   type ExtractedDocument,
   type MalwareScanner,
   type WorkerRepository,
@@ -26,13 +27,15 @@ export class IngestionWorker {
     private readonly repository: WorkerRepository,
     private readonly malwareScanner: MalwareScanner,
     private readonly crawlDependencies = defaultCrawlDependencies,
-    private readonly embeddingProvider = createEmbeddingProvider(),
+    private readonly embeddingProvider?: EmbeddingProvider,
   ) {}
 
   async processNext() {
     const job = await this.repository.claim();
     if (!job) return false;
     try {
+      // Configuration failures belong to the claimed job, not the poller.
+      const provider = this.embeddingProvider ?? createEmbeddingProvider();
       await this.repository.setProgress(job.jobId, 15);
       let documents: ExtractedDocument[];
       let malwareStatus: "not_required" | "clean" = "not_required";
@@ -71,7 +74,7 @@ export class IngestionWorker {
       await this.repository.setProgress(job.jobId, 70);
       const chunks = documents.map((document) => chunkDocument(document.text));
       const flattened = chunks.flat();
-      const embeddings = await this.embeddingProvider.embed(
+      const embeddings = await provider.embed(
         flattened.map((chunk) => chunk.content),
       );
       flattened.forEach((chunk, index) => {
@@ -79,7 +82,7 @@ export class IngestionWorker {
         if (!embedding)
           throw new IngestionError("EMBEDDING_INVALID_RESPONSE", true);
         chunk.embedding = embedding;
-        chunk.embeddingModel = this.embeddingProvider.model;
+        chunk.embeddingModel = provider.model;
       });
       await this.repository.replaceDocuments(
         job,

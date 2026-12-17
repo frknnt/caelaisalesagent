@@ -60,4 +60,60 @@ describe("embedding provider boundary", () => {
   it("keeps the deterministic provider explicitly test-only", () => {
     expect(new DeterministicTestEmbeddingProvider().model).toContain("test");
   });
+
+  it("batches local TEI windows and preserves the end and order of long inputs", async () => {
+    const sent: string[][] = [];
+    const request = vi.fn(async (_url: unknown, options?: RequestInit) => {
+      const { inputs } = JSON.parse(String(options?.body)) as {
+        inputs: string[];
+      };
+      sent.push(inputs);
+      expect(options?.redirect).toBe("error");
+      return Response.json(
+        inputs.map((part) => {
+          const vector = Array<number>(384).fill(0);
+          vector[part.startsWith("B") ? 1 : 0] = 1;
+          return vector;
+        }),
+      );
+    });
+    const provider = new HttpEmbeddingProvider(
+      "http://127.0.0.1:58380/embed",
+      "token",
+      "mini",
+      request,
+      "tei",
+    );
+    const vectors = await provider.embed([
+      "A".repeat(120) + "B".repeat(120),
+      ...Array<string>(31).fill("B"),
+    ]);
+    expect(sent.map((batch) => batch.length)).toEqual([32, 1]);
+    expect(vectors).toHaveLength(32);
+    expect(vectors[0]![0]).toBeCloseTo(Math.SQRT1_2);
+    expect(vectors[0]![1]).toBeCloseTo(Math.SQRT1_2);
+    expect(vectors[31]![1]).toBe(1);
+  });
+
+  it.each([
+    [401, "EMBEDDING_PROVIDER_AUTH", false],
+    [503, "EMBEDDING_PROVIDER_ERROR", true],
+    [200, "EMBEDDING_INVALID_RESPONSE", true],
+  ] as const)(
+    "handles TEI status %i safely",
+    async (status, code, retryable) => {
+      const provider = new HttpEmbeddingProvider(
+        "http://localhost/embed",
+        "token",
+        "mini",
+        async () => new Response("private detail", { status }),
+        "tei",
+      );
+      await expect(provider.embed(["test"])).rejects.toMatchObject({
+        message: code,
+        code,
+        retryable,
+      });
+    },
+  );
 });

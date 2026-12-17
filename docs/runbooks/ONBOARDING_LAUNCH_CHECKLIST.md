@@ -1,5 +1,14 @@
 # Onboarding launch checklist runbook'u (P3.5)
 
+> **2026-12-15 güncellemesi:** Sekiz adımlı kontrol listesi sayfası kaldırıldı;
+> `/app/onboarding` artık `/app/setup` sihirbazına yönlenir. Kurulum tek yoldur:
+> Bilgi → Kişilik (isteğe bağlı "Hazır paketle başla") → Görünüm → Yayın
+> (Dene → Yayınla → Sitenize ekleyin). "Kuruldu" durumu, widget sitede ilk kez
+> yüklendiğinde otomatik yazılır. Karar:
+> [`ADR-20261215-plan-talebi-tek-kurulum-yolu.md`](../decisions/ADR-20261215-plan-talebi-tek-kurulum-yolu.md).
+> Aşağıdaki içerik geçmiş kayıt olarak duruyor; veritabanı fonksiyonları
+> (`start_onboarding`, `publish_onboarding`) silinmedi.
+
 Karar:
 [`ADR-20261205-onboarding-wizard-ve-template-pack.md`](../decisions/ADR-20261205-onboarding-wizard-ve-template-pack.md).
 

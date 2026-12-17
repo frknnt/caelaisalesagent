@@ -6,14 +6,14 @@ tamamen ayrıdır; müşteri rolleri burada hiçbir şey açmaz. Karar:
 
 ## Roller
 
-| Rol | Açtığı bölümler | Yazma |
-|---|---|---|
-| `platform_admin` | Hepsi | Plan, limit, pilot durumu, şablon onayı, her destek erişimini kapatma |
-| `platform_support` | Müşteriler, Pilot, Yayın kapısı, Destek erişimi, İşlem kaydı | Pilot durumu, kendi destek erişimini kapatma |
-| `platform_billing` | Müşteriler, İşlem kaydı | Plan, limit |
+| Rol                | Açtığı bölümler                                              | Yazma                                                                 |
+| ------------------ | ------------------------------------------------------------ | --------------------------------------------------------------------- |
+| `platform_admin`   | Hepsi                                                        | Plan, limit, pilot durumu, şablon onayı, her destek erişimini kapatma |
+| `platform_support` | Müşteriler, Pilot, Yayın kapısı, Destek erişimi, İşlem kaydı | Pilot durumu, kendi destek erişimini kapatma                          |
+| `platform_billing` | Müşteriler, İşlem kaydı                                      | Plan, limit                                                           |
 
-Her platform RPC'si etkin personel satırı, etkin oturum ve **MFA (AAL2)**
-ister. Personel olmayan kullanıcı `/admin` altında 404 görür.
+Her platform RPC'si etkin personel satırı, etkin oturum ve **MFA (AAL2)** ister.
+Personel olmayan kullanıcı `/admin` altında 404 görür.
 
 ## Personel ekleme ve çıkarma
 
@@ -40,8 +40,8 @@ karakterlik yazılı gerekçe ister.
 
 - `private.platform_admin_actions`: personel, rol, müşteri, işlem, gerekçe,
   önce/sonra değeri. Append-only; güncelleme ve silme tetikleyiciyle reddedilir.
-  Panelde İşlem kaydı sayfası (yönetici hepsini, diğer roller kendi
-  işlemlerini görür).
+  Panelde İşlem kaydı sayfası (yönetici hepsini, diğer roller kendi işlemlerini
+  görür).
 - `public.audit_events`: müşterinin kendi denetim kaydında `platform.*` işlemi,
   işlemi yapan kişi ve gerekçe türü görünür. Yazılı gerekçe ve önce/sonra
   değerleri müşteriye gösterilmez (metadata kuralı serbest metne izin vermez).
@@ -58,14 +58,29 @@ karakterlik yazılı gerekçe ister.
   her konuşma okuması `support.conversation_read` olarak müşterinin denetim
   kaydına yazılır. İş bitince erişim panelden erken kapatılır.
 
+## Plan talepleri ve etkinleştirme
+
+- Yeni müşteri ve ajans şablonundan kopyalanan her alan plan bekler. Kurulum ve
+  önizleme açıktır. Canlı yanıt için her alana ayrı plan atayın.
+- Müşteri sahibi veya yöneticisi Planlar sayfasından yayımlanmış bir plan talep
+  edebilir. Talep, personel kararına kadar aboneliği değiştirmez. Personel
+  müşteri detayında gerekçe ile onaylar veya reddeder.
+- Standart fiyatları ve limitleri Planlar ve fiyatlar ekranında kontrol edin.
+  Sıfır fiyat “Özel teklif” olarak görünür. İç plan `manual_default` dokuz
+  metrikte sert limit gerektirir. [F06 geçiş notuna](../evidence/F06/README.md)
+  bakın. Müşteri bunu “Özel plan” olarak görür. Gizli planları ve iç planı
+  herkese açık katalog için kullanmayın.
+- Müşterinin mevcut fiyatını ve dönemlik ek paketlerini müşteri detayından
+  kontrol edin. Güncel liste fiyatı önceki aboneliğin fiyatını değiştirmez.
+
 ## Sınırlar ve açık işler
 
 - Pilot veri girişi (temel metrikler, onaylar, görüşmeler, haftalık inceleme)
   hâlâ müşteri tarafındaki `/app/pilot` sayfasındadır (menüde yok, URL ile
-  açılır). Yönetim panelindeki Pilot sayfası tüm müşterilerin pilot
-  portföyünü ve durum değişikliğini gösterir. Veri girişinin taşınması pilot
-  tablolarına ve analitik olaylarına platform okuma yetkisi gerektirir; ayrı
-  güvenlik kararıyla yapılacak.
+  açılır). Yönetim panelindeki Pilot sayfası tüm müşterilerin pilot portföyünü
+  ve durum değişikliğini gösterir. Veri girişinin taşınması pilot tablolarına ve
+  analitik olaylarına platform okuma yetkisi gerektirir; ayrı güvenlik kararıyla
+  yapılacak.
 - Destek erişimi "talep" akışı yok; müşteri erişimi kendisi verir.
 - Müşteri listesi en yeni 200 müşteriyi gösterir; fazlası için arama kullanılır.
 
@@ -74,5 +89,5 @@ karakterlik yazılı gerekçe ister.
 - Personel: `platform-staff.mjs revoke` (satır silinmez, `revoked_at` dolar).
 - Panel: `/admin` rota ağacı kaldırılır; yeni migration ile `platform_*`
   fonksiyonları kaldırılır. Müşteri tarafı etkilenmez; genişletilen
-  `has_support_access`, `grant_support_access` ve `is_marketplace_reviewer`
-  eski tablolarla çalışmaya devam eder.
+  `has_support_access`, `grant_support_access` ve `is_marketplace_reviewer` eski
+  tablolarla çalışmaya devam eder.

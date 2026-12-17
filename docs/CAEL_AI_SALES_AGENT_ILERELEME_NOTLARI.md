@@ -634,6 +634,34 @@ Baslangic anindaki durum (2026-11-20): Henuz uygulama task'i baslatilmadi; `NEXT
 - Risk: Ajans sablonundan klonlanan calisma alanlari da `pending` baslar, tek tek etkinlestirilmeli. `manual_default` hala limitsiz ve etkinlestirmede secilebilir. `/app/plans` ve `/pricing` eski statik "Build - Ucretsiz / Ucretsiz devam et" metnini gosteriyor (yuksek bulgu, ayri is). Geri alma: yeni migration ile varsayilan abonelik `active`'e, iki olcum fonksiyonu P3.3 tanimina doner, iki `platform_*` fonksiyonu kaldirilir.
 - NEXT_TASK: `P1.1` - degismedi.
 
+### 2026-12-15 - Sistem testi 5 ve 6 - Plan katalogu ve abonelik
+
+- Task: P7.2 takip isi, 2026-12-15, yaklasik 20 dakika. Durum ACTIVE. P7.2'nin onceki teslim durumu ve NEXT_TASK degismedi.
+- Degisiklik: Devralinan statik katalog temizligi ve plan talebi akisi tamamlandi. Site, Planlar, Abonelik, genel bakis, yonetim, lib/billing, testler, ESLint ve seed A/B guncellendi. Mevcut 20261215161000_plan_change_requests.sql gerekli. Yeni migration, env, secret veya dependency eklenmedi. Kurulumda eski elle onay yerine Test ve yayin baglantisi kullanildi. Widget geri bildirim kodu kucultuldu, mobil hesap menusunun kesilmesi ve calisma alani olmayan kullanicinin test rotasinda 200 almasi duzeltildi.
+- Kanit: npm run lint ve typecheck temiz, npm test 1090/1090, widget gzip 6131 < 6144. Mevcut DB pgTAP 109/109, ayri sifir DB 1655/1656. Standart ve harness production build gecti. Playwright 16/16 (yonetim, fiyat eslesmesi, talep ve geri alma, ek paket, 375/1440, klavye, axe, kota yarisi, smoke), son mobil abonelik ve widget geri bildirimi tekrar gecti. Ayrinti docs/evidence/plan-katalogu/README.md.
+- Denenemeyen ve acik: npm run check diger dosyalardaki Prettier farklarinda durdu. privacy_data_rights_test.sql #10 knowledge_corrections envanteri eksik. Tam E2E ve gercek odeme yapilmadi. Eski yerel test verileri silinmedi.
+- Risk: Sifir fiyat icin devralinan Ozel teklif gosterimi korundu. Mevcut musterilerin haklari, manual_default ve ajans kopyalarinin bekleme durumu degismedi. Geri alma icin ilgili UI ve test degisikliklerini geri cevirin. Plan talebi verilerini koruyun.
+- NEXT_TASK: `P1.1` - degismedi.
+
+### 2026-12-16 - F01 (P0) - Gercek dil modeli
+
+- Task: 15-16 Aralik 2026, yaklasik 20 dakika, ACTIVE. Ucretli canli kanit bekliyor.
+- Degisiklik: lib/llm Anthropic Messages adaptoru ve ortak kayit, lib/widget/agent-runtime, lib/agent dongu ve prompt, app/app altinda setup/agent/improvements sunucu eylemleri. .env.example ve AGENT_YAYIN_VE_ROLLBACK runbook'u guncellendi. ANTHROPIC_API_KEY sunucu secret'i ve LLM ayarlari gerekli. Yeni migration, paket, public API veya UI yok.
+- Kanit: npm run lint, typecheck, npm test 1116/1116, standart ve harness build gecti. Yeni 19 agsiz test. Ilk ortak E2E 13/20, seciciler duzeltildikten sonra ayri temiz ortamlarda Chrome 6/6 ve 15/15. docs/evidence/F01/README.md.
+- Denenemeyen ve acik: Gercek API, kaynakli canli yanit ve maliyet kaydi onay bekliyor. npm run check 30 bicim uyarisinda durdu. Sifir DB pgTAP 1655/1656, bilinen privacy_data_rights_test.sql #10 knowledge_corrections envanteri.
+- Risk: Konusma ve kaynak verileri etkinlestirmeyle saglayiciya gider. Onayli kaynak zorunlulugu her cumlenin dogrulugunu kanitlamaz. Geri alma LLM_EMERGENCY_STOP=on, onceki demo yayini ve demo tarifesi.
+- NEXT_TASK: P1.1 - degismedi.
+
+### 2026-12-16 - F02 (P0) - Bilgi işleme kuyruğu
+
+- Task: 16 Aralık 2026, yaklaşık 31 dakika, ACTIVE. F02 kabul senaryoları yerelde geçti. Genel testlerde açıklar var.
+- Değişiklik: instrumentation.ts, lib/knowledge, app/api/internal/ingestion ve vercel.cron.json ile otomatik işleme ve yetkili GET eklendi. POST tek iş alır. app/app/knowledge durum, süre, neden ve otomatik yenileme gösterir. ShellFrame dar ekran menüsü düzeltildi. compose.embeddings.yaml sabit sürüm TEI CPU ve çok dilli MiniLM kullanır. Yeni migration ve npm bağımlılığı yok.
+- Ortam: .env.example ve iki bilgi runbook'u güncellendi. .env.local içinde yerel EMBEDDING_PROVIDER_URL, EMBEDDING_MODEL, EMBEDDING_PROVIDER_FORMAT ve özel EMBEDDING_PROVIDER_TOKEN ayarlandı. INGESTION_WORKER_TOKEN gerekli. Sunucu için INGESTION_SCHEDULER veya isteğe bağlı CRON_SECRET kullanılabilir.
+- Kanıt: npm run lint, npm run typecheck, npm test 1127/1127, standart ve harness derlemeleri geçti. npm run test:e2e -- --project=ingestion ile gerçek model ve eksik sağlayıcı 375/1440 px üzerinde geçti. Altı bekleyen metin işlendi. Bir arşivlenmiş mesajın işi kontrollü şekilde yeniden kuyruğa alındı. Yedi hazır taslak, yedi parça, sıfır bekleyen iş. docs/evidence/F02/README.md.
+- Açık: npm run check mevcut 30 biçim uyarısında durdu. supabase test db 1655/1656, privacy_data_rights_test.sql #10 knowledge_corrections envanteri eksik. Chrome knowledge.spec.ts ve smoke.spec.ts 11/12. Optimize edici ilgisiz sorguya bir parça döndürdü. Geçici Supabase ortamı yedek korunarak durduruldu.
+- Risk ve geri alma: Yerel model için Docker gerekir. Sağlayıcı değişiminde eski vektörler yeniden indekslenmeli. INGESTION_SCHEDULER=off ile otomatik işleme durdurulabilir. Önceki sağlayıcı ayarlarını geri yükleyip yerel modeli durdurun. Canlı dağıtım, kaynak yayını ve ücretli çağrı yapılmadı.
+- NEXT_TASK: P1.1 değişmedi.
+
 ### 2026-12-16 - F04 (P1) - Eğitim formu site seçimi
 
 - Task: 16 Aralık 2026, yaklaşık 45 dakika, ACTIVE. Dosya senaryosu yerel Storage nedeniyle kanıtlanamadı.
@@ -647,10 +675,19 @@ Baslangic anindaki durum (2026-11-20): Henuz uygulama task'i baslatilmadi; `NEXT
 ### 2026-12-16 - F08 (P1) - Kredi ve model çarpanı
 
 - Task: 16 Aralık 2026, yaklaşık 50 dakika, DONE. Paket kredilerinin planlara atanması F06'ya kaldı.
-- Değişiklik: supabase/migrations/20261216120000_f08_reply_credits.sql `credits` akış metriğini, `reply` defter kaynağını, model_credit_rates tablosunu (RLS, okunur katalog, yazma servis ve platform_set_model_credit_rate), reply_credit_check ve consume_reply_credits RPC'lerini ekler. consume_entitlement, check_entitlement, set_entitlement_override ve billing_usage_overview kredi bilir. Bekleyen plan kredi harcayamaz. Mevcut planlara sınırsız kredi satırı, yeni plana tetikleyiciyle satır eklenir. Fiyatsız ve kapalı +1.000 kredi ek paket tanımı eklendi. lib/agent/credits.ts ve lib/billing/supabase-credits.ts eklendi. lib/agent/loop.ts model çağrısından önce kredi kontrol eder, kabul edilen yanıtı yan etkiden önce düşer. lib/widget/agent-runtime.ts kredi bağlantısını verir. Abonelik ekranındaki kalan kredi satırı, commit edilmemiş abonelik ekranı işine bağlı olduğu için onunla birlikte gelecek. Env, secret veya paket yok. Karar docs/decisions/ADR-20261216-yanit-kredisi-ve-model-carpani.md.
-- Kanıt: npm run lint, typecheck temiz, npm test 1144/1144. reply_credits_test.sql 40/40. Mevcut ve sıfır DB pgTAP 1695/1696. Gerçek 20 eşzamanlı oturumda 15 kredilik planda 15 tüketildi, 5 reddedildi. Advisor'lar temiz. Harness E2E reply-credits, widget-conversation ve billing 15/15. Demo yanıtı 1 kredi düştü, kredi bitince model çağrılmadan devredildi. Abonelik ekranı 375 ve 1440 px kanıtı ekran satırıyla birlikte gelecek. docs/evidence/F08/README.md.
+- Değişiklik: supabase/migrations/20261216120000_f08_reply_credits.sql `credits` akış metriğini, `reply` defter kaynağını, model_credit_rates tablosunu (RLS, okunur katalog, yazma servis ve platform_set_model_credit_rate), reply_credit_check ve consume_reply_credits RPC'lerini ekler. consume_entitlement, check_entitlement, set_entitlement_override ve billing_usage_overview kredi bilir. Bekleyen plan kredi harcayamaz. Mevcut planlara sınırsız kredi satırı, yeni plana tetikleyiciyle satır eklenir. Fiyatsız ve kapalı +1.000 kredi ek paket tanımı eklendi. lib/agent/credits.ts ve lib/billing/supabase-credits.ts eklendi. lib/agent/loop.ts model çağrısından önce kredi kontrol eder, kabul edilen yanıtı yan etkiden önce düşer. lib/widget/agent-runtime.ts kredi bağlantısını verir. Abonelik ekranında "Kredi (bu dönem)" satırı ve kalan kredi var. Env, secret veya paket yok. Karar docs/decisions/ADR-20261216-yanit-kredisi-ve-model-carpani.md.
+- Kanıt: npm run lint, typecheck temiz, npm test 1144/1144. reply_credits_test.sql 40/40. Mevcut ve sıfır DB pgTAP 1695/1696. Gerçek 20 eşzamanlı oturumda 15 kredilik planda 15 tüketildi, 5 reddedildi. Advisor'lar temiz. Harness E2E reply-credits, widget-conversation ve billing 15/15. Demo yanıtı 1 kredi düştü, kredi bitince model çağrılmadan devredildi, abonelik ekranı 375 ve 1440 px'te kalan krediyi gösterdi. docs/evidence/F08/README.md.
 - Denenemeyen ve açık: Ücretli gerçek API çağrısı yapılmadı. Yönetim panelinde kredi limiti ve müşteri özetinde kredi satırı yok (F06). Deneme paketindeki "300 toplam" dönem içi akış olarak tanımlandı. privacy_data_rights_test.sql #10 bilinen durumda. shadow-review, agent-settings ve inbox E2E 2/6. Kırmızılar kredi yoluna ulaşmadan duruyor: paylaşılan DB'de ajan silme FK hatası, fixture yayın sürümü, gelen kutusu başlığı ve axe. F08 dışı.
 - Risk ve geri alma: Yarışta son krediyi kaçıran yanıtın akış parçaları ziyaretçiye ulaşmış olabilir, yanıt kaydedilmez ve konuşma devredilir. Kredi satırı olmayan plan yanıt veremez. Geri alma yeni migration ile fonksiyonları önceki tanımlarına döndürmek ve agent-runtime.ts içindeki kredi bağlantısını çıkarmaktır. Defter kayıtları silinmez.
+- NEXT_TASK: P1.1 değişmedi.
+
+### 2026-12-16 - F07 (P1) - Widget kurulum anahtarı ve iptal uyarısı
+
+- Durum ACTIVE, yaklaşık 12 dakika. Yerelde iptal edilmiş anahtar yenilendi. Başka etkin anahtar bulunurken de site sahibi ve yöneticiye uyarı gösteriliyor.
+- Değişiklikler app/app/deploy/page.tsx, lib/widget/deployment.ts, scripts/dev-widget-key.mjs açıklaması, widget runbook'u, birim ve tarayıcı testleri. .env.local içinde CAEL_WIDGET_SITE_KEY güncellendi. Migration, yeni secret, paket veya API değişikliği yok.
+- Kanıt docs/evidence/F07/README.md. Yerel izinli host 403'ten 200'e geçti. İzinsiz host 403 kaldı. Chrome 375 ve 1440 px uyarı, rotasyon ve Enter ile sohbet açılışı geçti. Test dışı anahtar korundu. Lint, typecheck, iki derleme, Vitest 1153/1153 ve E2E 39/39 geçti.
+- Açık kontrol genel biçim taramasındaki 32 dosya. Ücretli model, üretim alan adı ve deploy denenmedi. Yerel P2.5 test içeriği korunuyor.
+- Risk ve geri alma harici sitenin hangi kodu kullandığı panelden görülemez. Gerekirse panel değişikliği geri alınır, anahtar yenilenir. İptal edilen anahtar tekrar kullanılmaz.
 - NEXT_TASK: P1.1 değişmedi.
 
 ### 2026-12-16 - F08 (P1) - Aynı yanıtın eşzamanlı kredi tekrarı

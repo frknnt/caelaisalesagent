@@ -6,10 +6,10 @@ export function NoticeBanner({ code }: { code: string | null }) {
   return (
     <p
       role={notice.tone === "error" ? "alert" : "status"}
-      className={`rounded-card border p-4 text-sm ${
+      className={`rounded-xl border p-4 text-sm ${
         notice.tone === "error"
-          ? "border-red-300 bg-red-50"
-          : "border-emerald-300 bg-emerald-50"
+          ? "border-rose-ink bg-rose-soft text-rose-ink"
+          : "border-mint bg-mint-soft text-mint-ink"
       }`}
     >
       {notice.text}

@@ -13,6 +13,10 @@ import {
 import { loadTemplates } from "@/lib/flow-marketplace/repository";
 import { createClient } from "@/lib/supabase/server";
 
+import {
+  SettingsPageHeader,
+  settingsPill,
+} from "../_components/SettingsPageHeader";
 import { FlowCanvasEditor } from "./_components/FlowCanvasEditor";
 import { NoticeBanner } from "./_components/NoticeBanner";
 
@@ -21,9 +25,6 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 export const dynamic = "force-dynamic";
-
-const pill =
-  "focus-ring border-line inline-flex min-h-11 items-center rounded-full border px-4 text-sm aria-[current=page]:font-semibold aria-[current=page]:border-black";
 
 export default async function FlowsPage({
   searchParams,
@@ -73,52 +74,45 @@ export default async function FlowsPage({
   return (
     <PageContainer width="wide" className="pt-8 pb-16 sm:pt-12">
       <div className="space-y-6">
-        <header>
-          <p className="text-label text-accent">Gelişmiş akış tasarımı</p>
-          <h1 className="display-md mt-2 font-normal">Akış tasarımı</h1>
-          <p className="text-body mt-3 max-w-2xl">
-            Dönüşüm formlarınızı görsel olarak düzenleyin. Her değişiklik
-            doğrulanıp yeni bir form sürümü olarak kaydedilir; ziyaretçiler
-            yalnızca yayınladıktan sonra görür. Araç, sonuç ve yönlendirme
-            düğümleri simülatörde deneme olarak çalışır.
-          </p>
-          <div className="mt-4 flex flex-wrap gap-2">
+        <SettingsPageHeader
+          siteName={site.name}
+          title="Akış tasarımı"
+          description="Form adımlarını, koşulları ve eylemleri görsel olarak düzenleyin. Kaydettiğiniz değişiklikler yayınlanana kadar ziyaretçilere gösterilmez."
+          sites={sites.data}
+          activeSiteId={site.id}
+          basePath="/app/flows"
+          actions={
             <Link
-              className={pill}
+              className={`${settingsPill} border-line hover:border-edge`}
               href={`/app/flows/marketplace?site=${site.id}`}
             >
               Şablon pazarı
             </Link>
-          </div>
-          {sites.data.length > 1 ? (
-            <nav aria-label="Siteler" className="mt-4 flex flex-wrap gap-2">
-              {sites.data.map((item) => (
+          }
+        />
+        <NoticeBanner code={notice} />
+        {schemas.length ? (
+          <section className="border-line rounded-[1.25rem] border bg-paper p-4 sm:p-5">
+            <p className="text-body mb-3 text-xs font-semibold tracking-[0.08em] uppercase">
+              Düzenlenecek form
+            </p>
+            <nav aria-label="Formlar" className="flex flex-wrap gap-2">
+              {schemas.map((item) => (
                 <Link
                   key={item.id}
-                  className={pill}
-                  aria-current={item.id === site.id ? "page" : undefined}
-                  href={`/app/flows?site=${item.id}`}
+                  className={`${settingsPill} ${
+                    item.id === schema?.id
+                      ? "border-ink bg-mist"
+                      : "border-line hover:border-edge"
+                  }`}
+                  aria-current={item.id === schema?.id ? "page" : undefined}
+                  href={`/app/flows?site=${site.id}&schema=${item.id}`}
                 >
                   {item.name}
                 </Link>
               ))}
             </nav>
-          ) : null}
-        </header>
-        <NoticeBanner code={notice} />
-        {schemas.length ? (
-          <nav aria-label="Formlar" className="flex flex-wrap gap-2">
-            {schemas.map((item) => (
-              <Link
-                key={item.id}
-                className={pill}
-                aria-current={item.id === schema?.id ? "page" : undefined}
-                href={`/app/flows?site=${site.id}&schema=${item.id}`}
-              >
-                {item.name}
-              </Link>
-            ))}
-          </nav>
+          </section>
         ) : (
           <div className="rounded-card border-line bg-paper border p-6">
             <p className="text-body">

@@ -3,7 +3,7 @@ import Link from "next/link";
 
 import { PENDING_PLAN_NOTICE } from "@/lib/billing/pending";
 import { cn } from "@/lib/cn";
-import { onboardingSteps } from "@/lib/onboarding/steps";
+import { setupSteps } from "@/lib/workspace/assistant-setup";
 import type { WorkspaceOverview } from "@/lib/workspace/overview";
 
 import { CreateAgentDialog } from "./CreateAgentDialog";
@@ -12,7 +12,7 @@ const number = new Intl.NumberFormat("tr-TR");
 
 /** Facts that are true of the product today; no marketing estimates. */
 const facts = [
-  { value: String(onboardingSteps.length), label: "kurulum adımı" },
+  { value: String(setupSteps.length), label: "kurulum adımı" },
   { value: "7/24", label: "otomatik yanıt" },
   { value: "TR · EN", label: "widget dili" },
 ];
@@ -23,11 +23,15 @@ const steps = [
     href: "/app/knowledge",
   },
   { label: "Görünümü ve davranışı ayarlayın", href: "/app/agent" },
-  { label: "Sitenize tek satır kodla ekleyin", href: "/app/onboarding" },
+  { label: "Sitenize tek satır kodla ekleyin", href: "/app/setup" },
 ];
 
 /** Overview of a workspace without an agent: one clear way forward. */
-export function FirstAgentHero() {
+export function FirstAgentHero({
+  heading: Heading = "h2",
+}: {
+  heading?: "h1" | "h2";
+}) {
   return (
     <section
       aria-labelledby="first-agent-title"
@@ -39,12 +43,12 @@ export function FirstAgentHero() {
       >
         <Rocket className="size-9" strokeWidth={1.75} />
       </span>
-      <h2
+      <Heading
         id="first-agent-title"
         className="font-display mt-7 text-[1.5rem] leading-tight text-balance font-semibold tracking-tight sm:text-[2.125rem]"
       >
         İlk temsilcinizi kuralım
-      </h2>
+      </Heading>
       <p className="text-body mt-2 max-w-md">
         Onaylı bilgilerinizle yanıt veren bir AI satış temsilcisi kurun. Kod
         bilmeniz gerekmez.
@@ -142,14 +146,16 @@ export function SubscriptionCard({
                 <dt className="text-body flex items-baseline justify-between gap-3 text-xs">
                   <span>{meterLabels[meter.metric]}</span>
                   <span>
-                    {meter.limit === null
-                      ? "Limitsiz"
-                      : `${number.format(Math.max(0, meter.limit - meter.used))} kaldı`}
+                    {quota.status === "pending"
+                      ? "Plan bekliyor"
+                      : meter.limit === null
+                        ? "Limitsiz"
+                        : `${number.format(Math.max(0, meter.limit - meter.used))} kaldı`}
                   </span>
                 </dt>
                 <dd className="mt-1 text-xl font-semibold tabular-nums">
                   {number.format(meter.used)}
-                  {meter.limit !== null ? (
+                  {quota.status !== "pending" && meter.limit !== null ? (
                     <span className="text-body text-base font-normal">
                       {" "}
                       / {number.format(meter.limit)}

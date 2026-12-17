@@ -5,7 +5,7 @@ import {
   FirstAgentHero,
   SubscriptionCard,
 } from "@/app/app/_components/overview/FirstAgent";
-import { onboardingSteps } from "@/lib/onboarding/steps";
+import { setupSteps } from "@/lib/workspace/assistant-setup";
 
 describe("first agent screen", () => {
   it("leads to setup with facts from the product only", () => {
@@ -23,10 +23,9 @@ describe("first agent screen", () => {
     expect(
       screen.getByRole("link", { name: /Sihirbazla oluştur/ }),
     ).toHaveProperty("pathname", "/app/setup");
-    expect(
-      screen.getByRole("link", { name: /Manuel kurulumu aç/ }),
-    ).toHaveProperty("pathname", "/app/onboarding");
-    expect(screen.getByText(String(onboardingSteps.length))).toBeTruthy();
+    // The wizard is the single setup path; no manual checklist is offered.
+    expect(screen.queryByRole("link", { name: /Manuel kurulum/ })).toBeNull();
+    expect(screen.getByText(String(setupSteps.length))).toBeTruthy();
     expect(screen.queryByText(/dakika|80\+/)).toBeNull();
   });
 
@@ -78,6 +77,7 @@ describe("first agent screen", () => {
       screen.getByRole("region", { name: "Abonelik" }),
     ).getByRole("note");
     expect(note.textContent).toMatch(/atanmayı bekliyor/);
+    expect(screen.queryByText("Limitsiz")).toBeNull();
     expect(note.textContent).toMatch(/canlı yanıt vermez/);
   });
 

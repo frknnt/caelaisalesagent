@@ -28,10 +28,25 @@ describe("appearance form", () => {
         canEdit
       />,
     );
-    expect(screen.getByLabelText("Başlatıcı 1")).toHaveProperty(
+    expect(screen.getByLabelText("Başlatıcı 1 düğme etiketi")).toHaveProperty(
       "value",
       "Kargo ne zaman gelir?",
     );
+    expect(screen.getByLabelText("Hoş geldiniz mesajı")).toHaveProperty(
+      "readOnly",
+      true,
+    );
+    fireEvent.change(screen.getByLabelText("Başlatıcı 1 gönderilen mesaj"), {
+      target: { value: "Siparişim ne zaman gelir?" },
+    });
+    expect(screen.getByLabelText("Başlatıcı 1 düğme etiketi")).toHaveProperty(
+      "value",
+      "Siparişim ne zaman gelir?",
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Önerilen soru ekle" }));
+    fireEvent.change(screen.getByLabelText("Başlatıcı 2 düğme etiketi"), {
+      target: { value: "İade yapabilir miyim?" },
+    });
     fireEvent.change(screen.getByLabelText("Alt başlık"), {
       target: { value: "Genelde hemen yanıtlar" },
     });
@@ -45,12 +60,19 @@ describe("appearance form", () => {
 
     const preview = screen.getByRole("figure", { name: "Widget önizlemesi" });
     expect(preview.textContent).toContain("Genelde hemen yanıtlar");
-    expect(preview.textContent).toContain("Kargo ne zaman gelir?");
+    expect(preview.textContent).toContain("Siparişim ne zaman gelir?");
+    expect(preview.textContent).toContain("İade yapabilir miyim?");
     expect(screen.getByText("Sorunuz mu var?")).toBeTruthy();
     expect(
       screen.getByText("Sohbet düğmesi: soldan 40 px, alttan 16 px."),
     ).toBeTruthy();
     expect(screen.getByText("Planlanan")).toBeTruthy();
+    expect(
+      screen.getByRole("link", { name: "Rol ve davranış" }),
+    ).toHaveProperty(
+      "href",
+      "http://localhost:3000/app/agent#configuration-title",
+    );
     expect(
       screen.getByRole("button", { name: "Görünümü kaydet" }),
     ).toBeTruthy();

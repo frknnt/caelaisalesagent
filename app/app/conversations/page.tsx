@@ -277,11 +277,11 @@ export default async function ConversationsPage({
                         message.senderType !== "human" &&
                         canCorrect ? (
                           <Link
-                            href="/app/knowledge?tab=qa"
+                            href={`/app/knowledge?site=${log.site.id}&tab=corrections&message=${message.id}`}
                             className="focus-ring text-body mt-1 inline-flex items-center gap-1 text-xs underline underline-offset-4"
                           >
                             <Pencil aria-hidden="true" className="size-3" />
-                            Yanıtı düzelt (Soru-cevap ekle)
+                            Yanıtı düzelt
                           </Link>
                         ) : null}
                       </div>

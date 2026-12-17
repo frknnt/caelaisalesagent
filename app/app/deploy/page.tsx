@@ -2,9 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
+import { SubmitButton } from "@/components/forms/SubmitButton";
 import { AuthorizationError, requireAuthorization } from "@/lib/auth/guard";
+import { hasPermission } from "@/lib/auth/permissions";
 import { createClient } from "@/lib/supabase/server";
-import { hostReady, widgetDeployment } from "@/lib/widget/deployment";
+import { widgetDeployment } from "@/lib/widget/deployment";
 import { embedSnippet, installGuides } from "@/lib/workspace/assistant-setup";
 
 import {
@@ -14,6 +16,12 @@ import {
 } from "../_components/AssistantPage";
 import { FilterChips } from "../_components/FilterChips";
 import { WidgetHealthAlert } from "../_components/WidgetHealthAlert";
+import { AgentPreview } from "../agent/_components/AgentPreview";
+import {
+  publishAgentVersion,
+  rollbackAgentVersion,
+  setAgentEmergencyStop,
+} from "../agent/actions";
 import { InstallCode } from "./_components/InstallCode";
 
 export const metadata: Metadata = {
@@ -26,11 +34,29 @@ const environments = [
   { key: "production", label: "Canlı" },
   { key: "preview", label: "Önizleme" },
 ] as const;
-const keyErrors: Record<string, string> = {
-  KEY_ROTATION_FAILED:
-    "Yeni anahtar oluşturulamadı. Sayfayı yenileyip tekrar deneyin.",
+const notices: Record<string, string> = {
+  published: "Taslak yayınlandı. Yeni konuşmalar artık bu sürümü kullanıyor.",
+  "rolled-back": "Yayındaki temsilci önceki sürüme geri alındı.",
+  "emergency-stop-updated": "Temsilcinin çalışma durumu güncellendi.",
+  "key-rotated":
+    "Yeni canlı anahtar oluşturuldu. Aşağıdaki canlı kurulum kodunu sitenize ekleyin; eski kod yeni anahtarla değişene kadar açılmaz.",
+};
+const errors: Record<string, string> = {
+  INVALID_ACTION: "İşlem geçersiz.",
+  AGENT_NOT_FOUND: "AI temsilcisi bulunamadı.",
+  PUBLISH_CONFLICT: "Yayın sürümü başka bir işlemle değişti.",
+  PUBLISH_FAILED: "Taslak yayınlanamadı.",
+  ROLLBACK_CONFLICT: "Geri alma hedefi başka bir işlemle değişti.",
+  ROLLBACK_FAILED: "Sürüm geri alınamadı.",
+  EMERGENCY_STOP_FAILED: "Temsilcinin çalışma durumu güncellenemedi.",
+  KEY_ROTATION_FAILED: "Yeni anahtar oluşturulamadı.",
   TOO_MANY_KEYS:
     "Bu site için en fazla beş etkin canlı anahtar olabilir. Kullanılmayan bir anahtarı iptal edin.",
+};
+const versionStateLabels: Record<string, string> = {
+  draft: "Taslak",
+  published: "Yayında",
+  archived: "Önceki sürüm",
 };
 
 export default async function DeployPage({
@@ -63,6 +89,7 @@ export default async function DeployPage({
   const [
     { data: siteKeys, error: keyError },
     { data: domains, error: domainError },
+    { data: agents, error: agentError },
   ] = await Promise.all([
     client
       .from("site_keys")
@@ -78,8 +105,14 @@ export default async function DeployPage({
       .eq("organization_id", organizationId)
       .eq("site_id", site.id)
       .order("created_at", { ascending: true }),
+    client
+      .from("agents")
+      .select("id, draft_version_id, published_version_id, emergency_stop")
+      .eq("organization_id", organizationId)
+      .eq("site_id", site.id),
   ]);
-  if (keyError || domainError) throw new Error("deploy_unavailable");
+  if (keyError || domainError || agentError)
+    throw new Error("deploy_unavailable");
   const now = new Date().getTime();
   // Revoked and expired keys never reach the install code.
   const { active: keys } = widgetDeployment(
@@ -87,8 +120,29 @@ export default async function DeployPage({
     process.env.CAEL_WIDGET_SITE_KEY,
     now,
   );
-  const rotationError =
-    typeof params.error === "string" ? keyErrors[params.error] : null;
+  const agent = agents?.[0] ?? null;
+  const { data: versions, error: versionError } = agent
+    ? await client
+        .from("agent_versions")
+        .select("id, version_number, state, agent_name")
+        .eq("agent_id", agent.id)
+        .order("version_number", { ascending: false })
+    : { data: [], error: null };
+  if (versionError) throw new Error("deploy_unavailable");
+  const draft =
+    (versions ?? []).find((item) => item.id === agent?.draft_version_id) ??
+    null;
+  const published =
+    (versions ?? []).find((item) => item.id === agent?.published_version_id) ??
+    null;
+  const canManage = hasPermission(
+    context.activeMembership.role,
+    "agent:manage",
+  );
+  const notice =
+    typeof params.notice === "string" ? notices[params.notice] : null;
+  const actionError =
+    typeof params.error === "string" ? errors[params.error] : null;
   const origin = (process.env.APP_BASE_URL ?? "").replace(/\/$/, "");
 
   return (
@@ -114,38 +168,160 @@ export default async function DeployPage({
         siteId={site.id}
         withActions
       />
-      {params.notice === "key-rotated" ? (
+      {notice ? (
         <p
           role="status"
-          className="border-mint bg-mint-soft text-mint-ink border px-4 py-3"
+          className="border border-mint bg-mint-soft px-4 py-3 text-mint-ink"
         >
-          Yeni canlı anahtar oluşturuldu. Aşağıdaki canlı kurulum kodunu
-          sitenize ekleyin; eski kod yeni anahtarla değişene kadar açılmaz.
+          {notice}
         </p>
       ) : null}
-      {rotationError ? (
+      {actionError ? (
         <p
           role="alert"
-          className="border-rose-ink bg-rose-soft text-rose-ink border px-4 py-3"
+          className="border border-rose-ink bg-rose-soft px-4 py-3 text-rose-ink"
         >
-          {rotationError}
+          {actionError} Sayfayı yenileyip tekrar deneyin.
         </p>
       ) : null}
 
-      <section className={card} aria-labelledby="test-title">
-        <h2 id="test-title" className="text-xl font-medium">
-          Test
+      <div className="grid gap-6 xl:grid-cols-2">
+        {draft ? (
+          <AgentPreview versionId={draft.id} />
+        ) : (
+          <section className={card} aria-labelledby="test-title">
+            <h2 id="test-title" className="text-xl font-medium">
+              Taslak önizleme
+            </h2>
+            <p className="text-body mt-3">
+              Teste başlamak için önce Rol ve davranış bölümünde bir taslak
+              kaydedin.
+            </p>
+            <Link
+              href={`/app/agent?site=${site.id}`}
+              className="focus-ring border-ink mt-4 inline-flex min-h-11 items-center rounded-full border px-5 text-sm font-semibold"
+            >
+              Rol ve davranışa git
+            </Link>
+          </section>
+        )}
+
+        <section className={card} aria-labelledby="publish-title">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h2 id="publish-title" className="text-xl font-medium">
+                Yayın durumu
+              </h2>
+              <p className="text-body mt-1 text-sm">
+                Test ettiğiniz taslağı canlıya alın veya temsilciyi geçici
+                olarak durdurun.
+              </p>
+            </div>
+            <span
+              className={
+                agent?.emergency_stop
+                  ? "rounded-full bg-rose-soft px-3 py-1 text-xs font-semibold text-rose-ink"
+                  : "rounded-full bg-mint-soft px-3 py-1 text-xs font-semibold text-mint-ink"
+              }
+            >
+              {agent?.emergency_stop ? "Durduruldu" : "Çalışıyor"}
+            </span>
+          </div>
+          <dl className="mt-5 grid gap-3 text-sm">
+            <div>
+              <dt className="text-body">Canlı sürüm</dt>
+              <dd className="font-medium">
+                {published
+                  ? `Sürüm ${published.version_number}`
+                  : "Henüz yayınlanmadı"}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-body">Hazır taslak</dt>
+              <dd className="font-medium">
+                {draft ? `Sürüm ${draft.version_number}` : "Taslak yok"}
+              </dd>
+            </div>
+          </dl>
+          {canManage && draft && agent ? (
+            <form action={publishAgentVersion} className="mt-5">
+              <input type="hidden" name="returnTo" value="deploy" />
+              <input type="hidden" name="siteId" value={site.id} />
+              <input type="hidden" name="agentId" value={agent.id} />
+              <input type="hidden" name="versionId" value={draft.id} />
+              <SubmitButton
+                label={`Taslak v${draft.version_number} sürümünü yayınla`}
+                pendingLabel="Yayınlanıyor…"
+              />
+            </form>
+          ) : null}
+          {canManage && agent ? (
+            <form action={setAgentEmergencyStop} className="mt-3">
+              <input type="hidden" name="returnTo" value="deploy" />
+              <input type="hidden" name="siteId" value={site.id} />
+              <input type="hidden" name="agentId" value={agent.id} />
+              <input
+                type="hidden"
+                name="enabled"
+                value={String(!agent.emergency_stop)}
+              />
+              <SubmitButton
+                label={
+                  agent.emergency_stop
+                    ? "Temsilciyi yeniden başlat"
+                    : "Temsilciyi durdur"
+                }
+                pendingLabel="Güncelleniyor…"
+              />
+            </form>
+          ) : null}
+        </section>
+      </div>
+
+      <section className={card} aria-labelledby="history-title">
+        <h2 id="history-title" className="text-xl font-medium">
+          Sürüm geçmişi
         </h2>
-        <p className="text-body mt-3 max-w-2xl">
-          Yayından önce asistana müşterilerinizin soracağı birkaç soru sorun ve
-          yanıtları kontrol edin. Test sohbetleri ziyaretçi verisine karışmaz.
+        <p className="text-body mt-1 text-sm">
+          Önceki bir sürümü seçerek canlı temsilciyi güvenle geri alabilirsiniz.
         </p>
-        <Link
-          href={`/app/setup?site=${site.id}&step=launch`}
-          className="focus-ring bg-night mt-4 inline-flex min-h-11 items-center rounded-full px-5 text-sm font-medium text-white"
-        >
-          Asistanı test et
-        </Link>
+        {versions?.length ? (
+          <ol className="mt-4 grid gap-3 md:grid-cols-2">
+            {versions.map((version) => (
+              <li key={version.id} className="border-line border p-3">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <p className="font-medium">
+                      Sürüm {version.version_number}
+                    </p>
+                    <p className="text-body text-xs">
+                      {versionStateLabels[version.state] ?? version.state} ·{" "}
+                      {version.agent_name}
+                    </p>
+                  </div>
+                  {canManage && agent && version.state === "archived" ? (
+                    <form action={rollbackAgentVersion}>
+                      <input type="hidden" name="returnTo" value="deploy" />
+                      <input type="hidden" name="siteId" value={site.id} />
+                      <input type="hidden" name="agentId" value={agent.id} />
+                      <input
+                        type="hidden"
+                        name="versionId"
+                        value={version.id}
+                      />
+                      <SubmitButton
+                        label={`v${version.version_number} sürümüne dön`}
+                        pendingLabel="Geri alınıyor…"
+                      />
+                    </form>
+                  ) : null}
+                </div>
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <p className="text-body mt-3 text-sm">Henüz kayıtlı sürüm yok.</p>
+        )}
       </section>
 
       {environments.map((environment) => {
@@ -153,7 +329,10 @@ export default async function DeployPage({
         const hosts = domains.filter(
           (item) => item.environment === environment.key,
         );
-        const isReady = (host: (typeof hosts)[number]) => hostReady(host, now);
+        const isReady = (host: (typeof hosts)[number]) =>
+          environment.key === "production"
+            ? Boolean(host.verification_method && host.verified_at)
+            : Boolean(host.expires_at && Date.parse(host.expires_at) > now);
         return (
           <section
             key={environment.key}
@@ -192,7 +371,6 @@ export default async function DeployPage({
                     {isReady(host) ? (
                       <a
                         href={
-                          // Local development serves *.localhost on the app port.
                           host.hostname.endsWith(".localhost") &&
                           /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(
                             origin,

@@ -1,6 +1,16 @@
 "use client";
 
-import { Check, MessageSquare } from "lucide-react";
+import {
+  CalendarDays,
+  Check,
+  CircleHelp,
+  Laptop,
+  MessageSquare,
+  Phone,
+  Plus,
+  Trash2,
+} from "lucide-react";
+import Link from "next/link";
 import { useActionState, useState } from "react";
 
 import { cn } from "@/lib/cn";
@@ -29,6 +39,7 @@ const field =
   "border-line focus-ring mt-2 w-full rounded-xl border px-4 py-3 text-sm disabled:bg-mist";
 const row = "grid gap-2 p-5 sm:grid-cols-[11rem_minmax(0,1fr)]";
 const time = new Intl.DateTimeFormat("tr-TR", { timeStyle: "short" });
+const starterIcons = [Laptop, CalendarDays, Phone];
 
 export function AppearanceForm({
   siteId,
@@ -46,9 +57,10 @@ export function AppearanceForm({
   const [accent, setAccent] = useState(start.accent);
   const [position, setPosition] = useState<WidgetPosition>(start.position);
   const [subtitle, setSubtitle] = useState(start.subtitle);
-  const [starters, setStarters] = useState(() =>
-    Array.from({ length: 3 }, (_, index) => start.starters[index] ?? ""),
-  );
+  const [starters, setStarters] = useState(() => {
+    const saved = start.starters.slice(0, 3);
+    return saved.length ? saved : [""];
+  });
   const [label, setLabel] = useState(start.launcherLabel);
   const [offsetX, setOffsetX] = useState(String(start.offsetX));
   const [offsetY, setOffsetY] = useState(String(start.offsetY));
@@ -67,6 +79,158 @@ export function AppearanceForm({
           className="border-line divide-line divide-y rounded-[1.25rem] border"
         >
           <legend className="sr-only">Widget görünümü</legend>
+
+          <div className="p-4 sm:p-5">
+            <fieldset className="border-line rounded-[1.25rem] border p-4 sm:p-5">
+              <legend className="px-2 text-sm font-semibold">
+                Karşılama ve öneriler
+              </legend>
+
+              <div>
+                <div className="flex items-center gap-2">
+                  <label
+                    htmlFor="welcome-preview"
+                    className="text-sm font-semibold"
+                  >
+                    Hoş geldiniz mesajı
+                  </label>
+                  <span
+                    title="Bu mesaj, Rol ve davranış ayarlarındaki aktif taslaktan gelir."
+                    className="text-body"
+                  >
+                    <CircleHelp aria-hidden="true" className="size-4" />
+                    <span className="sr-only">
+                      Bu mesaj Rol ve davranış ayarlarından düzenlenir.
+                    </span>
+                  </span>
+                </div>
+                <textarea
+                  id="welcome-preview"
+                  value={welcome}
+                  readOnly
+                  rows={3}
+                  aria-describedby="welcome-preview-help"
+                  className={`${field} resize-y bg-mist/60 whitespace-pre-wrap`}
+                />
+                <p
+                  id="welcome-preview-help"
+                  className="text-body mt-1.5 text-xs"
+                >
+                  Burada önizlenir. Metni değiştirmek için{" "}
+                  <Link
+                    href="/app/agent#configuration-title"
+                    className="text-ink font-semibold underline underline-offset-4"
+                  >
+                    Rol ve davranış
+                  </Link>{" "}
+                  ayarlarını kullanın.
+                </p>
+              </div>
+
+              <div className="border-line mt-6 border-t pt-5">
+                <div className="flex items-center gap-2">
+                  <p id="starters-title" className="text-sm font-semibold">
+                    Önerilen sorular ve konuşma başlatıcılar
+                  </p>
+                  <span
+                    title="Bu seçenekler ziyaretçinin sohbete hızlı başlamasını sağlar."
+                    className="text-body"
+                  >
+                    <CircleHelp aria-hidden="true" className="size-4" />
+                    <span className="sr-only">
+                      Bu seçenekler ziyaretçinin sohbete hızlı başlamasını
+                      sağlar.
+                    </span>
+                  </span>
+                </div>
+                <p className="text-body mt-1 text-xs">
+                  Bu sürümde düğme etiketi ile gönderilen mesaj birlikte
+                  güncellenir.
+                </p>
+
+                <div
+                  role="group"
+                  aria-labelledby="starters-title"
+                  className="mt-4 space-y-3"
+                >
+                  <div
+                    aria-hidden="true"
+                    className="text-body hidden grid-cols-[3.25rem_minmax(0,1fr)_minmax(0,1fr)_2.75rem] gap-2 px-1 text-xs font-medium lg:grid"
+                  >
+                    <span>Simge</span>
+                    <span>Düğme etiketi</span>
+                    <span>Tıklanınca gönderilen mesaj</span>
+                    <span />
+                  </div>
+                  {starters.map((starter, index) => {
+                    const Icon = starterIcons[index] ?? MessageSquare;
+                    const update = (value: string) =>
+                      setStarters((items) =>
+                        items.map((item, at) => (at === index ? value : item)),
+                      );
+                    return (
+                      <div
+                        key={index}
+                        className="border-line grid gap-3 rounded-2xl border p-3 lg:grid-cols-[3.25rem_minmax(0,1fr)_minmax(0,1fr)_2.75rem] lg:items-center lg:border-0 lg:p-0"
+                      >
+                        <div className="bg-mist text-cael-ink grid size-11 place-items-center rounded-full">
+                          <Icon aria-hidden="true" className="size-5" />
+                          <span className="sr-only">Öneri simgesi</span>
+                        </div>
+                        <label className="grid gap-1 text-xs font-medium lg:block">
+                          <span className="lg:sr-only">Düğme etiketi</span>
+                          <input
+                            name={`starter${index + 1}`}
+                            aria-label={`Başlatıcı ${index + 1} düğme etiketi`}
+                            maxLength={STARTER_LENGTH}
+                            value={starter}
+                            onChange={(event) => update(event.target.value)}
+                            className="border-line focus-ring w-full rounded-xl border px-3 py-2.5 text-sm disabled:bg-mist"
+                          />
+                        </label>
+                        <label className="grid gap-1 text-xs font-medium lg:block">
+                          <span className="lg:sr-only">
+                            Tıklanınca gönderilen mesaj
+                          </span>
+                          <input
+                            aria-label={`Başlatıcı ${index + 1} gönderilen mesaj`}
+                            maxLength={STARTER_LENGTH}
+                            value={starter}
+                            onChange={(event) => update(event.target.value)}
+                            className="border-line focus-ring w-full rounded-xl border px-3 py-2.5 text-sm disabled:bg-mist"
+                          />
+                        </label>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setStarters((items) =>
+                              items.length === 1
+                                ? [""]
+                                : items.filter((_, at) => at !== index),
+                            )
+                          }
+                          aria-label={`Önerilen soru ${index + 1}'i sil`}
+                          className="text-body hover:bg-rose-soft hover:text-rose-ink focus-ring grid size-11 place-items-center rounded-full transition-colors"
+                        >
+                          <Trash2 aria-hidden="true" className="size-4" />
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                <button
+                  type="button"
+                  disabled={starters.length >= 3}
+                  onClick={() => setStarters((items) => [...items, ""])}
+                  className="border-line hover:border-edge focus-ring mt-4 inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-45"
+                >
+                  <Plus aria-hidden="true" className="size-4" />
+                  Önerilen soru ekle
+                </button>
+              </div>
+            </fieldset>
+          </div>
 
           <div role="group" aria-labelledby="accent-title" className={row}>
             <p id="accent-title" className="pt-3 text-sm font-semibold">
@@ -130,35 +294,6 @@ export function AppearanceForm({
               />
               <p id="subtitle-help" className="text-body mt-1.5 text-xs">
                 Widget başlığının altında görünür. Boş bırakabilirsiniz.
-              </p>
-            </div>
-          </div>
-
-          <div role="group" aria-labelledby="starters-title" className={row}>
-            <p id="starters-title" className="pt-3 text-sm font-semibold">
-              Sohbet başlatıcılar
-            </p>
-            <div className="sm:col-start-2">
-              {starters.map((starter, index) => (
-                <input
-                  key={index}
-                  name={`starter${index + 1}`}
-                  aria-label={`Başlatıcı ${index + 1}`}
-                  maxLength={STARTER_LENGTH}
-                  value={starter}
-                  onChange={(event) =>
-                    setStarters((items) =>
-                      items.map((item, at) =>
-                        at === index ? event.target.value : item,
-                      ),
-                    )
-                  }
-                  className={field}
-                />
-              ))}
-              <p className="text-body mt-1.5 text-xs">
-                Ziyaretçi sohbeti açınca bu sorular düğme olarak görünür. Boş
-                bırakırsanız işletme dilindeki hazır sorular kullanılır.
               </p>
             </div>
           </div>

@@ -3,6 +3,8 @@
 import {
   ArrowLeft,
   Check,
+  CircleAlert,
+  CircleCheck,
   Copy,
   Globe,
   MessageSquare,
@@ -15,7 +17,8 @@ import { previewAgentDraft } from "@/app/app/agent/actions";
 import { cn } from "@/lib/cn";
 import { installGuides } from "@/lib/workspace/assistant-setup";
 
-import { markInstalled, type SetupFormState } from "../actions";
+import { addSetupWebsite, publishSetup, type SetupFormState } from "../actions";
+import { InstallStatus } from "./InstallStatus";
 import { WidgetPreview, contrastText } from "./WidgetPreview";
 import {
   WizardFrame,
@@ -24,6 +27,16 @@ import {
 } from "./WizardFrame";
 
 type Turn = { from: "visitor" | "agent"; text: string };
+type Phase = "test" | "publish" | "deploy";
+
+/** A line of the pre-publish summary, computed from real state. */
+export type LaunchCheck = {
+  label: string;
+  done: boolean;
+  /** What to do when it is not done; checks never block publishing. */
+  hint?: string;
+  href?: string;
+};
 
 export function LaunchStep({
   siteId,
@@ -35,9 +48,15 @@ export function LaunchStep({
   snippet,
   hostname,
   canInstall,
+  canPublish,
+  published,
+  checks,
+  installedAt,
+  initialPhase = "test",
 }: {
   siteId: string;
-  versionId: string;
+  /** The draft to try and publish; null once everything is published. */
+  versionId: string | null;
   name: string;
   welcome: string;
   starters: string[];
@@ -46,17 +65,26 @@ export function LaunchStep({
   snippet: string | null;
   hostname: string | null;
   canInstall: boolean;
+  canPublish: boolean;
+  /** A version is live (the widget answers with it). */
+  published: boolean;
+  checks: LaunchCheck[];
+  installedAt: string | null;
+  initialPhase?: Phase;
 }) {
-  const [phase, setPhase] = useState<"test" | "deploy">("test");
+  const [phase, setPhase] = useState<Phase>(initialPhase);
+  const [publishState, publish, publishing] = useActionState(publishSetup, {
+    error: null,
+  } as SetupFormState);
+  const [websiteState, addWebsite, adding] = useActionState(addSetupWebsite, {
+    error: null,
+  } as SetupFormState);
   const [turns, setTurns] = useState<Turn[]>([]);
   const [draft, setDraft] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [asking, startAsking] = useTransition();
   const [guide, setGuide] = useState(installGuides[0]!.key);
   const [copied, setCopied] = useState(false);
-  const [installState, install, installing] = useActionState(markInstalled, {
-    error: null,
-  } as SetupFormState);
   const ink = contrastText(accent);
 
   function ask(message: string) {
@@ -65,6 +93,7 @@ export function LaunchStep({
     setError(null);
     setDraft("");
     setTurns((current) => [...current, { from: "visitor", text }]);
+    if (!versionId) return;
     startAsking(async () => {
       const form = new FormData();
       form.set("versionId", versionId);
@@ -105,7 +134,7 @@ export function LaunchStep({
             </Link>
             <button
               type="button"
-              onClick={() => setPhase("deploy")}
+              onClick={() => setPhase(versionId ? "publish" : "deploy")}
               className={primaryButtonClass}
             >
               Devam et
@@ -230,6 +259,96 @@ export function LaunchStep({
       </WizardFrame>
     );
 
+  if (phase === "publish" && versionId)
+    return (
+      <WizardFrame
+        step="launch"
+        progress={0.9}
+        title={
+          published ? "Değişiklikleri yayınlayın" : "Temsilcinizi yayınlayın"
+        }
+        subtitle="Yayınlayınca sitenizdeki widget bu ayarlarla yanıt verir. İstediğiniz zaman Temsilci sayfasından geri alabilirsiniz."
+        footer={
+          <>
+            <button
+              type="button"
+              onClick={() => setPhase("test")}
+              className={backButtonClass}
+            >
+              <ArrowLeft aria-hidden="true" className="size-4" />
+              Geri
+            </button>
+            {canPublish ? (
+              <form action={publish}>
+                <input type="hidden" name="siteId" value={siteId} />
+                <input type="hidden" name="versionId" value={versionId} />
+                <button
+                  type="submit"
+                  disabled={publishing}
+                  className={primaryButtonClass}
+                >
+                  {publishing ? "Yayınlanıyor…" : "Yayınla"}
+                </button>
+              </form>
+            ) : (
+              <span className="text-body text-sm">
+                Yayınlamayı düzenleme yetkisi olan bir ekip üyesi yapabilir.
+              </span>
+            )}
+          </>
+        }
+      >
+        <h2 className="font-semibold">Yayın öncesi özet</h2>
+        <ul
+          aria-label="Yayın öncesi özet"
+          className="mt-4 grid max-w-2xl gap-3"
+        >
+          {checks.map((check) => (
+            <li
+              key={check.label}
+              className="border-line flex items-start gap-3 rounded-xl border p-4 text-sm"
+            >
+              {check.done ? (
+                <CircleCheck
+                  aria-hidden="true"
+                  className="text-mint-ink mt-0.5 size-4 shrink-0"
+                />
+              ) : (
+                <CircleAlert
+                  aria-hidden="true"
+                  className="text-amber-ink mt-0.5 size-4 shrink-0"
+                />
+              )}
+              <span>
+                <span className="font-semibold">{check.label}</span>
+                <span className="sr-only">
+                  {check.done ? " (tamam)" : " (eksik)"}
+                </span>
+                {!check.done && check.hint ? (
+                  <span className="text-body block">
+                    {check.hint}{" "}
+                    {check.href ? (
+                      <Link
+                        href={check.href}
+                        className="text-ink font-semibold underline underline-offset-4"
+                      >
+                        Aç
+                      </Link>
+                    ) : null}
+                  </span>
+                ) : null}
+              </span>
+            </li>
+          ))}
+        </ul>
+        {publishState.error ? (
+          <p role="alert" className="text-rose-ink mt-5 text-sm font-semibold">
+            {publishState.error}
+          </p>
+        ) : null}
+      </WizardFrame>
+    );
+
   const active = installGuides.find((item) => item.key === guide)!;
   return (
     <WizardFrame
@@ -245,32 +364,29 @@ export function LaunchStep({
         <>
           <button
             type="button"
-            onClick={() => setPhase("test")}
+            onClick={() => setPhase(versionId ? "publish" : "test")}
             className={backButtonClass}
           >
             <ArrowLeft aria-hidden="true" className="size-4" />
             Geri
           </button>
-          <div className="flex flex-wrap items-center gap-3">
-            <Link href="/app" className={backButtonClass}>
-              Sonra yaparım
-            </Link>
-            {snippet && canInstall ? (
-              <form action={install}>
-                <input type="hidden" name="siteId" value={siteId} />
-                <button
-                  type="submit"
-                  disabled={installing}
-                  className={primaryButtonClass}
-                >
-                  {installing ? "Kaydediliyor…" : "Tamam, sitemde"}
-                </button>
-              </form>
-            ) : null}
-          </div>
+          <Link href="/app" className={primaryButtonClass}>
+            Panele dön
+          </Link>
         </>
       }
     >
+      {published ? null : (
+        <p role="note" className="bg-amber-soft mb-6 rounded-2xl p-4 text-sm">
+          Temsilci henüz yayınlanmadı; widget sitenizde yanıt vermeden önce
+          yayınlayın.
+        </p>
+      )}
+      {snippet ? (
+        <div className="mb-6 max-w-3xl">
+          <InstallStatus installedAt={installedAt} hostname={hostname} />
+        </div>
+      ) : null}
       {snippet ? (
         <div className="grid gap-8 lg:grid-cols-[16rem_minmax(0,1fr)]">
           <div>
@@ -336,14 +452,9 @@ export function LaunchStep({
                 </li>
               ))}
             </ol>
-            {installState.error ? (
-              <p
-                role="alert"
-                className="text-rose-ink mt-5 text-sm font-semibold"
-              >
-                {installState.error}
-              </p>
-            ) : null}
+            <p className="text-body mt-5 text-sm">
+              Kurulum, widget sitenizde ilk kez yüklendiğinde doğrulanır.
+            </p>
           </div>
         </div>
       ) : (
@@ -352,15 +463,49 @@ export function LaunchStep({
             Kurulum kodu için bir web sitesi gerekir
           </h2>
           <p className="text-body mt-2 text-sm">
-            Temsilciyi web sitesi adresi vermeden oluşturdunuz. Kurulum
-            sayfasından bir alan adı ekleyince kodunuz hazırlanır.
+            Temsilciyi web sitesi adresi vermeden oluşturdunuz. Alan adınızı
+            ekleyince kodunuz hazırlanır.
           </p>
-          <Link
-            href="/app/onboarding"
-            className="text-ink mt-3 inline-flex min-h-10 items-center text-sm font-semibold underline underline-offset-4"
-          >
-            Kurulum sayfasını aç
-          </Link>
+          {canInstall ? (
+            <form action={addWebsite} className="mt-4 flex flex-wrap gap-2">
+              <input type="hidden" name="siteId" value={siteId} />
+              <label htmlFor="setup-hostname" className="sr-only">
+                Alan adı
+              </label>
+              <input
+                id="setup-hostname"
+                name="hostname"
+                required
+                maxLength={253}
+                placeholder="www.ornek.com"
+                aria-invalid={websiteState.error ? true : undefined}
+                aria-describedby={
+                  websiteState.error ? "setup-hostname-error" : undefined
+                }
+                className="border-line focus-ring bg-paper min-h-11 min-w-0 flex-1 rounded-full border px-4 text-sm"
+              />
+              <button
+                type="submit"
+                disabled={adding}
+                className={primaryButtonClass}
+              >
+                {adding ? "Hazırlanıyor…" : "Kodu hazırla"}
+              </button>
+            </form>
+          ) : (
+            <p className="text-body mt-3 text-sm">
+              Alan adını çalışma alanı sahibi veya yöneticisi ekleyebilir.
+            </p>
+          )}
+          {websiteState.error ? (
+            <p
+              id="setup-hostname-error"
+              role="alert"
+              className="text-rose-ink mt-3 text-sm font-semibold"
+            >
+              {websiteState.error}
+            </p>
+          ) : null}
         </div>
       )}
     </WizardFrame>

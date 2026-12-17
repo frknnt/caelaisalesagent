@@ -107,6 +107,128 @@ export async function sendRepresentativeReply(formData: FormData) {
   done(conversationId, "reply-sent");
 }
 
+export async function assignConversationMember(
+  conversationId: string,
+  assigneeUserId: string | null,
+): Promise<{
+  ok: boolean;
+  assignedTo?: string | null;
+  error?: string;
+}> {
+  await requireAuthorization("inbox:manage");
+  if (!uuid.test(conversationId)) {
+    return { ok: false, error: "Geçersiz konuşma." };
+  }
+  if (assigneeUserId !== null && !uuid.test(assigneeUserId)) {
+    return { ok: false, error: "Geçersiz ekip üyesi." };
+  }
+  const client = await createClient();
+  const { data, error } = await client.rpc("inbox_assign_conversation", {
+    p_conversation_id: conversationId,
+    // Left out when null: the function's default (null) unassigns.
+    ...(assigneeUserId === null ? {} : { p_assignee_user_id: assigneeUserId }),
+  });
+  if (error) {
+    return {
+      ok: false,
+      error:
+        error.code === "55000"
+          ? "Kapalı konuşmaya atama yapılamaz."
+          : error.code === "22023"
+            ? "Bu kişi bu çalışma alanında konuşma devralamıyor."
+            : "Atama güncellenemedi.",
+    };
+  }
+  revalidatePath("/app/inbox");
+  return { ok: true, assignedTo: data?.assigned_to ?? assigneeUserId };
+}
+
+export type ConversationPriorityLevel = "urgent" | "high" | "normal" | "low";
+
+const PRIORITY_LEVELS: readonly ConversationPriorityLevel[] = [
+  "urgent",
+  "high",
+  "normal",
+  "low",
+];
+
+export async function setConversationPriority(
+  conversationId: string,
+  priority: string,
+): Promise<{
+  ok: boolean;
+  priority?: ConversationPriorityLevel;
+  error?: string;
+}> {
+  await requireAuthorization("inbox:manage");
+  if (!uuid.test(conversationId)) {
+    return { ok: false, error: "Geçersiz konuşma." };
+  }
+  if (!PRIORITY_LEVELS.includes(priority as ConversationPriorityLevel)) {
+    return { ok: false, error: "Geçersiz öncelik seviyesi." };
+  }
+  const client = await createClient();
+  const { error } = await client.rpc("inbox_set_priority", {
+    p_conversation_id: conversationId,
+    p_priority: priority,
+  });
+  if (error) {
+    return { ok: false, error: "Öncelik güncellenemedi." };
+  }
+  revalidatePath("/app/inbox");
+  return { ok: true, priority: priority as ConversationPriorityLevel };
+}
+
+export async function addConversationTag(
+  conversationId: string,
+  tag: string,
+): Promise<{ ok: boolean; tags?: string[]; error?: string }> {
+  await requireAuthorization("inbox:manage");
+  if (!uuid.test(conversationId)) {
+    return { ok: false, error: "Geçersiz konuşma." };
+  }
+  const cleaned = tag.trim().replace(/\s+/g, " ");
+  if (cleaned.length < 1 || cleaned.length > 40) {
+    return { ok: false, error: "Etiket 1 ile 40 karakter arasında olmalıdır." };
+  }
+  const client = await createClient();
+  const { data, error } = await client.rpc("inbox_add_tag", {
+    p_conversation_id: conversationId,
+    p_tag: cleaned,
+  });
+  if (error) {
+    return {
+      ok: false,
+      error:
+        error.message === "tag_limit_reached"
+          ? "En fazla 12 etiket eklenebilir."
+          : "Etiket eklenemedi.",
+    };
+  }
+  revalidatePath("/app/inbox");
+  return { ok: true, tags: data ?? [] };
+}
+
+export async function removeConversationTag(
+  conversationId: string,
+  tag: string,
+): Promise<{ ok: boolean; tags?: string[]; error?: string }> {
+  await requireAuthorization("inbox:manage");
+  if (!uuid.test(conversationId)) {
+    return { ok: false, error: "Geçersiz konuşma." };
+  }
+  const client = await createClient();
+  const { data, error } = await client.rpc("inbox_remove_tag", {
+    p_conversation_id: conversationId,
+    p_tag: tag,
+  });
+  if (error) {
+    return { ok: false, error: "Etiket kaldırılamadı." };
+  }
+  revalidatePath("/app/inbox");
+  return { ok: true, tags: data ?? [] };
+}
+
 export async function decideShadowReview(formData: FormData) {
   await requireAuthorization("inbox:manage");
   const reviewId = value(formData, "reviewId");

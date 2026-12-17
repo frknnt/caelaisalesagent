@@ -1,13 +1,12 @@
 import { Check, LogOut } from "lucide-react";
-import Link from "next/link";
 import type { ReactNode } from "react";
 
-import { LogoMark } from "@/components/brand/Logo";
 import { logout, switchOrganization } from "@/lib/auth/actions";
 import type { MembershipContext } from "@/lib/auth/guard";
+import { hasPermission } from "@/lib/auth/permissions";
 import { cn } from "@/lib/cn";
 
-import { AssistantMenu, MobileNav, RailNav, SectionTabs } from "./AppNav";
+import { ShellFrame } from "./ShellFrame";
 import { ShellPopover } from "./ShellPopover";
 
 export type ShellUser = { name: string; email: string | null };
@@ -131,64 +130,32 @@ export function AppShell({
   memberships: MembershipContext[];
 }) {
   const isAdmin = active?.role === "owner" || active?.role === "admin";
+  const canInbox = active ? hasPermission(active.role, "inbox:manage") : false;
   return (
-    <div
-      data-app-shell
-      className="bg-mist min-h-dvh p-2.5 sm:p-3 lg:flex lg:items-start lg:gap-3"
+    <ShellFrame
+      viewer={{ isAdmin, isAgency, canInbox }}
+      userMenuRail={
+        user ? (
+          <UserMenu
+            user={user}
+            placement="rail"
+            active={active}
+            memberships={memberships}
+          />
+        ) : null
+      }
+      userMenuBar={
+        user ? (
+          <UserMenu
+            user={user}
+            placement="bar"
+            active={active}
+            memberships={memberships}
+          />
+        ) : null
+      }
     >
-      <aside className="bg-night relative z-30 hidden w-[4.5rem] shrink-0 flex-col items-center rounded-[1.75rem] py-4 lg:sticky lg:top-3 lg:flex lg:min-h-[calc(100dvh-1.5rem)]">
-        <Link
-          href="/app"
-          aria-label="Cael, genel bakış"
-          className="mb-8 grid size-11 place-items-center rounded-xl"
-        >
-          <LogoMark tone="dark" className="size-10" />
-        </Link>
-        <RailNav viewer={{ isAdmin, isAgency }} />
-        {user ? (
-          <div className="mt-auto pt-4">
-            <UserMenu
-              user={user}
-              placement="rail"
-              active={active}
-              memberships={memberships}
-            />
-          </div>
-        ) : null}
-      </aside>
-
-      <div className="bg-night mb-2.5 rounded-[1.5rem] p-3 lg:hidden">
-        <div className="mb-3 flex items-center justify-between gap-3">
-          <Link
-            href="/app"
-            aria-label="Cael, genel bakış"
-            className="grid size-11 place-items-center rounded-xl"
-          >
-            <LogoMark tone="dark" className="size-9" />
-          </Link>
-          {user ? (
-            <UserMenu
-              user={user}
-              placement="bar"
-              active={active}
-              memberships={memberships}
-            />
-          ) : null}
-        </div>
-        <MobileNav />
-      </div>
-
-      <div className="border-line bg-paper shadow-card min-w-0 flex-1 rounded-[1.75rem] border lg:min-h-[calc(100dvh-1.5rem)]">
-        <div className="border-line flex min-h-16 items-center justify-between gap-4 border-b px-5 sm:px-8">
-          <div className="flex min-w-0 items-center gap-3">
-            <AssistantMenu />
-            <div className="min-w-0">
-              <SectionTabs viewer={{ isAdmin, isAgency }} />
-            </div>
-          </div>
-        </div>
-        <div className="pb-6">{children}</div>
-      </div>
-    </div>
+      {children}
+    </ShellFrame>
   );
 }

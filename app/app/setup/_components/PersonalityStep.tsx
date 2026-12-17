@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useState, type ReactNode } from "react";
 
 import { savePersonality, type SetupFormState } from "../actions";
 import { WidgetPreview } from "./WidgetPreview";
@@ -15,10 +15,13 @@ export function PersonalityStep({
   accent,
   knowledgeNote,
   initialValues,
+  packs,
 }: {
   siteId: string;
   accent: string;
   knowledgeNote: string;
+  /** Optional "Hazır paketle başla" section above the form. */
+  packs?: ReactNode;
   initialValues: {
     agentName: string;
     welcomeMessage: string;
@@ -53,6 +56,7 @@ export function PersonalityStep({
         </>
       }
     >
+      {packs}
       <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_24rem]">
         <form
           id="personality-form"

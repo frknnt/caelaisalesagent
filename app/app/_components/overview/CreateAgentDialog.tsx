@@ -1,27 +1,55 @@
 "use client";
 
-import { ArrowRight, Plus, SlidersHorizontal, Sparkles, X } from "lucide-react";
+import { ArrowRight, Plus, Sparkles, X } from "lucide-react";
 import Link from "next/link";
 import { useId, useRef } from "react";
 
 /**
  * "Yeni temsilci oluştur": the quick wizard (recommended) or the full manual
  * checklist. A native modal dialog: focus stays inside, Escape closes it.
+ * `tile` renders the trigger as an empty slot in the assistant grid.
  */
-export function CreateAgentDialog({ label }: { label: string }) {
+export function CreateAgentDialog({
+  label,
+  variant = "hero",
+  detail,
+}: {
+  label: string;
+  variant?: "hero" | "tile";
+  detail?: string;
+}) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
 
   return (
     <>
-      <button
-        type="button"
-        onClick={() => ref.current?.showModal()}
-        className="bg-ink focus-ring mt-9 inline-flex min-h-13 items-center gap-2 rounded-full px-7 text-[0.9375rem] font-semibold text-white transition hover:bg-black"
-      >
-        <Plus aria-hidden="true" className="size-4" />
-        {label}
-      </button>
+      {variant === "tile" ? (
+        <button
+          type="button"
+          onClick={() => ref.current?.showModal()}
+          className="border-line hover:border-edge hover:bg-mist focus-ring flex min-h-[15rem] w-full flex-col items-center justify-center gap-3 rounded-[1.25rem] border-2 border-dashed px-5 py-8 text-center transition-colors"
+        >
+          <span
+            aria-hidden="true"
+            className="bg-ink grid size-12 place-items-center rounded-full text-white"
+          >
+            <Plus className="size-5" />
+          </span>
+          <span className="font-semibold">{label}</span>
+          {detail ? (
+            <span className="text-body max-w-[16rem] text-sm">{detail}</span>
+          ) : null}
+        </button>
+      ) : (
+        <button
+          type="button"
+          onClick={() => ref.current?.showModal()}
+          className="bg-ink focus-ring mt-9 inline-flex min-h-13 items-center gap-2 rounded-full px-7 text-[0.9375rem] font-semibold text-white transition hover:bg-black"
+        >
+          <Plus aria-hidden="true" className="size-4" />
+          {label}
+        </button>
+      )}
       <dialog
         ref={ref}
         aria-labelledby={titleId}
@@ -62,9 +90,6 @@ export function CreateAgentDialog({ label }: { label: string }) {
                 >
                   Hızlı kurulum sihirbazı
                 </h3>
-                <span className="bg-cael-soft text-cael-ink rounded-full px-2.5 py-0.5 text-xs font-semibold">
-                  Önerilen
-                </span>
               </div>
               <p className="text-body mt-1 text-sm">
                 Dört adımda bilgi kaynağını, kişiliği ve görünümü ayarlayın;
@@ -78,45 +103,6 @@ export function CreateAgentDialog({ label }: { label: string }) {
             >
               Sihirbazla oluştur
               <ArrowRight aria-hidden="true" className="size-4" />
-            </Link>
-          </section>
-
-          <p
-            aria-hidden="true"
-            className="text-body flex items-center gap-3 text-xs font-semibold"
-          >
-            <span className="bg-line h-px flex-1" />
-            veya
-            <span className="bg-line h-px flex-1" />
-          </p>
-
-          <section
-            aria-labelledby={`${titleId}-manual`}
-            className="bg-mist flex flex-col gap-5 rounded-[1.25rem] p-5 sm:flex-row sm:items-center sm:p-6"
-          >
-            <span
-              aria-hidden="true"
-              className="bg-paper border-line grid size-14 shrink-0 place-items-center rounded-2xl border"
-            >
-              <SlidersHorizontal className="size-6" />
-            </span>
-            <div className="min-w-0 flex-1">
-              <h3
-                id={`${titleId}-manual`}
-                className="text-lg font-semibold tracking-tight"
-              >
-                Manuel kurulum
-              </h3>
-              <p className="text-body mt-1 text-sm">
-                Site, bilgi, form, yönlendirme ve yayın adımlarını tek tek
-                kendiniz yapılandırın.
-              </p>
-            </div>
-            <Link
-              href="/app/onboarding"
-              className="border-line bg-paper hover:border-edge focus-ring inline-flex min-h-12 shrink-0 items-center justify-center rounded-full border px-6 text-sm font-semibold"
-            >
-              Manuel kurulumu aç
             </Link>
           </section>
         </div>

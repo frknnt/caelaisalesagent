@@ -9,7 +9,7 @@ export default function Loading() {
           {[0, 1].map((item) => (
             <div
               key={item}
-              className="bg-mist rounded-card h-48 animate-pulse"
+              className="h-48 animate-pulse rounded-[1.25rem] bg-mist"
             />
           ))}
         </div>

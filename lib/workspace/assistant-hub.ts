@@ -40,9 +40,7 @@ export function agentTabs({
     {
       key: "publish",
       label: "Test et ve yayınla",
-      href: hasWizardSetup
-        ? `/app/setup?${site}&step=launch`
-        : "/app/onboarding",
+      href: hasWizardSetup ? `/app/setup?${site}&step=launch` : "/app/setup",
     },
   ];
   if (canSeeData)
@@ -121,8 +119,8 @@ export function openTodos(facts: HubFacts): Todo[] {
       title: "Alan adınızı doğrulayın",
       detail:
         "Site taraması ve canlı kurulum kodu doğrulanmış alan adı ister. Önizleme kodu 30 gün çalışır.",
-      action: "Kurulumu aç",
-      href: "/app/onboarding",
+      action: "Alan adını doğrula",
+      href: "/app/deploy",
     });
   if (facts.status !== "live")
     todos.push({

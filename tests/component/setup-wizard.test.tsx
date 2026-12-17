@@ -5,7 +5,12 @@ vi.mock("@/app/app/setup/actions", () => ({
   startSetup: vi.fn(async () => ({ error: null })),
   savePersonality: vi.fn(async () => ({ error: null })),
   saveLook: vi.fn(async () => ({ error: null })),
-  markInstalled: vi.fn(async () => ({ error: null })),
+  publishSetup: vi.fn(async () => ({ error: null })),
+  addSetupWebsite: vi.fn(async () => ({ error: null })),
+  applyTemplatePack: vi.fn(async () => ({ error: null })),
+}));
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ refresh: vi.fn() }),
 }));
 vi.mock("@/app/app/agent/actions", () => ({
   previewAgentDraft: vi.fn(async () => ({
@@ -97,35 +102,114 @@ describe("setup wizard", () => {
     expect(within(preview).getByText("Kargo")).toBeTruthy();
   });
 
-  it("shows the install code with guides, or explains why there is none", () => {
-    const props = {
-      siteId: "5d240891-825f-4d76-b68b-4c8db5988df8",
-      versionId: "6d240891-825f-4d76-b68b-4c8db5988df8",
-      name: "Örnek Asistanı",
-      welcome: "Merhaba",
-      starters: ["Kargo"],
-      accent: "#1d4ed8",
-      canInstall: true,
-    };
-    const { unmount } = render(
+  const launch = {
+    siteId: "5d240891-825f-4d76-b68b-4c8db5988df8",
+    versionId: "6d240891-825f-4d76-b68b-4c8db5988df8",
+    name: "Örnek Asistanı",
+    welcome: "Merhaba",
+    starters: ["Kargo"],
+    accent: "#1d4ed8",
+    canInstall: true,
+    canPublish: true,
+    published: false,
+    installedAt: null,
+    checks: [
+      { label: "Kişilik ve karşılama mesajı kaydedildi", done: true },
+      {
+        label: "Onaylı bilgi kaynağı yok",
+        done: false,
+        hint: "Eğitim sayfasında bilgiyi onaylayın.",
+        href: "/app/knowledge",
+      },
+    ],
+  };
+
+  it("asks to publish after the test, with a summary from real state", () => {
+    render(
       <LaunchStep
-        {...props}
+        {...launch}
         snippet='<script data-site-key="cael_pk_x"></script>'
         hostname="ornek.com"
       />,
     );
     fireEvent.click(screen.getByRole("button", { name: "Devam et" }));
+    expect(
+      screen.getByRole("heading", { name: "Temsilcinizi yayınlayın" }),
+    ).toBeTruthy();
+    const summary = screen.getByRole("list", { name: "Yayın öncesi özet" });
+    expect(within(summary).getByText(/Onaylı bilgi kaynağı yok/)).toBeTruthy();
+    expect(within(summary).getByText("(eksik)", { exact: false })).toBeTruthy();
+    expect(
+      within(summary).getByRole("link", { name: "Aç" }).getAttribute("href"),
+    ).toBe("/app/knowledge");
+    expect(screen.getByRole("button", { name: "Yayınla" })).toBeTruthy();
+  });
+
+  it("does not let a member without the role publish", () => {
+    render(
+      <LaunchStep
+        {...launch}
+        canPublish={false}
+        snippet={null}
+        hostname={null}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Devam et" }));
+    expect(screen.queryByRole("button", { name: "Yayınla" })).toBeNull();
+    expect(screen.getByText(/düzenleme yetkisi olan/)).toBeTruthy();
+  });
+
+  it("shows the install code and waits for the widget to load", () => {
+    const { rerender } = render(
+      <LaunchStep
+        {...launch}
+        published
+        versionId={null}
+        initialPhase="deploy"
+        snippet='<script data-site-key="cael_pk_x"></script>'
+        hostname="ornek.com"
+      />,
+    );
     expect(screen.getByText(/cael_pk_x/)).toBeTruthy();
     fireEvent.click(screen.getByRole("tab", { name: "Shopify" }));
     expect(screen.getByText(/theme.liquid/)).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Tamam, sitemde" })).toBeTruthy();
-    unmount();
+    expect(screen.getByText("Kurulum bekleniyor.")).toBeTruthy();
+    expect(
+      screen.getByRole("button", { name: "Şimdi kontrol et" }),
+    ).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Tamam, sitemde" })).toBeNull();
+    expect(
+      screen.getByRole("link", { name: "Panele dön" }).getAttribute("href"),
+    ).toBe("/app");
 
-    render(<LaunchStep {...props} snippet={null} hostname={null} />);
-    fireEvent.click(screen.getByRole("button", { name: "Devam et" }));
+    rerender(
+      <LaunchStep
+        {...launch}
+        published
+        versionId={null}
+        initialPhase="deploy"
+        installedAt="2026-12-15T10:00:00Z"
+        snippet='<script data-site-key="cael_pk_x"></script>'
+        hostname="ornek.com"
+      />,
+    );
+    expect(screen.getByText(/Kuruldu: temsilciniz ornek.com/)).toBeTruthy();
+  });
+
+  it("asks for a website when the setup has none", () => {
+    render(
+      <LaunchStep
+        {...launch}
+        initialPhase="deploy"
+        snippet={null}
+        hostname={null}
+      />,
+    );
     expect(
       screen.getByText("Kurulum kodu için bir web sitesi gerekir"),
     ).toBeTruthy();
-    expect(screen.queryByRole("button", { name: "Tamam, sitemde" })).toBeNull();
+    expect(screen.getByLabelText("Alan adı")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Kodu hazırla" })).toBeTruthy();
+    expect(screen.getByText(/Temsilci henüz yayınlanmadı/)).toBeTruthy();
   });
 });

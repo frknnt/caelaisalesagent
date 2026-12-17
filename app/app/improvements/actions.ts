@@ -14,8 +14,8 @@ import {
 } from "@/lib/improvements/repository";
 import { analyzeBottlenecks } from "@/lib/improvements/suggestions";
 import { IMPROVEMENT_PROMPT_VERSION } from "@/lib/improvements/types";
-import { demoLlmAdapter } from "@/lib/llm/adapters/demo";
-import { createLlmPort, readLlmConfig } from "@/lib/llm/config";
+import { readLlmConfig } from "@/lib/llm/config";
+import { serverLlm } from "@/lib/llm/registry";
 import { createLogger } from "@/lib/observability/logger";
 import { readRequestContext } from "@/lib/observability/request-context";
 import { supabaseLlmMetricsSink } from "@/lib/observability/supabase-sinks";
@@ -23,8 +23,6 @@ import { createClient } from "@/lib/supabase/server";
 
 import { analysisWindow } from "./window";
 
-/** Registered adapters. A real provider is added here and in the widget. */
-const adapters = { demo: demoLlmAdapter };
 const UUID =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const value = (form: FormData, key: string) =>
@@ -85,7 +83,7 @@ export async function generatePromptDraft(formData: FormData) {
   if (!config.ok) return back(siteId, "draft_unavailable");
   let port;
   try {
-    port = createLlmPort(config.value, adapters);
+    port = serverLlm(config.value);
   } catch {
     logger.error("improvement.provider_unavailable", null);
     return back(siteId, "draft_unavailable");

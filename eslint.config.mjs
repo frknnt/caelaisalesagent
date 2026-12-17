@@ -29,6 +29,7 @@ export default defineConfig([
     },
   },
   globalIgnores([
+    ".claude/**",
     ".next/**",
     ".next-*/**",
     "playwright-report/**",

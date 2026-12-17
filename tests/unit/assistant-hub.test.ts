@@ -44,7 +44,7 @@ describe("agent workspace", () => {
       agentTabs({ siteId: site, hasWizardSetup: false, canSeeData: true }).map(
         (tab) => tab.href,
       ),
-    ).toEqual(expect.arrayContaining(["/app/onboarding", "/app/privacy"]));
+    ).toEqual(expect.arrayContaining(["/app/setup", "/app/privacy"]));
   });
 
   it("reads the agent status from its versions and switches", () => {

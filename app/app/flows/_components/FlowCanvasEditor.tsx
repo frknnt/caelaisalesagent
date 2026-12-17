@@ -49,8 +49,9 @@ const button =
 const primary =
   "focus-ring min-h-11 rounded-full bg-black px-5 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50";
 const input =
-  "focus-ring border-line mt-1 min-h-11 w-full rounded-lg border bg-white px-3 py-2";
-const panel = "rounded-card border-line bg-paper space-y-4 border p-5";
+  "focus-ring border-line mt-2 min-h-11 w-full rounded-xl border bg-paper px-4 py-3 text-sm disabled:bg-mist";
+const panel =
+  "border-line space-y-4 rounded-[1.25rem] border bg-paper p-5 sm:p-6";
 
 const NODE_W = 208;
 const NODE_H = 76;
@@ -206,7 +207,7 @@ export function FlowCanvasEditor({
             {issues.map((issue, index) => (
               <li
                 key={`${issue.code}-${index}`}
-                className="rounded-lg border border-red-300 bg-red-50 p-3 text-sm"
+                className="border-rose-ink bg-rose-soft text-rose-ink rounded-xl border p-3 text-sm"
               >
                 <span className="font-semibold">
                   {ISSUE_LABEL[issue.code] ?? issue.code.replaceAll("_", " ")}
@@ -437,7 +438,7 @@ export function FlowCanvasEditor({
             {canvas.versions.map((version) => (
               <li
                 key={version.id}
-                className="border-line flex flex-wrap items-center gap-3 rounded-lg border bg-white p-3 text-sm"
+                className="border-line flex flex-wrap items-center gap-3 rounded-xl border bg-paper p-3 text-sm"
               >
                 <span className="font-semibold">v{version.versionNumber}</span>
                 <span>{VERSION_STATE[version.state] ?? version.state}</span>

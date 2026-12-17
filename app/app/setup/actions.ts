@@ -3,12 +3,22 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
+import { loadAgentVersion } from "@/lib/agent-settings/repository";
 import { AuthorizationError, requireAuthorization } from "@/lib/auth/guard";
 import type { Permission } from "@/lib/auth/permissions";
 import { canonicalSourceKey, sha256 } from "@/lib/knowledge/hash";
-import { packRuntimeDefaults } from "@/lib/onboarding/template-packs";
+import { draftRuntime } from "@/lib/llm/registry";
+import { normalizeHostname } from "@/lib/onboarding/steps";
+import {
+  isTemplatePackKey,
+  packRuntimeDefaults,
+  templatePacks,
+} from "@/lib/onboarding/template-packs";
 import { createClient } from "@/lib/supabase/server";
-import { isAssistantLine } from "@/lib/workspace/assistant-line";
+import {
+  isAssistantLine,
+  lineDefinitions,
+} from "@/lib/workspace/assistant-line";
 import {
   isAccent,
   isPlatformFor,
@@ -172,22 +182,34 @@ export async function savePersonality(
       .eq("publication_status", "approved"),
     client
       .from("agents")
-      .select("draft_version_id")
+      .select("draft_version_id, published_version_id")
       .eq("site_id", siteId)
       .maybeSingle(),
   ]);
+  // Keep the tone and guard rails already chosen (a template pack or the
+  // agent settings page); only a brand-new agent takes the line defaults.
+  const current = agent?.draft_version_id
+    ? await loadAgentVersion(client, agent.draft_version_id)
+    : agent?.published_version_id
+      ? await loadAgentVersion(client, agent.published_version_id)
+      : null;
+  const runtime = draftRuntime(packRuntimeDefaults);
+  if (!runtime)
+    return failure(
+      "Model ayarları geçersiz. Lütfen destek ekibiyle iletişime geçin.",
+    );
   const saved = await client.rpc("save_agent_draft", {
     p_site_id: siteId,
     p_expected_draft_id: (agent?.draft_version_id ?? null) as string,
     p_agent_name: agentName,
-    p_tone: defaults.tone,
+    p_tone: current?.tone ?? defaults.tone,
     p_welcome_message: welcomeMessage,
-    p_forbidden_topics: defaults.forbiddenTopics,
-    p_handoff_policy: defaults.handoffPolicy,
-    p_provider: packRuntimeDefaults.provider,
-    p_model: packRuntimeDefaults.model,
-    p_per_call_cost_limit_micros: packRuntimeDefaults.perCallCostLimitMicros,
-    p_daily_cost_limit_micros: packRuntimeDefaults.dailyCostLimitMicros,
+    p_forbidden_topics: current?.forbiddenTopics ?? defaults.forbiddenTopics,
+    p_handoff_policy: current?.handoffPolicy ?? defaults.handoffPolicy,
+    p_provider: runtime.provider,
+    p_model: runtime.model,
+    p_per_call_cost_limit_micros: runtime.perCallCostLimitMicros,
+    p_daily_cost_limit_micros: runtime.dailyCostLimitMicros,
     p_rate_limit_per_minute: packRuntimeDefaults.rateLimitPerMinute,
     p_source_ids: (sources ?? []).map((source) => source.id),
   });
@@ -248,22 +270,228 @@ export async function saveLook(
   redirect(`/app/setup?site=${siteId}&step=launch`);
 }
 
-/** "Done, it's on my site": recorded as the owner's statement. */
-export async function markInstalled(
+/**
+ * Step 4: put the reviewed draft live. "Kuruldu" is not set here: the setup
+ * is marked installed only when the widget first loads on the site.
+ */
+export async function publishSetup(
   _state: SetupFormState,
   form: FormData,
 ): Promise<SetupFormState> {
-  const siteId = text(form, "siteId");
-  if (!uuid.test(siteId)) return failure("Kurulum bulunamadı.");
   const auth = await authorize(
-    "organization:update",
-    "Bunu yalnız çalışma alanı sahibi veya yöneticisi işaretleyebilir.",
+    "agent:manage",
+    "Temsilciyi yayınlama yetkiniz yok.",
   );
   if (!auth.context) return failure(auth.error);
-  const { error } = await (
-    await createClient()
-  ).rpc("mark_assistant_installed", { p_site_id: siteId });
-  if (error) return failure("Kaydedilemedi. Tekrar deneyin.");
+  const siteId = text(form, "siteId");
+  const versionId = text(form, "versionId");
+  const setup = uuid.test(siteId) ? await setupFor(siteId) : null;
+  if (
+    !setup ||
+    setup.organization_id !== auth.context.activeMembership.organization_id ||
+    !uuid.test(versionId)
+  )
+    return failure("Kurulum bulunamadı.");
+  const client = await createClient();
+  const { data: agent } = await client
+    .from("agents")
+    .select("id")
+    .eq("site_id", siteId)
+    .maybeSingle();
+  if (!agent) return failure("Önce temsilcinin kişiliğini kaydedin.");
+  const { error } = await client.rpc("publish_agent_version", {
+    p_agent_id: agent.id,
+    p_version_id: versionId,
+  });
+  if (error)
+    return failure(
+      error.code === "40001"
+        ? "Taslak başka bir sekmede değişti. Sayfayı yenileyip tekrar deneyin."
+        : "Yayınlanamadı. Önceki durum değişmedi; tekrar deneyin.",
+    );
   revalidatePath("/app", "layout");
-  redirect("/app");
+  redirect(`/app/setup?site=${siteId}&step=launch&phase=deploy`);
+}
+
+/**
+ * Optional: start from a sector pack of the assistant's line. Saves the
+ * pack's agent settings as the draft, queues its knowledge for approval and
+ * publishes its lead form and instant result. The knowledge is a starting
+ * text the owner approves on the Eğitim page before the agent can cite it.
+ */
+export async function applyTemplatePack(
+  _state: SetupFormState,
+  form: FormData,
+): Promise<SetupFormState> {
+  const auth = await authorize(
+    "agent:manage",
+    "Hazır paketi uygulama yetkiniz yok.",
+  );
+  if (!auth.context) return failure(auth.error);
+  const siteId = text(form, "siteId");
+  const packKey = text(form, "pack");
+  const setup = uuid.test(siteId) ? await setupFor(siteId) : null;
+  if (
+    !setup ||
+    setup.organization_id !== auth.context.activeMembership.organization_id
+  )
+    return failure("Kurulum bulunamadı.");
+  if (
+    !isTemplatePackKey(packKey) ||
+    !lineDefinitions[setup.line].templatePacks.includes(packKey)
+  )
+    return failure("Bu hat için hazır paket bulunamadı.");
+  const pack = templatePacks[packKey];
+  const client = await createClient();
+
+  if (
+    !(await queueText(
+      setup.organization_id,
+      siteId,
+      pack.knowledge.name,
+      pack.knowledge.text,
+    ))
+  )
+    return failure("Paket bilgisi kuyruğa alınamadı. Hiçbir şey değişmedi.");
+
+  const [{ data: sources }, { data: agent }] = await Promise.all([
+    client
+      .from("knowledge_sources")
+      .select("id")
+      .eq("site_id", siteId)
+      .eq("publication_status", "approved"),
+    client
+      .from("agents")
+      .select("draft_version_id")
+      .eq("site_id", siteId)
+      .maybeSingle(),
+  ]);
+  const runtime = draftRuntime(packRuntimeDefaults);
+  if (!runtime)
+    return failure(
+      "Model ayarları geçersiz. Lütfen destek ekibiyle iletişime geçin.",
+    );
+  const saved = await client.rpc("save_agent_draft", {
+    p_site_id: siteId,
+    p_expected_draft_id: (agent?.draft_version_id ?? null) as string,
+    p_agent_name: pack.agent.agentName,
+    p_tone: pack.agent.tone,
+    p_welcome_message: pack.agent.welcomeMessage,
+    p_forbidden_topics: pack.agent.forbiddenTopics,
+    p_handoff_policy: pack.agent.handoffPolicy,
+    p_provider: runtime.provider,
+    p_model: runtime.model,
+    p_per_call_cost_limit_micros: runtime.perCallCostLimitMicros,
+    p_daily_cost_limit_micros: runtime.dailyCostLimitMicros,
+    p_rate_limit_per_minute: packRuntimeDefaults.rateLimitPerMinute,
+    p_source_ids: (sources ?? []).map((source) => source.id),
+  });
+  if (saved.error)
+    return failure(
+      saved.error.code === "40001"
+        ? "Taslak başka bir sekmede değişti. Sayfayı yenileyip tekrar deneyin."
+        : "Paket ayarları kaydedilemedi.",
+    );
+
+  if (hasPermissionFor(auth.context.activeMembership.role)) {
+    const schema = await client.rpc("save_conversion_schema_draft", {
+      p_site_id: siteId,
+      p_schema_id: null as unknown as string,
+      p_expected_draft_id: null as unknown as string,
+      p_name: pack.schema.title,
+      p_definition: pack.schema,
+    });
+    if (!schema.error && schema.data) {
+      const { data: version } = await client
+        .from("conversion_schema_versions")
+        .select("schema_id")
+        .eq("id", schema.data)
+        .single();
+      if (version)
+        await client.rpc("publish_conversion_schema_version", {
+          p_schema_id: version.schema_id,
+          p_version_id: schema.data,
+        });
+    }
+    const result = await client.rpc("save_result_template_draft", {
+      p_site_id: siteId,
+      p_template_id: null as unknown as string,
+      p_expected_draft_id: null as unknown as string,
+      p_template_key: pack.result.templateKey,
+      p_name: pack.result.name,
+      p_vertical: pack.result.definition.vertical,
+      p_definition: pack.result.definition,
+    });
+    if (!result.error && result.data) {
+      const { data: version } = await client
+        .from("result_template_versions")
+        .select("template_id")
+        .eq("id", result.data)
+        .single();
+      if (version)
+        await client.rpc("publish_result_template_version", {
+          p_template_id: version.template_id,
+          p_version_id: result.data,
+        });
+    }
+  }
+
+  revalidatePath("/app", "layout");
+  redirect(`/app/setup?site=${siteId}&step=personality&pack=${packKey}`);
+}
+
+function hasPermissionFor(role: string) {
+  return role === "owner" || role === "admin" || role === "editor";
+}
+
+/**
+ * A setup started without a website gets its preview domain and install key
+ * here, so the install code can be shown.
+ */
+export async function addSetupWebsite(
+  _state: SetupFormState,
+  form: FormData,
+): Promise<SetupFormState> {
+  const auth = await authorize(
+    "organization:update",
+    "Web sitesini yalnız çalışma alanı sahibi veya yöneticisi ekleyebilir.",
+  );
+  if (!auth.context) return failure(auth.error);
+  const siteId = text(form, "siteId");
+  const setup = uuid.test(siteId) ? await setupFor(siteId) : null;
+  if (
+    !setup ||
+    setup.organization_id !== auth.context.activeMembership.organization_id
+  )
+    return failure("Kurulum bulunamadı.");
+  const hostname = normalizeHostname(
+    text(form, "hostname")
+      .replace(/^https?:\/\//i, "")
+      .split(/[/?#]/)[0] ?? "",
+  );
+  if (!hostname) return failure("www.ornek.com gibi bir alan adı girin.");
+  const client = await createClient();
+  const expiresAt = new Date(
+    Date.now() + 30 * 24 * 60 * 60 * 1000,
+  ).toISOString();
+  const { count } = await client
+    .from("domains")
+    .select("id", { count: "exact", head: true })
+    .eq("site_id", siteId);
+  if (!count) {
+    const domain = await client.rpc("add_preview_domain", {
+      p_site_id: siteId,
+      p_hostname: hostname,
+      p_expires_at: expiresAt,
+    });
+    if (domain.error) return failure("Alan adı eklenemedi. Tekrar deneyin.");
+  }
+  const key = await client.rpc("create_site_key", {
+    p_site_id: siteId,
+    p_environment: "preview",
+    p_expires_at: expiresAt,
+  });
+  if (key.error) return failure("Kurulum kodu oluşturulamadı.");
+  revalidatePath("/app", "layout");
+  redirect(`/app/setup?site=${siteId}&step=launch&phase=deploy`);
 }

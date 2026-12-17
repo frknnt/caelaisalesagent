@@ -277,14 +277,16 @@ async function loadQuota(organizationId: string) {
     status: billing.status,
     planName: billing.planName,
     used: usage?.used ?? 0,
-    limit: usage?.hardLimit ?? usage?.softLimit ?? null,
+    limit:
+      usage?.hardLimit == null ? null : usage.hardLimit + usage.graceAmount,
     periodEnd: billing.periodEnd,
     meters: (["agent", "site", "message"] as const).map((metric) => {
       const item = billing.usage.find((entry) => entry.metric === metric);
       return {
         metric,
         used: item?.used ?? 0,
-        limit: item?.hardLimit ?? item?.softLimit ?? null,
+        limit:
+          item?.hardLimit == null ? null : item.hardLimit + item.graceAmount,
       };
     }),
   };

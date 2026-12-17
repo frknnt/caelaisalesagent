@@ -11,6 +11,11 @@ import {
   type ConversionSchemaDefinition,
 } from "@/lib/conversion-schema/types";
 import { createClient } from "@/lib/supabase/server";
+import {
+  SettingsPageHeader,
+  settingsField,
+  settingsPill,
+} from "../_components/SettingsPageHeader";
 import { SchemaEditor } from "./_components/SchemaEditor";
 import {
   publishConversionVersion,
@@ -23,8 +28,6 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 export const dynamic = "force-dynamic";
-const input =
-  "focus-ring border-edge min-h-11 w-full border bg-paper px-3 py-2";
 const notices: Record<string, string> = {
   "draft-saved": "Taslak kaydedildi. Yayındaki formlar değişmedi.",
   published: "Taslak yeni oturumlar için yayınlandı.",
@@ -123,29 +126,27 @@ export default async function ConversionSchemasPage({
   const publicOrigin = (process.env.APP_BASE_URL ?? "").replace(/\/$/, "");
   const publicPath = schema ? `/forms/${schema.id}` : "";
   return (
-    <PageContainer width="wide" className="py-8 sm:py-12">
-      <header className="mb-8 flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="text-sm font-semibold uppercase tracking-wide text-violet-ink">
-            Dönüşüm stüdyosu
-          </p>
-          <h1 className="display-md mt-1">Dönüşüm formları</h1>
-          <p className="mt-2 max-w-2xl text-body">
-            Kod yazmadan alanlar, koşullar ve onaylardan çok adımlı form
-            oluşturun.
-          </p>
-        </div>
-        <Link
-          href="/app"
-          className="focus-ring text-link inline-flex min-h-11 items-center"
-        >
-          Çalışma alanına dön
-        </Link>
-      </header>
+    <PageContainer width="wide" className="pt-8 pb-16 sm:pt-12">
+      <SettingsPageHeader
+        siteName={site.name}
+        title="Dönüşüm formları"
+        description="Kod yazmadan alanlar, koşullar ve onaylardan çok adımlı formlar oluşturun. Değişiklikler yayınlanana kadar taslakta kalır."
+        sites={sites ?? []}
+        activeSiteId={site.id}
+        basePath="/app/conversions"
+        actions={
+          <Link
+            href={`/app/conversions?site=${encodeURIComponent(site.id)}&new=1`}
+            className={`${settingsPill} border-ink bg-night text-white`}
+          >
+            Yeni form
+          </Link>
+        }
+      />
       {notice ? (
         <p
           role="status"
-          className="mb-5 border border-mint bg-mint-soft px-4 py-3 text-mint-ink"
+          className="mb-5 rounded-xl border border-mint bg-mint-soft px-4 py-3 text-mint-ink"
         >
           {notice}
         </p>
@@ -153,7 +154,7 @@ export default async function ConversionSchemasPage({
       {error ? (
         <p
           role="alert"
-          className="mb-5 border border-rose-ink bg-rose-soft px-4 py-3 text-rose-ink"
+          className="mb-5 rounded-xl border border-rose-ink bg-rose-soft px-4 py-3 text-rose-ink"
         >
           {error.startsWith("INVALID_SCHEMA:")
             ? `Form tanımı geçersiz: ${error.slice("INVALID_SCHEMA:".length)}`
@@ -161,60 +162,35 @@ export default async function ConversionSchemasPage({
           Yeniden denemeden önce sayfayı yenileyin.
         </p>
       ) : null}
-      <div className="mb-6 grid gap-3 md:grid-cols-2">
-        <form className="flex items-end gap-3" aria-label="Site seçici">
-          <label className="grid grow gap-1 text-sm font-medium">
-            Site
-            <select className={input} name="site" defaultValue={site.id}>
-              {sites?.map((item) => (
-                <option key={item.id} value={item.id}>
-                  {item.name}
-                </option>
-              ))}
-            </select>
-          </label>
-          <button className="focus-ring min-h-11 border border-ink bg-ink px-4 text-white">
-            Aç
-          </button>
-        </form>
-        {schemas?.length ? (
-          <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
-            <form
-              className="flex min-w-0 items-end gap-3"
-              aria-label="Form seçici"
-            >
-              <input type="hidden" name="site" value={site.id} />
-              <label className="grid grow gap-1 text-sm font-medium">
-                Form
-                <select
-                  className={input}
-                  name="schema"
-                  defaultValue={schema?.id}
-                >
-                  {schemas.map((item) => (
-                    <option key={item.id} value={item.id}>
-                      {item.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <button className="focus-ring min-h-11 border border-ink px-4">
-                Aç
-              </button>
-            </form>
-            <Link
-              href={`/app/conversions?site=${encodeURIComponent(site.id)}&new=1`}
-              className="focus-ring inline-flex min-h-11 items-center justify-center border border-ink px-4"
-            >
-              Yeni form
-            </Link>
-          </div>
-        ) : null}
-      </div>
+      {schemas?.length ? (
+        <section className="border-line mb-6 rounded-[1.25rem] border bg-paper p-4 sm:p-5">
+          <form
+            className="flex min-w-0 flex-wrap items-end gap-3"
+            aria-label="Form seçici"
+          >
+            <input type="hidden" name="site" value={site.id} />
+            <label className="grid min-w-64 grow gap-1 text-sm font-semibold">
+              Düzenlenecek form
+              <select
+                className={settingsField}
+                name="schema"
+                defaultValue={schema?.id}
+              >
+                {schemas.map((item) => (
+                  <option key={item.id} value={item.id}>
+                    {item.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <button className={`${settingsPill} border-ink`}>Formu aç</button>
+          </form>
+        </section>
+      ) : null}
       <div className="grid min-w-0 gap-6 xl:grid-cols-[minmax(0,1.5fr)_minmax(19rem,0.7fr)]">
         <form
           action={saveConversionDraft}
-          className="grid min-w-0 gap-6 border border-line bg-paper p-5 sm:p-7"
+          className="border-line grid min-w-0 gap-6 rounded-[1.25rem] border bg-paper p-5 sm:p-7"
         >
           <input type="hidden" name="siteId" value={site.id} />
           <input type="hidden" name="schemaId" value={schema?.id ?? ""} />
@@ -223,7 +199,7 @@ export default async function ConversionSchemasPage({
             <label className="grid min-w-0 grow gap-1 text-sm font-medium">
               Form adı
               <input
-                className={input}
+                className={settingsField}
                 name="name"
                 minLength={2}
                 maxLength={120}
@@ -248,7 +224,7 @@ export default async function ConversionSchemasPage({
           )}
         </form>
         <aside className="grid min-w-0 content-start gap-6">
-          <section className="min-w-0 border border-line bg-paper p-5">
+          <section className="border-line min-w-0 rounded-[1.25rem] border bg-paper p-5">
             <h2 className="text-xl font-medium">Yayın kontrolleri</h2>
             <dl className="mt-4 grid gap-3 text-sm">
               <div>
@@ -277,7 +253,7 @@ export default async function ConversionSchemasPage({
             ) : null}
           </section>
           {schema && published ? (
-            <section className="min-w-0 border border-line bg-paper p-5">
+            <section className="border-line min-w-0 rounded-[1.25rem] border bg-paper p-5">
               <h2 className="text-xl font-medium">Yayınlanan yüzeyler</h2>
               <p className="mt-2 text-sm text-body">
                 Bu sürüm tek doğrulama sözleşmesiyle sohbet, satır içi, açılır
@@ -294,7 +270,7 @@ export default async function ConversionSchemasPage({
                 Satır içi yerleştirme
               </p>
               <code
-                className="focus-ring mt-1 block overflow-x-auto bg-mist p-3 text-xs text-ink"
+                className="focus-ring mt-2 block overflow-x-auto rounded-xl bg-mist p-3 text-xs text-ink"
                 tabIndex={0}
               >
                 {`<script async src="${publicOrigin}/conversion/v1/loader.js" data-schema-id="${schema.id}" data-surface="inline"></script>`}
@@ -303,7 +279,7 @@ export default async function ConversionSchemasPage({
                 Açılır pencere tetikleyicisi
               </p>
               <code
-                className="focus-ring mt-1 block overflow-x-auto bg-mist p-3 text-xs text-ink"
+                className="focus-ring mt-2 block overflow-x-auto rounded-xl bg-mist p-3 text-xs text-ink"
                 tabIndex={0}
               >
                 {`<script async src="${publicOrigin}/conversion/v1/loader.js" data-schema-id="${schema.id}" data-surface="modal" data-label="Formu aç"></script>`}
@@ -315,12 +291,15 @@ export default async function ConversionSchemasPage({
               </p>
             </section>
           ) : null}
-          <section className="min-w-0 border border-line bg-paper p-5">
+          <section className="border-line min-w-0 rounded-[1.25rem] border bg-paper p-5">
             <h2 className="text-xl font-medium">Sürüm geçmişi</h2>
             {versions?.length ? (
               <ol className="mt-4 grid gap-3">
                 {versions.map((version) => (
-                  <li key={version.id} className="border border-line p-3">
+                  <li
+                    key={version.id}
+                    className="border-line rounded-xl border p-3"
+                  >
                     <p className="font-medium">
                       Sürüm {version.version_number}
                     </p>

@@ -11,7 +11,7 @@ import {
 } from "@/lib/conversion-schema/types";
 
 const input =
-  "focus-ring border-edge min-h-11 w-full border bg-paper px-3 py-2";
+  "focus-ring border-line mt-2 min-h-11 w-full rounded-xl border bg-paper px-4 py-3 text-sm disabled:bg-mist";
 
 const fieldTypeLabels: Record<FieldType, string> = {
   text: "metin",
@@ -151,7 +151,7 @@ export function SchemaEditor({
           <button
             key={type}
             type="button"
-            className="focus-ring min-h-11 border border-line bg-mist px-3 text-sm"
+            className="border-line focus-ring min-h-11 rounded-full border bg-mist px-4 text-sm font-semibold"
             onClick={() => addField(type)}
           >
             + {fieldTypeLabels[type]}
@@ -162,7 +162,7 @@ export function SchemaEditor({
         {schema.steps.map((step, stepIndex) => (
           <section
             key={step.id}
-            className="min-w-0 border border-line bg-mist p-4"
+            className="border-line min-w-0 rounded-[1.25rem] border bg-mist p-4 sm:p-5"
             aria-labelledby={`${step.id}-title`}
           >
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
@@ -210,7 +210,7 @@ export function SchemaEditor({
                 return (
                   <li
                     key={field.id}
-                    className="min-w-0 border border-line bg-paper p-4"
+                    className="border-line min-w-0 rounded-2xl border bg-paper p-4"
                   >
                     <div className="grid gap-3 md:grid-cols-[minmax(0,1fr)_12rem]">
                       <label className="grid gap-1 text-sm font-medium">
@@ -268,7 +268,7 @@ export function SchemaEditor({
                       <label className="flex min-h-11 items-center gap-2">
                         Adım
                         <select
-                          className="focus-ring min-h-11 border border-line bg-paper px-2"
+                          className="border-line focus-ring min-h-11 rounded-xl border bg-paper px-3"
                           value={step.id}
                           onChange={(event) =>
                             setSchema({
@@ -648,7 +648,7 @@ export function SchemaEditor({
       </div>
       <button
         type="button"
-        className="focus-ring min-h-11 border border-line bg-paper px-4"
+        className="border-line focus-ring min-h-11 rounded-full border bg-paper px-4 text-sm font-semibold"
         onClick={() =>
           setSchema({
             ...schema,
@@ -665,7 +665,7 @@ export function SchemaEditor({
       >
         Adım ekle
       </button>
-      <section className="border border-line p-4">
+      <section className="border-line rounded-[1.25rem] border p-4 sm:p-5">
         <h2 className="font-medium">Başarı aksiyonu</h2>
         <div className="mt-3 grid gap-3 md:grid-cols-[12rem_1fr]">
           <select
@@ -711,14 +711,14 @@ export function SchemaEditor({
       </section>
       <button
         type="button"
-        className="focus-ring min-h-11 border border-violet-ink px-4 text-violet-ink"
+        className="focus-ring min-h-11 rounded-full border border-violet-ink px-4 text-sm font-semibold text-violet-ink"
         onClick={() => setPreview((value) => !value)}
       >
         {preview ? "Önizlemeyi kapat" : "Formu önizle"}
       </button>
       {preview ? (
         <section
-          className="border-2 border-violet-ink bg-paper p-5"
+          className="rounded-[1.25rem] border-2 border-violet-ink bg-paper p-5"
           aria-label="Form önizlemesi"
         >
           <p className="text-xs font-semibold uppercase tracking-wide text-violet-ink">

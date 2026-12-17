@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { loadAgentVersion } from "@/lib/agent-settings/repository";
 import { AuthorizationError, requireAuthorization } from "@/lib/auth/guard";
 import { hasPermission } from "@/lib/auth/permissions";
+import { templatePacks } from "@/lib/onboarding/template-packs";
 import { createClient } from "@/lib/supabase/server";
 import {
   isAssistantLine,
@@ -21,8 +22,9 @@ import {
 } from "@/lib/workspace/assistant-setup";
 
 import { KnowledgeStep } from "./_components/KnowledgeStep";
-import { LaunchStep } from "./_components/LaunchStep";
+import { LaunchStep, type LaunchCheck } from "./_components/LaunchStep";
 import { LookStep } from "./_components/LookStep";
+import { PackPicker } from "./_components/PackPicker";
 import { PersonalityStep } from "./_components/PersonalityStep";
 
 export const metadata: Metadata = {
@@ -74,18 +76,19 @@ export default async function SetupPage({
     { data: agent },
     { data: key },
     { data: domain },
+    { count: approvedSources },
   ] = await Promise.all([
     client
       .from("assistant_setups")
       .select(
-        "line, platform, website_url, conversation_starters, role_description, sites(name, widget_accent_color, widget_position)",
+        "line, platform, website_url, conversation_starters, role_description, installed_at, sites(name, widget_accent_color, widget_position)",
       )
       .eq("site_id", siteId)
       .eq("organization_id", membership.organization_id)
       .maybeSingle(),
     client
       .from("agents")
-      .select("draft_version_id")
+      .select("draft_version_id, published_version_id")
       .eq("site_id", siteId)
       .maybeSingle(),
     client
@@ -105,6 +108,11 @@ export default async function SetupPage({
       .eq("environment", "preview")
       .limit(1)
       .maybeSingle(),
+    client
+      .from("knowledge_sources")
+      .select("id", { count: "exact", head: true })
+      .eq("site_id", siteId)
+      .eq("publication_status", "approved"),
   ]);
   if (error) throw new Error("setup_unavailable");
   if (!setup || !setup.sites || !isAssistantLine(setup.line))
@@ -112,9 +120,12 @@ export default async function SetupPage({
 
   const site = setup.sites;
   const line = setup.line;
-  const version = agent?.draft_version_id
-    ? await loadAgentVersion(client, agent.draft_version_id)
-    : null;
+  // The draft is what the wizard edits; once everything is published the
+  // live version stands in for it.
+  const versionId = agent?.draft_version_id ?? agent?.published_version_id;
+  const version = versionId ? await loadAgentVersion(client, versionId) : null;
+  const draftId = agent?.draft_version_id ?? null;
+  const published = Boolean(agent?.published_version_id);
   const draft = personalityDraft(line, site.name);
   const starters = setup.conversation_starters.length
     ? setup.conversation_starters
@@ -137,9 +148,24 @@ export default async function SetupPage({
     const knowledgeNote = setup.website_url
       ? `${new URL(setup.website_url).hostname}: alan adı doğrulanınca taranır.`
       : "Bilgi metniniz işleniyor; Bilgi sayfasında onaylayın.";
+    const packs = lineDefinitions[line].templatePacks.map((key) => ({
+      key,
+      label: templatePacks[key].label,
+      summary: templatePacks[key].summary,
+    }));
     return (
       <PersonalityStep
+        key={version?.id ?? "new"}
         siteId={siteId}
+        packs={
+          hasPermission(membership.role, "agent:manage") && packs.length ? (
+            <PackPicker
+              siteId={siteId}
+              packs={packs}
+              applied={typeof params.pack === "string" ? params.pack : null}
+            />
+          ) : null
+        }
         accent={site.widget_accent_color}
         knowledgeNote={
           platform ? `${platform} · ${knowledgeNote}` : knowledgeNote
@@ -167,15 +193,45 @@ export default async function SetupPage({
     );
 
   const origin = (process.env.APP_BASE_URL ?? "").replace(/\/$/, "");
+  const snippet = key && origin ? embedSnippet(origin, key.public_key) : null;
+  const checks: LaunchCheck[] = [
+    {
+      label: "Kişilik ve karşılama mesajı kaydedildi",
+      done: true,
+    },
+    approvedSources
+      ? {
+          label: `${approvedSources} onaylı bilgi kaynağı`,
+          done: true,
+        }
+      : {
+          label: "Onaylı bilgi kaynağı yok",
+          done: false,
+          hint: "Temsilci onaylanmamış bilgiyi kullanmaz; o zamana kadar soruları ekibinize devreder. Eğitim sayfasında bilgiyi onaylayın.",
+          href: "/app/knowledge",
+        },
+    snippet
+      ? { label: "Kurulum kodu hazır", done: true }
+      : {
+          label: "Kurulum kodu yok",
+          done: false,
+          hint: "Yayından sonra alan adınızı ekleyince kod hazırlanır.",
+        },
+  ];
   return (
     <LaunchStep
       siteId={siteId}
-      versionId={version.id}
+      versionId={draftId}
+      published={published}
+      checks={checks}
+      installedAt={setup.installed_at}
+      canPublish={hasPermission(membership.role, "agent:manage")}
+      initialPhase={!draftId || params.phase === "deploy" ? "deploy" : "test"}
       name={version.agentName}
       welcome={version.welcomeMessage}
       starters={starters}
       accent={site.widget_accent_color}
-      snippet={key && origin ? embedSnippet(origin, key.public_key) : null}
+      snippet={snippet}
       hostname={domain?.hostname ?? null}
       canInstall={hasPermission(membership.role, "organization:update")}
     />

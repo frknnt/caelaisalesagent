@@ -31,14 +31,14 @@ export default function PrivacyPage() {
               verirseniz şirketiniz.
             </li>
             <li>
-              Ücretsiz başla formu: adınız, iş e-postanız, şirketiniz ve
+              Demo planlama formu: adınız, iş e-postanız, şirketiniz ve
               seçtiğiniz ajan modu ile kanal.
             </li>
             <li>Giriş: oturum açmak için e-posta adresiniz ve şifreniz.</li>
           </ul>
           <h2>Neden kullanıyoruz</h2>
           <p>
-            Form bilgilerini talebinizi yanıtlamak ve ücretsiz başla talebinde
+            Form bilgilerini talebinizi yanıtlamak ve demo talebinizin ardından
             sizi bir çalışma alanına davet etmek için kullanırız. Giriş
             bilgilerini yalnız sizin olduğunuzu doğrulamak için kullanırız.
           </p>

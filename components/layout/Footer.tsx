@@ -30,9 +30,9 @@ const reach = [
 ];
 
 const accountLinks = [
-  { label: "Ücretsiz başla", href: routes.startFree },
+  { label: "Demo planla", href: routes.startFree },
   { label: "Giriş yap", href: routes.signIn },
-  { label: "Demo planla", href: routes.bookDemo },
+  { label: "Fiyatlar", href: "/pricing" },
   { label: "Dokümantasyon", href: routes.documentation },
 ];
 
@@ -61,14 +61,14 @@ export function Footer() {
                 <Mail className="size-4" aria-hidden="true" />
               </span>
               <span className="text-[0.875rem] text-[#5d6168]">
-                Ücretsiz hesabınızı açın
+                Satış temsilcinizi birlikte kuralım
               </span>
               <span className="ml-auto inline-flex min-h-9 items-center rounded-full bg-[#14161a] px-4 text-[0.8125rem] font-medium text-white transition-colors group-hover:bg-[#2a2d33]">
-                Başla
+                Demo planla
               </span>
             </Link>
             <p className="mt-3 text-[0.75rem] text-[#8a8e95]">
-              Kredi kartı gerekmez. Verilerinizi nasıl işlediğimiz{" "}
+              Hesabınızı Cael ekibi açar. Verilerinizi nasıl işlediğimiz{" "}
               <Link
                 href="/privacy"
                 className="underline underline-offset-2 hover:text-[#14161a]"

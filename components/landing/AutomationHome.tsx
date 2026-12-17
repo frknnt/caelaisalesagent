@@ -1,4 +1,3 @@
-import { Check } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -28,7 +27,6 @@ import {
 } from "@/components/landing/automation/PrinciplesCarousel";
 import { heroCopy, homeStats, systemCopy } from "@/data/home-tr";
 import { routes } from "@/data/navigation";
-import { pricingPlans } from "@/data/pricing";
 import { cn } from "@/lib/cn";
 
 const container = siteContainer;
@@ -58,7 +56,7 @@ function Hero() {
         </p>
         <div className="mt-7 flex animate-[rise_1s_var(--ease-out-soft)_0.3s_both] flex-wrap justify-center gap-3">
           <PillLink href={routes.startFree}>{heroCopy.primary}</PillLink>
-          <PillLink href={routes.bookDemo} tone="light">
+          <PillLink href="/pricing" tone="light">
             {heroCopy.secondary}
           </PillLink>
         </div>
@@ -329,94 +327,14 @@ function Pricing() {
     <section className="py-16 sm:py-24">
       <div className={container}>
         <CenterHeading
-          title="Basit ve şeffaf fiyatlandırma"
-          text="Önce ücretsiz kurun ve test edin; yayın kapsamını ekibinizle birlikte belirleyin."
+          title="Planınızı birlikte belirleyelim"
+          text="Paket ve fiyatlar ekibinizin büyüklüğüne ve kullanımınıza göre belirlenir. Yayınlanan planları fiyatlar sayfasında görebilir ya da bir demo planlayabilirsiniz."
         />
-        <div className="mt-10 grid gap-3 lg:grid-cols-3">
-          {pricingPlans.map((plan) => {
-            const featured = plan.id === "team";
-            return (
-              <article
-                key={plan.id}
-                className={cn(
-                  "relative flex flex-col overflow-hidden rounded-[1.25rem] p-6",
-                  featured
-                    ? "bg-[#111214] text-white"
-                    : "bg-white ring-1 ring-black/[0.08]",
-                )}
-              >
-                {featured ? (
-                  <span
-                    aria-hidden="true"
-                    className="pointer-events-none absolute -top-24 -right-16 size-72 rounded-full bg-[radial-gradient(closest-side,rgb(205_235_148/0.55),transparent)] blur-xl"
-                  />
-                ) : null}
-                <h3 className="relative text-[1.0625rem] font-medium">
-                  {plan.name}
-                </h3>
-                <p
-                  className={cn(
-                    "relative text-[0.8125rem]",
-                    featured ? "text-white/60" : "text-[#6b6f76]",
-                  )}
-                >
-                  {plan.audience}
-                </p>
-                <p className="relative mt-6 text-[2rem] leading-none font-semibold tracking-[-0.03em]">
-                  {plan.price}
-                </p>
-                <p
-                  className={cn(
-                    "relative mt-1.5 text-[0.8125rem]",
-                    featured ? "text-white/60" : "text-[#6b6f76]",
-                  )}
-                >
-                  {plan.priceNote}
-                </p>
-                <Link
-                  href={plan.cta.href}
-                  className={cn(
-                    "relative mt-6 inline-flex min-h-11 items-center justify-center rounded-full text-[0.875rem] font-medium transition-colors",
-                    featured
-                      ? "bg-[#cdeb94] text-[#14161a] hover:bg-[#bfe07f]"
-                      : "bg-[#14161a] text-white hover:bg-[#2a2d33]",
-                  )}
-                >
-                  {plan.cta.label}
-                </Link>
-                <ul className="relative mt-6 space-y-3">
-                  {plan.features.map((feature) => (
-                    <li
-                      key={feature}
-                      className="flex items-start gap-2.5 text-[0.875rem]"
-                    >
-                      <span
-                        className={cn(
-                          "mt-0.5 grid size-4 shrink-0 place-items-center rounded-full",
-                          featured
-                            ? "bg-white text-[#14161a]"
-                            : "bg-[#14161a] text-white",
-                        )}
-                      >
-                        <Check
-                          className="size-2.5"
-                          strokeWidth={3}
-                          aria-hidden="true"
-                        />
-                      </span>
-                      <span
-                        className={
-                          featured ? "text-white/80" : "text-[#3d4148]"
-                        }
-                      >
-                        {feature}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </article>
-            );
-          })}
+        <div className="mt-8 flex flex-wrap justify-center gap-3">
+          <PillLink href={routes.startFree}>Demo planla</PillLink>
+          <PillLink href="/pricing" tone="light">
+            Planları görün
+          </PillLink>
         </div>
 
         <div className="relative mt-4 flex flex-col items-start justify-between gap-5 overflow-hidden rounded-[1.25rem] bg-[#111214] px-6 py-6 text-white sm:flex-row sm:items-center sm:px-8">
@@ -530,13 +448,13 @@ function Closing() {
               Satış akışınızı otomatikleştirmeye hazır mısınız?
             </h2>
             <p className="mx-auto mt-3 max-w-[30rem] text-[0.9375rem] leading-relaxed text-[#5d6168]">
-              Ajanınızı ücretsiz kurun, kendi bilgilerinizle test edin ve hazır
-              olduğunuzda yayınlayın.
+              Temsilcinizi birlikte kuralım; kendi bilgilerinizle test edin ve
+              hazır olduğunuzda yayınlayın.
             </p>
             <div className="mt-7 flex flex-wrap justify-center gap-3">
-              <PillLink href={routes.startFree}>Ücretsiz başla</PillLink>
-              <PillLink href={routes.bookDemo} tone="light">
-                Demo planla
+              <PillLink href={routes.startFree}>Demo planla</PillLink>
+              <PillLink href="/pricing" tone="light">
+                Planları görün
               </PillLink>
             </div>
           </div>

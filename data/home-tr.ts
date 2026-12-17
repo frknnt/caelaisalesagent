@@ -6,9 +6,9 @@ export const heroCopy = {
   title: "Kendi Yapay Zekâ Satış Temsilcinizi Kurun",
   description:
     "Her ziyaretçiyle anında konuşan, ihtiyacı nitelendiren ve toplantıyı takviminize yazan güvenli bir satış ajanı. Yalnızca onayladığınız bilgilerle.",
-  primary: "Ücretsiz Başla",
-  secondary: "Demo planla",
-  note: "Kredi kartı gerekmez. Kurulumdan önce ajanınızı kendi bilgilerinizle ücretsiz test edersiniz.",
+  primary: "Demo planla",
+  secondary: "Planları görün",
+  note: "Hesabınızı Cael ekibi açar. Yayından önce temsilcinizi kendi bilgilerinizle önizlemede test edersiniz.",
 };
 
 export interface HomeStat {
@@ -153,9 +153,9 @@ export const homeFaqTr: FaqItem[] = [
       "Cael web, mesajlaşma, e-posta, CRM ve takvim akışları için tasarlandı. Kullanabileceğiniz kanallar hesabınızda etkin olan entegrasyonlara bağlıdır.",
   },
   {
-    id: "credit-card",
-    question: "Başlamak için kredi kartı gerekiyor mu?",
+    id: "how-to-start",
+    question: "Nasıl başlarım?",
     answer:
-      "Hayır. Ödeme yöntemi eklemeden bir ajan kurabilir, onaylı bilgi ekleyebilir ve konuşmaları test edebilirsiniz.",
+      "Demo talebinizi gönderin. Cael ekibi hesabınızı açar ve planınızı sizinle birlikte belirler. Plan atanana kadar kurulumu yapıp temsilcinizi önizlemede deneyebilirsiniz; sitenizde canlı yanıt vermez.",
   },
 ];

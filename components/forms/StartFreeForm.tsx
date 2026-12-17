@@ -91,7 +91,7 @@ export function StartFreeForm() {
         />
         <ConsentFields />
         <Button type="submit" size="lg" disabled={pending}>
-          {pending ? "Gönderiliyor…" : "Ücretsiz Başla"}
+          {pending ? "Gönderiliyor…" : "Demo planla"}
         </Button>
       </form>
 
@@ -107,8 +107,8 @@ export function StartFreeForm() {
             İlk mesaj önizlemesi
           </p>
           <p className="bg-paper mt-3 rounded-[1.25rem] rounded-bl-md px-4 py-3 text-[0.9375rem] leading-snug">
-            Merhaba, ben Cael
-            {company.trim() ? `, ${company.trim()} için çalışan` : ""} bir yapay
+            Merhaba, ben Cael,{" "}
+            {company.trim() ? `${company.trim()} için çalışan ` : ""}bir yapay
             zekâ ajanıyım. Bana her şeyi sorabilir, istediğiniz an bir insanla
             görüşmek isteyebilirsiniz.
           </p>

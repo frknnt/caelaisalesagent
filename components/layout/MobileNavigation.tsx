@@ -113,7 +113,7 @@ export function MobileNavigation() {
             onClick={close}
           >
             <ButtonLink href={routes.startFree} size="lg">
-              Ücretsiz başla
+              Demo planla
             </ButtonLink>
             <ButtonLink href={routes.signIn} variant="outline" size="lg">
               Giriş yap

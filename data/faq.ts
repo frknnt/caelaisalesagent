@@ -36,33 +36,33 @@ export const homeFaq: FaqItem[] = [
 export const pricingFaq: FaqItem[] = [
   {
     id: "why-no-prices",
-    question: "Bu sayfada neden sabit fiyat yok?",
+    question: "Plan fiyatları nasıl belirlenir?",
     answer:
-      "Kullanıma dayalı faturalandırmayı tamamlarken ücretli planlar için teklif veriyoruz. Herhangi bir ücret alınmadan önce yazılı teklif alırsınız; ilk ajanınızı kurmak ücretsiz kalır.",
+      "Planlar ekip büyüklüğünüze ve kullanımınıza göre belirlenir. Yayınlanan planlar bu sayfada fiyatıyla görünür; yayınlanan plan yoksa size yazılı teklif hazırlarız. Herhangi bir ücret alınmadan önce teklifi yazılı olarak alırsınız.",
   },
   {
-    id: "credit-card",
-    question: "Başlamak için kredi kartı gerekiyor mu?",
+    id: "how-to-start",
+    question: "Nasıl başlarım?",
     answer:
-      "Hayır. Ödeme yöntemi eklemeden bir ajan kurabilir, onaylı bilgi ekleyebilir ve konuşmaları test edebilirsiniz.",
+      "Demo talebinizi gönderin. Cael ekibi hesabınızı açar ve planınızı sizinle birlikte belirler. Plan atanana kadar kurulumu yapıp temsilcinizi önizlemede deneyebilirsiniz; sitenizde canlı yanıt vermez.",
   },
   {
     id: "usage",
     question: "Kullanım olarak ne sayılır?",
     answer:
-      "Planlar aktif ajan, açık kanal ve aylık konuşma sayısına göre kapsamlanır. Temsilcinin devraldığı bir konuşma da bir kez sayılır.",
+      "Mesaj ve kaynak işleme kullanımı her fatura döneminde yeniden hesaplanır. Temsilci, site, kullanıcı, bağlantı ve depolama kullanımınızı Abonelik sayfasından takip edebilirsiniz.",
   },
   {
     id: "limits",
     question: "Bir limite ulaştığımızda ne olur?",
     answer:
-      "Ajan doğaçlama yapmaz. Yeni konuşmalar iletişim formunuza düşer ya da doğrudan bir temsilciye gider; hesap sahiplerine bildirim gönderilir.",
+      "Mesaj hakkınız bittiğinde görüşme ekibinize devredilir. Diğer limitlere ulaştığınızda ilgili kaynaktan yenisini eklemek için yer açabilir veya varsa ek paket alabilirsiniz.",
   },
   {
     id: "change-plan",
     question: "Planı sonradan değiştirebilir miyiz?",
     answer:
-      "Evet. Kanal, ajan veya site sayınız değiştikçe planlar arasında geçiş yapabilirsiniz. Bilgileriniz ve konuşma geçmişiniz yerinde kalır.",
+      "Hesap sahibi veya yönetici Planlar sayfasından değişiklik talep edebilir. Cael ekibi onaylayana kadar mevcut planınız geçerli kalır.",
   },
 ];
 

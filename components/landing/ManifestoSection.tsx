@@ -82,7 +82,7 @@ export function ManifestoSection() {
             <span className="text-ink inline-flex size-12 items-center justify-center rounded-xl bg-white transition-transform duration-500 group-hover:rotate-180">
               <ChevronsRight className="size-5" aria-hidden="true" />
             </span>
-            Ücretsiz başla
+            Demo planla
           </Link>
         </div>
 

@@ -27,7 +27,7 @@ export function Header() {
             href={routes.startFree}
             className="bg-ink inline-flex min-h-11 items-center rounded-xl px-4 text-[0.9375rem] font-medium whitespace-nowrap text-white transition-colors hover:bg-[#262a33] max-[22rem]:hidden"
           >
-            Ücretsiz başla
+            Demo planla
           </Link>
           <MobileNavigation />
         </div>

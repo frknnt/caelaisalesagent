@@ -4,20 +4,22 @@ import { Block, BlockHeader, Index } from "@/components/spartan/Spartan";
 import { pageMetadata } from "@/lib/site/metadata";
 
 export const metadata = pageMetadata({
-  title: "Ücretsiz Başla",
+  title: "Demo Planlayın",
   description:
-    "İlk yapay zekâ satış ajanınızın ne yapacağını ve nerede başlayacağını seçin, çalışma alanınızı talep edin.",
+    "İlk yapay zekâ satış ajanınızın ne yapacağını ve nerede başlayacağını seçin, demo ve teklif talep edin.",
   path: "/start-free",
 });
 
 const nextSteps = [
   {
-    title: "Talebinizi inceleriz",
-    description: "Cael erken erişimdeyken erişim davetle verilir.",
+    title: "Sizinle görüşürüz",
+    description:
+      "Demo görüşmesinde ihtiyacınızı ve size uygun planı birlikte belirleriz.",
   },
   {
-    title: "Çalışma alanı daveti alırsınız",
-    description: "Davet iş e-postanıza gider ve yedi gün geçerlidir.",
+    title: "Hesabınızı açarız",
+    description:
+      "Cael ekibi çalışma alanınızı açar; davet iş e-postanıza gider ve yedi gün geçerlidir.",
   },
   {
     title: "Kurar ve test edersiniz",
@@ -32,9 +34,9 @@ export default function StartFreePage() {
       <PageHero
         before="İlk Satış Ajanınızı"
         after="Kurun"
-        description="Bir görev ve bir kanal seçin. Kredi kartı gerekmez."
+        description="Bir görev ve bir kanal seçin; demo görüşmesinde planınızı birlikte belirleyelim."
       />
-      <Block label="Kayıt formu" innerClassName="pt-0 sm:pt-0 lg:pt-0">
+      <Block label="Demo talep formu" innerClassName="pt-0 sm:pt-0 lg:pt-0">
         <div className="mx-auto mt-10 max-w-4xl">
           <StartFreeForm />
         </div>

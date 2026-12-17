@@ -21,6 +21,7 @@ export function PageContainer({
 }: PageContainerProps) {
   return (
     <div
+      data-page-container={width}
       className={cn("mx-auto w-full px-5 sm:px-8", widths[width], className)}
     >
       {children}

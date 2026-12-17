@@ -61,6 +61,11 @@
 }
 
 /* The workspace brings its own chrome; hide the marketing header and footer. */
+html:has([data-app-shell]),
+body:has([data-app-shell]) {
+  background: var(--color-mist);
+}
+
 body:has([data-app-shell]) > header,
 body:has([data-app-shell]) > footer {
   display: none;
@@ -360,6 +365,11 @@ body:has([data-conversion-public]) > a[href="#main"] {
 /* The home hero slides under the floating header. */
 body:has([data-header-overlay]) > header {
   background: transparent;
+}
+
+/* Panel pages fill the workspace surface instead of centering inside a narrow marketing column. */
+[data-app-shell] [data-page-container="wide"] {
+  max-width: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

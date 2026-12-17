@@ -188,7 +188,7 @@ export function LandingHero() {
             {heroCopy.primary}
           </Link>
           <Link
-            href={routes.bookDemo}
+            href="/pricing"
             className="inline-flex min-h-12 items-center rounded-xl border border-[#e3e6eb] bg-white px-6 text-[1rem] font-medium text-[#1c2230] shadow-[0_4px_14px_-10px_rgb(0_0_0/0.25)] transition-colors hover:bg-[#f6f7f9]"
           >
             {heroCopy.secondary}

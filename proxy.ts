@@ -5,12 +5,15 @@ import {
   REQUEST_ID_HEADER,
 } from "@/lib/observability/request-context";
 import { updateSession } from "@/lib/supabase/proxy";
+import { PATHNAME_HEADER } from "@/lib/site/pathname-header";
 
 const isWidgetPath = (path: string) =>
   path.startsWith("/widget/") || path.startsWith("/api/widget/");
 
 export async function proxy(request: NextRequest) {
   const context = applyRequestContext(request.headers);
+  // Layouts cannot read the path; this always overwrites a client's value.
+  request.headers.set(PATHNAME_HEADER, request.nextUrl.pathname);
   // Widget requests come from customer pages. They never read, refresh or set
   // the panel's sign-in cookies.
   const response = isWidgetPath(request.nextUrl.pathname)

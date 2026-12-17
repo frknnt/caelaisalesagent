@@ -32,7 +32,7 @@ const errorMessages: Record<string, string> = {
   callback:
     "Bu giriş bağlantısı artık geçerli değil. Yenisini isteyin ya da aşağıdan giriş yapın.",
   link_expired:
-    "Bu bağlantının süresi dolmuş veya daha önce kullanılmış. Davet edenden yeni bir davet isteyin.",
+    "Bu bağlantının süresi dolmuş veya daha önce kullanılmış. Şifre yenileme bağlantısıysa yenisini isteyin; davet bağlantısıysa Cael ekibinden yeni davet isteyin.",
 };
 
 export default async function LoginPage({ searchParams }: LoginPageProps) {
@@ -89,6 +89,14 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
                 label="Şifre"
                 toggleLabel="Şifreyi"
               />
+              <p className="-mt-2 text-right text-sm">
+                <Link
+                  href="/forgot-password"
+                  className="text-ink inline-flex min-h-11 items-center font-semibold underline underline-offset-4"
+                >
+                  Şifremi unuttum
+                </Link>
+              </p>
               <SubmitButton
                 label="Giriş yap"
                 pendingLabel="Giriş yapılıyor…"
@@ -103,7 +111,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
                   href={routes.startFree}
                   className="text-ink inline-flex min-h-11 items-center font-semibold underline underline-offset-4"
                 >
-                  Ücretsiz başlayın
+                  Demo planlayın
                 </Link>
               </p>
               <p className="text-body">

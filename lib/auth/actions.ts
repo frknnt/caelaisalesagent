@@ -74,6 +74,45 @@ export async function setPassword(formData: FormData) {
   redirect(next);
 }
 
+const emailShape = /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,}$/;
+
+/**
+ * Sends a password reset link. The answer is the same whether or not the
+ * address has an account, so the form does not reveal who is a customer.
+ * The link lands on /auth/confirm, which signs the user in and asks for a
+ * new password on /auth/set-password.
+ */
+export async function requestPasswordReset(formData: FormData) {
+  const email = String(formData.get("email") ?? "")
+    .trim()
+    .toLowerCase();
+  if (!emailShape.test(email) || email.length > 254)
+    redirect("/forgot-password?error=email");
+  const runtime = readRuntimeConfig(
+    process.env,
+    process.env.NODE_ENV === "production" ? "production" : "development",
+  );
+  if (!runtime.ok) redirect("/forgot-password?error=configuration");
+  const logger = createLogger({
+    context: readRequestContext(await headers()),
+  });
+  // The service client sends an implicit-flow link (tokens in the URL
+  // fragment), which /auth/confirm turns into the cookie session.
+  const { error } = await createAdminClient().auth.resetPasswordForEmail(
+    email,
+    { redirectTo: `${runtime.value.appBaseUrl}/auth/confirm?next=/app` },
+  );
+  if (error && error.status === 429)
+    redirect("/forgot-password?error=rate_limited");
+  if (error)
+    logger.warn("auth.password_reset_failed", {
+      code: error.code ?? "unknown",
+      status: error.status ?? null,
+    });
+  else logger.info("auth.password_reset_requested");
+  redirect("/forgot-password?sent=1");
+}
+
 export async function logout() {
   const supabase = await createClient();
   await supabase.auth.signOut({ scope: "local" });

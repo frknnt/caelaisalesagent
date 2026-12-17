@@ -5919,6 +5919,68 @@ export type Database = {
           },
         ];
       };
+      plan_change_requests: {
+        Row: {
+          created_at: string;
+          current_plan_id: string;
+          decided_at: string | null;
+          id: string;
+          note: string | null;
+          organization_id: string;
+          plan_id: string;
+          plan_name: string;
+          requested_by: string | null;
+          status: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          current_plan_id: string;
+          decided_at?: string | null;
+          id?: string;
+          note?: string | null;
+          organization_id: string;
+          plan_id: string;
+          plan_name: string;
+          requested_by?: string | null;
+          status?: string;
+        };
+        Update: {
+          created_at?: string;
+          current_plan_id?: string;
+          decided_at?: string | null;
+          id?: string;
+          note?: string | null;
+          organization_id?: string;
+          plan_id?: string;
+          plan_name?: string;
+          requested_by?: string | null;
+          status?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "plan_change_requests_organization_id_fkey";
+            columns: ["organization_id"];
+            isOneToOne: false;
+            referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "plan_change_requests_plan_id_fkey";
+            columns: ["plan_id"];
+            isOneToOne: false;
+            referencedRelation: "billing_plans";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "plan_change_requests_requested_by_fkey";
+            columns: ["requested_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       plan_entitlements: {
         Row: {
           grace_amount: number;
@@ -8546,6 +8608,15 @@ export type Database = {
         };
         Returns: string;
       };
+      platform_decide_plan_request: {
+        Args: {
+          p_decision: string;
+          p_justification: string;
+          p_reason_code: string;
+          p_request_id: string;
+        };
+        Returns: string;
+      };
       platform_end_support_grant: {
         Args: {
           p_grant_id: string;
@@ -8647,6 +8718,21 @@ export type Database = {
       platform_plan_catalog: {
         Args: Record<PropertyKey, never>;
         Returns: Json;
+      };
+      platform_plan_requests: {
+        Args: { p_organization_id?: string };
+        Returns: {
+          created_at: string;
+          current_plan_id: string;
+          current_plan_name: string;
+          note: string;
+          organization_id: string;
+          organization_name: string;
+          plan_id: string;
+          plan_name: string;
+          request_id: string;
+          subscription_status: string;
+        }[];
       };
       platform_release_gate_reports: {
         Args: Record<PropertyKey, never>;
@@ -9064,6 +9150,10 @@ export type Database = {
       };
       request_knowledge_reindex: {
         Args: { p_source_id: string };
+        Returns: string;
+      };
+      request_plan_change: {
+        Args: { p_note?: string; p_organization_id: string; p_plan_id: string };
         Returns: string;
       };
       resolve_brand_kit: {
@@ -9550,6 +9640,10 @@ export type Database = {
           p_summary: string;
           p_through: string;
         };
+        Returns: boolean;
+      };
+      withdraw_plan_change_request: {
+        Args: { p_organization_id: string };
         Returns: boolean;
       };
     };

@@ -53,7 +53,8 @@ async function savePlan(form: FormData) {
     p_visibility: input.visibility,
     p_recommended: input.recommended,
     p_sort_order: input.sortOrder,
-    p_trial_days: sqlNull(input.trialDays),
+    // No free trial is offered: plans are assigned by staff.
+    p_trial_days: sqlNull<number>(null),
     p_active: input.active,
     p_reason_code: input.reasonCode,
     p_justification: input.justification,

@@ -232,6 +232,19 @@ export async function loadAddons() {
   };
 }
 
+/** Open plan requests from customers, oldest first. */
+export async function listPlanRequests(organizationId: string | null = null) {
+  return rows((client) =>
+    client.rpc(
+      "platform_plan_requests",
+      organizationId ? { p_organization_id: organizationId } : {},
+    ),
+  );
+}
+export type PlanRequestRow = Awaited<
+  ReturnType<typeof listPlanRequests>
+>[number];
+
 export async function listAddonPurchases(includeInvoiced = false) {
   return rows((client) =>
     client.rpc(

@@ -160,6 +160,7 @@ const databaseErrors: Record<string, string> = {
   platform_justification_required: `Gerekçeyi en az ${JUSTIFICATION_MIN} karakterle yazın.`,
   platform_reason_invalid: "Geçerli bir gerekçe türü seçin.",
   platform_plan_unchanged: "Müşteri zaten bu planda.",
+  platform_plan_request_not_open: "Bu plan talebi artık açık değil.",
   platform_customer_name_invalid: "Müşteri adını 2-120 karakterle yazın.",
   platform_customer_slug_invalid:
     "Kısa ad yalnız küçük harf, rakam ve tire içerebilir.",
@@ -259,7 +260,6 @@ export type PlanInput = {
   visibility: "public" | "hidden";
   recommended: boolean;
   sortOrder: number;
-  trialDays: number | null;
   active: boolean;
 };
 
@@ -301,14 +301,6 @@ export function parsePlan(
       10000,
       "0-10000 arası bir sıra girin.",
     ) ?? 100;
-  const trialDays = optionalInteger(
-    form,
-    "trialDays",
-    errors,
-    1,
-    90,
-    "Deneme süresi 1-90 gün olmalı.",
-  );
   return withReason(form, errors, {
     planId,
     name,
@@ -318,7 +310,6 @@ export function parsePlan(
     visibility: visibility as PlanInput["visibility"],
     recommended: form.get("recommended") === "on",
     sortOrder,
-    trialDays,
     active: form.get("active") !== "off",
   });
 }

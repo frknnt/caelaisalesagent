@@ -1,4 +1,5 @@
 export const BILLING_METRICS = [
+  "credits",
   "agent",
   "site",
   "message",
@@ -19,6 +20,8 @@ export type BillingUsage = {
 };
 
 export type BillingOverview = {
+  planId: string;
+  /** Customer-facing name: "Plan bekliyor" or "Özel plan" where it applies. */
   planName: string;
   status: "pending" | "active" | "grace" | "paused" | "cancelled";
   billingMode: "manual_invoice" | "provider";

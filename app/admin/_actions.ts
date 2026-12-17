@@ -141,6 +141,43 @@ export async function activateSubscriptionAction(
   };
 }
 
+/** Approve (assigns the plan, activating a pending account) or decline. */
+export async function decidePlanRequestAction(
+  _state: ActionResult,
+  form: FormData,
+): Promise<ActionResult> {
+  await requirePlatformSection("customers");
+  const organizationId = text(form, "organizationId");
+  const requestId = text(form, "requestId");
+  const decision = text(form, "decision");
+  if (
+    !UUID.test(organizationId) ||
+    !UUID.test(requestId) ||
+    !["approve", "decline"].includes(decision)
+  )
+    return { ok: false, message: "Onayla veya reddet seçin." };
+  const reason = parseJustification(form);
+  if (!reason.ok) return firstError(reason.errors);
+  const client = await createClient();
+  const { error } = await client.rpc("platform_decide_plan_request", {
+    p_request_id: requestId,
+    p_decision: decision,
+    p_reason_code: reason.value.reasonCode,
+    p_justification: reason.value.justification,
+  });
+  if (error) return { ok: false, message: platformErrorMessage(error.message) };
+  revalidatePath(`/admin/customers/${organizationId}`);
+  revalidatePath("/admin/customers");
+  revalidatePath("/admin");
+  return {
+    ok: true,
+    message:
+      decision === "approve"
+        ? "Talep onaylandı; plan müşteriye atandı."
+        : "Talep reddedildi; plan değişmedi.",
+  };
+}
+
 export async function setOverrideAction(
   _state: ActionResult,
   form: FormData,

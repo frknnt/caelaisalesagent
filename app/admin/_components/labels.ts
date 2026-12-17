@@ -12,6 +12,7 @@ export const actionLabels: Record<string, string> = {
   "platform.plan_changed": "Plan değişti",
   "platform.customer_created": "Müşteri açıldı",
   "platform.subscription_activated": "Plan atandı ve etkinleşti",
+  "platform.plan_request_decided": "Plan talebi karara bağlandı",
   "platform.entitlement_override_set": "Limit değişti",
   "platform.entitlement_override_revoked": "Özel limit kaldırıldı",
   "platform.pilot_status_changed": "Pilot durumu değişti",

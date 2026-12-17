@@ -1,10 +1,9 @@
-import { pricingPlans, pricingRows } from "@/data/pricing";
 import type { TemplatePackKey } from "@/lib/onboarding/template-packs";
 
 /**
  * "Asistanınız ne için?" lines. A line shapes the panel only: suggested steps,
  * the integration catalog and template packs. It never changes a plan, price
- * or entitlement; those come from data/pricing.ts and billing.
+ * or entitlement; those come from the billing catalog.
  *
  * Every capability and integration is tagged honestly: "available" exists in
  * the product today, "planned" does not and is never shown as connected.
@@ -33,8 +32,6 @@ export type Integration = {
   name: string;
   group: string;
   status: Availability;
-  /** Plan that includes it, read from data/pricing.ts. */
-  plan?: string | undefined;
 };
 
 export type SuggestedStep = {
@@ -62,32 +59,18 @@ export type LineDefinition = {
 export const planStartNote =
   "Planınızı Cael ekibi atar. Plan atanana kadar kurulumu yapıp önizlemede deneyebilirsiniz; temsilci sitenizde canlı yanıt vermez.";
 
-/** Name of the cheapest plan that includes a pricing row, if any. */
-function planFor(rowLabel: string): string | undefined {
-  const row = pricingRows.find((item) => item.label === rowLabel);
-  if (!row) return undefined;
-  const plan = pricingPlans.find(
-    (item) => row.values[item.id] && row.values[item.id] !== "Dahil değil",
-  );
-  return plan?.name;
-}
-
-const crmPlan = planFor("CRM ve takvim bağlantıları");
-
 const shared: Integration[] = [
   {
     name: "Genel CRM bağlantısı",
     group: "CRM",
     status: "available",
-    plan: crmPlan,
   },
   {
     name: "Takvim ve randevu",
     group: "Takvim",
     status: "available",
-    plan: crmPlan,
   },
-  { name: "Webhook", group: "Otomasyon", status: "available", plan: crmPlan },
+  { name: "Webhook", group: "Otomasyon", status: "available" },
 ];
 
 const planned = (group: string, names: string[]): Integration[] =>
@@ -101,8 +84,9 @@ const knowledgeStep: SuggestedStep = {
 };
 const setupStep: SuggestedStep = {
   title: "Kurulumu tamamlayın",
-  detail: "Adım adım ilerleyip temsilcinizi önizleme kanıtıyla yayınlayın.",
-  href: "/app/onboarding",
+  detail:
+    "Sihirbazda bilgi, kişilik ve görünümü ayarlayıp temsilcinizi yayınlayın.",
+  href: "/app/setup",
   action: "Kuruluma git",
 };
 

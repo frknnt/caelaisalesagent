@@ -5,7 +5,6 @@ import { Package } from "lucide-react";
 
 import { Badge } from "@/components/ui/Badge";
 import {
-  formatKurus,
   formatPlanPrice,
   kurusToInput,
   toDisplayQuantity,
@@ -107,7 +106,7 @@ export default async function AdminPlanPage({
                   : `${formatPlanPrice(plan.monthly_kurus)} / ay`}
               </strong>
               {plan.annual_kurus !== null
-                ? `, yıllık ${formatKurus(plan.annual_kurus)} + KDV`
+                ? `, yıllık ${formatPlanPrice(plan.annual_kurus)}`
                 : ", yıllık seçenek kapalı"}
               . Yeni fiyat yalnız bundan sonra bu plana geçen müşterilere
               uygulanır.
@@ -138,7 +137,7 @@ export default async function AdminPlanPage({
                     className={fieldClass}
                   />
                   <p id="price-monthly-hint" className="mt-1 text-xs text-body">
-                    0 yazarsanız plan “Ücretsiz” görünür.
+                    0 yazarsanız plan “Özel teklif” görünür.
                   </p>
                 </div>
                 <div>

@@ -17,8 +17,10 @@ import {
   formatPlanPrice,
   quantityLabel,
 } from "@/lib/billing/catalog";
+import { INTERNAL_PLAN_IDS } from "@/lib/billing/pending";
 import {
   listActionLog,
+  listPlanRequests,
   loadOrganizationBilling,
   loadOrganizationDetail,
 } from "@/lib/platform/repository";
@@ -31,6 +33,7 @@ import {
 import {
   activateSubscriptionAction,
   changePlanAction,
+  decidePlanRequestAction,
   revokeOverrideAction,
   setOverrideAction,
 } from "../../_actions";
@@ -90,16 +93,22 @@ export default async function AdminCustomerPage({
     `/admin/customers/${id}`,
   );
   if (!UUID.test(id)) notFound();
-  const [detail, actions, billing] = await Promise.all([
+  const [detail, actions, billing, requests] = await Promise.all([
     loadOrganizationDetail(id),
     listActionLog(id),
     // Roles without billing access still open the customer page.
     loadOrganizationBilling(id).catch(() => null),
+    listPlanRequests(id).catch(() => []),
   ]);
   if (!detail) notFound();
   const canWrite = billingWriters.includes(context.role);
   const sub = detail.subscription;
   const pending = sub?.status === "pending";
+  const openRequest = requests[0] ?? null;
+  // The internal manual-invoice plan is never assigned or offered by hand.
+  const assignablePlans = detail.plans.filter(
+    (plan) => !INTERNAL_PLAN_IDS.has(plan.id),
+  );
   // Shown once after opening the customer; the link is only needed when the
   // owner already had an account and Supabase sent no e-mail.
   const runtime = readRuntimeConfig(
@@ -190,6 +199,81 @@ export default async function AdminCustomerPage({
           sitede canlı yanıt vermez; ziyaretçi mesajları gelen kutusuna düşer.
           Aşağıdan planı atayıp etkinleştirin.
         </p>
+      ) : null}
+      {openRequest ? (
+        <section
+          aria-labelledby="plan-request-title"
+          className="mb-5 rounded-2xl border border-line bg-paper p-5"
+        >
+          <h2 id="plan-request-title" className="font-semibold">
+            Plan talebi: {openRequest.plan_name}
+          </h2>
+          <p className="mt-1 text-sm text-body">
+            {formatDateTime(openRequest.created_at)} tarihinde gönderildi. Şu
+            anki plan: {openRequest.current_plan_name}
+            {openRequest.subscription_status === "pending"
+              ? " (plan bekliyor)"
+              : ""}
+            .
+          </p>
+          {openRequest.note ? (
+            <p className="mt-2 rounded-xl bg-mist px-3 py-2 text-sm">
+              {openRequest.note}
+            </p>
+          ) : null}
+          {canWrite ? (
+            <ActionForm
+              action={decidePlanRequestAction}
+              label="Plan talebi kararı"
+              submitLabel="Kararı kaydet"
+              pendingLabel="Kaydediliyor…"
+              className="mt-4"
+            >
+              <input
+                type="hidden"
+                name="organizationId"
+                value={detail.organization.id}
+              />
+              <input
+                type="hidden"
+                name="requestId"
+                value={openRequest.request_id}
+              />
+              <fieldset className="flex flex-wrap gap-4 text-sm">
+                <legend className={labelClass}>Karar</legend>
+                <label className="flex min-h-11 items-center gap-2">
+                  <input
+                    type="radio"
+                    name="decision"
+                    value="approve"
+                    required
+                    className="size-4 accent-cael"
+                  />
+                  Onayla, planı ata
+                </label>
+                <label className="flex min-h-11 items-center gap-2">
+                  <input
+                    type="radio"
+                    name="decision"
+                    value="decline"
+                    className="size-4 accent-cael"
+                  />
+                  Reddet
+                </label>
+              </fieldset>
+              <JustificationFields
+                idPrefix="plan-request"
+                reasons={[
+                  "CUSTOMER_REQUEST",
+                  "SALES_AGREEMENT",
+                  "UPGRADE",
+                  "DOWNGRADE",
+                  "POLICY_REVIEW",
+                ]}
+              />
+            </ActionForm>
+          ) : null}
+        </section>
       ) : null}
 
       <div className="mb-5 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
@@ -546,7 +630,7 @@ export default async function AdminCustomerPage({
                       <option value="" disabled>
                         Seçin
                       </option>
-                      {detail.plans.map((plan) => (
+                      {assignablePlans.map((plan) => (
                         <option key={plan.id} value={plan.id}>
                           {plan.name}
                         </option>
@@ -597,7 +681,7 @@ export default async function AdminCustomerPage({
                       <option value="" disabled>
                         Seçin
                       </option>
-                      {detail.plans
+                      {assignablePlans
                         .filter((plan) => plan.id !== sub.plan_id)
                         .map((plan) => (
                           <option key={plan.id} value={plan.id}>

@@ -9,7 +9,6 @@ import { footerGroups } from "@/data/footer";
 import { homeFaqTr } from "@/data/home-tr";
 import { integrations, marqueeRows, stackNames } from "@/data/integrations";
 import { isActiveRoute, primaryNavigation, routes } from "@/data/navigation";
-import { pricingPlans, pricingRows } from "@/data/pricing";
 
 const root = process.cwd();
 
@@ -94,14 +93,6 @@ describe("site content", () => {
     const names = new Set(integrations.map((item) => item.name));
     const used = [...marqueeRows.flat(), ...stackNames];
     expect(used.filter((name) => !names.has(name))).toEqual([]);
-  });
-
-  it("fills every plan column in the comparison table", () => {
-    for (const row of pricingRows) {
-      for (const plan of pricingPlans) {
-        expect(row.values[plan.id], `${row.label}/${plan.id}`).toBeTruthy();
-      }
-    }
   });
 
   it("keeps ids and slugs unique", () => {

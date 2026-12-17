@@ -1,4 +1,3 @@
-import { Check, Minus } from "lucide-react";
 import Link from "next/link";
 
 import {
@@ -15,18 +14,12 @@ import {
 } from "@/lib/billing/catalog";
 import { loadPublicCatalog } from "@/lib/billing/catalog-repository";
 import { pricingFaq } from "@/data/faq";
-import {
-  INCLUDED,
-  NOT_INCLUDED,
-  pricingPlans,
-  pricingRows,
-} from "@/data/pricing";
 import { pageMetadata } from "@/lib/site/metadata";
 
 export const metadata = pageMetadata({
   title: "Fiyatlar",
   description:
-    "İlk ajanınızı ücretsiz kurun. Team ve Scale planları ajan, kanal ve konuşma sayısına göre fiyatlandırılır.",
+    "Cael planları ekip büyüklüğünüze ve kullanımınıza göre belirlenir. Yayınlanan planları görün ya da teklif isteyin.",
   path: "/pricing",
 });
 
@@ -34,36 +27,21 @@ export const metadata = pageMetadata({
 // (a panel change also revalidates this page).
 export const revalidate = 60;
 
-const toc = [
-  { id: "planlar", nav: "Planlar" },
-  { id: "karsilastirma", nav: "Karşılaştırma" },
-  { id: "sorular", nav: "Sık sorulanlar" },
-];
+const MISSING = "—";
 
 function CellValue({ value }: { value: string }) {
-  if (value === INCLUDED)
-    return (
-      <span className="inline-flex items-center gap-2 font-medium">
-        <Check className="size-5 text-[#141517]" aria-hidden="true" />
-        {INCLUDED}
-      </span>
-    );
-  if (value === NOT_INCLUDED)
-    return (
-      <span className="inline-flex items-center gap-2 text-[#8a8f98]">
-        <Minus className="size-5" aria-hidden="true" />
-        {NOT_INCLUDED}
-      </span>
-    );
   return <span className="font-medium">{value}</span>;
 }
 
 export default async function PricingPage() {
-  const catalog = publishedPlans(await loadPublicCatalog());
-  // Comparison follows the published catalog when there is one.
-  const columns = catalog
-    ? catalog.plans.map((plan) => ({ id: plan.id, name: plan.name }))
-    : pricingPlans.map((plan) => ({ id: plan.id, name: plan.name }));
+  // Prices and limits come only from the published catalog; with nothing
+  // published the page asks for an offer and skips the comparison.
+  const result = await loadPublicCatalog();
+  const catalog = publishedPlans(result);
+  const columns = (catalog?.plans ?? []).map((plan) => ({
+    id: plan.id,
+    name: plan.name,
+  }));
   const rows = catalog
     ? cardLimitMetrics.map(([metric, label]) => ({
         label,
@@ -74,12 +52,17 @@ export default async function PricingPage() {
           ]),
         ) as Record<string, string>,
       }))
-    : pricingRows;
+    : [];
+  const toc = [
+    { id: "planlar", nav: "Planlar" },
+    ...(catalog ? [{ id: "karsilastirma", nav: "Karşılaştırma" }] : []),
+    { id: "sorular", nav: "Sık sorulanlar" },
+  ];
   return (
     <>
       <IndexedPageHeader
         title="Fiyatlar"
-        description="Kart olmadan kurun ve test edin. Yayına hazır olduğunuzda ajan, kanal ve aylık konuşma sayısına göre teklif veririz."
+        description="Planlar ekibinizin büyüklüğüne ve kullanımınıza göre belirlenir. Hesabınızı Cael ekibi açar; herhangi bir ücret alınmadan önce teklifi yazılı olarak onaylarsınız."
       />
 
       <IndexedPageLayout items={toc}>
@@ -87,7 +70,7 @@ export default async function PricingPage() {
           <IndexedPageIntro
             id="planlar"
             title="Size uyan yerden başlayın"
-            description="Asistanınızın ne için olduğunu seçin: Genel, E-ticaret veya Konaklama. Tek bir ajanla ücretsiz deneyin; ihtiyacınız büyüdüğünde planı birlikte genişletin."
+            description="Asistanınızın ne için olduğunu seçin: Genel, E-ticaret veya Konaklama. Planınızı demo görüşmesinde birlikte belirleyelim; ihtiyacınız büyüdüğünde planı birlikte genişletin."
           />
           <div className="mt-10">
             <PlanCatalog
@@ -95,6 +78,7 @@ export default async function PricingPage() {
               selectableLine
               level={3}
               catalog={catalog}
+              unavailable={result === null}
             />
           </div>
           <p className="text-body mt-10 max-w-2xl text-[0.9375rem] leading-relaxed">
@@ -110,86 +94,84 @@ export default async function PricingPage() {
           </p>
         </IndexedPageSection>
 
-        <IndexedPageSection id="karsilastirma">
-          <IndexedPageIntro
-            id="karsilastirma"
-            title="Planları yan yana görün"
-            description="Her planda neyin dahil olduğunu tek tabloda karşılaştırın."
-          />
+        {catalog ? (
+          <IndexedPageSection id="karsilastirma">
+            <IndexedPageIntro
+              id="karsilastirma"
+              title="Planları yan yana görün"
+              description="Her planda neyin dahil olduğunu tek tabloda karşılaştırın."
+            />
 
-          <div className="mt-10 hidden md:block">
-            <table className="w-full text-left">
-              <caption className="sr-only">
-                Her planın içeriği:{" "}
-                {columns.map((plan) => plan.name).join(", ")}
-              </caption>
-              <thead>
-                <tr className="border-b-2 border-[#141517]">
-                  <td className="w-[34%] py-5" />
-                  {columns.map((plan) => (
-                    <th
-                      key={plan.id}
-                      scope="col"
-                      className="px-5 py-5 text-xl font-medium tracking-[-0.02em]"
-                    >
-                      {plan.name}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#d5d7db]">
-                {rows.map((row) => (
-                  <tr key={row.label}>
-                    <th scope="row" className="py-5 pr-5 font-medium">
-                      {row.label}
-                    </th>
+            <div className="mt-10 hidden overflow-x-auto md:block">
+              <table className="w-full text-left">
+                <caption className="sr-only">
+                  Her planın içeriği:{" "}
+                  {columns.map((plan) => plan.name).join(", ")}
+                </caption>
+                <thead>
+                  <tr className="border-b-2 border-[#141517]">
+                    <td className="w-[34%] py-5" />
                     {columns.map((plan) => (
-                      <td key={plan.id} className="px-5 py-5">
-                        <CellValue
-                          value={row.values[plan.id] ?? NOT_INCLUDED}
-                        />
-                      </td>
+                      <th
+                        key={plan.id}
+                        scope="col"
+                        className="px-5 py-5 text-xl font-medium tracking-[-0.02em]"
+                      >
+                        {plan.name}
+                      </th>
                     ))}
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody className="divide-y divide-[#d5d7db]">
+                  {rows.map((row) => (
+                    <tr key={row.label}>
+                      <th scope="row" className="py-5 pr-5 font-medium">
+                        {row.label}
+                      </th>
+                      {columns.map((plan) => (
+                        <td key={plan.id} className="px-5 py-5">
+                          <CellValue value={row.values[plan.id] ?? MISSING} />
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
 
-          <div className="mt-8 space-y-8 md:hidden">
-            {rows.map((row) => {
-              const headingId = `pricing-${row.label
-                .toLocaleLowerCase("tr-TR")
-                .replaceAll(" ", "-")}`;
-              return (
-                <section
-                  key={row.label}
-                  aria-labelledby={headingId}
-                  className="border-t-2 border-[#141517] pt-4"
-                >
-                  <h3 id={headingId} className="text-lg font-medium">
-                    {row.label}
-                  </h3>
-                  <dl className="mt-2 divide-y divide-[#d5d7db]">
-                    {columns.map((plan) => (
-                      <div
-                        key={plan.id}
-                        className="flex items-center justify-between gap-4 py-3"
-                      >
-                        <dt className="text-body">{plan.name}</dt>
-                        <dd className="text-right text-sm">
-                          <CellValue
-                            value={row.values[plan.id] ?? NOT_INCLUDED}
-                          />
-                        </dd>
-                      </div>
-                    ))}
-                  </dl>
-                </section>
-              );
-            })}
-          </div>
-        </IndexedPageSection>
+            <div className="mt-8 space-y-8 md:hidden">
+              {rows.map((row) => {
+                const headingId = `pricing-${row.label
+                  .toLocaleLowerCase("tr-TR")
+                  .replaceAll(" ", "-")}`;
+                return (
+                  <section
+                    key={row.label}
+                    aria-labelledby={headingId}
+                    className="border-t-2 border-[#141517] pt-4"
+                  >
+                    <h3 id={headingId} className="text-lg font-medium">
+                      {row.label}
+                    </h3>
+                    <dl className="mt-2 divide-y divide-[#d5d7db]">
+                      {columns.map((plan) => (
+                        <div
+                          key={plan.id}
+                          className="flex items-center justify-between gap-4 py-3"
+                        >
+                          <dt className="text-body">{plan.name}</dt>
+                          <dd className="text-right text-sm">
+                            <CellValue value={row.values[plan.id] ?? MISSING} />
+                          </dd>
+                        </div>
+                      ))}
+                    </dl>
+                  </section>
+                );
+              })}
+            </div>
+          </IndexedPageSection>
+        ) : null}
 
         <IndexedPageSection id="sorular">
           <IndexedPageIntro

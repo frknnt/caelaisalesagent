@@ -3,7 +3,7 @@ import Link from "next/link";
 import { EyeOff, Package, Plus, Star, Tags, UsersRound } from "lucide-react";
 
 import { Badge } from "@/components/ui/Badge";
-import { formatPlanPrice, formatKurus } from "@/lib/billing/catalog";
+import { formatPlanPrice } from "@/lib/billing/catalog";
 import { requirePlatformSection } from "@/lib/platform/guard";
 import { listPlanCatalog } from "@/lib/platform/repository";
 
@@ -119,7 +119,7 @@ export default async function AdminPlansPage() {
                 </span>
                 {plan.annual_kurus !== null ? (
                   <span className="text-sm text-body">
-                    Yıllık {formatKurus(plan.annual_kurus)} + KDV
+                    Yıllık {formatPlanPrice(plan.annual_kurus)}
                   </span>
                 ) : null}
                 <span className="mt-auto flex flex-wrap gap-x-4 gap-y-1 pt-4 text-sm text-body">

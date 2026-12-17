@@ -82,11 +82,7 @@ function IntegrationRow({ item }: { item: Integration }) {
           available ? "bg-cael-soft text-cael-ink" : "bg-mist text-body",
         )}
       >
-        {available
-          ? item.plan
-            ? `Destekleniyor · ${item.plan}`
-            : "Destekleniyor"
-          : "Planlanan"}
+        {available ? "Destekleniyor" : "Planlanan"}
       </span>
     </li>
   );
@@ -165,10 +161,10 @@ export function TemplatePackList({ line }: { line: LineDefinition }) {
             ))}
           </ul>
           <Link
-            href="/app/onboarding"
+            href="/app/setup"
             className="mt-3 inline-flex min-h-10 items-center text-sm font-semibold underline-offset-4 hover:underline"
           >
-            Kurulumda paket seç
+            Sihirbazda paket seç
           </Link>
         </>
       ) : (

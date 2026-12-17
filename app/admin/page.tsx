@@ -5,6 +5,7 @@ import {
   CircleCheck,
   FlaskConical,
   Gauge,
+  Inbox,
   LayoutDashboard,
   LayoutTemplate,
   LifeBuoy,
@@ -23,6 +24,7 @@ import {
   listMarketplaceQueue,
   listOrganizations,
   listPilotSites,
+  listPlanRequests,
   listReleaseGateReports,
   listSupportGrants,
   type OrganizationRow,
@@ -157,7 +159,7 @@ export default async function AdminOverviewPage({
   const context = await requirePlatformSection("overview", "/admin");
   const params = await searchParams;
   const role = context.role;
-  const [organizations, queue, grants, reports, pilots, log] =
+  const [organizations, queue, grants, reports, pilots, log, planRequests] =
     await Promise.all([
       listOrganizations(null),
       optional(canOpenSection(role, "marketplace"), listMarketplaceQueue),
@@ -165,6 +167,7 @@ export default async function AdminOverviewPage({
       optional(canOpenSection(role, "releaseGate"), listReleaseGateReports),
       optional(canOpenSection(role, "pilot"), listPilotSites),
       optional(true, () => listActionLog(null)),
+      optional(canOpenSection(role, "customers"), () => listPlanRequests()),
     ]);
 
   const conversations = organizations.reduce(
@@ -185,6 +188,15 @@ export default async function AdminOverviewPage({
   const criticalPilots = pilots?.filter((site) => site.critical_issues > 0);
 
   const attention: Attention[] = [
+    ...(planRequests ?? []).slice(0, 5).map((request) => ({
+      key: `plan-request-${request.request_id}`,
+      icon: Inbox,
+      tone: "bg-cael-soft text-cael-ink",
+      title: `${request.organization_name} ${request.plan_name} planını istiyor`,
+      detail: `Şu anki plan: ${request.current_plan_name}${request.subscription_status === "pending" ? " · plan bekliyor" : ""}`,
+      href: `/admin/customers/${request.organization_id}`,
+      cta: "Talebi incele",
+    })),
     ...atLimit.slice(0, 3).map((org) => ({
       key: `limit-${org.organization_id}`,
       icon: TriangleAlert,

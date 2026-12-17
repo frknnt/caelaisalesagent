@@ -1,10 +1,11 @@
 /**
  * Plan catalog as the database publishes it (`public_plan_catalog`). Amounts
  * are integer kuruş in TRY, VAT excluded. Nothing here invents a price: a
- * missing catalog means the site falls back to its written plan wording.
+ * missing catalog leaves only the offer request.
  */
 
-/** Plans created for automated tests; they never reach a public catalog. */
+import { INTERNAL_PLAN_IDS } from "./pending";
+
 export function isTestPlanId(id: string): boolean {
   return /^(e2e_|race_)/i.test(id);
 }
@@ -33,7 +34,6 @@ export type CatalogPlan = {
   audience: string;
   description: string;
   features: string[];
-  trialDays: number | null;
   recommended: boolean;
   monthlyKurus: number;
   annualKurus: number | null;
@@ -90,9 +90,9 @@ export function formatKurus(kurus: number) {
   return lira.format(kurus / 100);
 }
 
-/** Price as a visitor reads it: VAT excluded, 0 is free. */
+/** Price as a visitor reads it: VAT excluded; 0 means the price is quoted. */
 export function formatPlanPrice(kurus: number) {
-  return kurus === 0 ? "Ücretsiz" : `${formatKurus(kurus)} + KDV`;
+  return kurus === 0 ? "Özel teklif" : `${formatKurus(kurus)} + KDV`;
 }
 
 /**
@@ -129,10 +129,6 @@ export function kurusToInput(kurus: number | null | undefined) {
   return rest ? `${lira},${String(rest).padStart(2, "0")}` : String(lira);
 }
 
-const asNumber = (value: unknown) =>
-  typeof value === "number" ? value : Number(value);
-const asNullableNumber = (value: unknown) =>
-  value === null || value === undefined ? null : asNumber(value);
 const asText = (value: unknown) => (typeof value === "string" ? value : "");
 
 /** Validates the RPC's JSON; malformed entries are dropped, never guessed. */
@@ -142,12 +138,21 @@ export function normalizeCatalog(raw: unknown): PlanCatalogData {
   const addons = Array.isArray(data.addons) ? data.addons : [];
   return {
     plans: plans.flatMap((item) => {
+      if (!item || typeof item !== "object") return [];
       const plan = item as Record<string, unknown>;
-      const monthly = asNumber(plan.monthly_kurus);
+      const monthly = plan.monthly_kurus;
+      const annual = plan.annual_kurus;
       if (
         typeof plan.id !== "string" ||
+        INTERNAL_PLAN_IDS.has(plan.id) ||
         isTestPlanId(plan.id) ||
-        !Number.isFinite(monthly)
+        typeof monthly !== "number" ||
+        !Number.isSafeInteger(monthly) ||
+        monthly < 0 ||
+        (annual != null &&
+          (typeof annual !== "number" ||
+            !Number.isSafeInteger(annual) ||
+            annual < 0))
       )
         return [];
       return [
@@ -161,20 +166,25 @@ export function normalizeCatalog(raw: unknown): PlanCatalogData {
                 (feature): feature is string => typeof feature === "string",
               )
             : [],
-          trialDays: asNullableNumber(plan.trial_days),
           recommended: plan.recommended === true,
           monthlyKurus: monthly,
-          annualKurus: asNullableNumber(plan.annual_kurus),
+          annualKurus: annual ?? null,
           limits: (plan.limits ?? {}) as Record<string, CatalogLimit>,
         },
       ];
     }),
     addons: addons.flatMap((item) => {
+      if (!item || typeof item !== "object") return [];
       const addon = item as Record<string, unknown>;
-      const price = asNumber(addon.price_kurus);
+      const price = addon.price_kurus;
       if (
         typeof addon.key !== "string" ||
-        !Number.isFinite(price) ||
+        typeof price !== "number" ||
+        !Number.isSafeInteger(price) ||
+        price < 0 ||
+        typeof addon.quantity !== "number" ||
+        !Number.isSafeInteger(addon.quantity) ||
+        addon.quantity <= 0 ||
         !(ADDON_METRICS as readonly unknown[]).includes(addon.metric)
       )
         return [];
@@ -184,7 +194,7 @@ export function normalizeCatalog(raw: unknown): PlanCatalogData {
           title: asText(addon.title) || addon.key,
           detail: asText(addon.detail),
           metric: addon.metric as AddonMetric,
-          quantity: asNumber(addon.quantity),
+          quantity: addon.quantity,
           priceKurus: price,
         },
       ];
@@ -204,7 +214,8 @@ export const cardLimitMetrics = [
 
 const count = new Intl.NumberFormat("tr-TR");
 export function limitValue(limit: CatalogLimit | undefined) {
-  if (!limit || limit.hard_limit === null) return "Sınırsız";
+  if (!limit || limit.hard_limit === undefined) return "—";
+  if (limit.hard_limit === null) return "Sınırsız";
   return count.format(limit.hard_limit);
 }
 

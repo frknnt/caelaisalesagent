@@ -2,6 +2,7 @@ import "server-only";
 
 import { createAdminClient } from "@/lib/supabase/admin";
 
+import { customerPlanName } from "./pending";
 import { BILLING_METRICS, type BillingOverview } from "./types";
 
 export async function loadBillingOverview(
@@ -42,7 +43,12 @@ export async function loadBillingOverview(
 
   const plan = subscription.billing_plans as unknown as { name: string };
   return {
-    planName: plan.name,
+    planId: subscription.plan_id,
+    planName: customerPlanName(
+      subscription.plan_id,
+      plan.name,
+      subscription.status,
+    ),
     status: subscription.status as BillingOverview["status"],
     billingMode: subscription.billing_mode as BillingOverview["billingMode"],
     periodStart: subscription.current_period_start,
@@ -50,12 +56,13 @@ export async function loadBillingOverview(
     ledgerEntries: ledger.count ?? 0,
     usage: BILLING_METRICS.map((metric) => {
       const item = usageByMetric.get(metric);
+      if (!item) throw new Error("BILLING_USAGE_INCOMPLETE");
       return {
         metric,
-        used: Number(item?.used ?? 0),
-        softLimit: item?.soft_limit ?? null,
-        hardLimit: item?.hard_limit ?? null,
-        graceAmount: Number(item?.grace_amount ?? 0),
+        used: Number(item.used),
+        softLimit: item.soft_limit,
+        hardLimit: item.hard_limit,
+        graceAmount: Number(item.grace_amount),
       };
     }),
     alerts: (alerts.data ?? []).map((alert) => ({

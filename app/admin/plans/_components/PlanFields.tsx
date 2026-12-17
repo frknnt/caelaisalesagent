@@ -125,21 +125,6 @@ export function PlanFields({
           </select>
         </div>
         <div>
-          <label htmlFor={id("trialDays")} className={labelClass}>
-            Deneme (gün)
-          </label>
-          <input
-            id={id("trialDays")}
-            name="trialDays"
-            type="number"
-            min={1}
-            max={90}
-            inputMode="numeric"
-            defaultValue={plan?.trial_days ?? ""}
-            className={fieldClass}
-          />
-        </div>
-        <div>
           <label htmlFor={id("sortOrder")} className={labelClass}>
             Sıra
           </label>

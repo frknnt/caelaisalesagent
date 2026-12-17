@@ -1,7 +1,5 @@
 import type { LucideIcon } from "lucide-react";
 
-import type { CallToAction } from "./site";
-
 export interface FaqItem {
   id: string;
   question: string;
@@ -36,22 +34,6 @@ export interface Integration {
   category: IntegrationCategory;
   status: IntegrationStatus;
   description: string;
-}
-
-export interface PricingPlan {
-  id: string;
-  name: string;
-  audience: string;
-  price: string;
-  priceNote: string;
-  description: string;
-  features: string[];
-  cta: CallToAction;
-}
-
-export interface PricingRow {
-  label: string;
-  values: Record<string, string>;
 }
 
 export interface ArticleSection {

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { customerPlanName } from "@/lib/billing/pending";
 
 import {
   formatKurus,
@@ -59,9 +60,21 @@ describe("parseLira", () => {
   });
 });
 
+describe("customer plan", () => {
+  it("uses the subscription status before its name and hides internal labels", () => {
+    expect(
+      customerPlanName("manual_default", "Manual invoice", "pending"),
+    ).toBe("Plan bekliyor");
+    expect(customerPlanName("manual_default", "Manual invoice", "active")).toBe(
+      "Özel plan",
+    );
+    expect(customerPlanName("team", "Ekip", "active")).toBe("Ekip");
+  });
+});
+
 describe("price display", () => {
-  it("shows VAT-excluded prices and free plans", () => {
-    expect(formatPlanPrice(0)).toBe("Ücretsiz");
+  it("shows VAT-excluded prices and quoted plans", () => {
+    expect(formatPlanPrice(0)).toBe("Özel teklif");
     expect(formatPlanPrice(150000)).toMatch(
       /^1\.500\s?₺ \+ KDV$|^₺1\.500 \+ KDV$/,
     );
@@ -75,8 +88,8 @@ describe("price display", () => {
     expect(fromDisplayQuantity("seat", 2)).toBe(2);
   });
 
-  it("treats a missing or null hard limit as unlimited", () => {
-    expect(limitValue(undefined)).toBe("Sınırsız");
+  it("distinguishes missing limits from explicit unlimited entitlements", () => {
+    expect(limitValue(undefined)).toBe("—");
     expect(
       limitValue({ soft_limit: 1, hard_limit: null, grace_amount: 0 }),
     ).toBe("Sınırsız");
@@ -124,6 +137,9 @@ describe("normalizeCatalog", () => {
           limits: {},
         },
         { id: "broken" },
+        { id: "missing", monthly_kurus: null },
+        { id: "manual_default", monthly_kurus: 0 },
+        { id: "bad", monthly_kurus: -1 },
       ],
       addons: [
         {
@@ -133,6 +149,7 @@ describe("normalizeCatalog", () => {
           quantity: 1,
           price_kurus: 50000,
         },
+        { key: "missing", metric: "seat", quantity: 1, price_kurus: null },
         { key: "bad", metric: "llm_cost_micros", quantity: 1, price_kurus: 1 },
       ],
     });
@@ -176,29 +193,7 @@ describe("plan and add-on forms", () => {
     });
   });
 
-  it("preserves reply credit add-ons from the management form through the catalog", () => {
-    const fields = {
-      key: "credits",
-      title: "Ek kredi paketi",
-      metric: "credits",
-      quantity: "1000",
-      price: "250",
-      active: "on",
-    };
-    expect(parseAddon(form(fields))).toMatchObject({
-      ok: true,
-      value: { metric: "credits", quantity: 1000 },
-    });
-    const catalog = normalizeCatalog({
-      addons: [{ ...fields, quantity: 1000, price_kurus: 25000 }],
-    });
-    expect(catalog.addons).toMatchObject([
-      { metric: "credits", quantity: 1000 },
-    ]);
-    expect(quantityLabel("credits", 1000)).toBe("1.000 yanıt kredisi");
-  });
-
-  it("parses a plan with one feature per line", () => {
+  it("parses a plan with one feature per line and no trial", () => {
     const parsed = parsePlan(
       form({
         planId: "Team",
@@ -215,10 +210,11 @@ describe("plan and add-on forms", () => {
         planId: "team",
         features: ["Gelen kutusu", "CRM"],
         recommended: true,
-        trialDays: 14,
         sortOrder: 100,
         active: true,
       });
+    // There is no free trial: a posted trial length is ignored.
+    if (parsed.ok) expect(parsed.value).not.toHaveProperty("trialDays");
   });
 
   it("refuses bad plan input", () => {
@@ -227,7 +223,6 @@ describe("plan and add-on forms", () => {
         planId: "1x",
         name: "T",
         visibility: "everyone",
-        trialDays: "120",
         features: Array.from({ length: 13 }, (_, i) => `f${i}`).join("\n"),
       }),
     );
@@ -237,7 +232,6 @@ describe("plan and add-on forms", () => {
         "features",
         "name",
         "planId",
-        "trialDays",
         "visibility",
       ]);
   });
@@ -283,6 +277,28 @@ describe("plan and add-on forms", () => {
       parsePlanLimits(form({ planId: "team", soft_seat: "6", hard_seat: "5" }))
         .ok,
     ).toBe(false);
+  });
+
+  it("preserves reply credit add-ons from the management form through the catalog", () => {
+    const fields = {
+      key: "credits",
+      title: "Ek kredi paketi",
+      metric: "credits",
+      quantity: "1000",
+      price: "250",
+      active: "on",
+    };
+    expect(parseAddon(form(fields))).toMatchObject({
+      ok: true,
+      value: { metric: "credits", quantity: 1000 },
+    });
+    const catalog = normalizeCatalog({
+      addons: [{ ...fields, quantity: 1000, price_kurus: 25000 }],
+    });
+    expect(catalog.addons).toMatchObject([
+      { metric: "credits", quantity: 1000 },
+    ]);
+    expect(quantityLabel("credits", 1000)).toBe("1.000 yanıt kredisi");
   });
 
   it("parses add-ons and the monthly cap", () => {

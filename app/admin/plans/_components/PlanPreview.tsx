@@ -52,11 +52,6 @@ export function PlanPreview({ plan }: { plan: AdminPlan }) {
           </span>
         ) : null}
       </p>
-      {plan.trial_days ? (
-        <p className={cn("text-sm", dark ? "text-white/70" : "text-body")}>
-          {plan.trial_days} gün ücretsiz deneme
-        </p>
-      ) : null}
       {plan.description ? (
         <p className={cn("mt-3 text-sm", dark ? "text-white/80" : "text-body")}>
           {plan.description}

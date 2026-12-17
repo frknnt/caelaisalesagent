@@ -4,12 +4,13 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
 import { normalizeCatalog, type PlanCatalogData } from "./catalog";
+import { customerPlanName } from "./pending";
 
 /**
  * The published catalog, read on the server without a session so the
- * pricing page stays cacheable. `null` when it cannot be read. With no published plan the pages
- * show their written plan wording (see `publishedPlans`), never a guessed
- * price; active add-ons are still listed.
+ * pricing page stays cacheable. `null` when it cannot be read. With no
+ * published plan the pages ask for an offer (see `publishedPlans`), never a
+ * guessed price.
  */
 export async function loadPublicCatalog(): Promise<PlanCatalogData | null> {
   try {
@@ -62,7 +63,10 @@ export async function loadPlanSummary(
     value === null || value === undefined ? null : Number(value);
   return {
     planId: String(raw.plan_id),
-    planName: typeof raw.plan_name === "string" ? raw.plan_name : null,
+    planName: customerPlanName(
+      String(raw.plan_id),
+      typeof raw.plan_name === "string" ? raw.plan_name : null,
+    ),
     periodStart: String(raw.period_start),
     periodEnd: String(raw.period_end),
     monthlyKurus: num(raw.monthly_kurus),

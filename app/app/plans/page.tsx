@@ -3,10 +3,10 @@ import { redirect } from "next/navigation";
 
 import { PageContainer } from "@/components/layout/PageContainer";
 import { AuthorizationError, requireAuthorization } from "@/lib/auth/guard";
-import {
-  loadPlanSummary,
-  loadPublicCatalog,
-} from "@/lib/billing/catalog-repository";
+import { hasPermission } from "@/lib/auth/permissions";
+import { loadPublicCatalog } from "@/lib/billing/catalog-repository";
+import { loadOpenPlanRequest } from "@/lib/billing/plan-requests";
+import { loadBillingOverview } from "@/lib/billing/repository";
 import { lineDefinitions, lineOrDefault } from "@/lib/workspace/assistant-line";
 import { loadAssistantLine } from "@/lib/workspace/assistant-line-repository";
 
@@ -28,10 +28,11 @@ export default async function PlansPage() {
     throw error;
   }
   const organizationId = context.activeMembership.organization_id;
-  const [state, catalog, summary] = await Promise.all([
+  const [state, catalog, overview, request] = await Promise.all([
     loadAssistantLine(organizationId),
     loadPublicCatalog(),
-    loadPlanSummary(organizationId),
+    loadBillingOverview(organizationId),
+    loadOpenPlanRequest(organizationId),
   ]);
   if (state.status === "error") throw new Error("assistant_line_unavailable");
   const line =
@@ -44,8 +45,14 @@ export default async function PlansPage() {
       <PlansView
         line={line}
         catalog={catalog}
-        summary={summary}
-        now={new Date().toISOString()}
+        currentPlanId={overview.planId}
+        planName={overview.planName}
+        pending={overview.status === "pending"}
+        request={request}
+        canRequest={hasPermission(
+          context.activeMembership.role,
+          "organization:update",
+        )}
       />
     </PageContainer>
   );

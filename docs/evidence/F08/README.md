@@ -42,11 +42,11 @@ API çağrısı yapılmadı. Model yolu demo ve sahte adaptörle denendi.
 - Aynı yanıtın eşzamanlı tekrarı: betik son 10 krediyi kullanan bir Sonnet
   yanıtını ilk oturumda açık tutarken aynı yanıtı ikinci oturumda yeniden
   düşürüyor. Düzeltmeden önce ikinci işlem `rejected` dönüyordu. Kredi iki kez
-  düşmüyordu ama ajan yanıtı atıp konuşmayı yanlışlıkla insana
-  devredebiliyordu. `20261216163500_f08_reply_credit_retry.sql` aynı yanıtın
-  işlemlerini mesaj satırı kilidiyle sıraya alıyor. Şimdi ikinci işlem
-  `duplicate` dönüyor, defterde tek 10 kredilik satır var. Farklı yanıtlar
-  yine kuruluş kilidiyle korunuyor.
+  düşmüyordu ama ajan yanıtı atıp konuşmayı yanlışlıkla insana devredebiliyordu.
+  `20261216163500_f08_reply_credit_retry.sql` aynı yanıtın işlemlerini mesaj
+  satırı kilidiyle sıraya alıyor. Şimdi ikinci işlem `duplicate` dönüyor,
+  defterde tek 10 kredilik satır var. Farklı yanıtlar yine kuruluş kilidiyle
+  korunuyor.
 
 - `supabase db advisors` güvenlik ve performans: sorun yok.
 
@@ -58,15 +58,17 @@ API çağrısı yapılmadı. Model yolu demo ve sahte adaptörle denendi.
     bilinmeyen model ve okunamayan defter fail-closed, yarışta reddedilen
     düşmede yanıt atılıyor ve yan etki çalışmıyor, başarısız model turu kredi
     düşmüyor, aynı yanıt bir kez düşülüyor.
+  - `tests/component/billing-credits.test.tsx` 3 test: kalan kredi satırı,
+    negatif kalan yok, sınırsız ve bekleyen planda kalan gösterilmiyor.
 - Playwright harness (`--project=harness`), standart ve harness derlemeleri
   geçti:
   - `tests/e2e/harness/reply-credits.spec.ts`: demo adaptörle widget yanıtı 1
     kredi düştü. Kredi bitince ikinci soru model çağrılmadan devir metniyle
-    yanıtlandı. Konuşma insana geçti. Defterde tek kredi kaydı var.
+    yanıtlandı. Konuşma insana geçti. Defterde tek kredi kaydı var. Abonelik
+    ekranında "Kredi (bu dönem)" ve "Kalan 1.500 kredi" 375 ve 1440 px'te
+    görünüyor. Yatay taşma yok, axe temiz.
   - Aynı koşuda `widget-conversation.spec.ts` ve `billing.spec.ts`: 15/15.
-- Abonelik ekranındaki kalan kredi satırı, bileşen testi, 375/1440 px E2E testi
-  ve ekran görüntüleri commit edilmemiş abonelik ekranı işine bağlı. O işle
-  birlikte gelecek.
+- Ekran görüntüleri: `billing-credits-375.png`, `billing-credits-1440.png`.
 
 - Ek koşu: `shadow-review`, `agent-settings`, `inbox` 2/6. Dört kırmızı kredi
   yoluna ulaşmadan duruyor: paylaşılan veritabanında ajan silme FK hatası

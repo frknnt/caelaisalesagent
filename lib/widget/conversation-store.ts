@@ -125,7 +125,11 @@ export interface ConversationStore {
     granted: boolean;
     textVersion: string;
   }): Promise<boolean>;
-  siteProfile(siteId: string): Promise<{ name: string; title: string } | null>;
+  siteProfile(siteId: string): Promise<{
+    name: string;
+    title: string;
+    conversationSummariesEnabled?: boolean;
+  } | null>;
 }
 
 /** Only the fields a visitor may see; anything else in stored JSON is dropped. */

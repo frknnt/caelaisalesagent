@@ -239,10 +239,16 @@ export const supabaseConversationStore: ConversationStore = {
   async siteProfile(siteId) {
     const { data, error } = await createAdminClient()
       .from("sites")
-      .select("public_name, widget_title")
+      .select("public_name, widget_title, conversation_summaries_enabled")
       .eq("id", siteId)
       .maybeSingle();
     if (error) throw new ConversationStoreError(error.code);
-    return data ? { name: data.public_name, title: data.widget_title } : null;
+    return data
+      ? {
+          name: data.public_name,
+          title: data.widget_title,
+          conversationSummariesEnabled: data.conversation_summaries_enabled,
+        }
+      : null;
   },
 };

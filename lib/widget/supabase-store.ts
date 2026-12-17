@@ -2,6 +2,12 @@ import "server-only";
 
 import { createAdminClient } from "@/lib/supabase/admin";
 import { loadPublishedAgentSettings } from "@/lib/agent-settings/repository";
+import {
+  defaultLiveChatSettings,
+  isLiveChatAvailable,
+  normalizeLiveChatSchedule,
+  type LiveChatSettings,
+} from "@/lib/live-chat/settings";
 
 import {
   cleanStarters,
@@ -49,7 +55,7 @@ function refusal(row: OutcomeRow): Refusal {
 const nullable = (value: string | null) => value as string;
 
 const lookColumns =
-  "organization_id, widget_subtitle, widget_starters, widget_launcher_label, widget_offset_x, widget_offset_y";
+  "organization_id, widget_subtitle, widget_starters, widget_launcher_label, widget_offset_x, widget_offset_y, live_chat_enabled, live_chat_time_zone, live_chat_schedule, live_chat_online_message, live_chat_offline_message";
 
 /** The site's appearance columns, read after the key check allowed it. */
 async function loadLook(siteId: string) {
@@ -70,6 +76,22 @@ function launcherLook(look: Look | null): LauncherLook {
     x: look.widget_offset_x ?? 0,
     y: look.widget_offset_y ?? 0,
   };
+}
+
+function liveChatSettings(look: Look | null) {
+  const settings: LiveChatSettings = {
+    enabled: look?.live_chat_enabled ?? defaultLiveChatSettings.enabled,
+    timeZone:
+      look?.live_chat_time_zone ?? defaultLiveChatSettings.timeZone,
+    schedule: normalizeLiveChatSchedule(look?.live_chat_schedule),
+    onlineMessage:
+      look?.live_chat_online_message ??
+      defaultLiveChatSettings.onlineMessage,
+    offlineMessage:
+      look?.live_chat_offline_message ??
+      defaultLiveChatSettings.offlineMessage,
+  };
+  return { ...settings, available: isLiveChatAvailable(settings) };
 }
 
 export const supabaseWidgetStore: WidgetStore = {
@@ -104,6 +126,7 @@ export const supabaseWidgetStore: WidgetStore = {
             ? "bottom-left"
             : "bottom-right",
         handoffUrl: row.handoff_url ?? null,
+        liveChat: liveChatSettings(look),
         triggers: await loadPublicRules(row.site_id),
       },
     };
@@ -141,6 +164,7 @@ export const supabaseWidgetStore: WidgetStore = {
         locale: row.locale,
         accentColor: row.accent_color,
         handoffUrl: row.handoff_url ?? null,
+        liveChat: liveChatSettings(site),
         conversionSchemaId: conversion?.id ?? null,
         conversionSchemaName: conversion?.name ?? null,
         subtitle: site?.widget_subtitle ?? null,

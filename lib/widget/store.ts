@@ -1,5 +1,8 @@
 import type { LauncherLook } from "@/widget/appearance";
 import type { TriggerRule } from "@/widget/context";
+import type { LiveChatSettings } from "@/lib/live-chat/settings";
+
+export type WidgetLiveChat = LiveChatSettings & { available: boolean };
 
 /** What the database decided. Every refusal is the same `denied`. */
 export type Refusal =
@@ -14,6 +17,7 @@ export interface WidgetSite {
   locale: string;
   accentColor: string;
   handoffUrl: string | null;
+  liveChat?: WidgetLiveChat;
   conversionSchemaId?: string | null;
   conversionSchemaName?: string | null;
   /** A line under the title. Missing means none. */

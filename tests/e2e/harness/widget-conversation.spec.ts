@@ -40,13 +40,16 @@ async function addApprovedSource(page: Page) {
     .from("knowledge_sources")
     .delete()
     .eq("organization_id", tenantA);
-  await page.goto(`${app}/app/knowledge`);
-  const form = page.locator("form").filter({ hasText: "Manual text or FAQ" });
+  await page.goto(`${app}/app/knowledge?tab=text`);
+  await page.locator("summary").filter({ hasText: "Yeni eğitim ekle" }).click();
+  const form = page.locator("form").filter({ hasText: "Metin ekle" });
   await form.locator('select[name="siteId"]').selectOption(siteA);
-  await form.getByLabel("Name").fill("Teslimat SSS");
-  await form.getByLabel("Content").fill(sourceText);
-  await form.getByRole("button", { name: "Add source" }).click();
-  await expect(page.getByRole("status")).toContainText("queued for ingestion");
+  await form.getByLabel("Kaynak adı").fill("Teslimat SSS");
+  await form.getByLabel("İçerik").fill(sourceText);
+  await form.getByRole("button", { name: "Eğitime ekle" }).click();
+  await expect(page.getByRole("status")).toContainText(
+    "Kaynak eğitim kuyruğuna alındı.",
+  );
   let processed = false;
   for (let attempt = 0; attempt < 5 && !processed; attempt += 1) {
     const response = await page.request.post(`${app}/api/internal/ingestion`, {
@@ -57,8 +60,13 @@ async function addApprovedSource(page: Page) {
   }
   expect(processed).toBe(true);
   await page.reload();
-  await page.getByRole("button", { name: "Approve" }).click();
-  await expect(page.getByText("approved", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Yayınla", exact: true }).click();
+  await expect(page.getByRole("status")).toContainText(
+    "Kaynağın yayın durumu güncellendi.",
+  );
+  await expect(
+    page.locator("span").filter({ hasText: /^Yayında$/ }),
+  ).toBeVisible();
 }
 
 const chat = (page: Page) => frame(page);
@@ -257,6 +265,7 @@ test("works with the keyboard alone", async ({ page, keys }) => {
   await openChat(page, keys.a);
   await expect(chat(page).locator("#title")).toBeFocused();
   const order = [
+    chat(page).getByRole("link", { name: "Bir kişiyle görüş" }),
     chat(page).getByRole("button", { name: "Kapat" }),
     chat(page).locator("#prompts button").nth(0),
     chat(page).locator("#prompts button").nth(1),
@@ -268,7 +277,6 @@ test("works with the keyboard alone", async ({ page, keys }) => {
     input(page),
     chat(page).getByRole("button", { name: "Dosya ekle" }),
     chat(page).getByRole("button", { name: "Gönder" }),
-    chat(page).getByRole("link", { name: "Bir kişiyle görüş" }),
     chat(page).getByRole("checkbox", { name: "Bu cihazda konuşmamı hatırla" }),
   );
   for (const stop of order) {
@@ -276,7 +284,6 @@ test("works with the keyboard alone", async ({ page, keys }) => {
     await expect(stop).toBeFocused();
   }
   // Attachments are not offered yet, and the frame says so.
-  await page.keyboard.press("Shift+Tab");
   await page.keyboard.press("Shift+Tab");
   await page.keyboard.press("Shift+Tab");
   await expect(

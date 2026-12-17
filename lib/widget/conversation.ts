@@ -477,6 +477,7 @@ export async function handlePostMessage(
           }),
           deps.conversations.siteProfile(session.siteId),
         ]);
+        const summariesEnabled = site?.conversationSummariesEnabled ?? true;
         const fresh = snapshot.summarizedThrough
           ? snapshot.messages.filter(
               (message) =>
@@ -488,12 +489,12 @@ export async function handlePostMessage(
         const history = included.map(toTurn);
         const window = buildConversationWindow({
           history,
-          summary: snapshot.summary,
+          summary: summariesEnabled ? snapshot.summary : null,
           maxTurns: WINDOW_TURNS,
           maxChars: WINDOW_CHARS,
         });
-        let summary = snapshot.summary;
-        if (window.dropped.length && snapshot.conversationId) {
+        let summary = summariesEnabled ? snapshot.summary : null;
+        if (summariesEnabled && window.dropped.length && snapshot.conversationId) {
           summary = foldIntoSummary(summary, window.dropped);
           // The newest stored message that left the window.
           const through = included[window.dropped.length - 1]?.createdAt;

@@ -64,12 +64,21 @@ export function renderFrame({ embedOrigin, site }: FrameOptions) {
   const text = (value: string) => escapeHtml(value);
   // The way to a person sits in the header, always in view and always
   // labelled in words: a phone has no hover to explain an icon.
-  const person = site.handoffUrl
-    ? `<a class="person" id="person" href="${text(site.handoffUrl)}" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 14v-2a8 8 0 0116 0v2M4 14h3v5H5a1 1 0 01-1-1zm16 0h-3v5h2a1 1 0 001-1zm-3 5a4 4 0 01-4 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>${text(copy.person)}</a>`
+  const personIcon = `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 14v-2a8 8 0 0116 0v2M4 14h3v5H5a1 1 0 01-1-1zm16 0h-3v5h2a1 1 0 001-1zm-3 5a4 4 0 01-4 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  const person = site.liveChat?.enabled
+    ? `<a class="person" id="person" href="#live-chat">${personIcon}${text(copy.person)}</a>`
+    : site.handoffUrl
+      ? `<a class="person" id="person" href="${text(site.handoffUrl)}" target="_blank" rel="noopener noreferrer">${personIcon}${text(copy.person)}</a>`
+      : "";
+  const personNote =
+    site.liveChat?.enabled || site.handoffUrl
+      ? ""
+      : `<p class="person-note">${text(copy.personFallback)}</p>`;
+  const liveChatMessage = site.liveChat
+    ? site.liveChat.available
+      ? site.liveChat.onlineMessage
+      : site.liveChat.offlineMessage
     : "";
-  const personNote = site.handoffUrl
-    ? ""
-    : `<p class="person-note">${text(copy.personFallback)}</p>`;
   // Always present: a page mapping (P2.4) may bring a form when there is none
   // by default; it stays hidden until then.
   const conversion = `<section class="conversion-card" id="conversion-card"${site.conversionSchemaId ? "" : " hidden"}>
@@ -85,7 +94,7 @@ export function renderFrame({ embedOrigin, site }: FrameOptions) {
 <title>${text(site.widgetTitle)}</title>
 <style>${frameStyle}</style>
 </head>
-<body data-embedder="${text(embedOrigin)}" data-accent="${text(site.accentColor)}" data-loading="${text(copy.loading)}" data-ready="${text(site.welcomeMessage ?? copy.ready)}" data-failed="${text(copy.failed)}" data-retry="${text(copy.retry)}" data-expired="${text(copy.expired)}" data-restart="${text(copy.restart)}" data-unavailable="${text(copy.unavailable)}">
+<body data-embedder="${text(embedOrigin)}" data-accent="${text(site.accentColor)}" data-loading="${text(copy.loading)}" data-ready="${text(site.welcomeMessage ?? copy.ready)}" data-failed="${text(copy.failed)}" data-retry="${text(copy.retry)}" data-expired="${text(copy.expired)}" data-restart="${text(copy.restart)}" data-unavailable="${text(copy.unavailable)}" data-live-chat-message="${text(liveChatMessage)}">
 <div class="top">
 <div class="identity">
 <h1 id="title" tabindex="-1">${text(site.widgetTitle)}</h1>

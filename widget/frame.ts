@@ -9,7 +9,7 @@ import { inkOn, isMessage, type FrameMessage } from "./protocol";
 const { body } = document;
 const embedder = body.dataset.embedder ?? "";
 const accent = body.dataset.accent ?? "";
-const element = <T extends HTMLElement>(id: string) =>
+const element = <T extends HTMLElement | null = HTMLElement>(id: string) =>
   document.getElementById(id) as T;
 const title = element("title");
 const state = element("state");
@@ -26,12 +26,8 @@ const attachNote = element("attach-note");
 const announce = element("announce");
 const memoryRow = element("memory-row");
 const memory = element<HTMLInputElement>("memory");
-const conversionToggle = document.getElementById(
-  "conversion-toggle",
-) as HTMLButtonElement | null;
-const conversionFrame = document.getElementById(
-  "conversion-frame",
-) as HTMLIFrameElement | null;
+const conversionToggle = element<HTMLButtonElement | null>("conversion-toggle");
+const conversionFrame = element<HTMLIFrameElement | null>("conversion-frame");
 
 interface ChatCopy {
   you: string;
@@ -51,9 +47,7 @@ interface ChatCopy {
     string
   >;
 }
-const copy = JSON.parse(
-  document.getElementById("chat-copy")?.textContent ?? "{}",
-) as ChatCopy;
+const copy = JSON.parse(element("chat-copy")?.textContent ?? "{}") as ChatCopy;
 
 const KEY_NAME = "cael.visitor";
 const MEMORY_VERSION = "memory-2026-11-26";
@@ -62,6 +56,7 @@ let session = "";
 let modal = false;
 let expiry = 0;
 let busy = false;
+let handedOff = false;
 
 type State = "loading" | "ready" | "failed" | "expired" | "unavailable";
 
@@ -345,12 +340,10 @@ function assistantBubble() {
 async function sendFeedback(
   messageId: string,
   value: -1 | 1,
+  pressed: HTMLButtonElement,
   buttons: HTMLButtonElement[],
 ) {
-  const pressed = buttons.find(
-    (button) => button.dataset.value === String(value),
-  );
-  const next = pressed?.getAttribute("aria-pressed") === "true" ? null : value;
+  const next = pressed.ariaPressed === "true" ? null : value;
   try {
     const response = await postJson("/api/widget/v1/feedback", {
       messageId,
@@ -358,10 +351,7 @@ async function sendFeedback(
     });
     if (!response.ok) return;
     for (const button of buttons)
-      button.setAttribute(
-        "aria-pressed",
-        String(next !== null && button.dataset.value === String(next)),
-      );
+      button.ariaPressed = String(next !== null && button === pressed);
     if (next !== null) say(copy.thanks);
   } catch {
     // Feedback is optional; nothing to undo.
@@ -394,52 +384,32 @@ function finishAssistant(item: HTMLElement, message: ShownMessage) {
   }
   if (message.handoff) item.append(node("p", "handoff", copy.handoff));
   const rate = node("div", "rate");
-  const buttons = (
-    [
-      [
-        1,
-        copy.helpful,
-        "M7 10v11M4 10h3l4-7a2 2 0 012 2v4h6a2 2 0 012 2l-2 7a2 2 0 01-2 2H7",
-      ],
-      [
-        -1,
-        copy.notHelpful,
-        "M17 14V3M20 14h-3l-4 7a2 2 0 01-2-2v-4H5a2 2 0 01-2-2l2-7a2 2 0 012-2h10",
-      ],
-    ] as const
-  ).map(([value, label, path]) => {
+  const buttons = ([1, -1] as const).map((value) => {
     const button = node("button", "icon");
     button.type = "button";
-    button.dataset.value = String(value);
-    button.setAttribute("aria-label", label);
-    button.setAttribute("aria-pressed", String(message.feedback === value));
+    button.ariaLabel = value === 1 ? copy.helpful : copy.notHelpful;
+    button.ariaPressed = String(message.feedback === value);
     const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
     svg.setAttribute("viewBox", "0 0 24 24");
     svg.setAttribute("width", "18");
     svg.setAttribute("height", "18");
     svg.setAttribute("aria-hidden", "true");
     const line = document.createElementNS("http://www.w3.org/2000/svg", "path");
-    line.setAttribute("d", path);
+    line.setAttribute("d", "M7 10v11M3 10h4l5-7 2 1v5h7l-2 12H3z");
+    if (value < 0) line.setAttribute("transform", "rotate(180 12 12)");
     line.setAttribute("fill", "none");
     line.setAttribute("stroke", "currentColor");
     line.setAttribute("stroke-width", "2");
     line.setAttribute("stroke-linejoin", "round");
     svg.append(line);
     button.append(svg);
-    return button;
-  });
-  for (const button of buttons) {
     button.addEventListener(
       "click",
-      () =>
-        void sendFeedback(
-          message.id,
-          Number(button.dataset.value) as -1 | 1,
-          buttons,
-        ),
+      () => void sendFeedback(message.id, value, button, buttons),
     );
     rate.append(button);
-  }
+    return button;
+  });
   item.append(rate);
   scrollToEnd();
 }
@@ -831,10 +801,26 @@ function start() {
       submit();
     }
   });
-  // The link opens the contact page in a new tab; the open conversation also
-  // goes to the team, so it reaches the inbox as the visitor's own request.
-  document.getElementById("person")?.addEventListener("click", () => {
-    if (session) postJson("/api/widget/v1/handoff", {}).catch(() => {});
+  // The link moves the conversation to the team queue once (an external
+  // contact link still opens in a new tab) and confirms it in the log.
+  element("person")?.addEventListener("click", () => {
+    if (!session) return say(copy.errors.failed);
+    if (handedOff) return;
+    handedOff = true;
+    postJson("/api/widget/v1/handoff", {})
+      .then((response) => {
+        if (!response.ok) throw 0;
+        const message = body.dataset.liveChatMessage || copy.handoff;
+        const item = node("li", "msg assistant");
+        item.append(node("p", "text", message));
+        log.append(item);
+        say(message);
+        scrollToEnd();
+      })
+      .catch(() => {
+        handedOff = false;
+        say(copy.errors.failed);
+      });
   });
   attach.addEventListener("click", () => {
     attachNote.hidden = false;

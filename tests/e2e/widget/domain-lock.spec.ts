@@ -22,6 +22,7 @@ import {
   panel,
   revokeKey,
   siteA,
+  siteB,
   test,
   visitorAddress,
 } from "./widget-support";
@@ -49,14 +50,65 @@ function signed(
   );
 }
 
+// The contact link and text fallback apply only without built-in live chat.
+// Each frame gets its setting when it loads. Restore the site even on failure.
+async function openWithLiveChat(
+  page: Parameters<typeof openWidget>[0],
+  siteId: string,
+  url: string,
+  enabled: boolean,
+) {
+  const sites = localDatabase().from("sites");
+  const { data: original, error } = await sites
+    .select("live_chat_enabled")
+    .eq("id", siteId)
+    .single();
+  if (error) throw error;
+  const set = async (value: boolean) => {
+    const { error } = await sites
+      .update({ live_chat_enabled: value })
+      .eq("id", siteId)
+      .select("id")
+      .single();
+    if (error) throw error;
+  };
+  const changed = original.live_chat_enabled !== enabled;
+  if (changed) await set(enabled);
+  try {
+    await page.goto(url);
+    await openWidget(page);
+  } finally {
+    if (changed) await set(original.live_chat_enabled);
+  }
+}
+
 test.describe("where the widget opens", () => {
+  test("built-in live chat takes precedence over the fallback link", async ({
+    page,
+    keys,
+  }) => {
+    await openWithLiveChat(
+      page,
+      siteA,
+      hostPage("shop-a", { key: keys.a }),
+      true,
+    );
+    await expect(
+      frame(page).getByRole("link", { name: "Bir kişiyle görüş" }),
+    ).toHaveAttribute("href", "#live-chat");
+  });
+
   test("on a verified host it opens, says it is an AI and offers a person", async ({
     page,
     context,
     keys,
   }) => {
-    await page.goto(hostPage("shop-a", { key: keys.a }));
-    await openWidget(page);
+    await openWithLiveChat(
+      page,
+      siteA,
+      hostPage("shop-a", { key: keys.a }),
+      false,
+    );
     await expect(frame(page).getByRole("heading", { level: 1 })).toHaveText(
       "Tenant A satış asistanı",
     );
@@ -109,8 +161,12 @@ test.describe("where the widget opens", () => {
   });
 
   test("text follows the language of the site", async ({ page, keys }) => {
-    await page.goto(hostPage("shop-b", { key: keys.b }));
-    await openWidget(page);
+    await openWithLiveChat(
+      page,
+      siteB,
+      hostPage("shop-b", { key: keys.b }),
+      false,
+    );
     await expect(
       frame(page).getByText("I am an AI assistant, not a person."),
     ).toBeVisible();

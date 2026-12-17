@@ -5,7 +5,7 @@ export const primaryNavigation: NavItem[] = [
   { label: "Özellikler", href: "/features" },
   { label: "Fiyatlar", href: "/pricing" },
   { label: "Entegrasyonlar", href: "/integrations" },
-  { label: "Kaynaklar", href: "/resources" },
+  { label: "Kaynaklar", href: "/support" },
   { label: "Blog", href: "/blog" },
 ];
 
@@ -13,7 +13,6 @@ export const routes = {
   startFree: "/start-free",
   bookDemo: "/contact?topic=demo",
   signIn: "/login",
-  documentation: "/resources/documentation",
 } as const;
 
 /** Exact match for home, prefix match for everything else. */

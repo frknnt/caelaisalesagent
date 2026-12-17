@@ -10,6 +10,8 @@ import { ButtonLink } from "@/components/ui/Button";
 import { isActiveRoute, primaryNavigation, routes } from "@/data/navigation";
 import { cn } from "@/lib/cn";
 
+import { useSignedIn } from "./useSignedIn";
+
 /**
  * Uses a native modal dialog: Escape closes it, focus moves inside, and focus
  * returns to the menu button when it closes.
@@ -19,6 +21,7 @@ export function MobileNavigation() {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
   const dialogId = useId();
+  const signedIn = useSignedIn();
 
   const show = () => {
     dialogRef.current?.showModal();
@@ -112,12 +115,20 @@ export function MobileNavigation() {
             className="mt-auto grid gap-3 pt-10 sm:grid-cols-2"
             onClick={close}
           >
-            <ButtonLink href={routes.startFree} size="lg">
-              Demo planla
-            </ButtonLink>
-            <ButtonLink href={routes.signIn} variant="outline" size="lg">
-              Giriş yap
-            </ButtonLink>
+            {signedIn ? (
+              <ButtonLink href="/app" size="lg">
+                Panele git
+              </ButtonLink>
+            ) : (
+              <>
+                <ButtonLink href={routes.startFree} size="lg">
+                  Demo planla
+                </ButtonLink>
+                <ButtonLink href={routes.signIn} variant="outline" size="lg">
+                  Giriş yap
+                </ButtonLink>
+              </>
+            )}
           </div>
         </div>
       </dialog>

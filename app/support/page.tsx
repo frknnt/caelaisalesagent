@@ -1,12 +1,6 @@
-import Link from "next/link";
-
 import { FaqSection } from "@/components/home/FaqSection";
 import { PageContainer } from "@/components/layout/PageContainer";
-import {
-  Block,
-  BlockTitle,
-  ChevronLink,
-} from "@/components/spartan/Spartan";
+import { Block, BlockTitle, ChevronLink } from "@/components/spartan/Spartan";
 import { supportFaq } from "@/data/faq";
 import { helpCategories } from "@/data/help-center";
 import { pageMetadata } from "@/lib/site/metadata";
@@ -55,7 +49,7 @@ export default function SupportPage() {
       <FaqSection
         items={supportFaq}
         title="Sık sorulan sorular"
-        description="Cael erken erişimde. Bugün nelerin kullanılabildiğini dokümantasyonda bulabilirsiniz."
+        description="Cael erken erişimde. Aradığınızı bulamazsanız destek ekibine yazın."
         defaultOpen="first-agent"
       />
 
@@ -73,12 +67,6 @@ export default function SupportPage() {
               <ChevronLink href="/contact?topic=support" tone="light">
                 Destekle iletişime geçin
               </ChevronLink>
-              <Link
-                href="/resources/documentation"
-                className="focus-ring inline-flex min-h-11 items-center rounded-full border border-white/20 px-5 text-sm font-semibold text-white transition hover:border-white/40"
-              >
-                Dokümantasyonu aç
-              </Link>
             </div>
           </div>
         </div>

@@ -16,10 +16,9 @@ export const footerGroups: FooterGroup[] = [
   {
     title: "Kaynaklar",
     links: [
-      { label: "Dokümantasyon", href: "/resources/documentation" },
       { label: "Blog", href: "/blog" },
       { label: "Müşteri hikâyeleri", href: "/customer-stories" },
-      { label: "Destek", href: "/support" },
+      { label: "Yardım merkezi", href: "/support" },
     ],
   },
   {

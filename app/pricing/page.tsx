@@ -83,14 +83,14 @@ export default async function PricingPage() {
           </div>
           <p className="text-body mt-10 max-w-2xl text-[0.9375rem] leading-relaxed">
             Cael erken erişimde ve bazı plan özellikleri hâlâ geliştiriliyor.
-            Bugün nelerin kullanılabildiğini{" "}
+            Sorularınız için{" "}
             <Link
-              href="/resources/documentation"
+              href="/support"
               className="text-ink font-medium underline underline-offset-2"
             >
-              dokümantasyon
+              yardım merkezine
             </Link>{" "}
-            listeler.
+            bakabilirsiniz.
           </p>
         </IndexedPageSection>
 

@@ -10,7 +10,7 @@ import { ArticleCard } from "./ArticleCard";
 interface ArticleBodyProps {
   article: Article;
   related: Article[];
-  basePath: "/blog" | "/resources";
+  basePath: "/blog";
   backLabel: string;
 }
 

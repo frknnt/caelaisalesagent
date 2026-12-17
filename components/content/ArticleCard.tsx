@@ -5,7 +5,7 @@ import type { Article } from "@/types/content";
 
 interface ArticleCardProps {
   article: Article;
-  basePath: "/blog" | "/resources";
+  basePath: "/blog";
   headingLevel?: 2 | 3;
 }
 

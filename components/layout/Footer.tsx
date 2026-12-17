@@ -33,7 +33,7 @@ const accountLinks = [
   { label: "Demo planla", href: routes.startFree },
   { label: "Giriş yap", href: routes.signIn },
   { label: "Fiyatlar", href: "/pricing" },
-  { label: "Dokümantasyon", href: routes.documentation },
+  { label: "Yardım merkezi", href: "/support" },
 ];
 
 export function Footer() {

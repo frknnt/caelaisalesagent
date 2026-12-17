@@ -44,6 +44,13 @@ const nextConfig: NextConfig = {
   // Inlined at build time: fake providers (P6.2 commerce) exist only in a
   // harness build, whatever the run-time environment says.
   env: { CAEL_HARNESS_BUILD: isHarnessBuild ? "1" : "0" },
+  async redirects() {
+    return ["/resources", "/resources/:path*"].map((source) => ({
+      source,
+      destination: "/support",
+      permanent: true,
+    }));
+  },
   async headers() {
     return [
       { source: "/forms/:path*", headers: publicFormHeaders },

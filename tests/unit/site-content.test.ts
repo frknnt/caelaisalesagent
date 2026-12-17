@@ -3,7 +3,7 @@ import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { guides, posts } from "@/data/articles";
+import { posts } from "@/data/articles";
 import { homeFaq, pricingFaq, supportFaq } from "@/data/faq";
 import { footerGroups } from "@/data/footer";
 import { homeFaqTr } from "@/data/home-tr";
@@ -31,9 +31,7 @@ function routeExists(href: string) {
   if (path === "/") return existsSync(join(root, "app/page.tsx"));
   if (existsSync(join(root, "app", path, "page.tsx"))) return true;
   const blog = /^\/blog\/([\w-]+)$/.exec(path)?.[1];
-  if (blog) return posts.some((post) => post.slug === blog);
-  const guide = /^\/resources\/([\w-]+)$/.exec(path)?.[1];
-  return guide ? guides.some((item) => item.slug === guide) : false;
+  return blog ? posts.some((post) => post.slug === blog) : false;
 }
 
 describe("site links", () => {
@@ -99,7 +97,7 @@ describe("site content", () => {
     for (const list of [homeFaq, homeFaqTr, pricingFaq, supportFaq]) {
       expect(new Set(list.map((item) => item.id)).size).toBe(list.length);
     }
-    const slugs = [...guides, ...posts].map((article) => article.slug);
+    const slugs = posts.map((article) => article.slug);
     expect(new Set(slugs).size).toBe(slugs.length);
   });
 });

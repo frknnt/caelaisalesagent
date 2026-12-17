@@ -71,7 +71,7 @@ export const supportFaq: FaqItem[] = [
     id: "first-agent",
     question: "İlk ajanımı nasıl kurarım?",
     answer:
-      "Bir ajan modu seçin, yanıt verebileceği sayfa ve belgeleri ekleyin, nitelendirme sorularınızı belirleyin, ardından yayınlamadan önce önizlemede test edin. Dokümantasyon her adımı anlatır.",
+      "Bir ajan modu seçin, yanıt verebileceği sayfa ve belgeleri ekleyin, nitelendirme sorularınızı belirleyin, ardından yayınlamadan önce önizlemede test edin. Yardım merkezi her adımı anlatır.",
   },
   {
     id: "wrong-answer",

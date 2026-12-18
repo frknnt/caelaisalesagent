@@ -5,6 +5,7 @@ import {
   REQUEST_ID_HEADER,
 } from "@/lib/observability/request-context";
 import { updateSession } from "@/lib/supabase/proxy";
+import { keepSelectedSite } from "@/lib/site/selected-site";
 import { PATHNAME_HEADER } from "@/lib/site/pathname-header";
 
 const isWidgetPath = (path: string) =>
@@ -20,7 +21,9 @@ export async function proxy(request: NextRequest) {
     ? NextResponse.next({ request })
     : await updateSession(request);
   response.headers.set(REQUEST_ID_HEADER, context.requestId);
-  return response;
+  return isWidgetPath(request.nextUrl.pathname)
+    ? response
+    : keepSelectedSite(request, response);
 }
 
 export const config = {

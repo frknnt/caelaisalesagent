@@ -33,7 +33,12 @@ async function signInAs(page: Page, email: string) {
 const alertFor = (page: Page) =>
   page.getByRole("alert", { name: /widget durumu/ });
 
-test.beforeEach(clearDenials);
+// The worker fixture adds the verified test hosts; without it a lone run of
+// this file has no shop-a.localhost and every key is refused by host policy.
+test.beforeEach(async ({ keys }) => {
+  expect(keys.a).toBeTruthy();
+  await clearDenials();
+});
 test.afterEach(clearDenials);
 
 for (const viewport of [
@@ -61,7 +66,7 @@ for (const viewport of [
       await expect(alertFor(owner)).toHaveCount(0);
       await owner.goto(`${appUrl}/app/deploy?site=${siteA}`);
       await expect(alertFor(owner)).toContainText(
-        "canlı widget anahtarı iptal edildi",
+        "iptal edilmiş veya süresi dolmuş anahtar",
       );
       await expect(alertFor(owner)).toContainText("iptal edilmiş anahtar: 1");
       await owner.screenshot({

@@ -11,7 +11,6 @@ import {
   NotConnected,
   card,
 } from "../_components/AssistantPage";
-import { FilterChips } from "../_components/FilterChips";
 import {
   DeleteSiteForm,
   PurgeForm,
@@ -67,18 +66,6 @@ export default async function DangerZonePage({
       title="Tehlikeli bölge"
       intro="Saklama süreleri ve kalıcı silme. Buradaki silme işlemleri geri alınamaz."
     >
-      {sites.length > 1 ? (
-        <FilterChips
-          label="Site"
-          options={sites.map((item) => ({
-            key: item.id,
-            label: item.name,
-            href: `/app/danger-zone?site=${item.id}`,
-            active: item.id === site?.id,
-          }))}
-        />
-      ) : null}
-
       <section className={card} aria-labelledby="retention-title">
         <h2 id="retention-title" className="text-xl font-medium">
           Konuşmalar

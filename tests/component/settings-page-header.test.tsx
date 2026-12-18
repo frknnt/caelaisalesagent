@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { SettingsPageHeader } from "@/app/app/_components/SettingsPageHeader";
 
 describe("settings page header", () => {
-  it("keeps the shared heading and site navigation contract", () => {
+  it("keeps the shared heading and never offers switching assistants", () => {
     render(
       <SettingsPageHeader
         siteName="Cael Digital"
@@ -24,19 +24,12 @@ describe("settings page header", () => {
       screen.getByRole("heading", { name: "Rol ve davranış" }),
     ).toBeDefined();
     expect(screen.getByText("Cael Digital")).toBeDefined();
-    expect(screen.getByRole("navigation", { name: "Site seç" })).toBeDefined();
-    expect(
-      screen.getByRole("link", { name: "İkinci site" }).getAttribute("href"),
-    ).toBe("/app/agent?site=site-b");
-    expect(
-      screen.getByRole("link", { name: "İkinci site" }).getAttribute(
-        "aria-current",
-      ),
-    ).toBe("page");
+    expect(screen.queryByRole("navigation", { name: "Site seç" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "İkinci site" })).toBeNull();
     expect(screen.getByRole("button", { name: "Yeni ayar" })).toBeDefined();
   });
 
-  it("does not render redundant site navigation for one site", () => {
+  it("does not render site navigation for one site", () => {
     render(
       <SettingsPageHeader
         siteName="Tek site"

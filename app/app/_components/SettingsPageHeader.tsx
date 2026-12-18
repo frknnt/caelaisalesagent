@@ -1,7 +1,4 @@
 import type { ReactNode } from "react";
-import Link from "next/link";
-
-import { cn } from "@/lib/cn";
 
 export type SettingsSite = { id: string; name: string };
 
@@ -17,17 +14,15 @@ export function SettingsPageHeader({
   siteName,
   title,
   description,
-  sites,
-  activeSiteId,
-  basePath,
   actions,
 }: {
   siteName: string;
   title: string;
   description: string;
-  sites: SettingsSite[];
-  activeSiteId: string;
-  basePath: string;
+  /** Kept for callers; the assistant is fixed once chosen. */
+  sites?: SettingsSite[];
+  activeSiteId?: string;
+  basePath?: string;
   actions?: ReactNode;
 }) {
   return (
@@ -40,25 +35,6 @@ export function SettingsPageHeader({
         <p className="text-body mt-2 max-w-2xl">{description}</p>
       </div>
       <div className="flex flex-wrap items-center justify-end gap-2">
-        {sites.length > 1 ? (
-          <nav aria-label="Site seç" className="flex flex-wrap gap-2">
-            {sites.map((site) => (
-              <Link
-                key={site.id}
-                href={`${basePath}?site=${encodeURIComponent(site.id)}`}
-                aria-current={site.id === activeSiteId ? "page" : undefined}
-                className={cn(
-                  settingsPill,
-                  site.id === activeSiteId
-                    ? "border-ink"
-                    : "border-line hover:border-edge",
-                )}
-              >
-                {site.name}
-              </Link>
-            ))}
-          </nav>
-        ) : null}
         {actions}
       </div>
     </header>

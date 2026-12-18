@@ -14,7 +14,6 @@ import {
   NotConnected,
   card,
 } from "../_components/AssistantPage";
-import { FilterChips } from "../_components/FilterChips";
 import { WidgetHealthAlert } from "../_components/WidgetHealthAlert";
 import { AgentPreview } from "../agent/_components/AgentPreview";
 import {
@@ -150,18 +149,6 @@ export default async function DeployPage({
       title="Test ve yayın"
       intro={`${site.name} asistanını deneyin ve sitenize ekleyin. Widget yalnız bu ortama kayıtlı alan adlarında açılır.`}
     >
-      {sites.length > 1 ? (
-        <FilterChips
-          label="Site"
-          options={sites.map((item) => ({
-            key: item.id,
-            label: item.name,
-            href: `/app/deploy?site=${item.id}`,
-            active: item.id === site.id,
-          }))}
-        />
-      ) : null}
-
       <WidgetHealthAlert
         organizationId={organizationId}
         role={context.activeMembership.role}

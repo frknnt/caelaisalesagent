@@ -1,4 +1,3 @@
-import Link from "next/link";
 
 import { Panel } from "@/components/ui/Panel";
 import type { Bottleneck } from "@/lib/improvements/suggestions";
@@ -146,7 +145,6 @@ const verticalLabels: Record<string, string> = {
 
 export function ImprovementsDashboard({
   site,
-  sites,
   notice,
   proposals,
   suggestions,
@@ -182,20 +180,6 @@ export function ImprovementsDashboard({
           inceleyip her riski onaylayarak geri alınabilir yeni form sürümü
           olarak yayınlayana kadar ziyaretçilere hiçbir değişiklik ulaşmaz.
         </p>
-        {sites.length > 1 ? (
-          <nav aria-label="Siteler" className="mt-4 flex flex-wrap gap-2">
-            {sites.map((item) => (
-              <Link
-                key={item.id}
-                href={`/app/improvements?site=${item.id}`}
-                aria-current={item.id === site.id ? "page" : undefined}
-                className="focus-ring border-line inline-flex min-h-11 items-center rounded-full border px-4 text-sm aria-[current=page]:font-semibold"
-              >
-                {item.name}
-              </Link>
-            ))}
-          </nav>
-        ) : null}
       </header>
 
       {message ? (

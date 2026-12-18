@@ -195,26 +195,15 @@ test.describe.serial("setup wizard", () => {
       await page.getByRole("link", { name: "Panele dön" }).click();
       await expect(page).toHaveURL(/\/app$/);
 
-      // The agent overview lists what is still open, from real records.
+      // The overview of the new agent: published, with the steps of its line.
       await page.goto("/app/assistant");
+      await expect(page).toHaveURL(/\/app\/overview/);
       await expect(
-        page.getByRole("heading", { level: 1, name: /Asistanı$/ }),
+        page.getByRole("heading", { level: 1, name: "Genel bakış" }),
       ).toBeVisible();
-      const todos = page.getByRole("region", { name: /Yapılacaklar/ });
+      await expect(page.getByRole("region", { name: "Yayında" })).toBeVisible();
       await expect(
-        todos.getByRole("heading", { name: "Bilgi kaynağını onaylayın" }),
-      ).toBeVisible();
-      await expect(
-        todos.getByRole("heading", { name: "Alan adınızı doğrulayın" }),
-      ).toBeVisible();
-      // Not loaded on the site yet, so installing is still to do.
-      await expect(
-        todos.getByRole("heading", { name: "Sitenize ekleyin" }),
-      ).toBeVisible();
-      await expect(
-        page
-          .getByRole("region", { name: /Son 7 günde/ })
-          .getByText("Temsilciye devredildi"),
+        page.getByRole("region", { name: /önerilen adımlar/ }),
       ).toBeVisible();
       expect(await overflows(page)).toBe(false);
       await expectAccessible(page);
@@ -244,9 +233,15 @@ test.describe.serial("setup wizard", () => {
       );
       expect(openError).toBeNull();
       expect(opened?.[0]?.outcome).toBe("allowed");
-      await page.reload();
-      await expect(
-        todos.getByRole("heading", { name: "Sitenize ekleyin" }),
-      ).toHaveCount(0);
+      await expect
+        .poll(async () => {
+          const { data: setup } = await db
+            .from("assistant_setups")
+            .select("status")
+            .eq("site_id", waiting?.site_id ?? "")
+            .single();
+          return setup?.status;
+        })
+        .toBe("installed");
     });
 });

@@ -3,10 +3,10 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
+import { runDraftPreview } from "@/lib/agent-settings/preview";
 import { loadAgentVersion } from "@/lib/agent-settings/repository";
 import {
   parseTopics,
-  simulateAgentPreview,
   validateAgentSettings,
   type PreviewResult,
 } from "@/lib/agent-settings/types";
@@ -258,5 +258,32 @@ export async function previewAgentDraft(
     version.state !== "draft"
   )
     return { result: null, error: "Taslak önizlemesi kullanılamıyor." };
-  return { result: simulateAgentPreview(version, message), error: null };
+  const client = await createClient();
+  // Draft text of this site only; RLS keeps other tenants out of the search.
+  const result = await runDraftPreview(version, message, async () => {
+    const sources = await client
+      .from("knowledge_sources")
+      .select("publication_status,current_version_id")
+      .eq("organization_id", version.organizationId)
+      .eq("site_id", version.siteId)
+      .is("disabled_at", null)
+      .not("current_version_id", "is", null);
+    if (sources.error) return [];
+    const versions = await client
+      .from("knowledge_versions")
+      .select("id,input_text")
+      .eq("site_id", version.siteId)
+      .in(
+        "id",
+        sources.data.map((row) => row.current_version_id!),
+      );
+    const text = new Map(
+      (versions.data ?? []).map((row) => [row.id, row.input_text ?? ""]),
+    );
+    return sources.data.map((row) => ({
+      text: text.get(row.current_version_id!) ?? "",
+      draft: row.publication_status !== "approved",
+    }));
+  });
+  return { result, error: null };
 }

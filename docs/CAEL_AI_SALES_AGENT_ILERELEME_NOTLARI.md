@@ -826,3 +826,12 @@ Baslangic anindaki durum (2026-11-20): Henuz uygulama task'i baslatilmadi; `NEXT
 - Kanıt: üç spec birlikte 37/37 (domain-lock, performance, security-filters); pgTAP plan_feature_flags 26/26, privacy 117/117, site_security_filters; Vitest 1196/1196; lint, tsc, prettier temiz. Mobil launcher p95 989 ms (sınır 1000; bir koşuda 1015 görüldü, sınır dar).
 - Denenemeyen: tam tur, sıfır DB'de tüm pgTAP. Risk: performans sınırı dar; geri alma yeni migration.
 - NEXT_TASK: `P1.1`.
+
+## 2026-12-18 — E2E bakımı kapanışı
+
+- Task: E2E bakımı (denetim sonrası), 2026-12-18, DONE.
+- Değişiklik: Yalnız yol haritası durum satırı güncellendi; kod değişikliği yok.
+- Kanıt: Tam `npm run test:e2e` 307/305 geçti (19 dk 45 sn, `NODE_OPTIONS=--max-old-space-size=4096`). Kalan iki kırmızı (`domain-lock.spec.ts:86`, `performance.spec.ts` mobil) 158bf21 ile kapandı; hedefli tekrar 37/37.
+- Denenemeyen: Düzeltmelerden sonra ikinci bir tam tur koşulmadı.
+- Risk: Mobil açılış p95 989 ms (sınır 1000), dalgalanabilir. Yüksek bellek baskısında Next derlemesi 0xC0000409 ile çökebiliyor; derlemede 4 GB heap kullanılmalı.
+- NEXT_TASK: `P1.1`.

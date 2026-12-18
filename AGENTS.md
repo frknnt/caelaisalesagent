@@ -36,6 +36,12 @@ Kullanici "su an P0.1'deyiz", "P0.1 icin ne yapacagiz?" veya benzeri bir istek v
 - Belirsizlikte scope'u buyutmeyen en makul secimi yap. Geri dondurulmesi pahali mimari karari `docs/decisions/` altinda kaydet.
 - Task disindaki sonraki-faz ozelliklerini ekleme. Blocked isi `DONE` yapma; nedeni gorunur tut.
 - Uygulamadan sonra lint, typecheck, unit, ilgili integration/E2E ve build calistir. UI varsa gercek tarayicida ilgili viewport, klavye, loading, empty ve error durumlarini test et.
+- Test kosma zamanlamasi `docs/KOMPAKT_YOL_HARITASI.md` "Test profili" tablosuna uyar; bu kural roadmap disi denetim, bakim ve hata duzeltme islerinde de gecerlidir (kullanici karari, 2026-12-18):
+  - Gelistirirken yalniz degisen dosyanin testleri kosulur.
+  - Task sonunda bir kez: lint, typecheck, Vitest, ilgili pgTAP ve yalniz task'in E2E spec'leri.
+  - Tam `npm run test:e2e` ve tum pgTAP yalniz kapi sonunda veya kullanici acikca isterse kosulur.
+  - Ayni test uc denemede duzelmezse dongu kurulmaz; durum ve neden raporlanip durulur.
+  - Bu kural neyin ne zaman kosulacagini belirler; zorunlu testleri atlamaz veya gevsetmez.
 - Bir zorunlu test gecmeden veya bitis kriteri kanitlanmadan `DONE` yazma.
 - Bitince roadmap status/ozet/`NEXT_TASK` alanini guncelle ve ilerleme notlari dosyasinin **sonuna** yeni kayit ekle. Eski ilerleme kayitlarini degistirme.
 

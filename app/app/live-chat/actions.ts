@@ -9,6 +9,10 @@ import {
   validTimeZone,
 } from "@/lib/live-chat/settings";
 import { requireAuthorization } from "@/lib/auth/guard";
+import {
+  isPlanFeatureLockedMessage,
+  loadPlanFeatures,
+} from "@/lib/billing/plan-features";
 import { createClient } from "@/lib/supabase/server";
 
 const uuid =
@@ -41,6 +45,11 @@ export async function saveLiveChatSettings(formData: FormData) {
     })),
   );
   const client = await createClient();
+  const features = await loadPlanFeatures(
+    client,
+    context.activeMembership.organization_id,
+  );
+  if (!features.live_chat) redirect("/app/live-chat?error=plan_locked");
   const { error } = await client
     .from("sites")
     .update({
@@ -53,7 +62,10 @@ export async function saveLiveChatSettings(formData: FormData) {
     })
     .eq("id", siteId)
     .eq("organization_id", context.activeMembership.organization_id);
-  if (error) redirect(`/app/live-chat?site=${siteId}&error=save`);
+  if (error)
+    redirect(
+      `/app/live-chat?site=${siteId}&error=${isPlanFeatureLockedMessage(error.message) ? "plan_locked" : "save"}`,
+    );
   revalidatePath("/app/live-chat");
   revalidatePath("/widget/v1/frame");
   redirect(`/app/live-chat?site=${siteId}&saved=1`);

@@ -1,6 +1,7 @@
 import "server-only";
 
 import type { Json } from "@/db/database.types";
+import { loadPlanFeatures } from "@/lib/billing/plan-features";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 const SAFE_PROFILE_KEY =
@@ -44,6 +45,8 @@ export async function loadConversationMemory(input: {
   currentConversationId: string | null;
 }): Promise<string | null> {
   const client = createAdminClient();
+  const features = await loadPlanFeatures(client, input.organizationId);
+  if (!features.memory) return null;
   const { data: site, error: siteError } = await client
     .from("sites")
     .select(

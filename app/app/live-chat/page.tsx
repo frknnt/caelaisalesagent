@@ -3,10 +3,12 @@ import { Headphones, Inbox, UsersRound } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
+import { PlanFeatureLocked } from "@/components/billing/PlanFeatureLocked";
 import { SubmitButton } from "@/components/forms/SubmitButton";
 import { PageContainer } from "@/components/layout/PageContainer";
 import { AuthorizationError, requireAuthorization } from "@/lib/auth/guard";
 import { hasPermission } from "@/lib/auth/permissions";
+import { loadPlanFeatures } from "@/lib/billing/plan-features";
 import {
   dayLabels,
   defaultLiveChatSettings,
@@ -44,6 +46,23 @@ export default async function LiveChatPage({
   }
   const params = await searchParams;
   const client = await createClient();
+  const features = await loadPlanFeatures(
+    client,
+    context.activeMembership.organization_id,
+  );
+  if (!features.live_chat)
+    return (
+      <PageContainer width="wide" className="pt-8 pb-16 sm:pt-12">
+        <PlanFeatureLocked
+          feature="live_chat"
+          description="Ziyaretçileri gerçek zamanlı olarak ekibinize bağlamak için canlı sohbet içeren bir plana geçin. İnsana devretme bağlantısı ve kredi bitince devir bu planda da çalışır."
+          canUpgrade={hasPermission(
+            context.activeMembership.role,
+            "organization:update",
+          )}
+        />
+      </PageContainer>
+    );
   const { data: sites, error } = await client
     .from("sites")
     .select(
@@ -123,9 +142,7 @@ export default async function LiveChatPage({
             <div className="grid gap-4 p-5 sm:grid-cols-[11rem_minmax(0,1fr)] sm:p-6">
               <div>
                 <p className="text-sm font-semibold">Canlı sohbet</p>
-                <p className="text-body mt-1 text-xs">
-                  Tüm paketlerde kullanılabilir.
-                </p>
+                <p className="text-body mt-1 text-xs">Planınızda açık.</p>
               </div>
               <label className="border-line flex min-h-14 items-center justify-between gap-4 rounded-xl border px-4">
                 <span>

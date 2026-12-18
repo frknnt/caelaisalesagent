@@ -2,6 +2,7 @@ import "server-only";
 
 import { createAdminClient } from "@/lib/supabase/admin";
 import { loadPublishedAgentSettings } from "@/lib/agent-settings/repository";
+import { loadPlanFeatures } from "@/lib/billing/plan-features";
 import {
   defaultLiveChatSettings,
   isLiveChatAvailable,
@@ -59,12 +60,18 @@ const lookColumns =
 
 /** The site's appearance columns, read after the key check allowed it. */
 async function loadLook(siteId: string) {
-  const { data } = await createAdminClient()
+  const admin = createAdminClient();
+  const { data } = await admin
     .from("sites")
     .select(lookColumns)
     .eq("id", siteId)
     .maybeSingle();
-  return data;
+  if (!data) return data;
+  const features = await loadPlanFeatures(admin, data.organization_id);
+  return {
+    ...data,
+    live_chat_enabled: data.live_chat_enabled && features.live_chat,
+  };
 }
 
 type Look = NonNullable<Awaited<ReturnType<typeof loadLook>>>;

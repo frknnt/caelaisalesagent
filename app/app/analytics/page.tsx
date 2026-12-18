@@ -1,11 +1,15 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
+import { PlanFeatureLocked } from "@/components/billing/PlanFeatureLocked";
 import { PageContainer } from "@/components/layout/PageContainer";
 import { loadConversationStats } from "@/lib/analytics/conversation-stats-repository";
 import { parseAnalyticsDateRange } from "@/lib/analytics/date-range";
 import { loadAnalyticsReport } from "@/lib/analytics/repository";
 import { AuthorizationError, requireAuthorization } from "@/lib/auth/guard";
+import { hasPermission } from "@/lib/auth/permissions";
+import { loadPlanFeatures } from "@/lib/billing/plan-features";
+import { createClient } from "@/lib/supabase/server";
 import { AnalyticsDashboard } from "./_components/AnalyticsDashboard";
 import { ConversationStatsPanel } from "./_components/ConversationStatsPanel";
 
@@ -28,6 +32,23 @@ export default async function AnalyticsPage({
       redirect("/login?next=/app/analytics");
     throw error;
   }
+  const features = await loadPlanFeatures(
+    await createClient(),
+    context.activeMembership.organization_id,
+  );
+  if (!features.insights)
+    return (
+      <PageContainer width="wide" className="pt-8 pb-16 sm:pt-12">
+        <PlanFeatureLocked
+          feature="insights"
+          description="Konuşma, dönüşüm ve kaynak analizlerini görmek ve dışa aktarmak için analiz içeren bir plana geçin."
+          canUpgrade={hasPermission(
+            context.activeMembership.role,
+            "organization:update",
+          )}
+        />
+      </PageContainer>
+    );
   const params = await searchParams;
   const range = parseAnalyticsDateRange({
     month: typeof params.month === "string" ? params.month : undefined,

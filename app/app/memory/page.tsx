@@ -3,9 +3,11 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { BrainCircuit, Check, ShieldCheck } from "lucide-react";
 
+import { PlanFeatureLocked } from "@/components/billing/PlanFeatureLocked";
 import { PageContainer } from "@/components/layout/PageContainer";
 import { AuthorizationError, requireAuthorization } from "@/lib/auth/guard";
 import { hasPermission } from "@/lib/auth/permissions";
+import { loadPlanFeatures } from "@/lib/billing/plan-features";
 import { createClient } from "@/lib/supabase/server";
 import {
   SettingsPageHeader,
@@ -35,6 +37,23 @@ export default async function ConversationMemoryPage({
 
   const params = await searchParams;
   const client = await createClient();
+  const features = await loadPlanFeatures(
+    client,
+    context.activeMembership.organization_id,
+  );
+  if (!features.memory)
+    return (
+      <PageContainer width="wide" className="pt-8 pb-16 sm:pt-12">
+        <PlanFeatureLocked
+          feature="memory"
+          description="Uzun konuşmaların özetlenmesi ve izin veren ziyaretçilerin geçmiş bağlamının hatırlanması için hafıza içeren bir plana geçin."
+          canUpgrade={hasPermission(
+            context.activeMembership.role,
+            "organization:update",
+          )}
+        />
+      </PageContainer>
+    );
   const { data: sites, error } = await client
     .from("sites")
     .select(

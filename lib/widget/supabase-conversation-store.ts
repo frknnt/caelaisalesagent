@@ -1,6 +1,7 @@
 import "server-only";
 
 import type { Json } from "@/db/database.types";
+import { loadPlanFeatures } from "@/lib/billing/plan-features";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 import {
@@ -237,18 +238,22 @@ export const supabaseConversationStore: ConversationStore = {
   },
 
   async siteProfile(siteId) {
-    const { data, error } = await createAdminClient()
+    const admin = createAdminClient();
+    const { data, error } = await admin
       .from("sites")
-      .select("public_name, widget_title, conversation_summaries_enabled")
+      .select(
+        "organization_id, public_name, widget_title, conversation_summaries_enabled",
+      )
       .eq("id", siteId)
       .maybeSingle();
     if (error) throw new ConversationStoreError(error.code);
-    return data
-      ? {
-          name: data.public_name,
-          title: data.widget_title,
-          conversationSummariesEnabled: data.conversation_summaries_enabled,
-        }
-      : null;
+    if (!data) return null;
+    const features = await loadPlanFeatures(admin, data.organization_id);
+    return {
+      name: data.public_name,
+      title: data.widget_title,
+      conversationSummariesEnabled:
+        data.conversation_summaries_enabled && features.memory,
+    };
   },
 };

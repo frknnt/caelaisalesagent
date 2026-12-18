@@ -5,6 +5,7 @@ Bu dosya task durumlarinin, `NEXT_TASK` alaninin ve degismez uygulama kurallarin
 ## Mevcut durum
 
 - Aktif task: `P1.1`
+- Parite paket bayrakları DONE, 2026-12-18. Canlı sohbet, hafıza ve analiz plana bağlandı; kapalı bayrakta sayfa kilitli (owner/admin için Planı yükselt), action/CSV ve site trigger'ı reddediyor, widget özelliği kapalı sayıyor. Mevcut planların hepsi açık. pgTAP 181/181 (ilgili 5 dosya), Vitest 1170/1170, E2E 6/6 (375/1440 px). `docs/evidence/plan-flags/README.md`
 - Denetim F09 ve F12 DONE, 2026-12-18. Önceki hedefli Chrome kanıtı 22/22. Kapanışta biçim, lint, tip kontrolü ve Vitest 1164/1164 geçti. pgTAP yükseltme ve sıfır DB 1764/1764. Bu kapanışta E2E tekrarlanmadı.
 - Denetim F10 DONE, 2026-12-18. Tek aktif satır P1.1. Dış onaylar, eksik kabul testleri ve P3.4 envanter kontrolünün sonucu ilgili satırlarda belirtildi. Önceki teslimlerin tarihli kanıtları korundu.
 - E2E bakımı BLOCKED, 2026-12-18. İki kredi satırı farklı yanıtlara aitti. Her koşu ayrı bir yerel veritabanında başlıyor. Tam turda 285 geçti, 14 kaldı, 3 çalışmadı. Güncel derlemedeki hedefli tekrarla birlikte 302 senaryonun son sonuçlarında 288 geçti, 14 kaldı. P4.4 BLOCKED ve NEXT_TASK değişmedi.

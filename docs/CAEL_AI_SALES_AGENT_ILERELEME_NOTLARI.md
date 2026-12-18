@@ -799,3 +799,12 @@ Baslangic anindaki durum (2026-11-20): Henuz uygulama task'i baslatilmadi; `NEXT
 - Kök neden: 12-16 koşusundaki Storage 503, sağlıksız yerel Storage konteyneriydi. Yeni geçici yığında dosya yükleme normal çalıştı.
 - `knowledge-site-return.spec.ts` tek başına 4/4 geçti; eslint, tsc ve return-url Vitest (4/4) geçti. Tam tur koşulmadı.
 - Risk: yok, geri alma yalnız doküman. NEXT_TASK: `P1.1`.
+
+### 2026-12-18 - Parite: paket bayrakları (canlı sohbet, hafıza, içgörü) — DONE
+
+- Süre yaklaşık 40 dakika. `billing_plans`'a üç boolean bayrak eklendi (varsayılan ve mevcut tüm planlar açık). Migration `20261218150000_plan_feature_flags.sql`: `private.plan_features`, `public.plan_features` (üye/sunucu), site trigger'ı ve `platform_set_plan_features` (denetimli). ADR: `ADR-20261218-paket-bayraklari.md`.
+- Kod: `lib/billing/plan-features.ts` (okunamazsa kapalı), `components/billing/PlanFeatureLocked.tsx`; canlı sohbet, hafıza ve analiz sayfaları/action'ları, CSV route'u ve widget çalışma zamanı (canlı sohbet, özet, hafıza yükleme) bayrağı kontrol ediyor. Env, secret, bağımlılık yok.
+- Kanıt: yeni pgTAP 25/25 ve ilgili billing/widget dosyalarıyla 181/181; Vitest 1170/1170; typecheck, eslint, prettier geçti; `plan-feature-flags.spec.ts` 6/6 (owner kilitli + CSV 403, viewer kilitli, açık plan; 375/1440 px). `docs/evidence/plan-flags/README.md`.
+- Denenemeyen: tam E2E ve sıfır DB'de tüm pgTAP koşulmadı. Yönetim panelinde bayrak düğmesi yok (RPC ile değişir).
+- Risk: canlı sohbet bayrağı insana devretmeyi kapatmaz (ürün kuralı). Ziyaretçi hafıza rızası bayrak kapalıyken de kaydedilebilir, ama hafıza okunmaz. Geri alma: yeni migration ile trigger düşürülür, bayraklar açılır.
+- NEXT_TASK: `P1.1`.

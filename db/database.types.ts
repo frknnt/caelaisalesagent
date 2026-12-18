@@ -678,6 +678,9 @@ export type Database = {
           active: boolean;
           billing_mode: string;
           created_at: string;
+          feature_insights: boolean;
+          feature_live_chat: boolean;
+          feature_memory: boolean;
           id: string;
           name: string;
           recommended: boolean;
@@ -689,6 +692,9 @@ export type Database = {
           active?: boolean;
           billing_mode?: string;
           created_at?: string;
+          feature_insights?: boolean;
+          feature_live_chat?: boolean;
+          feature_memory?: boolean;
           id: string;
           name: string;
           recommended?: boolean;
@@ -699,6 +705,9 @@ export type Database = {
           active?: boolean;
           billing_mode?: string;
           created_at?: string;
+          feature_insights?: boolean;
+          feature_live_chat?: boolean;
+          feature_memory?: boolean;
           id?: string;
           name?: string;
           recommended?: boolean;
@@ -8537,6 +8546,7 @@ export type Database = {
         };
         Returns: string;
       };
+      plan_features: { Args: { p_organization_id: string }; Returns: Json };
       platform_action_log: {
         Args: { p_organization_id?: string };
         Returns: {
@@ -8848,6 +8858,15 @@ export type Database = {
           p_status: string;
         };
         Returns: string;
+      };
+      platform_set_plan_features: {
+        Args: {
+          p_features: Json;
+          p_justification: string;
+          p_plan_id: string;
+          p_reason_code: string;
+        };
+        Returns: number;
       };
       platform_set_plan_limits: {
         Args: {

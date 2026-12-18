@@ -4,6 +4,10 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { requireAuthorization } from "@/lib/auth/guard";
+import {
+  isPlanFeatureLockedMessage,
+  loadPlanFeatures,
+} from "@/lib/billing/plan-features";
 import { createClient } from "@/lib/supabase/server";
 
 const uuid =
@@ -18,6 +22,11 @@ export async function saveConversationMemorySettings(formData: FormData) {
   const crossConversation =
     profileMemory && formData.get("crossConversation") === "on";
   const client = await createClient();
+  const features = await loadPlanFeatures(
+    client,
+    context.activeMembership.organization_id,
+  );
+  if (!features.memory) redirect("/app/memory?error=plan_locked");
   const { error } = await client
     .from("sites")
     .update({
@@ -28,7 +37,10 @@ export async function saveConversationMemorySettings(formData: FormData) {
     })
     .eq("id", siteId)
     .eq("organization_id", context.activeMembership.organization_id);
-  if (error) redirect(`/app/memory?site=${siteId}&error=save`);
+  if (error)
+    redirect(
+      `/app/memory?site=${siteId}&error=${isPlanFeatureLockedMessage(error.message) ? "plan_locked" : "save"}`,
+    );
 
   revalidatePath("/app/memory");
   redirect(`/app/memory?site=${siteId}&saved=1`);

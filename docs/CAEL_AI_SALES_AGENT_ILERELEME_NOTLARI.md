@@ -748,3 +748,28 @@ Baslangic anindaki durum (2026-11-20): Henuz uygulama task'i baslatilmadi; `NEXT
 - Açık 14 senaryo arasında widget odak (2), tema (1) ve mobil hız (1, p95 1080 ms), genel bakışta duraklatma (1), mobil bağlantılar taşması (1), bilgi aramasında ilgisiz sonuç (1), kurulum önizlemesinde çalışma saatleri (2), kurulum sihirbazından özet ekranına geçiş (2), gölge mod önerileri ve yayın kontrolleri (3) var. Davranış kontrolleri ve hız eşiği korundu.
 - Denenemeyenler ve riskler arasında ücretli canlı F01 ve eşzamanlı panel değişikliklerinden sonra tüm paketin yeniden doğrulanması var. Hedefli tekrar tam tur yerine geçmez. Geri almak için E2E çalıştırıcı, CI, README ve test değişiklikleri birlikte geri alınabilir. Veri taşıma gerekmiyor.
 - NEXT_TASK: `P1.1` değişmedi.
+
+### 2026-12-18 - F09 - Bağlayıcı kuyruğu ve genel bakış — BLOCKED
+
+- Süre yaklaşık 15 dakika, ortak testler dahil. Yerel geliştirme veritabanında 8 test bağlantısı tespit edildi. 24 kalıcı hatanın 23'ü önceki E2E toplu güncellemesinden, biri eksik alan eşlemesinden geliyordu. 6 işin kilidi beş dakikayı aşmıştı. Bekleyen iş yoktu.
+- Yalnızca seed kuruluşunda ad, site, tür ve tam test adresi eşleşen sekiz bağlantı kapatıldı. Altı eski işlem `fail_connector_job` ile `E2E_SUPERSEDED` olarak sonlandırıldı. Önce ROLLBACK, ardından sayıları doğrulanan tek işlem ve ayrı okuma yapıldı. 0 aktif, 9 tamamlanan, 30 tarihsel başarısız iş var. Hiçbir iş silinmedi veya dışarıya gönderilmedi.
+- `connectors.spec.ts` toplu durum güncellemesi kaldırıldı. Test boş kuyruk bekliyor ve sadece kendi bağlantılarını kapatıyor. `ConnectorStatus.tsx`, `lib/connectors/health.ts` ve genel bakış sayfası yetkili roller için kuruluşun etkin bağlantılarını ve kuyruk durumunu gösteriyor. Kapalı bağlantı geçmişi açık sorun sayılmıyor. AppNav ve gelen kutusu filtreleri mobilde satıra sığıyor.
+- Kanıt olarak `npm run lint`, `npm run typecheck`, `npm test` (1164/1164), standard ve harness derlemeleri geçti. Temiz DB pgTAP bağlayıcı ve yönlendirme testleri geçti. `npm run check` 33 dosyada biçim farkında durdu. Değişen kod dosyalarının Prettier kontrolü geçti. Genel pgTAP 1758/1759, P3.4 #10 açık.
+- Hedefli Chrome koşusunda 21/22 geçti. Boş hesap kontrolü doğru sayfada tekrarlandı ve oturum açma dahil 2/2 geçti. Hata, süresi dolmuş yetki, yeniden deneme, boş kuyruk, yetkisiz rol ve mobil taşma kontrolleri geçti. İki görev için genel biçim ve pgTAP engelleri açık.
+- Gerçek CRM, webhook, takvim ve hosted ortam denenmedi. Kuyruk görünümü uzak servis erişimini doğrulamıyor. Kod geri alınabilir. Geçmiş yerinde kalır, test bağlantıları gerektiğinde yeniden yapılandırılabilir. Migration, API sözleşmesi, env, secret veya bağımlılık değişmedi.
+- NEXT_TASK: `P1.1`.
+
+### 2026-12-18 - F10 - Yol haritası durumları — DONE
+
+- Süre yaklaşık 5 dakika. Yalnızca canlı yol haritası ve bu kayıt güncellendi. API, UI, migration, env, secret veya bağımlılık değişmedi.
+- P1.1 kapanış kanıtı bekleyen tek aktif iş. P3.4 güncel pgTAP regresyonu, P3.5 kabul testleri, P4.2 canlı ölçüm, P6.1 dış onay, P7.1 güvenlik kararı nedeniyle BLOCKED. P7.2 teslimi ile açık katalog takibi ayrıldı. P2.7 ve P4.1 kanıtları güncellendi.
+- Node ile 36 benzersiz task kodu, 26 tarihli DONE, 9 gerekçeli BLOCKED, 1 ACTIVE ve aynı NEXT_TASK doğrulandı. Sıfır veritabanında 1758/1759 geçti. P3.4 için `privacy_data_rights_test.sql` #10 hâlâ `knowledge_corrections` eksikliğini bildiriyor.
+- Denenemeyen canlı API, saha ve erişilebilirlik kabulleri ilgili satırlarda açık. Önceki teslim kanıtları korunuyor. Hatalı sınıflandırma varsa yol haritasındaki ilgili satır düzeltilebilir.
+- NEXT_TASK: `P1.1`.
+
+### 2026-12-18 - F12 - Türkçe örnek konuşmalar ve müşteri kayıtları — BLOCKED
+
+- Süre yaklaşık 5 dakika, F09 ile ortak testler. `tests/e2e/harness/lead-example.ts` Türkçe içerikleri qualification, conversation-log ve connectors testleri için birleştiriyor. Özetin puanlama kanıtına karışmaması doğrulanıyor.
+- Yalnızca yerel seed kuruluşu ve sitesinde tam örnek içerik eşleşmesiyle 16 konuşma, 9 açılış mesajı ve 15 müşteri değerlendirmesi güncellendi. Özet mevcut olan 12 konuşma ve 11 değerlendirmede Türkçeleştirildi. Eski giriş hash'i doğrulandı ve yeni bağlama göre yeniden üretildi. Eski İngilizce özet sayısı iki tabloda da 0.
+- 375 ve 1440 px tarayıcı kontrollerinde müşteri kartı, konuşma kayıtları, arama, klavye, erişilebilirlik ve puanlama başarılı. F09 ile aynı derleme ve kalite sonuçları geçerli. Gerçek müşteri verisi veya hosted ortam değiştirilmedi. UI çeviri katmanı, migration, env, secret, API veya bağımlılık eklenmedi. Geri almak için örnek metinler ve yalnızca eşleşen yerel örneklerin hash'leri birlikte geri çevrilebilir.
+- NEXT_TASK: `P1.1`.

@@ -17,7 +17,6 @@ import { loadWorkspaceOverview } from "@/lib/workspace/overview";
 
 import { LinePickerDialog } from "./_components/LinePickerDialog";
 import { NoWorkspace } from "./_components/NoWorkspace";
-import { WidgetHealthAlert } from "./_components/WidgetHealthAlert";
 import { AssistantList } from "./_components/overview/AssistantList";
 import {
   FirstAgentHero,
@@ -91,12 +90,6 @@ export default async function WorkspacePage() {
       <div className="pt-2">
         {askLine ? <LinePickerDialog /> : null}
         {askLine ? <LineReminder /> : null}
-        <div className="mb-4 empty:hidden">
-          <WidgetHealthAlert
-            organizationId={membership.organization_id}
-            role={membership.role}
-          />
-        </div>
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
           <FirstAgentHero heading="h1" />
           <SubscriptionCard quota={data.quota} planBadge={planBadge} />
@@ -109,19 +102,12 @@ export default async function WorkspacePage() {
     <div className="pt-2">
       {askLine ? <LinePickerDialog /> : null}
       {askLine ? <LineReminder /> : null}
-      <div className="mb-4 empty:hidden">
-        <WidgetHealthAlert
-          organizationId={membership.organization_id}
-          role={membership.role}
-        />
-      </div>
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <AssistantList
           assistants={assistants}
           slots={assistantSlots(data.quota?.meters ?? null)}
           planName={data.quota?.planName ?? null}
           canCreate={canChoose}
-          canDelete={membership.role === "owner"}
           now={data.window.now}
         />
         <SubscriptionCard quota={data.quota} planBadge={planBadge} />

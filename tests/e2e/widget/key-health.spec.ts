@@ -57,16 +57,13 @@ for (const viewport of [
     const owner = await browser.newPage({ viewport });
     try {
       await signInAs(owner, "owner-a@example.test");
+      // The agent list stays clean; the alert lives on Test ve yayın.
+      await expect(alertFor(owner)).toHaveCount(0);
+      await owner.goto(`${appUrl}/app/deploy?site=${siteA}`);
       await expect(alertFor(owner)).toContainText(
-        "iptal edilmiş veya süresi dolmuş anahtar",
+        "canlı widget anahtarı iptal edildi",
       );
       await expect(alertFor(owner)).toContainText("iptal edilmiş anahtar: 1");
-      await owner.screenshot({
-        path: test.info().outputPath(`overview-${viewport.width}.png`),
-      });
-      await owner.getByRole("link", { name: "Test ve yayına git" }).click();
-      await expect(owner).toHaveURL(new RegExp(`/app/deploy\\?site=${siteA}`));
-      await expect(alertFor(owner)).toBeVisible();
       await owner.screenshot({
         path: test.info().outputPath(`deploy-${viewport.width}.png`),
       });

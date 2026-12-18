@@ -27,6 +27,14 @@ döner (`replayed`). Yanlış token 404 döner.
    oluşturulur. Bağlantı bir kez gösterilir ve yalnız doğrulanmış kişiyle
    paylaşılır. Yanlış kişiye gittiyse hemen "Revoke" ile iptal edilir.
 
+### Konuşmadan oluşturulan SSS düzeltmeleri
+
+Doğrudan indirmede ve imzalı bağlantıda `knowledge_corrections` dizisi
+ziyaretçinin konuşmalarına bağlı düzeltmeleri içerir. Her kayıtta konuşma ve
+mesaj kimliğiyle birlikte `source` altında SSS adı ve sürümleri bulunur. İşleme
+öncesi metin `input_text` alanında, işlenmiş içerik sıralı `chunks`
+dizisindedir. Kayıt yoksa dizi boştur.
+
 ## Silme talebi
 
 1. "Erasure" talebi açılır ve kimlik doğrulanır.
@@ -38,6 +46,16 @@ döner (`replayed`). Yanlış token 404 döner.
    bildirimi manuel olarak gönderilir.
 4. Talep kaydı yalnız sayımlarla kalır. Kapanan talepler 1095 gün sonra
    retention ile silinir.
+
+Silme sonucunda `knowledge_corrections` ve `knowledge_sources` sayılarını
+kontrol edin. Konuşmaya bağlı SSS, temsilci sürümlerinden çıkarılır ve
+sürümleri, belgeleri, parçaları ve eğitim işleriyle birlikte silinir. Saklama
+süresi dolan konuşmalarda da aynı kural geçerlidir. Önceden verilmiş imzalı
+bağlantılar güncel veriyi okur. Daha önce indirilmiş kopyalar geri alınamaz.
+
+Eski silmelerde konuşma ve mesaj bağlantıları kopmuş düzeltmeler için otomatik
+kişi eşlemesi yapılamaz. Kurum ve site içinde kaynağın kökenini ayrıca
+doğrulayın. Yalnızca benzer soru metnine dayanarak kayıt silmeyin.
 
 ## Retention politikası
 

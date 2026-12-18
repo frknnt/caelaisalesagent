@@ -5,6 +5,7 @@ Bu dosya task durumlarinin, `NEXT_TASK` alaninin ve degismez uygulama kurallarin
 ## Mevcut durum
 
 - Aktif task: `P1.1`
+- E2E bakımı ACTIVE, 2026-12-18. İki kredi satırı farklı yanıtlara aitti. Her koşu ayrı bir yerel veritabanında başlıyor. Tam turda 285 geçti, 14 kaldı, 3 çalışmadı. Güncel derlemedeki hedefli tekrarla birlikte 302 senaryonun son sonuçlarında 288 geçti, 14 kaldı. P4.4 BLOCKED ve NEXT_TASK değişmedi.
 - Denetim F07 (P1) DONE, 2026-12-17. Widget reddi artık sessiz değil: tanınan anahtarın reddi nedeniyle (iptal, süre, izinsiz alan adı, kapalı site) PII'siz saatlik sayaçta tutuluyor, ziyaretçi yine tek tip 403 alıyor. Owner/admin genel bakış ve Test ve yayın'da kırmızı uyarı, son 24 saat red özeti ve yeni canlı anahtar düğmesi görüyor. pgTAP yükseltme ve sıfır DB 1680/1680, key-health E2E 375/1440 px geçti. `docs/evidence/F07/README.md`
 - Denetim F06 (P1) DONE, 2026-12-16. İç plan dokuz metrikte sonlu: ChatLab Universal Start esasıyla 2.400 yanıt kredisi, 2 asistan, 2 kullanıcı ve altı teknik sınır. Mevcut kullanımlar korunuyor. Stok sayaçları kayıt eklendikten sonra çalışıyor. Temiz HEAD'de yükseltme 1644/1644, sıfır DB 1653/1653, E2E 11/13 (2 HEAD'in eski abonelik testi). Abonelikteki kredi satırı abonelik ekranı işiyle gelecek. `docs/evidence/F06/README.md`
 - Denetim F05 (P1) DONE, 2026-12-16. Test önekli planlar gizlendi ve yayınları DB kısıtı, yönetim formu ve katalog okuyucusuyla engellendi. Fiyat sayfası ve müşteri planlarında 375/1440 px doğrulandı. `docs/evidence/F05/README.md`

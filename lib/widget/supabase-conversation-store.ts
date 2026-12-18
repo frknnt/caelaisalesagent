@@ -242,7 +242,7 @@ export const supabaseConversationStore: ConversationStore = {
     const { data, error } = await admin
       .from("sites")
       .select(
-        "organization_id, public_name, widget_title, conversation_summaries_enabled",
+        "organization_id, public_name, widget_title, default_locale, conversation_summaries_enabled",
       )
       .eq("id", siteId)
       .maybeSingle();
@@ -252,6 +252,7 @@ export const supabaseConversationStore: ConversationStore = {
     return {
       name: data.public_name,
       title: data.widget_title,
+      locale: data.default_locale,
       conversationSummariesEnabled:
         data.conversation_summaries_enabled && features.memory,
     };

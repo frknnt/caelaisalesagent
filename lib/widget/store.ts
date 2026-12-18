@@ -2,6 +2,8 @@ import type { LauncherLook } from "@/widget/appearance";
 import type { TriggerRule } from "@/widget/context";
 import type { LiveChatSettings } from "@/lib/live-chat/settings";
 
+import type { FilterReason, SiteSecurityFilters } from "./security-filters";
+
 export type WidgetLiveChat = LiveChatSettings & { available: boolean };
 
 /** What the database decided. Every refusal is the same `denied`. */
@@ -78,4 +80,8 @@ export interface WidgetStore {
     origin: string;
     hostname: string;
   }): Promise<SessionCheck>;
+  /** The site's filters, or null when it has none. */
+  securityFilters(siteId: string): Promise<SiteSecurityFilters | null>;
+  /** Counts one filter hit; nothing about the visitor is stored. */
+  recordFilterHit(siteId: string, reason: FilterReason): Promise<void>;
 }

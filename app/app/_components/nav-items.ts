@@ -37,6 +37,7 @@ export const navSections: NavSection[] = [
       { href: "/app/appearance", label: "Görünüm" },
       { href: "/app/live-chat", label: "Canlı sohbet" },
       { href: "/app/memory", label: "Özetler ve hafıza" },
+      { href: "/app/security", label: "Güvenlik filtreleri" },
       { href: "/app/knowledge", label: "Eğitim" },
       { href: "/app/flows", label: "Akışlar" },
       { href: "/app/conversions", label: "Formlar" },
@@ -88,6 +89,7 @@ export const assistantSettingsMenu: NavPage[] = [
   { href: "/app/flows", label: "Eylemler" },
   { href: "/app/conversions", label: "Formlar" },
   { href: "/app/memory", label: "Özetler ve hafıza" },
+  { href: "/app/security", label: "Güvenlik filtreleri" },
 ];
 
 export function isAssistantSettingsPath(pathname: string) {

@@ -16,6 +16,7 @@ import {
   type LauncherLook,
 } from "@/widget/appearance";
 
+import { filtersFromRow } from "./security-filters";
 import type { Refusal, WidgetStore } from "./store";
 import { loadPublicRules } from "./supabase-context-store";
 
@@ -195,6 +196,30 @@ export const supabaseWidgetStore: WidgetStore = {
       sessionId: row.session_id,
       expiresAt: new Date(row.expires_at),
     };
+  },
+
+  async securityFilters(siteId) {
+    const { data, error } = await createAdminClient()
+      .from("site_security_filters")
+      .select(
+        "blocked_ips, blocked_countries, spam_filter_enabled, spam_max_links, spam_max_chars, blocked_topics",
+      )
+      .eq("site_id", siteId)
+      .maybeSingle();
+    // Fail closed: an unreadable filter must not open a blocked site.
+    if (error) throw new WidgetStoreError(error.code);
+    return data ? filtersFromRow(data) : null;
+  },
+
+  async recordFilterHit(siteId, reason) {
+    const { error } = await createAdminClient().rpc(
+      "record_widget_filter_hit",
+      {
+        p_site_id: siteId,
+        p_reason: reason,
+      },
+    );
+    if (error) throw new WidgetStoreError(error.code);
   },
 
   async checkSession(input) {

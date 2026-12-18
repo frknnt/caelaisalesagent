@@ -631,3 +631,63 @@ describe("a request with a session", () => {
     );
   });
 });
+
+describe("security filters at the door", () => {
+  const filters = {
+    blockedIps: ["203.0.113.0/24"],
+    blockedCountries: ["RU"],
+    spamFilterEnabled: false,
+    spamMaxLinks: 2,
+    spamMaxChars: 600,
+    blockedTopics: [],
+  };
+
+  it("refuses a blocked address with the same 403 and counts the reason only", async () => {
+    fake.setFilters(filters);
+    const response = await handleBootstrap(bootstrapRequest(), deps);
+    expect(response.status).toBe(403);
+    expect(await response.json()).toEqual({ error: { code: "WIDGET_DENIED" } });
+    expect(fake.filterHits).toEqual(["ip_blocked"]);
+    expect(log.lines.join("\n")).not.toContain("203.0.113.7");
+  });
+
+  it("lets another address in", async () => {
+    fake.setFilters(filters);
+    const response = await handleBootstrap(
+      bootstrapRequest({ "x-real-ip": "192.0.2.10" }),
+      deps,
+    );
+    expect(response.status).toBe(200);
+    expect(fake.filterHits).toEqual([]);
+  });
+
+  it("applies the country filter only when the platform header is configured", async () => {
+    fake.setFilters(filters);
+    const visitor = { "x-real-ip": "192.0.2.10", "x-vercel-ip-country": "RU" };
+    expect(
+      (await handleBootstrap(bootstrapRequest(visitor), deps)).status,
+    ).toBe(200);
+    deps = {
+      ...deps,
+      config: {
+        ok: true,
+        value: { ...config, clientCountryHeader: "x-vercel-ip-country" },
+      },
+    };
+    expect(
+      (await handleBootstrap(bootstrapRequest(visitor), deps)).status,
+    ).toBe(403);
+    expect(fake.filterHits).toEqual(["country_blocked"]);
+  });
+
+  it("closes a live session once its address is blocked", async () => {
+    const { session } = await openSession();
+    fake.setFilters(filters);
+    const response = await handleReadSession(
+      readSession(session, { "x-real-ip": "203.0.113.7" }),
+      deps,
+    );
+    expect(response.status).toBe(403);
+    expect(fake.filterHits).toEqual(["ip_blocked"]);
+  });
+});

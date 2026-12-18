@@ -60,6 +60,7 @@ declare
     "public.pilot_lead_flags": "flagged_at",
     "public.pilot_weekly_reviews": "reviewed_at",
     "public.retention_runs": "completed_at",
+    "public.site_security_filters": "updated_at",
     "public.site_template_clones": "cloned_at",
     "public.support_access_grants": "starts_at",
     "public.usage_ledger": "recorded_at",

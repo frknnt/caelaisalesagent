@@ -21,10 +21,12 @@ import {
   parseRecord,
   problem,
   readSmallBody,
+  recordFilterHit,
   requireWidgetSession,
   type WidgetDeps,
   type WidgetSessionContext,
 } from "./handlers";
+import { messageVerdict, offTopicReply } from "./security-filters";
 
 /** Version of the memory consent text the visitor saw (see `copy.ts`). */
 export const MEMORY_CONSENT_VERSION = "memory-2026-11-26";
@@ -377,6 +379,29 @@ export async function handlePostMessage(
   if (!body) return problem(400, "WIDGET_MESSAGE_INVALID");
 
   const { session } = guard;
+  // Filtered messages are not stored, never reach the model and spend no
+  // credit or message quota. The handoff link stays open on the reply.
+  const verdict = messageVerdict(body, session.filters);
+  if (!verdict.ok) {
+    await recordFilterHit(deps, session.siteId, verdict.reason);
+    if (verdict.reason === "spam")
+      return problem(422, "WIDGET_MESSAGE_BLOCKED");
+    const profile = await deps.conversations.siteProfile(session.siteId);
+    const replyId = randomUUID();
+    return new Response(
+      new Blob([
+        sse("accepted", { messageId: null, replyId }),
+        sse("reply", {
+          replyId,
+          text: offTopicReply(profile?.locale ?? "tr"),
+          citations: [],
+          handoff: true,
+          filtered: true,
+        }),
+      ]).stream(),
+      { headers: streamHeaders },
+    );
+  }
   const posted = await deps.conversations.postMessage({
     widgetSessionId: session.sessionId,
     clientMessageId,
@@ -401,6 +426,8 @@ export async function handlePostMessage(
       deps.logger.info("widget.message_repeated", {
         widgetId: session.sessionId,
       });
+      if (session.filters?.spamFilterEnabled)
+        await recordFilterHit(deps, session.siteId, "spam");
       return problem(429, "WIDGET_MESSAGE_REPEATED");
     case "rate_limited":
       deps.logger.warn("widget.rate_limited", { stage: "message" });

@@ -128,6 +128,7 @@ export interface ConversationStore {
   siteProfile(siteId: string): Promise<{
     name: string;
     title: string;
+    locale?: string;
     conversationSummariesEnabled?: boolean;
   } | null>;
 }

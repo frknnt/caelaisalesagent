@@ -21,7 +21,7 @@ export interface WidgetKeys {
 }
 
 /** A signed-in client, so keys are made the way an owner makes them. */
-async function signedIn(email: string) {
+export async function signedIn(email: string) {
   const client = createClient<Database>(
     process.env.NEXT_PUBLIC_SUPABASE_URL ?? "",
     process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? "",

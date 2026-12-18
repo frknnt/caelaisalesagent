@@ -6654,6 +6654,51 @@ export type Database = {
           },
         ];
       };
+      site_security_filters: {
+        Row: {
+          blocked_countries: string[];
+          blocked_ips: unknown[];
+          blocked_topics: string[];
+          organization_id: string;
+          site_id: string;
+          spam_filter_enabled: boolean;
+          spam_max_chars: number;
+          spam_max_links: number;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          blocked_countries?: string[];
+          blocked_ips?: unknown[];
+          blocked_topics?: string[];
+          organization_id: string;
+          site_id: string;
+          spam_filter_enabled?: boolean;
+          spam_max_chars?: number;
+          spam_max_links?: number;
+          updated_at?: string;
+        };
+        Update: {
+          blocked_countries?: string[];
+          blocked_ips?: unknown[];
+          blocked_topics?: string[];
+          organization_id?: string;
+          site_id?: string;
+          spam_filter_enabled?: boolean;
+          spam_max_chars?: number;
+          spam_max_links?: number;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "site_security_filters_organization_id_site_id_fkey";
+            columns: ["organization_id", "site_id"];
+            isOneToOne: false;
+            referencedRelation: "sites";
+            referencedColumns: ["organization_id", "id"];
+          },
+        ];
+      };
       site_template_clones: {
         Row: {
           agency_id: string;
@@ -9121,6 +9166,10 @@ export type Database = {
           id: string;
           passed: boolean;
         }[];
+      };
+      record_widget_filter_hit: {
+        Args: { p_reason: string; p_site_id: string };
+        Returns: undefined;
       };
       record_widget_page_context: {
         Args: { p_context: Json; p_session_id: string; p_trigger_id: string };

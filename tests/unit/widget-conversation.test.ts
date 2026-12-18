@@ -804,3 +804,60 @@ describe("frame document", () => {
     );
   });
 });
+
+describe("security filters on messages", () => {
+  const filters = {
+    blockedIps: [],
+    blockedCountries: [],
+    spamFilterEnabled: true,
+    spamMaxLinks: 1,
+    spamMaxChars: 600,
+    blockedTopics: ["bahis", "kripto para"],
+  };
+
+  it("answers an off-topic message with the fixed reply; no model, no stored message", async () => {
+    const session = await openSession();
+    await attach(session, null);
+    widget.setFilters(filters);
+    const response = await post(session, "BAHİS siteniz var mı?");
+    expect(response.status).toBe(200);
+    const stream = await events(response);
+    expect(stream.map((item) => item.event)).toEqual(["accepted", "reply"]);
+    expect(stream[1]?.data).toMatchObject({ handoff: true, filtered: true });
+    expect(String(stream[1]?.data.text)).toMatch(/temsilci/);
+    expect(runs).toBe(0);
+    const stored = await handleConversation(
+      call("/api/widget/v1/conversation", session, undefined, "GET"),
+      deps,
+    );
+    expect(((await stored.json()) as { messages: unknown[] }).messages).toEqual(
+      [],
+    );
+    expect(widget.filterHits).toEqual(["off_topic"]);
+  });
+
+  it("refuses spam without a model call", async () => {
+    const session = await openSession();
+    await attach(session, null);
+    widget.setFilters(filters);
+    const response = await post(session, "https://a.example https://b.example");
+    expect(response.status).toBe(422);
+    expect(await response.json()).toEqual({
+      error: { code: "WIDGET_MESSAGE_BLOCKED" },
+    });
+    expect(runs).toBe(0);
+    expect(widget.filterHits).toEqual(["spam"]);
+  });
+
+  it("still answers a normal question with the filters on", async () => {
+    const session = await openSession();
+    await attach(session, null);
+    widget.setFilters(filters);
+    scripts.push(answered("Teslimat iki is gunudur."));
+    const response = await post(session, "Kargo ne zaman gelir?");
+    const stream = await events(response);
+    expect(stream.at(-1)?.event).toBe("reply");
+    expect(runs).toBe(1);
+    expect(widget.filterHits).toEqual([]);
+  });
+});

@@ -14,6 +14,11 @@ export interface WidgetConfig {
   keys: readonly [WidgetTokenKey, ...WidgetTokenKey[]];
   /** Header the platform sets to the client address, or null on loopback. */
   clientIpHeader: string | null;
+  /**
+   * Header the platform sets to the visitor's ISO country (Vercel:
+   * x-vercel-ip-country). Missing: the country filter is not applied.
+   */
+  clientCountryHeader?: string | null;
   /** True only when this application itself runs on loopback. */
   allowLoopbackOrigins: boolean;
 }
@@ -87,8 +92,19 @@ export function readWidgetConfig(
     return { ok: false, problem: "WIDGET_CLIENT_IP_HEADER" };
   }
 
+  const country =
+    env.WIDGET_CLIENT_COUNTRY_HEADER?.trim().toLowerCase() || null;
+  const clientCountryHeader =
+    country && /^[a-z0-9-]{1,60}$/.test(country) ? country : null;
+
   return {
     ok: true,
-    value: { appOrigin, keys, clientIpHeader: header, allowLoopbackOrigins },
+    value: {
+      appOrigin,
+      keys,
+      clientIpHeader: header,
+      clientCountryHeader,
+      allowLoopbackOrigins,
+    },
   };
 }

@@ -13,6 +13,13 @@ import {
   REFUSED_FRAME_CSP,
 } from "./frame-document";
 import { parseEmbedOrigin } from "./origin";
+import {
+  readClientAddress,
+  readClientCountry,
+  visitorBlockReason,
+  type FilterReason,
+  type SiteSecurityFilters,
+} from "./security-filters";
 import type { WidgetStore } from "./store";
 import {
   BOOTSTRAP_TTL_SECONDS,
@@ -41,6 +48,7 @@ export type WidgetErrorCode =
   | "WIDGET_MESSAGE_INVALID"
   | "WIDGET_ATTACHMENTS_UNSUPPORTED"
   | "WIDGET_MESSAGE_REPEATED"
+  | "WIDGET_MESSAGE_BLOCKED"
   | "WIDGET_LIMIT_REACHED"
   | "WIDGET_REPLY_FAILED";
 
@@ -102,6 +110,42 @@ export function parseRecord(text: string): Record<string, unknown> | null {
   } catch {
     return null;
   }
+}
+
+/** Counts a filter hit. A failed count never turns a refusal into access. */
+export async function recordFilterHit(
+  deps: Pick<WidgetDeps, "store" | "logger">,
+  siteId: string,
+  reason: FilterReason,
+) {
+  deps.logger.info("widget.filter_hit", { siteId, reason });
+  try {
+    await deps.store.recordFilterHit(siteId, reason);
+  } catch {
+    deps.logger.warn("widget.filter_count_failed", { siteId, reason });
+  }
+}
+
+/**
+ * The site's filters and whether this visitor's address or country is blocked.
+ * Neither the address nor the country is logged or stored.
+ */
+async function screenVisitor(
+  request: Request,
+  deps: Pick<WidgetDeps, "store" | "logger">,
+  config: {
+    clientIpHeader: string | null;
+    clientCountryHeader?: string | null;
+  },
+  siteId: string,
+): Promise<{ filters: SiteSecurityFilters | null; blocked: boolean }> {
+  const filters = await deps.store.securityFilters(siteId);
+  const reason = visitorBlockReason(filters, {
+    address: readClientAddress(request.headers, config.clientIpHeader),
+    country: readClientCountry(request.headers, config.clientCountryHeader),
+  });
+  if (reason) await recordFilterHit(deps, siteId, reason);
+  return { filters, blocked: reason !== null };
 }
 
 /** Browsers that send fetch metadata must tell a consistent story. */
@@ -166,6 +210,13 @@ export async function handleBootstrap(
   if (result.outcome === "denied") return denied("policy");
 
   const { site } = result;
+  const screened = await screenVisitor(
+    request,
+    { store, logger },
+    value,
+    site.siteId,
+  );
+  if (screened.blocked) return denied("filter");
   const claims = {
     siteKeyId: site.siteKeyId,
     origin: embed.origin,
@@ -391,6 +442,8 @@ export interface WidgetSessionContext {
   siteId: string;
   origin: string;
   expiresAt: Date;
+  /** The site's filters, read once per request. */
+  filters: SiteSecurityFilters | null;
 }
 
 export type WidgetSessionGuard =
@@ -444,6 +497,13 @@ export async function requireWidgetSession(
   if (result.outcome === "denied") {
     return refuse(problem(401, "WIDGET_TOKEN_REJECTED"), "not_live");
   }
+  const screened = await screenVisitor(
+    request,
+    { store, logger },
+    value,
+    result.siteId,
+  );
+  if (screened.blocked) return refuse(problem(403, "WIDGET_DENIED"), "filter");
   return {
     ok: true,
     session: {
@@ -453,6 +513,7 @@ export async function requireWidgetSession(
       siteId: result.siteId,
       origin: embed.origin,
       expiresAt: result.expiresAt,
+      filters: screened.filters,
     },
   };
 }

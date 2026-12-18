@@ -119,6 +119,7 @@ describe("assistant menu", () => {
       "Görünüm",
       "Canlı sohbet",
       "Özetler ve hafıza",
+      "Güvenlik filtreleri",
       "Eğitim",
       "Akışlar",
       "Formlar",

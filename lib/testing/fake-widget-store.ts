@@ -1,3 +1,7 @@
+import type {
+  FilterReason,
+  SiteSecurityFilters,
+} from "@/lib/widget/security-filters";
 import type { BootstrapSite, Refusal, WidgetStore } from "@/lib/widget/store";
 
 export const fixtureSite: BootstrapSite = {
@@ -38,6 +42,8 @@ export function createFakeWidgetStore({
   const calls: { method: string; input: Record<string, unknown> }[] = [];
   let forced: Refusal | null = null;
   let failure: Error | null = null;
+  let filters: SiteSecurityFilters | null = null;
+  const filterHits: FilterReason[] = [];
 
   const begin = (method: string, input: object) => {
     calls.push({ method, input: { ...input } });
@@ -96,9 +102,19 @@ export function createFakeWidgetStore({
           }
         : { outcome: "denied" };
     },
+    async securityFilters(siteId) {
+      return siteId === fixtureSite.siteId ? filters : null;
+    },
+    async recordFilterHit(_siteId, reason) {
+      filterHits.push(reason);
+    },
   };
 
   return {
+    filterHits,
+    setFilters: (value: SiteSecurityFilters | null) => {
+      filters = value;
+    },
     store,
     calls,
     sessions,

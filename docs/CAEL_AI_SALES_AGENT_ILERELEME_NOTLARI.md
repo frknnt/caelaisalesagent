@@ -808,3 +808,12 @@ Baslangic anindaki durum (2026-11-20): Henuz uygulama task'i baslatilmadi; `NEXT
 - Denenemeyen: tam E2E ve sıfır DB'de tüm pgTAP koşulmadı. Yönetim panelinde bayrak düğmesi yok (RPC ile değişir).
 - Risk: canlı sohbet bayrağı insana devretmeyi kapatmaz (ürün kuralı). Ziyaretçi hafıza rızası bayrak kapalıyken de kaydedilebilir, ama hafıza okunmaz. Geri alma: yeni migration ile trigger düşürülür, bayraklar açılır.
 - NEXT_TASK: `P1.1`.
+
+### 2026-12-18 - Parite: güvenlik filtreleri (IP, ülke, spam, konu dışı) — BLOCKED
+
+- Süre yaklaşık 70 dakika. Migration `20261218160000_site_security_filters.sql`: `site_security_filters` (site başına; `inet[]` IP/CIDR, ISO ülke kodları, spam ayarları, engelli konular; DB kısıtlı), RLS (üye okur, owner/admin/editor yazar, başka tenant yok, anon yok), `record_widget_filter_hit` (yalnız service role) ve F07 sayacına `ip_blocked`, `country_blocked`, `spam`, `off_topic` sebepleri. ADR: `ADR-20261218-guvenlik-filtreleri.md`.
+- Kod: `lib/widget/security-filters.ts` (saf kurallar; Türkçe katlama İ/ı), bootstrap ve `requireWidgetSession` IP/ülke kontrolü (tek tip 403), mesaj yolunda spam (422, kaydedilmez) ve konu dışı (sabit yanıt, `handoff: true`, kaydedilmez, model/kredi yok). Panel: `/app/security` (Temsilci sekmesi, yükleniyor/hata/boş durumları). Env: `WIDGET_CLIENT_COUNTRY_HEADER` (Vercel'de `x-vercel-ip-country`; boşsa ülke filtresi yok). Bağımlılık yok.
+- Kanıt: pgTAP 24/24 + ilgili widget/plan/privacy dosyaları geçti; Vitest 1196/1196; lint, typecheck, prettier geçti. E2E 3 denemede geçmedi (seçici çakışması, bağlam route'u, son denemede worker `0xC0000409` ve engelli bootstrap 60 sn yanıtsız); panel kayıt/hata/boş durumu E2E'de görüldü. `docs/evidence/security-filters/README.md`.
+- Denenemeyen: gerçek sunucuda engelli IP 403 ve konu dışı yanıt E2E kanıtı, gerçek Vercel ülke başlığı.
+- Risk: konu dışı mesaj kaydedilmediği için temsilci gelen kutusunda görmez; engelli IP listesi owner girdisi olduğundan kişisel veri sayılabilir (envantere alınmadı). Geri alma: yeni migration ile tablo/fonksiyon/sebepler kaldırılır, uygulama satır bulamayınca filtresiz çalışır.
+- NEXT_TASK: `P1.1`.

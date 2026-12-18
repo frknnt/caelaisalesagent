@@ -124,6 +124,7 @@ describe("assistant menu", () => {
       "Formlar",
       "İyileştirmeler",
       "Deneyler",
+      "Temsilciyi sil",
     ]);
     expect(
       within(nav)

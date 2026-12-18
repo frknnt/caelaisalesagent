@@ -61,7 +61,12 @@ test.describe.serial("widget appearance page", () => {
       await expectAccessible(page);
 
       await page.getByLabel("Alt başlık").fill("Genelde hemen yanıtlar");
-      await page.getByLabel("Başlatıcı 1").fill("Kargo ne zaman gelir?");
+      await page
+        .getByLabel("Başlatıcı 1 düğme etiketi", { exact: true })
+        .fill("Kargo ne zaman gelir?");
+      await expect(
+        page.getByLabel("Başlatıcı 1 gönderilen mesaj", { exact: true }),
+      ).toHaveValue("Kargo ne zaman gelir?");
       await page.getByLabel("Sohbet düğmesi yazısı").fill("Sorunuz mu var?");
       await page.getByLabel("Sol alt").check();
       await page.getByLabel("Yandan ek boşluk (px)").fill("24");

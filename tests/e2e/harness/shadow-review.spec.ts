@@ -43,7 +43,8 @@ test.beforeAll(async () => {
     .from("agents")
     .upsert(
       {
-        id: randomUUID(),
+        // Let Postgres assign an ID on insert. Existing versions reference
+        // the current agent ID, which must not change on conflict.
         organization_id: organizationId,
         site_id: siteId,
         operation_mode: "shadow",

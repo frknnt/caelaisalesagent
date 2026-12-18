@@ -2,13 +2,8 @@ import { mkdir } from "node:fs/promises";
 
 import { serverUrl } from "../../../scripts/e2e-environment.mjs";
 import { expectAccessible, localDatabase } from "../support";
-import {
-  expect,
-  frame,
-  hostPage,
-  launcher,
-  test,
-} from "../widget/widget-support";
+import { expect, frame, hostPage, launcher } from "../widget/widget-support";
+import { test } from "./delivery-source";
 
 // F08: reply credits. The LLM is the demo adapter (demo-1, 1 credit per
 // reply): no network, no cost. Tenant A gets a temporary credits override,
@@ -62,12 +57,20 @@ test.afterEach(revokeCreditLimit);
 test("a reply consumes a credit and the next one hands off without a model call", async ({
   page,
   keys,
+  deliverySource,
 }) => {
   test.setTimeout(60_000);
-  await localDatabase()
-    .from("visitor_identities")
-    .delete()
-    .eq("organization_id", tenantA);
+  const db = localDatabase();
+  // Other widget tests can charge the same tenant seconds before this turn.
+  const last = await db
+    .from("usage_ledger")
+    .select("id")
+    .eq("organization_id", tenantA)
+    .eq("metric", "credits")
+    .order("id", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  expect(last.error).toBeNull();
   const before = await creditsUsed();
   await limitCredits(before + 1);
 
@@ -78,12 +81,14 @@ test("a reply consumes a credit and the next one hands off without a model call"
   const input = chat.getByRole("textbox", { name: "Mesajınız" });
   const replies = chat.locator("#log .msg.assistant");
 
-  await input.fill("Merhaba");
+  expect(deliverySource).toBeTruthy();
+  await input.fill("Teslimat süresi ne kadar?");
   await input.press("Enter");
   await expect(replies).toHaveCount(1);
   await expect(replies.first()).not.toHaveAttribute("aria-busy", "true", {
     timeout: 15_000,
   });
+  await expect(replies.first()).toContainText("Teslimat süresi 2 iş günüdür");
   await expect.poll(creditsUsed).toBe(before + 1);
 
   await input.fill("Fiyatınız nedir?");
@@ -92,21 +97,37 @@ test("a reply consumes a credit and the next one hands off without a model call"
   await expect(replies.last()).toContainText("temsilci", { timeout: 15_000 });
   expect(await creditsUsed()).toBe(before + 1);
 
-  const { data: conversation } = await localDatabase()
+  const replyId = await replies.first().getAttribute("data-id");
+  expect(replyId).toBeTruthy();
+  const reply = await db
+    .from("messages")
+    .select("conversation_id")
+    .eq("organization_id", tenantA)
+    .eq("id", replyId!)
+    .single();
+  expect(reply.error).toBeNull();
+  const { data: conversation } = await db
     .from("conversations")
     .select("handoff_state")
     .eq("organization_id", tenantA)
-    .order("created_at", { ascending: false })
-    .limit(1)
+    .eq("id", reply.data!.conversation_id)
     .single();
   expect(conversation?.handoff_state).toBe("human");
-  const { data: charges } = await localDatabase()
+  const { data: charges, error } = await db
     .from("usage_ledger")
-    .select("quantity, source")
+    .select("quantity, source, source_id, idempotency_key")
     .eq("organization_id", tenantA)
     .eq("metric", "credits")
-    .gte("recorded_at", new Date(Date.now() - 60_000).toISOString());
-  expect(charges).toEqual([{ quantity: 1, source: "reply" }]);
+    .gt("id", last.data?.id ?? 0);
+  expect(error).toBeNull();
+  expect(charges).toEqual([
+    {
+      quantity: 1,
+      source: "reply",
+      source_id: replyId,
+      idempotency_key: `credits:reply:${replyId}`,
+    },
+  ]);
 });
 
 for (const width of [375, 1440])

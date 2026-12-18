@@ -198,27 +198,31 @@ for (const width of [375, 1440])
     // Gap report: a real price conflict, and no false conflict for another plan.
     await page.goto(`/app/knowledge/review?site=${siteId}`);
     await expect(
-      page.getByRole("heading", { name: "Knowledge review", level: 1 }),
+      page.getByRole("heading", { name: "Bilgi inceleme", level: 1 }),
     ).toBeVisible();
     const conflicts = page.getByRole("region", {
-      name: "Conflicts between live sources",
+      name: "Yayındaki kaynaklar arasındaki çelişkiler",
     });
-    await expect(conflicts.getByText("Price conflict")).toHaveCount(1);
+    await expect(conflicts.getByText("Fiyat çelişkisi")).toHaveCount(1);
     await expect(conflicts).toContainText("1.500 TL");
     await expect(conflicts).toContainText("1.200 TL");
     await expect(conflicts).not.toContainText("4.000");
-    await expect(conflicts.getByRole("note")).toContainText("names no price");
+    await expect(conflicts.getByRole("note")).toContainText(
+      "temsilci fiyat belirtmez",
+    );
     await expect(
-      page.getByText("No unanswered questions in the last 30 days."),
+      page.getByText("Son 30 günde yanıtsız soru yok."),
     ).toBeVisible();
-    await expect(page.getByText("No changes are waiting.")).toBeVisible();
+    await expect(page.getByText("Bekleyen değişiklik yok.")).toBeVisible();
 
     // Freshness schedule.
-    const schedule = page.getByRole("form", { name: "Schedule Pricing page" });
-    await schedule.getByLabel("Recrawl every").selectOption("168");
-    await schedule.getByRole("button", { name: "Save" }).click();
+    const schedule = page.getByRole("form", {
+      name: "Pricing page için tarama takvimi",
+    });
+    await schedule.getByLabel("Yeniden tarama sıklığı").selectOption("168");
+    await schedule.getByRole("button", { name: "Kaydet" }).click();
     await expect(page.getByRole("status")).toContainText(
-      "Freshness schedule saved",
+      "Güncellik takvimi kaydedildi",
     );
     expect((await servedVersion(pricing.sourceId)).freshness_ttl).toBe(
       "168:00:00",
@@ -226,9 +230,13 @@ for (const width of [375, 1440])
 
     // Approved recrawl: a price change becomes a pending candidate only.
     await page
-      .getByRole("button", { name: "Recrawl Pricing page for review" })
+      .getByRole("button", {
+        name: "Pricing page kaynağını inceleme için yeniden tara",
+      })
       .click();
-    await expect(page.getByRole("status")).toContainText("Recrawl queued");
+    await expect(page.getByRole("status")).toContainText(
+      "Yeniden tarama kuyruğa alındı",
+    );
     const candidate = await store(pricing.sourceId, [
       "Başlangıç paketi aylık 1.750 TL.",
       "Kurulum 3 gün sürer.",
@@ -237,13 +245,17 @@ for (const width of [375, 1440])
       pricing.versionId,
     );
     await page.reload();
-    const review = card(page, "Pricing page – content changed");
-    await expect(review.getByText("high · price changed")).toBeVisible();
+    const review = card(page, "Pricing page – içerik değişti");
+    await expect(review.getByText("yüksek · Fiyat değişikliği")).toBeVisible();
     await expect(
-      review.getByRole("region", { name: "Pricing page change preview" }),
+      review.getByRole("region", {
+        name: "Pricing page değişiklik önizlemesi",
+      }),
     ).toContainText("1.750 TL");
     await expect(
-      review.getByRole("region", { name: "Pricing page change preview" }),
+      review.getByRole("region", {
+        name: "Pricing page değişiklik önizlemesi",
+      }),
     ).toContainText("1.500 TL");
     await expectAccessible(page);
     await noOverflow(page);
@@ -254,32 +266,42 @@ for (const width of [375, 1440])
       fullPage: true,
     });
 
-    const approve = review.getByRole("form", { name: "Approve Pricing page" });
-    await approve.getByLabel("I reviewed price changed").check();
-    await approve.getByLabel("Review note").fill("New price confirmed");
-    await approve.getByRole("button", { name: "Approve change" }).click();
-    await expect(page.getByRole("status")).toContainText("Change approved");
+    const approve = review.getByRole("form", {
+      name: "Pricing page değişikliğini onayla",
+    });
+    await approve.getByLabel("Fiyat değişikliği riskini inceledim").check();
+    await approve.getByLabel("İnceleme notu").fill("New price confirmed");
+    await approve.getByRole("button", { name: "Değişikliği onayla" }).click();
+    await expect(page.getByRole("status")).toContainText(
+      "Değişiklik onaylandı",
+    );
     expect((await servedVersion(pricing.sourceId)).current_version_id).toBe(
       candidate,
     );
 
     // Rollback returns the previously approved version.
-    const approved = card(page, "Pricing page – content changed");
+    const approved = card(page, "Pricing page – içerik değişti");
     const rollback = approved.getByRole("form", {
-      name: "Roll back Pricing page",
+      name: "Pricing page değişikliğini geri al",
     });
-    await rollback.getByLabel("Rollback reason").fill("Price not live yet");
-    await rollback.getByRole("button", { name: "Roll back" }).click();
-    await expect(page.getByRole("status")).toContainText("Rolled back");
+    await rollback.getByLabel("Geri alma gerekçesi").fill("Price not live yet");
+    await rollback.getByRole("button", { name: "Geri al" }).click();
+    await expect(page.getByRole("status")).toContainText(
+      "Daha önce onaylanan sürüme geri dönüldü",
+    );
     expect((await servedVersion(pricing.sourceId)).current_version_id).toBe(
       pricing.versionId,
     );
 
     // Deleted page: removal review, out of retrieval until decided.
     await page
-      .getByRole("button", { name: "Recrawl Campaign page for review" })
+      .getByRole("button", {
+        name: "Campaign page kaynağını inceleme için yeniden tara",
+      })
       .click();
-    await expect(page.getByRole("status")).toContainText("Recrawl queued");
+    await expect(page.getByRole("status")).toContainText(
+      "Yeniden tarama kuyruğa alındı",
+    );
     const gone = await crawl(campaign.sourceId);
     const failed = await localDatabase().rpc("fail_ingestion_job", {
       p_job_id: gone.jobId,
@@ -290,22 +312,24 @@ for (const width of [375, 1440])
     expect(failed.error).toBeNull();
     expect((await servedVersion(campaign.sourceId)).status).toBe("failed");
     await page.reload();
-    const removal = card(page, "Campaign page – page removed");
-    await expect(removal.getByText("high · page removed")).toBeVisible();
-    await expect(page.getByText("change awaiting review")).toBeVisible();
+    const removal = card(page, "Campaign page – sayfa kaldırıldı");
+    await expect(removal.getByText("yüksek · Sayfa kaldırıldı")).toBeVisible();
+    await expect(page.getByText("değişiklik inceleme bekliyor")).toBeVisible();
     const remove = removal.getByRole("form", {
-      name: "Approve Campaign page",
+      name: "Campaign page değişikliğini onayla",
     });
     for (const box of await remove.getByRole("checkbox").all())
       await box.check();
-    await remove.getByLabel("Review note").fill("Campaign ended");
-    await remove.getByRole("button", { name: "Approve removal" }).click();
-    await expect(page.getByRole("status")).toContainText("Change approved");
+    await remove.getByLabel("İnceleme notu").fill("Campaign ended");
+    await remove.getByRole("button", { name: "Kaldırmayı onayla" }).click();
+    await expect(page.getByRole("status")).toContainText(
+      "Değişiklik onaylandı",
+    );
     expect((await servedVersion(campaign.sourceId)).publication_status).toBe(
       "disabled",
     );
     await expect(
-      page.getByText("No conflicting prices, percentages or durations."),
+      page.getByText("Çelişen fiyat, yüzde veya süre yok."),
     ).toBeVisible();
     await expectAccessible(page);
     await noOverflow(page);

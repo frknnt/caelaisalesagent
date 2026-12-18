@@ -134,15 +134,13 @@ test("a server error shows the boundary with a reference that is in the log", as
   await runTurn(page, "crash", visitorText);
   const boundary = page
     .getByRole("alert")
-    .filter({ hasText: "Your workspace could not be loaded" });
+    .filter({ hasText: "Çalışma alanınız yüklenemedi" });
   await expect(boundary).toBeVisible();
   await expect(boundary.getByRole("heading", { level: 1 })).toBeFocused();
   await expect(boundary).not.toContainText(/HARNESS_CRASH|example\.test/);
 
-  const reference = await boundary
-    .getByText(/^Error reference: /)
-    .textContent();
-  const digest = reference?.replace("Error reference: ", "");
+  const reference = await boundary.getByText(/^Hata referansı: /).textContent();
+  const digest = reference?.replace("Hata referansı: ", "");
   await expect
     .poll(() =>
       logLines().find(
@@ -158,7 +156,7 @@ test("a server error shows the boundary with a reference that is in the log", as
     });
 
   await page.keyboard.press("Tab");
-  await expect(page.getByRole("button", { name: "Try Again" })).toBeFocused();
+  await expect(page.getByRole("button", { name: "Tekrar dene" })).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(
     page.getByRole("heading", { level: 1, name: "Test preview" }),
@@ -169,15 +167,23 @@ test("the raw server log carries no visitor text, address or credential", async 
   page,
 }) => {
   await runTurn(page, "crash", visitorText);
-  await expect(page.getByText(/^Error reference: /)).toBeVisible();
+  await expect(page.getByText(/^Hata referansı: /)).toBeVisible();
   // Everything the process printed, not only our own lines: Next.js prints
   // caught errors too.
   await expect
     .poll(() => logLines().map((line) => line.event))
     .toEqual(expect.arrayContaining(["request.error", "console.error"]));
-  expect(serverLog()).not.toMatch(
-    /example\.test|0532|Reach me|HARNESS_CRASH|eyJ|sb_secret|CaelTest/,
+  const raw = serverLog();
+  // Random hex IDs can contain "0532". Check the whole phone number even
+  // inside identifiers, and the prefix everywhere outside valid ID fields.
+  expect(raw).not.toMatch(
+    /example\.test|0532[\s-]*555[\s-]*12[\s-]*34|Reach me|HARNESS_CRASH|eyJ|sb_secret|CaelTest/,
   );
+  const withoutIds = raw.replace(
+    /"traceId":"[a-f0-9]{32}"|"requestId":"[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}"/g,
+    "",
+  );
+  expect(withoutIds).not.toContain("0532");
 });
 
 test("every response has a request id chosen by the server", async ({

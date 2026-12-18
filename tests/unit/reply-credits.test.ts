@@ -90,6 +90,19 @@ function turn(
 const answer: FakeLlmStep = { kind: "answer", text: "Fiyat sunucudan gelir." };
 
 describe("reply credits (F08)", () => {
+  it("charges only the successful attempt after a malformed reply", async () => {
+    const memory = createMemoryReplyCredits({ rates, limit: 1 });
+    const failed = turn([{ kind: "malformed" }], memory.credits);
+    expect(await runAgentTurn(failed.input)).toMatchObject({
+      status: "handoff",
+      reason: "invalid_output",
+    });
+    expect(memory.used()).toBe(0);
+    const retry = turn([answer], memory.credits);
+    expect((await runAgentTurn(retry.input)).status).toBe("answered");
+    expect(memory.used()).toBe(1);
+  });
+
   it("charges one credit for a default model reply", async () => {
     const memory = createMemoryReplyCredits({ rates, limit: 5 });
     const { input } = turn([answer], memory.credits);

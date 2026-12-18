@@ -112,7 +112,9 @@ async function schemaState(schemaId: string) {
 }
 
 const node = (page: Page, name: string | RegExp) =>
-  page.getByRole("list", { name: "Flow nodes" }).getByRole("button", { name });
+  page
+    .getByRole("list", { name: "Akış düğümleri" })
+    .getByRole("button", { name });
 
 for (const width of [375, 1440])
   test(`canvas shows an existing form without changing it at ${width}px`, async ({
@@ -123,15 +125,15 @@ for (const width of [375, 1440])
     const { schemaId, versionId } = await seedForm(name);
     await page.goto(`/app/flows?site=${siteA}&schema=${schemaId}`);
     for (const label of [
-      "Message: Contact",
-      "Field: Work email",
-      'Condition: Show "Details"',
-      "Route: Finish",
+      "Mesaj: Contact",
+      "Alan: Work email",
+      "Koşul: “Details” alanını göster",
+      "Yönlendirme: Tamamla",
     ])
       await expect(node(page, label)).toBeVisible();
-    await expect(page.getByText("No issues: no cycles")).toBeVisible();
+    await expect(page.getByText("Sorun yok: döngü, çıkmaz")).toBeVisible();
     await expect(
-      page.getByRole("button", { name: "Save draft" }),
+      page.getByRole("button", { name: "Taslağı kaydet" }),
     ).toBeDisabled();
     await expectAccessible(page);
     expect(
@@ -162,43 +164,51 @@ test("cycle, simulator, broken connector, publish and rollback", async ({
   await page.goto(`/app/flows?site=${siteA}&schema=${schemaId}`);
 
   // Cycle: the condition reads its own field.
-  await node(page, /^Condition: Show "Details"/).click();
-  const answerOf = page.getByLabel("Answer of");
+  await node(page, /^Koşul: “Details” alanını göster/).click();
+  const answerOf = page.getByLabel("Yanıt alınacak alan");
   await answerOf.selectOption("details");
   await expect(
-    page.getByRole("list", { name: "Validation issues" }).getByText(/^cycle/),
+    page.getByRole("list", { name: "Doğrulama sorunları" }).getByText(/^Döngü/),
   ).toBeVisible();
-  await expect(page.getByRole("button", { name: "Save draft" })).toBeDisabled();
+  await expect(
+    page.getByRole("button", { name: "Taslağı kaydet" }),
+  ).toBeDisabled();
   await answerOf.selectOption("interest");
-  await page.getByLabel("Value").selectOption("demo");
-  await expect(page.getByText("No issues: no cycles")).toBeVisible();
+  await page.getByLabel("Değer").selectOption("demo");
+  await expect(page.getByText("Sorun yok: döngü, çıkmaz")).toBeVisible();
 
   // Keyboard: Alt + arrow moves the focused node and announces it.
-  const email = node(page, "Field: Work email");
+  const email = node(page, "Alan: Work email");
   await email.focus();
   await page.keyboard.press("Alt+ArrowRight");
-  await expect(page.getByText(/^Moved to \d+, \d+$/)).toBeAttached();
+  await expect(page.getByText(/^\d+, \d+ konumuna taşındı$/)).toBeAttached();
 
   // Simulator: pricing hides the details field; nothing is sent.
-  await page.getByLabel("Sample: Work email").fill("ada@example.test");
-  await page.getByLabel("Sample: Interest").selectOption("pricing");
-  await page.getByRole("button", { name: "Run simulation" }).click();
-  const trace = page.getByRole("list", { name: "Simulation trace" });
-  await expect(trace.getByText(/Show "Details" · hidden/)).toBeVisible();
-  await expect(page.getByText("The visitor reaches Finish.")).toBeVisible();
+  await page.getByLabel("Örnek: Work email").fill("ada@example.test");
+  await page.getByLabel("Örnek: Interest").selectOption("pricing");
+  await page.getByRole("button", { name: "Simülasyonu çalıştır" }).click();
+  const trace = page.getByRole("list", { name: "Simülasyon adımları" });
+  await expect(
+    trace.getByText(/“Details” alanını göster · Gizlendi/),
+  ).toBeVisible();
+  await expect(
+    page.getByText("Ziyaretçi tamamlama adımına ulaşıyor."),
+  ).toBeVisible();
 
   // Tool node bound to a healthy connector, saved as a new draft version.
-  await page.getByLabel("Node type").selectOption("tool");
-  await page.getByLabel("Target").selectOption({ label: connectorName });
-  await page.getByLabel("After step").selectOption("needs_step");
-  await page.getByRole("button", { name: "Add node" }).click();
-  await expect(node(page, `Tool: ${connectorName}`)).toBeVisible();
+  await page.getByLabel("Düğüm türü").selectOption("tool");
+  await page.getByLabel("Hedef").selectOption({ label: connectorName });
+  await page.getByLabel("Şu adımdan sonra").selectOption("needs_step");
+  await page.getByRole("button", { name: "Düğüm ekle" }).click();
+  await expect(node(page, `Araç: ${connectorName}`)).toBeVisible();
   await expect(
-    page.getByRole("list", { name: "Changes" }).getByText("bindings.tool_1"),
+    page
+      .getByRole("list", { name: "Değişiklikler" })
+      .getByText("bindings.tool_1"),
   ).toBeVisible();
-  await page.getByRole("button", { name: "Save draft" }).click();
+  await page.getByRole("button", { name: "Taslağı kaydet" }).click();
   await expect(
-    page.getByText("Draft saved as a new form version."),
+    page.getByText("Taslak yeni bir form sürümü olarak kaydedildi."),
   ).toBeVisible();
   const v2 = (await schemaState(schemaId)).draft_version_id!;
   expect(v2).not.toBe(v1);
@@ -217,13 +227,13 @@ test("cycle, simulator, broken connector, publish and rollback", async ({
   await page.reload();
   await expect(
     page
-      .getByRole("list", { name: "Validation issues" })
-      .getByText(/^broken connector/),
+      .getByRole("list", { name: "Doğrulama sorunları" })
+      .getByText(/^Bağlantı sorunu/),
   ).toBeVisible();
-  await page.getByRole("button", { name: /^Publish v2$/ }).click();
+  await page.getByRole("button", { name: /^v2 sürümünü yayınla$/ }).click();
   await expect(
     page.getByRole("alert").filter({
-      hasText: "connector that is missing, disabled",
+      hasText: "Bir araç düğümü eksik, devre dışı",
     }),
   ).toBeVisible();
   expect((await schemaState(schemaId)).published_version_id).toBeNull();
@@ -233,18 +243,18 @@ test("cycle, simulator, broken connector, publish and rollback", async ({
     .update({ enabled: true })
     .eq("id", connectorId);
   await page.reload();
-  await page.getByRole("button", { name: /^Publish v2$/ }).click();
+  await page.getByRole("button", { name: /^v2 sürümünü yayınla$/ }).click();
   await expect(
-    page.getByText("Published. New sessions use this version"),
+    page.getByText("Yayınlandı. Yeni oturumlar bu sürümü kullanacak"),
   ).toBeVisible();
   expect((await schemaState(schemaId)).published_version_id).toBe(v2);
 
   // Rollback to v1 restores the earlier definition; v2 stays in history.
-  await page.getByRole("button", { name: "Roll back to v1" }).click();
-  await expect(page.getByText("Rolled back.")).toBeVisible();
+  await page.getByRole("button", { name: "v1 sürümüne dön" }).click();
+  await expect(page.getByText("Geri alındı.")).toBeVisible();
   expect((await schemaState(schemaId)).published_version_id).toBe(v1);
   await expect(
-    page.getByRole("button", { name: "Roll back to v2" }),
+    page.getByRole("button", { name: "v2 sürümüne dön" }),
   ).toBeVisible();
   await localDatabase()
     .from("connector_configs")
@@ -268,33 +278,33 @@ test("templates are scanned, reviewed by an outsider, cloned without tenant data
   // A secret in a label blocks the template, even before any review.
   await page.goto(`/app/flows?site=${siteA}&schema=${secret.schemaId}`);
   await expect(
-    page.getByText("Expected to be blocked by the scan."),
+    page.getByText("Tarama tarafından engellenmesi bekleniyor."),
   ).toBeVisible();
-  await page.getByLabel("Template name").fill(`Secret ${tag}`);
-  await page.getByRole("button", { name: "Submit template version" }).click();
+  await page.getByLabel("Şablon adı").fill(`Secret ${tag}`);
+  await page.getByRole("button", { name: "Şablon sürümünü gönder" }).click();
   const secretCard = page.getByRole("listitem", { name: `Secret ${tag}` });
   await expect(
-    secretCard.getByText("Blocked by the security scan"),
+    secretCard.getByText("Güvenlik taraması engelledi"),
   ).toBeVisible();
   await expect(
-    secretCard.getByText(/API key, token or password/),
+    secretCard.getByText(/API anahtarı, erişim belirteci veya parola/),
   ).toBeVisible();
 
   // A clean public template waits for a human review.
   await page.goto(`/app/flows?site=${siteA}&schema=${schemaId}`);
-  await page.getByLabel("Template name").fill(`Public ${tag}`);
-  await page.getByLabel(/^Public marketplace/).check();
-  await page.getByLabel("Partner name (attribution)").fill("Partner Studio");
+  await page.getByLabel("Şablon adı").fill(`Public ${tag}`);
+  await page.getByLabel(/^Herkese açık pazar/).check();
+  await page.getByLabel("İş ortağı adı (atıf)").fill("Partner Studio");
   await page
-    .getByLabel("Partner website (https)")
+    .getByLabel("İş ortağı web sitesi (https)")
     .fill("https://partner.example/flows");
-  await page.getByRole("button", { name: "Submit template version" }).click();
+  await page.getByRole("button", { name: "Şablon sürümünü gönder" }).click();
   const ownCard = page.getByRole("listitem", { name: `Public ${tag}` });
-  await expect(ownCard.getByText("Waiting for Cael review")).toBeVisible();
+  await expect(ownCard.getByText("Cael incelemesi bekleniyor")).toBeVisible();
   // The author is not a reviewer: no queue on this page.
-  await expect(page.getByRole("heading", { name: "Review queue" })).toHaveCount(
-    0,
-  );
+  await expect(
+    page.getByRole("heading", { name: "İnceleme kuyruğu" }),
+  ).toHaveCount(0);
   await expectAccessible(page);
   await page.screenshot({
     path: "docs/evidence/P6.3/screenshots/marketplace-author-1440.png",
@@ -313,15 +323,15 @@ test("templates are scanned, reviewed by an outsider, cloned without tenant data
     await expect(page).toHaveURL(/\/app$/);
     await page.goto("/app/flows/marketplace");
     const review = page.getByRole("listitem", {
-      name: `Review Public ${tag} v1`,
+      name: `Public ${tag} v1 sürümünü incele`,
     });
     await expect(
       review.getByText("Contact: Work email, Interest"),
     ).toBeVisible();
-    await review.getByLabel("Review note").fill("Labels and finish checked");
-    await review.getByRole("button", { name: "Approve and list" }).click();
+    await review.getByLabel("İnceleme notu").fill("Labels and finish checked");
+    await review.getByRole("button", { name: "Onayla ve listele" }).click();
     await expect(
-      page.getByText("Approved. The version is now listed."),
+      page.getByText("Onaylandı. Sürüm artık listeleniyor."),
     ).toBeVisible();
 
     // Tenant B clones it: a draft with no tenant A bindings.
@@ -329,12 +339,14 @@ test("templates are scanned, reviewed by an outsider, cloned without tenant data
     await expect(
       listed.getByRole("link", { name: "Partner Studio" }),
     ).toHaveAttribute("rel", /noopener/);
-    await listed.getByLabel("New form name").fill(`Clone ${tag}`);
-    await listed.getByRole("button", { name: "Clone v1 as draft" }).click();
+    await listed.getByLabel("Yeni form adı").fill(`Clone ${tag}`);
+    await listed
+      .getByRole("button", { name: "v1 sürümünü taslak olarak kopyala" })
+      .click();
     await expect(
-      page.getByText("Template cloned as a draft form"),
+      page.getByText("Şablon bu siteye taslak form olarak kopyalandı"),
     ).toBeVisible();
-    await expect(node(page, "Field: Work email")).toBeVisible();
+    await expect(node(page, "Alan: Work email")).toBeVisible();
     const { data: clone } = await db
       .from("flow_template_clones")
       .select("id,schema_id,organization_id,template_version")
@@ -363,14 +375,14 @@ test("templates are scanned, reviewed by an outsider, cloned without tenant data
     await expect(page).toHaveURL(/\/app$/);
     await page.goto(`/app/flows?site=${siteA}&schema=${schemaId}`);
     const templateSelect = page.getByRole("combobox", {
-      name: "Template",
+      name: "Şablon",
       exact: true,
     });
     await expect(templateSelect).toBeVisible();
     await templateSelect.selectOption({
-      label: `New version of Public ${tag} (public)`,
+      label: `Public ${tag} için yeni sürüm (Herkese açık)`,
     });
-    await page.getByRole("button", { name: "Submit template version" }).click();
+    await page.getByRole("button", { name: "Şablon sürümünü gönder" }).click();
     await expect(ownCard.getByText("v2 ·")).toBeVisible();
 
     await page.context().clearCookies();
@@ -378,21 +390,23 @@ test("templates are scanned, reviewed by an outsider, cloned without tenant data
     await signIn(page, "owner-b@example.test");
     await expect(page).toHaveURL(/\/app$/);
     await page.goto("/app/flows/marketplace");
-    await expect(page.getByText("Update available")).toHaveCount(0);
+    await expect(page.getByText("Güncelleme var")).toHaveCount(0);
     const review2 = page.getByRole("listitem", {
-      name: `Review Public ${tag} v2`,
+      name: `Public ${tag} v2 sürümünü incele`,
     });
-    await review2.getByLabel("Review note").fill("Second version checked");
-    await review2.getByRole("button", { name: "Approve and list" }).click();
-    await expect(page.getByText("Update available: v2")).toBeVisible();
+    await review2.getByLabel("İnceleme notu").fill("Second version checked");
+    await review2.getByRole("button", { name: "Onayla ve listele" }).click();
+    await expect(page.getByText("Güncelleme var: v2")).toBeVisible();
     await expectAccessible(page);
     await page.screenshot({
       path: "docs/evidence/P6.3/screenshots/marketplace-update-1440.png",
       fullPage: true,
     });
-    await page.getByRole("button", { name: "Apply v2 as draft" }).click();
+    await page
+      .getByRole("button", { name: "v2 sürümünü taslak olarak uygula" })
+      .click();
     await expect(
-      page.getByText("Template update saved as a draft."),
+      page.getByText("Şablon güncellemesi taslak olarak kaydedildi."),
     ).toBeVisible();
     const after = await db
       .from("flow_template_clones")

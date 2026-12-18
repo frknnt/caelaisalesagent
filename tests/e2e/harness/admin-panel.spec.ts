@@ -340,20 +340,29 @@ test("default plan limits show a required credit ceiling", async ({ page }) => {
 });
 
 /** Puts the shared local catalog back the way other suites expect it. */
-async function restoreCatalog(page: Page) {
+async function restoreCatalog(page: Page, planCreated: boolean) {
   const reason = async (form: ReturnType<Page["getByRole"]>, code: string) => {
     await form.getByLabel("Gerekçe türü").selectOption(code);
     await form
       .getByLabel("Gerekçe", { exact: true })
       .fill(`E2E ${Date.now()}: deneme sonrası eski hale dönüldü`);
   };
-  await page.goto("/admin/plans/ekip_plus");
-  const info = page.getByRole("form", { name: "Plan bilgileri" });
-  if (await info.count()) {
+  if (planCreated) {
+    await page.goto("/admin/plans/ekip_plus");
+    // The form streams in after navigation. count() can see zero before it mounts.
+    const info = page.getByRole("form", { name: "Plan bilgileri" });
+    await expect(info).toBeVisible();
     await info.getByLabel("Görünürlük").selectOption("hidden");
     await reason(info, "POLICY_REVIEW");
     await info.getByRole("button", { name: "Bilgileri kaydet" }).click();
     await expect(info.getByRole("status")).toContainText("Plan kaydedildi");
+    const plan = await localDatabase()
+      .from("billing_plans")
+      .select("visibility")
+      .eq("id", "ekip_plus")
+      .single();
+    expect(plan.error).toBeNull();
+    expect(plan.data?.visibility).toBe("hidden");
   }
   await page.goto("/admin/addons");
   await page.locator("summary", { hasText: "Ek kullanıcı" }).click();
@@ -392,6 +401,7 @@ test("plans, prices and add-ons reach the site and the customer", async ({
   const monthly = 1000 + (run % 8000);
   const db = localDatabase();
   let purchaseId: string | null = null;
+  let planCreated = false;
   await signInWithMfa(page);
 
   try {
@@ -424,6 +434,7 @@ test("plans, prices and add-ons reach the site and the customer", async ({
     await reason(create, "SALES_AGREEMENT", "özel paket denemesi açıldı");
     await create.getByRole("button", { name: "Planı oluştur" }).click();
     await expect(page).toHaveURL(/\/admin\/plans\/ekip_plus/);
+    planCreated = true;
     await expect(
       page.getByRole("heading", { name: "Ekip Plus", exact: true }),
     ).toBeVisible();
@@ -620,6 +631,6 @@ test("plans, prices and add-ons reach the site and the customer", async ({
     if (purchaseId)
       await db.from("billing_addon_purchases").delete().eq("id", purchaseId);
     await page.setViewportSize({ width: 1440, height: 1000 });
-    await restoreCatalog(page);
+    await restoreCatalog(page, planCreated);
   }
 });

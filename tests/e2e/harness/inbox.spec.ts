@@ -105,7 +105,7 @@ test("representative takes over with context, replies, notes and returns to bot"
     `/app/inbox?conversation=${conversationId}&q=${encodeURIComponent(visitorMessage)}`,
   );
   await expect(
-    page.getByRole("heading", { name: "Konuşma gelen kutusu" }),
+    page.getByRole("heading", { level: 1, name: "Gelen kutusu", exact: true }),
   ).toBeVisible();
   await expect(page.getByText("Canlı güncellemeler açık")).toBeVisible();
   await expect(
@@ -116,9 +116,23 @@ test("representative takes over with context, replies, notes and returns to bot"
   await expect(page.getByText(visitorMessage).first()).toBeVisible();
   await expect(page.getByText(/"score": 82/)).toBeVisible();
   await page.getByLabel("Devir nedeni").selectOption("high_intent");
-  await page.getByRole("button", { name: "Devral" }).click();
+  await page
+    .getByRole("button", { name: "Konuşmayı devral", exact: true })
+    .click();
   await expect(page.getByText("Konuşma devralındı.")).toBeVisible();
-  await expect(page.getByText("İnsan kontrolü · yüksek niyet")).toBeVisible();
+  const thread = page.getByRole("region", { name: "Konuşma dökümü" });
+  await expect(thread.getByText("Canlı", { exact: true })).toBeVisible();
+  // The new badge only shows control. Verify the selected reason on this thread.
+  const takeover = await localDatabase()
+    .from("conversations")
+    .select("handoff_state,handoff_reason")
+    .eq("id", conversationId)
+    .single();
+  expect(takeover.error).toBeNull();
+  expect(takeover.data).toEqual({
+    handoff_state: "human",
+    handoff_reason: "high_intent",
+  });
 
   await page
     .getByLabel("Temsilci olarak yanıtla")
@@ -133,7 +147,10 @@ test("representative takes over with context, replies, notes and returns to bot"
   await page.getByRole("button", { name: "Notu kaydet" }).click();
   await expect(page.getByText("Takvim tercihlerini sor.")).toBeVisible();
   await page.getByRole("button", { name: "AI temsilcisine döndür" }).click();
-  await expect(page.getByText("AI kontrolü")).toBeVisible();
+  await expect(thread.getByText("AI", { exact: true })).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Konuşmayı devral", exact: true }),
+  ).toBeVisible();
   await expectAccessible(page);
 });
 

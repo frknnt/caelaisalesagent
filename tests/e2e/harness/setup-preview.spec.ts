@@ -53,7 +53,10 @@ for (const width of [375, 1440]) {
         .click();
       await expect(page).toHaveURL(/step=launch/);
       await expect(
-        page.getByText(/Kural tabanlı önizleme/).first(),
+        page.getByText(
+          "Önizleme: taslak ayarlarla, onaylı bilgiden yanıt verir.",
+          { exact: true },
+        ),
       ).toBeVisible();
       await expect(turns).toHaveCount(0);
       const send = page.getByRole("button", { name: "Gönder", exact: true });

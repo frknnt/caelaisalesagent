@@ -40,8 +40,19 @@ test("harness routes are 404 for a signed-in owner of the standard build", async
   await page.goto("/login");
   await signIn(page);
   await expect(page).toHaveURL(/\/app$/);
+  // The fresh seed has an owner and a site, but no agent yet.
   await expect(
-    page.getByRole("heading", { level: 1, name: "Temsilcilerim" }),
+    page.getByRole("button", {
+      name: "Tenant A Owner hesap menüsü",
+      exact: true,
+    }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", {
+      level: 1,
+      name: "İlk temsilcinizi kuralım",
+      exact: true,
+    }),
   ).toBeVisible();
 
   for (const path of ["/app/test-harness", "/app/test-harness/preview"]) {

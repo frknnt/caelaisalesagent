@@ -8,6 +8,7 @@ import {
   tenantAId,
   test,
 } from "../support";
+import { createKeyA, revokeKey } from "../widget/widget-support";
 
 const evidence = "docs/evidence/assistant-menu";
 const inviteEmail = "menu-invite@example.test";
@@ -66,19 +67,24 @@ test.describe("assistant menu and new assistant pages", () => {
     await page.keyboard.press("Enter");
     await expect(page).toHaveURL(/\/app\/analytics/);
     await expect(menu).toBeHidden();
-    // The seed site has a live key and verified domains.
-    await page.goto("/app/deploy?site=a0000000-0000-4000-8000-000000000101");
-    await expect(page.getByText("tenant-a.example.test")).toBeVisible();
-    await expect(page.getByText("Doğrulandı").first()).toBeVisible();
-    await expect(
-      page.getByRole("button", { name: "Kodu kopyala" }).first(),
-    ).toBeVisible();
-    await expect(
-      page.getByRole("heading", {
-        name: "Paylaşılabilir test bağlantısı ve QR kod",
-      }),
-    ).toBeVisible();
-    await expectAccessible(page);
+    // Seed domains are verified, but a live install key is not guaranteed.
+    const key = await createKeyA();
+    try {
+      await page.goto("/app/deploy?site=a0000000-0000-4000-8000-000000000101");
+      await expect(page.getByText("tenant-a.example.test")).toBeVisible();
+      await expect(page.getByText("Doğrulandı").first()).toBeVisible();
+      await expect(
+        page.getByRole("button", { name: "Kodu kopyala" }).first(),
+      ).toBeVisible();
+      await expect(
+        page.getByRole("heading", {
+          name: "Paylaşılabilir test bağlantısı ve QR kod",
+        }),
+      ).toBeVisible();
+      await expectAccessible(page);
+    } finally {
+      await revokeKey(key.id);
+    }
 
     for (const [path, heading] of [
       ["/app/search-widget", "Arama widget'ı"],

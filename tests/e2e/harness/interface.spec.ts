@@ -78,7 +78,7 @@ const states: Record<string, (page: Page) => Promise<void>> = {
   error: async (page) => {
     await openPreview(page);
     await runTurn(page, "crash", "Hello");
-    await expect(page.getByText(/^Error reference: /)).toBeVisible();
+    await expect(page.getByText(/^Hata referansı: /)).toBeVisible();
   },
 };
 
@@ -119,23 +119,34 @@ test("preview works with the keyboard alone", async ({ page }) => {
 });
 
 test("a slow preview shows a loading message first", async ({ page }) => {
-  // The prefetch brings the loading screen; only the navigation is slow.
+  // Hold the actual navigation until its loading screen has been observed.
+  let resume!: () => void;
+  const gate = new Promise<void>((resolve) => {
+    resume = resolve;
+  });
   await page.route(/\/app\/test-harness\/preview/, async (route) => {
-    if (!route.request().headers()["next-router-prefetch"]) {
-      await new Promise((resolve) => setTimeout(resolve, 1_500));
-    }
+    if (!route.request().headers()["next-router-prefetch"]) await gate;
     await route.continue();
   });
+  // The route tree arrives before the prefetch containing the loading UI.
   const prefetched = page.waitForResponse(
     (response) =>
       response.url().includes("/app/test-harness/preview") &&
+      response.request().headers()["next-router-segment-prefetch"] !==
+        "/_tree" &&
       Boolean(response.request().headers()["next-router-prefetch"]),
   );
   await page.goto("/app/test-harness");
-  await prefetched;
-  await page.waitForLoadState("networkidle");
-  await page.getByRole("link", { name: "Open Preview" }).click();
-  await expect(page.getByText("Loading the preview…")).toBeVisible();
+  // Other panel requests may continue while the preview is ready.
+  const preview = await prefetched;
+  expect(preview.ok()).toBe(true);
+  expect(await preview.finished()).toBeNull();
+  try {
+    await page.getByRole("link", { name: "Open Preview" }).click();
+    await expect(page.getByText("Loading the preview…")).toBeVisible();
+  } finally {
+    resume();
+  }
   await expect(
     page.getByRole("heading", { level: 1, name: "Test preview" }),
   ).toBeVisible();

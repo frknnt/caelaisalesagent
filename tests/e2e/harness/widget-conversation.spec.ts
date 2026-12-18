@@ -1,29 +1,16 @@
 import type { Page } from "@playwright/test";
 
-import {
-  knowledgeWorkerTestToken,
-  serverUrl,
-} from "../../../scripts/e2e-environment.mjs";
+import { serverUrl } from "../../../scripts/e2e-environment.mjs";
 import { expectAccessible, localDatabase } from "../support";
-import {
-  expect,
-  frame,
-  hostPage,
-  launcher,
-  test,
-} from "../widget/widget-support";
+import { expect, frame, hostPage, launcher } from "../widget/widget-support";
+import { test } from "./delivery-source";
 
 // The owner adds a source in the panel; the visitor asks on the customer's
 // site. The harness build has deterministic embeddings; the LLM is the demo
 // adapter (no network, no cost). Together this is the Demo gate journey.
 const app = serverUrl("harness");
 const tenantA = "a0000000-0000-4000-8000-000000000001";
-// The site of the shop-a widget. Other files add sites to tenant A, and the
-// form preselects the first by name, so the source must name its site.
-const siteA = "a0000000-0000-4000-8000-000000000101";
 const question = "Teslimat süresi ne kadar?";
-const sourceText =
-  "Teslimat süresi 2 iş günüdür. Siparişler aynı gün kargoya verilir.";
 
 test.use({ storageState: "tmp/e2e/owner-a.json" });
 
@@ -33,40 +20,6 @@ async function resetConversations() {
     .from("visitor_identities")
     .delete()
     .eq("organization_id", tenantA);
-}
-
-async function addApprovedSource(page: Page) {
-  await localDatabase()
-    .from("knowledge_sources")
-    .delete()
-    .eq("organization_id", tenantA);
-  await page.goto(`${app}/app/knowledge?tab=text`);
-  await page.locator("summary").filter({ hasText: "Yeni eğitim ekle" }).click();
-  const form = page.locator("form").filter({ hasText: "Metin ekle" });
-  await form.locator('select[name="siteId"]').selectOption(siteA);
-  await form.getByLabel("Kaynak adı").fill("Teslimat SSS");
-  await form.getByLabel("İçerik").fill(sourceText);
-  await form.getByRole("button", { name: "Eğitime ekle" }).click();
-  await expect(page.getByRole("status")).toContainText(
-    "Kaynak eğitim kuyruğuna alındı.",
-  );
-  let processed = false;
-  for (let attempt = 0; attempt < 5 && !processed; attempt += 1) {
-    const response = await page.request.post(`${app}/api/internal/ingestion`, {
-      headers: { authorization: `Bearer ${knowledgeWorkerTestToken}` },
-    });
-    expect(response.ok()).toBe(true);
-    processed = Boolean((await response.json()).processed);
-  }
-  expect(processed).toBe(true);
-  await page.reload();
-  await page.getByRole("button", { name: "Yayınla", exact: true }).click();
-  await expect(page.getByRole("status")).toContainText(
-    "Kaynağın yayın durumu güncellendi.",
-  );
-  await expect(
-    page.locator("span").filter({ hasText: /^Yayında$/ }),
-  ).toBeVisible();
 }
 
 const chat = (page: Page) => frame(page);
@@ -120,20 +73,15 @@ test.beforeEach(async () => {
   };
 });
 
-test.afterAll(async () => {
-  await resetConversations();
-  await localDatabase()
-    .from("knowledge_sources")
-    .delete()
-    .eq("organization_id", tenantA);
-});
+test.afterAll(resetConversations);
 
 test("a visitor gets a sourced, streamed answer and keeps it across a refresh", async ({
   page,
   keys,
+  deliverySource,
 }) => {
   test.setTimeout(60_000);
-  await addApprovedSource(page);
+  expect(deliverySource).toBeTruthy();
   await openChat(page, keys.a);
 
   // Empty state: suggested prompts, AI disclosure, the way to a person.
@@ -215,10 +163,12 @@ test("a second Enter while the answer is coming adds nothing", async ({
 test("a dropped answer is found again, and a failed send can be sent again", async ({
   page,
   keys,
+  deliverySource,
 }) => {
   test.setTimeout(60_000);
   await openChat(page, keys.a);
 
+  expect(deliverySource).toBeTruthy();
   // The server answers, the connection drops before the page reads it.
   await page.route(`${app}/api/widget/v1/messages`, async (route) => {
     await route.fetch();
@@ -230,6 +180,26 @@ test("a dropped answer is found again, and a failed send can be sent again", asy
     timeout: 20_000,
   });
   await expect(replies(page).last()).not.toHaveClass(/error/);
+  const recovered = await replies(page).last().getAttribute("data-id");
+  expect(recovered).toBeTruthy();
+  const charges = async () => {
+    const result = await localDatabase()
+      .from("usage_ledger")
+      .select("quantity, source, idempotency_key")
+      .eq("organization_id", tenantA)
+      .eq("metric", "credits")
+      .eq("source_id", recovered!);
+    expect(result.error).toBeNull();
+    return result.data;
+  };
+  const oneCharge = [
+    {
+      quantity: 1,
+      source: "reply",
+      idempotency_key: "credits:reply:" + recovered,
+    },
+  ];
+  expect(await charges()).toEqual(oneCharge);
   await page.unroute(`${app}/api/widget/v1/messages`);
 
   // Offline before the server saw it: say so, offer the same message again.
@@ -258,6 +228,7 @@ test("a dropped answer is found again, and a failed send can be sent again", asy
       (row) => row.role === "assistant" && row.status === "completed",
     ),
   ).toHaveLength(2);
+  expect(await charges()).toEqual(oneCharge);
 });
 
 test("works with the keyboard alone", async ({ page, keys }) => {

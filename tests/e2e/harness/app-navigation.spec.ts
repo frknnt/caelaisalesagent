@@ -32,7 +32,8 @@ test("desktop rail exposes section pages by pointer and keyboard", async ({
   await representative.focus();
   await expect(appearance).toBeVisible();
   const settingsNav = page.getByRole("navigation", {
-    name: "Asistan ayarları",
+    name: "Temsilci",
+    exact: true,
   });
   await expect(
     settingsNav.getByRole("link", { name: "Görünüm" }),
@@ -62,7 +63,8 @@ test("mobile keeps section navigation and tabs reachable without overflow", asyn
       .getByRole("link", { name: "Görünüm" }),
   ).toHaveAttribute("aria-current", "page");
   const settingsNav = page.getByRole("navigation", {
-    name: "Asistan ayarları",
+    name: "Temsilci",
+    exact: true,
   });
   await expect(settingsNav).toBeVisible();
   await settingsNav.getByRole("link", { name: "Formlar" }).focus();

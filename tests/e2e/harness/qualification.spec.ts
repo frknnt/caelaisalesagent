@@ -112,7 +112,9 @@ test("sales sees evidence-backed score and records one allowed next action", asy
     page.getByRole("heading", { name: "En iyi sonraki aksiyon" }),
   ).toBeVisible();
   await expect(page.getByText("100").first()).toBeVisible();
-  await expect(page.getByText("Önerilen: İnsan takibi")).toBeVisible();
+  const recommendation = page.locator("dt").filter({ hasText: /^Önerilen$/ });
+  await expect(recommendation).toBeVisible();
+  await expect(recommendation.locator("+ dd")).toHaveText("İnsan takibi");
   await expect(page.getByText("AI özeti — yalnızca bağlam")).toBeVisible();
   await expect(
     page.getByText("Bu metin puanlama kanıtı değildir."),

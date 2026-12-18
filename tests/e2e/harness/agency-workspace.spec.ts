@@ -54,10 +54,24 @@ test("agency owner clones an independent client workspace with keyboard controls
     .select("id")
     .eq("public_name", siteName)
     .single();
-  const { data: clone } = await localDatabase()
-    .from("site_template_clones")
-    .select("source_version,clone_version")
-    .eq("site_id", site?.id ?? "")
-    .single();
-  expect(clone).toMatchObject({ source_version: 1, clone_version: 1 });
+  expect(site?.id).toBeTruthy();
+  try {
+    const { data: clone } = await localDatabase()
+      .from("site_template_clones")
+      .select("source_version,clone_version")
+      .eq("site_id", site?.id ?? "")
+      .single();
+    expect(clone).toMatchObject({ source_version: 1, clone_version: 1 });
+  } finally {
+    // A cloned site sorts ahead of the seed site in the agent and knowledge pickers.
+    const archived = await localDatabase()
+      .from("sites")
+      .update({ is_active: false })
+      .eq("id", site!.id)
+      .eq("public_name", siteName)
+      .select("is_active")
+      .single();
+    expect(archived.error).toBeNull();
+    expect(archived.data?.is_active).toBe(false);
+  }
 });

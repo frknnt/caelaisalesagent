@@ -216,7 +216,7 @@ test("approved freshness controls fit every required viewport", async ({
   await mkdir("docs/evidence/P1.2/screenshots", { recursive: true });
   for (const width of [320, 375, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 900 });
-    await page.goto("/app/knowledge");
+    await page.goto(`/app/knowledge?site=a0000000-0000-4000-8000-000000000101`);
     await expect(
       page.locator("li").getByText("Yayında", { exact: true }),
     ).toBeVisible();
@@ -367,7 +367,9 @@ test("a viewer reads sources but cannot add, select or delete", async ({
     });
   await login(page, "member-a@example.test");
   await page.setViewportSize({ width: 375, height: 800 });
-  await page.goto("/app/knowledge?tab=text");
+  await page.goto(
+    "/app/knowledge?site=a0000000-0000-4000-8000-000000000101&tab=text",
+  );
   await expect(
     page.getByRole("heading", { name: "Viewer visible text" }),
   ).toBeVisible();

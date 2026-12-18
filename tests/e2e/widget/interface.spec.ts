@@ -160,12 +160,17 @@ test("works with the keyboard alone", async ({ page, keys }) => {
     "data-state",
     "ready",
   );
+  // The way to a person sits in the header, so it comes right after the title.
+  await page.keyboard.press("Tab");
+  await expect(
+    frame(page).getByRole("link", { name: "Bir kişiyle görüş" }),
+  ).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(
     frame(page).getByRole("button", { name: "Kapat" }),
   ).toBeFocused();
-  // P1.4: suggested prompts, the message box, attach, send, then the way to a
-  // person and the memory choice.
+  // P1.4: suggested prompts, the message box, attach and send, then the
+  // memory choice.
   const stops = [
     frame(page).locator("#prompts button").nth(0),
     frame(page).locator("#prompts button").nth(1),
@@ -177,7 +182,6 @@ test("works with the keyboard alone", async ({ page, keys }) => {
     frame(page).getByRole("textbox", { name: "Mesajınız" }),
     frame(page).getByRole("button", { name: "Dosya ekle" }),
     frame(page).getByRole("button", { name: "Gönder" }),
-    frame(page).getByRole("link", { name: "Bir kişiyle görüş" }),
     frame(page).getByRole("checkbox", { name: "Bu cihazda konuşmamı hatırla" }),
   );
   for (const stop of stops) {
@@ -229,6 +233,7 @@ test("on a phone it covers the page and keeps the focus inside", async ({
   expect(Math.abs(box!.x + box!.width - 375)).toBeLessThan(2);
   expect(Math.abs(box!.y + box!.height - 700)).toBeLessThan(2);
   const close = frame(page).getByRole("button", { name: "Kapat" });
+  const send = frame(page).getByRole("button", { name: "Gönder" });
   const person = frame(page).getByRole("link", { name: "Bir kişiyle görüş" });
   // P1.4: the conversation controls sit between the two; the last stop is the
   // memory choice, and focus wraps from it to the first.
@@ -236,6 +241,7 @@ test("on a phone it covers the page and keeps the focus inside", async ({
     name: "Bu cihazda konuşmamı hatırla",
   });
   const stops = [
+    person,
     close,
     frame(page).locator("#prompts button").nth(0),
     frame(page).locator("#prompts button").nth(1),
@@ -246,18 +252,17 @@ test("on a phone it covers the page and keeps the focus inside", async ({
   stops.push(
     frame(page).getByRole("textbox", { name: "Mesajınız" }),
     frame(page).getByRole("button", { name: "Dosya ekle" }),
-    frame(page).getByRole("button", { name: "Gönder" }),
-    person,
+    send,
     remember,
   );
-  for (const target of [...stops, close]) {
+  for (const target of [...stops, person]) {
     await page.keyboard.press("Tab");
     await expect(target).toBeFocused();
   }
   await page.keyboard.press("Shift+Tab");
   await expect(remember).toBeFocused();
   await page.keyboard.press("Shift+Tab");
-  await expect(person).toBeFocused();
+  await expect(send).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(panel(page)).toBeHidden();
   await expect(launcher(page)).toBeFocused();
@@ -358,7 +363,7 @@ test("the theme color reaches the launcher and the frame, with readable text", a
   };
   const expected = ["rgb(11, 113, 136)", "rgb(255, 255, 255)"];
   expect(await launcher(page).evaluate(colors)).toEqual(expected);
-  expect(await frame(page).locator(".top").evaluate(colors)).toEqual(expected);
+  expect(await frame(page).locator("#send").evaluate(colors)).toEqual(expected);
 });
 
 test("a hover only prepares; a session starts when the widget opens", async ({

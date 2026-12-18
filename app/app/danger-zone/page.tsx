@@ -12,7 +12,11 @@ import {
   card,
 } from "../_components/AssistantPage";
 import { FilterChips } from "../_components/FilterChips";
-import { PurgeForm, RetentionForm } from "./_components/DangerForms";
+import {
+  DeleteSiteForm,
+  PurgeForm,
+  RetentionForm,
+} from "./_components/DangerForms";
 
 export const metadata: Metadata = {
   title: "Tehlikeli bölge",
@@ -118,6 +122,37 @@ export default async function DangerZonePage({
         </section>
       ) : null}
 
+      {site ? (
+        <section
+          id="delete"
+          className="rounded-[1.5rem] border border-red-200 bg-red-50/40 p-6 sm:p-7"
+          aria-labelledby="delete-title"
+        >
+          <div className="flex items-center gap-2">
+            <TriangleAlert aria-hidden="true" className="size-5 text-red-700" />
+            <h2 id="delete-title" className="text-xl font-medium">
+              Temsilciyi sil
+            </h2>
+          </div>
+          <p className="text-body mt-2 max-w-2xl text-sm">
+            {site.name} sitesinin temsilcisi; eğitim verisi, konuşmaları,
+            potansiyel müşterileri ve alan adlarıyla birlikte kalıcı olarak
+            silinir. Sitedeki widget çalışmayı bırakır. Bu işlem geri alınamaz.
+          </p>
+          {role === "owner" ? (
+            <DeleteSiteForm
+              key={site.id}
+              siteId={site.id}
+              siteName={site.name}
+            />
+          ) : (
+            <p className="mt-4 text-sm font-medium">
+              Temsilciyi yalnız çalışma alanı sahibi silebilir.
+            </p>
+          )}
+        </section>
+      ) : null}
+
       <NotConnected
         title="Potansiyel müşteri verisi"
         body="Potansiyel müşteri puanları konuşmayla birlikte saklanır ve konuşmayla birlikte silinir. Konuşmaları bırakıp yalnız bu kayıtları silmek veya onlara ayrı süre vermek henüz yok."
@@ -127,12 +162,6 @@ export default async function DangerZonePage({
         title="E-posta mesajları"
         body="Bu hesapta bağlı bir e-posta gelen kutusu olmadığı için saklanan e-posta mesajı yok."
         nextStep="E-posta kanalı Bağlantılar sayfasından bağlandığında süre ve silme burada açılır."
-      />
-      <NotConnected
-        title="Asistanı silme"
-        body="Bir asistanı tüm eğitim verisi, konuşmaları ve potansiyel müşterileriyle silmek henüz panelden yapılamıyor."
-        nextStep="Silmek istediğiniz asistan için destekle iletişime geçin; o zamana kadar asistanı Ayarlar'dan duraklatabilirsiniz."
-        link={{ href: "/app/agent", label: "Ayarlara git" }}
       />
     </AssistantPage>
   );

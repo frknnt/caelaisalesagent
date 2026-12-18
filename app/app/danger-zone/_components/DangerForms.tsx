@@ -6,7 +6,11 @@ import { saveRetentionAction } from "@/app/app/privacy/actions";
 import { cn } from "@/lib/cn";
 import type { RetentionPolicy } from "@/lib/privacy/types";
 
-import { purgeConversationsAction, type PurgeState } from "../actions";
+import {
+  deleteSiteAction,
+  purgeConversationsAction,
+  type PurgeState,
+} from "../actions";
 
 const button =
   "focus-ring inline-flex min-h-11 items-center justify-center rounded-full px-5 text-sm font-medium disabled:opacity-60";
@@ -106,6 +110,41 @@ export function PurgeForm({
           className={cn(button, "bg-red-700 text-white")}
         >
           {pending ? "Siliniyor…" : "Konuşma geçmişini şimdi sil"}
+        </button>
+        <Status status={state.status} message={state.message} />
+      </div>
+    </form>
+  );
+}
+
+export function DeleteSiteForm({
+  siteId,
+  siteName,
+}: {
+  siteId: string;
+  siteName: string;
+}) {
+  const [state, action, pending] = useActionState(deleteSiteAction, idle);
+  return (
+    <form action={action} className="mt-4 space-y-4">
+      <input type="hidden" name="siteId" value={siteId} />
+      <label className="block text-sm font-medium">
+        Silmeyi onaylamak için site adını yazın:{" "}
+        <span className="font-semibold">{siteName}</span>
+        <input
+          name="confirmation"
+          required
+          autoComplete="off"
+          className={cn(field, "mt-1.5 block w-full max-w-sm")}
+        />
+      </label>
+      <div className="flex flex-wrap items-center gap-3">
+        <button
+          type="submit"
+          disabled={pending}
+          className={cn(button, "bg-red-700 text-white")}
+        >
+          {pending ? "Siliniyor…" : "Temsilciyi kalıcı olarak sil"}
         </button>
         <Status status={state.status} message={state.message} />
       </div>

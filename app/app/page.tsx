@@ -121,6 +121,7 @@ export default async function WorkspacePage() {
           slots={assistantSlots(data.quota?.meters ?? null)}
           planName={data.quota?.planName ?? null}
           canCreate={canChoose}
+          canDelete={membership.role === "owner"}
           now={data.window.now}
         />
         <SubscriptionCard quota={data.quota} planBadge={planBadge} />

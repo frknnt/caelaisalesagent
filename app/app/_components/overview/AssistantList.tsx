@@ -1,4 +1,4 @@
-import { ArrowUpRight, Ban, Plus } from "lucide-react";
+import { ArrowUpRight, Ban, Plus, Trash2 } from "lucide-react";
 import Link from "next/link";
 
 import { cn } from "@/lib/cn";
@@ -36,7 +36,15 @@ const statusTone: Record<AgentStatus, string> = {
 const counted = (value: number | null) =>
   value === null ? "—" : number.format(value);
 
-function AssistantTile({ card, now }: { card: AssistantCard; now: Date }) {
+function AssistantTile({
+  card,
+  now,
+  canDelete,
+}: {
+  card: AssistantCard;
+  now: Date;
+  canDelete: boolean;
+}) {
   const lineLabel = card.line ? lineDefinitions[card.line].label : null;
   const subtitle = [
     lineLabel,
@@ -45,11 +53,11 @@ function AssistantTile({ card, now }: { card: AssistantCard; now: Date }) {
     .filter(Boolean)
     .join(" · ");
   return (
-    <li className="min-w-0">
+    <li className="flex min-w-0 flex-col">
       <Link
         href={`/app/overview?site=${encodeURIComponent(card.siteId)}`}
         className={cn(
-          "border-line bg-paper hover:border-edge focus-ring flex h-full min-h-[15rem] flex-col rounded-[1.25rem] border p-5 transition-colors",
+          "border-line bg-paper hover:border-edge focus-ring flex min-h-[15rem] flex-1 flex-col rounded-[1.25rem] border p-5 transition-colors",
           card.status === "live" && "border-t-2 border-t-ink",
         )}
       >
@@ -102,6 +110,16 @@ function AssistantTile({ card, now }: { card: AssistantCard; now: Date }) {
           ))}
         </dl>
       </Link>
+      {canDelete ? (
+        <Link
+          href={`/app/danger-zone?site=${encodeURIComponent(card.siteId)}#delete`}
+          aria-label={`${card.name} temsilcisini sil`}
+          className="focus-ring text-body mt-1 inline-flex min-h-11 items-center gap-1.5 self-end rounded-full px-3 text-xs font-semibold hover:text-red-700"
+        >
+          <Trash2 aria-hidden="true" className="size-4" />
+          Sil
+        </Link>
+      ) : null}
     </li>
   );
 }
@@ -148,12 +166,14 @@ export function AssistantList({
   slots,
   planName,
   canCreate,
+  canDelete = false,
   now,
 }: {
   assistants: AssistantCard[] | null;
   slots: AssistantSlots;
   planName: string | null;
   canCreate: boolean;
+  canDelete?: boolean;
   now: Date;
 }) {
   // The limit counts every assistant; "aktif" is only what is live.
@@ -222,7 +242,12 @@ export function AssistantList({
       {assistants ? (
         <ul className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {assistants.map((card) => (
-            <AssistantTile key={card.siteId} card={card} now={now} />
+            <AssistantTile
+              key={card.siteId}
+              card={card}
+              now={now}
+              canDelete={canDelete}
+            />
           ))}
           {slots.reached ? (
             <LimitTile planName={planName} limit={slots.limit} />

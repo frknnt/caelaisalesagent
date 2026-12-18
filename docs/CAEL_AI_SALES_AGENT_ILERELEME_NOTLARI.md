@@ -726,3 +726,12 @@ Baslangic anindaki durum (2026-11-20): Henuz uygulama task'i baslatilmadi; `NEXT
 - Açık: interface.spec.ts 3 test HEAD'de de kırmızı (odak ve tema rengi). Performans mobil p95 testi ölçüm gürültüsü, F07 dışı. Temiz yığında widget testleri A sitesinin anahtarlarını iptal ettiği için assistant-menu "Kodu kopyala" bekleyişi kırmızı; test paylaşılan DB'deki canlı anahtara dayanıyor. smoke 404 beklentisi F07 dışı. Loader'a konsol uyarısı eklenmedi: gzip bütçesi sınırda. Alan adı doğrulama ekranı yok, uyarı kurulum adımına yönlendiriyor.
 - Risk ve geri alma: Harici sitenin kodu yalnız ziyaretçi istekleriyle görünür. Yenileme eski anahtarları iptal etmez. Geri alma yeni migration ile widget_bootstrap'ı 20261124124228 tanımına döndürür, tablo ve fonksiyonu kaldırır; panel sorgu hatasında uyarıyı gizler.
 - NEXT_TASK: P1.1 değişmedi.
+
+## 2026-12-17 — Temsilci kalıcı silme (kullanıcı isteği, yol haritası dışı) — DONE
+
+- Task: panelden bir temsilciyi (site + asistan) tüm verisiyle kalıcı silme. Süre: tek oturum.
+- Değişiklik: migration `20261217100000_delete_site.sql` (`delete_site` RPC, yalnız sahip, site adı onayı; kurulum kanıtı yalnız FK cascade ile silinir, deney koruması `delete_site` için istisna tanır). UI: temsilci kartında "Sil" bağlantısı, Tehlikeli bölge'de silme formu. `db/database.types.ts` güncellendi. Env/dependency yok. Depolanan dosyalar (bilgi kaynakları, marka görselleri) silmeden sonra sunucu tarafında kaldırılır.
+- Kanıt: `delete_site_test.sql` 11/11; yerel veritabanındaki 25 sitenin her biri geri alınan işlemde silinebildi; Vitest 1157/1158 (kalan `paid-tests-gate` yük altında zaman aşımı, tek başına 6/6); lint ve typecheck temiz; tarayıcıda yanlış ad reddi doğrulandı. pgTAP 1756/1759: kalan 3 hata bu değişiklikten bağımsız (privacy #10 knowledge_corrections; profiles #2 ve #6 yerel veri).
+- Denenemeyen: `npm run build` bu oturumda tamamlanmadı (zaman aşımı, çıktı yok); tarayıcıda başarılı silme (gerçek yerel kayıt silinmedi; DB ve action testleriyle kapsandı); Playwright E2E yazılmadı/koşulmadı.
+- Risk: geri alınamaz; dosya temizliği başarısız olursa yalnız loglanır. Geri alma: UI commit'i geri alınır, `delete_site` yeni bir migration ile kaldırılır. Mevcut `sites` tablo DELETE yetkisi (editor) değiştirilmedi.
+- NEXT_TASK: değişmedi.

@@ -8152,6 +8152,10 @@ export type Database = {
         Args: { p_organization_id: string; p_source_ids: string[] };
         Returns: Json;
       };
+      delete_site: {
+        Args: { p_confirmation: string; p_site_id: string };
+        Returns: Json;
+      };
       enqueue_calendar_booking: {
         Args: {
           p_connector_config_id: string;

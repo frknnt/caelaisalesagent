@@ -7,7 +7,10 @@ import { PageContainer } from "@/components/layout/PageContainer";
 import { AuthorizationError, requireAuthorization } from "@/lib/auth/guard";
 import { hasPermission } from "@/lib/auth/permissions";
 import { createClient } from "@/lib/supabase/server";
-import { SettingsPageHeader, settingsCard } from "../_components/SettingsPageHeader";
+import {
+  SettingsPageHeader,
+  settingsCard,
+} from "../_components/SettingsPageHeader";
 import { MemorySettingsForm } from "./_components/MemorySettingsForm";
 
 export const metadata: Metadata = {
@@ -73,12 +76,18 @@ export default async function ConversationMemoryPage({
       />
 
       {params.saved === "1" ? (
-        <p role="status" className="mb-5 rounded-xl border border-mint bg-mint-soft px-4 py-3 text-mint-ink">
+        <p
+          role="status"
+          className="mb-5 rounded-xl border border-mint bg-mint-soft px-4 py-3 text-mint-ink"
+        >
           Özet ve hafıza ayarları kaydedildi.
         </p>
       ) : null}
       {typeof params.error === "string" ? (
-        <p role="alert" className="mb-5 rounded-xl border border-rose-ink bg-rose-soft px-4 py-3 text-rose-ink">
+        <p
+          role="alert"
+          className="mb-5 rounded-xl border border-rose-ink bg-rose-soft px-4 py-3 text-rose-ink"
+        >
           Ayarlar kaydedilemedi. Tekrar deneyin.
         </p>
       ) : null}
@@ -100,7 +109,9 @@ export default async function ConversationMemoryPage({
             <span className="bg-cael-soft text-cael-ink grid size-11 place-items-center rounded-xl">
               <BrainCircuit aria-hidden="true" className="size-5" />
             </span>
-            <h2 className="mt-5 text-xl font-semibold">Mevcut sistemle çalışır</h2>
+            <h2 className="mt-5 text-xl font-semibold">
+              Mevcut sistemle çalışır
+            </h2>
             <ul className="text-body mt-4 space-y-3 text-sm">
               {[
                 "Kaynak konuşma ve tarih bilgisi",
@@ -109,7 +120,10 @@ export default async function ConversationMemoryPage({
                 "Konuşmalar arası güvenli bağlam",
               ].map((item) => (
                 <li key={item} className="flex gap-2">
-                  <Check aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-mint-ink" />
+                  <Check
+                    aria-hidden="true"
+                    className="mt-0.5 size-4 shrink-0 text-mint-ink"
+                  />
                   {item}
                 </li>
               ))}
@@ -117,11 +131,15 @@ export default async function ConversationMemoryPage({
             <dl className="border-line mt-5 grid grid-cols-2 gap-3 border-t pt-5">
               <div>
                 <dt className="text-body text-xs">Kayıtlı özet</dt>
-                <dd className="mt-1 text-xl font-semibold">{summaryCount ?? "—"}</dd>
+                <dd className="mt-1 text-xl font-semibold">
+                  {summaryCount ?? "—"}
+                </dd>
               </div>
               <div>
                 <dt className="text-body text-xs">İzin kaydı</dt>
-                <dd className="mt-1 text-xl font-semibold">{consentCount ?? "—"}</dd>
+                <dd className="mt-1 text-xl font-semibold">
+                  {consentCount ?? "—"}
+                </dd>
               </div>
             </dl>
           </section>
@@ -130,9 +148,13 @@ export default async function ConversationMemoryPage({
             <ShieldCheck aria-hidden="true" className="text-cael-ink size-5" />
             <h2 className="mt-3 font-semibold">Saklama ve silme</h2>
             <p className="text-body mt-2 text-sm leading-6">
-              Hafıza, konuşmanın ve müşteri bağlamının mevcut saklama politikasına uyar. Veri sahibi talepleri özetleri de kapsar.
+              Hafıza, konuşmanın ve müşteri bağlamının mevcut saklama
+              politikasına uyar. Veri sahibi talepleri özetleri de kapsar.
             </p>
-            <Link href="/app/privacy" className="focus-ring mt-4 inline-flex min-h-11 items-center font-semibold underline underline-offset-4">
+            <Link
+              href="/app/privacy"
+              className="focus-ring mt-4 inline-flex min-h-11 items-center font-semibold underline underline-offset-4"
+            >
               Gizlilik ayarlarını aç
             </Link>
           </section>
@@ -141,4 +163,3 @@ export default async function ConversationMemoryPage({
     </PageContainer>
   );
 }
-

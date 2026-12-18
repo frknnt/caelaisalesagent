@@ -134,7 +134,9 @@ export function MfaSettingsPanel({
               )}
             </span>
             <div>
-              <p className="text-sm font-semibold">Doğrulama uygulaması (TOTP)</p>
+              <p className="text-sm font-semibold">
+                Doğrulama uygulaması (TOTP)
+              </p>
               <p className="text-body mt-0.5 text-xs">
                 Google Authenticator, 1Password veya Authy gibi bir uygulama ile
                 6 haneli tek kullanımlık kod üretir.
@@ -163,7 +165,8 @@ export function MfaSettingsPanel({
                   <p className="font-semibold">{factor.friendlyName}</p>
                   {factor.createdAt ? (
                     <p className="text-body text-xs">
-                      Eklendi: {dateFormatter.format(new Date(factor.createdAt))}
+                      Eklendi:{" "}
+                      {dateFormatter.format(new Date(factor.createdAt))}
                     </p>
                   ) : null}
                 </div>
@@ -204,8 +207,8 @@ export function MfaSettingsPanel({
               1. QR kodu doğrulama uygulamanızla tarayın
             </h3>
             <p className="text-body mt-1 text-sm">
-              Uygulama üzerinden QR kodu okutun veya aşağıdaki kurulum anahtarını
-              elle girin.
+              Uygulama üzerinden QR kodu okutun veya aşağıdaki kurulum
+              anahtarını elle girin.
             </p>
           </div>
 

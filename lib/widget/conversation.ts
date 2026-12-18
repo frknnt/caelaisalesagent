@@ -494,7 +494,11 @@ export async function handlePostMessage(
           maxChars: WINDOW_CHARS,
         });
         let summary = summariesEnabled ? snapshot.summary : null;
-        if (summariesEnabled && window.dropped.length && snapshot.conversationId) {
+        if (
+          summariesEnabled &&
+          window.dropped.length &&
+          snapshot.conversationId
+        ) {
           summary = foldIntoSummary(summary, window.dropped);
           // The newest stored message that left the window.
           const through = included[window.dropped.length - 1]?.createdAt;

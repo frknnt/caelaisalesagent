@@ -74,9 +74,12 @@ describe("ConversationTags", () => {
     );
 
     fireEvent.click(screen.getByRole("button", { name: "Etiket ekle" }));
-    fireEvent.change(screen.getByPlaceholderText("Etiket bulun veya oluşturun"), {
-      target: { value: "VIP Müşteri" },
-    });
+    fireEvent.change(
+      screen.getByPlaceholderText("Etiket bulun veya oluşturun"),
+      {
+        target: { value: "VIP Müşteri" },
+      },
+    );
     fireEvent.click(
       screen.getByRole("button", { name: /“VIP Müşteri” etiketini oluştur/ }),
     );

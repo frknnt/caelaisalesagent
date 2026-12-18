@@ -7,7 +7,11 @@ const SAFE_PROFILE_KEY =
   /(intent|interest|service|product|goal|preference|need|sector|industry|company|timeline|budget|language|locale|niyet|ilgi|hizmet|ürün|urun|hedef|tercih|ihtiyaç|ihtiyac|sektör|sektor|şirket|sirket|zaman|bütçe|butce|dil)/i;
 
 const clean = (value: string, max = 240) =>
-  value.replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, max);
+  value
+    .replace(/[\u0000-\u001f\u007f]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, max);
 
 function profileFacts(value: Json, path = "", depth = 0): string[] {
   if (depth > 3 || value === null) return [];
@@ -48,7 +52,8 @@ export async function loadConversationMemory(input: {
     .eq("organization_id", input.organizationId)
     .eq("id", input.siteId)
     .maybeSingle();
-  if (siteError || !site?.cross_conversation_personalization_enabled) return null;
+  if (siteError || !site?.cross_conversation_personalization_enabled)
+    return null;
 
   const { data: link, error: linkError } = await client
     .from("visitor_sessions")
@@ -99,4 +104,3 @@ export async function loadConversationMemory(input: {
   const memory = lines.join("\n").slice(0, 2_400);
   return memory || null;
 }
-

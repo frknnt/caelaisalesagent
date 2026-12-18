@@ -58,8 +58,7 @@ export default async function LiveChatPage({
   if (!site) redirect("/app/setup");
   const settings = {
     enabled: site.live_chat_enabled,
-    timeZone:
-      site.live_chat_time_zone || defaultLiveChatSettings.timeZone,
+    timeZone: site.live_chat_time_zone || defaultLiveChatSettings.timeZone,
     schedule: normalizeLiveChatSchedule(site.live_chat_schedule),
     onlineMessage:
       site.live_chat_online_message || defaultLiveChatSettings.onlineMessage,
@@ -110,20 +109,32 @@ export default async function LiveChatPage({
       ) : null}
 
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1.45fr)_22rem]">
-        <form action={saveLiveChatSettings} className={`${settingsCard} overflow-hidden`}>
+        <form
+          action={saveLiveChatSettings}
+          className={`${settingsCard} overflow-hidden`}
+        >
           <input type="hidden" name="siteId" value={site.id} />
-          <fieldset disabled={!canManage} className="divide-line divide-y disabled:opacity-65">
+          <fieldset
+            disabled={!canManage}
+            className="divide-line divide-y disabled:opacity-65"
+          >
             <legend className="sr-only">Canlı sohbet ayarları</legend>
 
             <div className="grid gap-4 p-5 sm:grid-cols-[11rem_minmax(0,1fr)] sm:p-6">
               <div>
                 <p className="text-sm font-semibold">Canlı sohbet</p>
-                <p className="text-body mt-1 text-xs">Tüm paketlerde kullanılabilir.</p>
+                <p className="text-body mt-1 text-xs">
+                  Tüm paketlerde kullanılabilir.
+                </p>
               </div>
               <label className="border-line flex min-h-14 items-center justify-between gap-4 rounded-xl border px-4">
                 <span>
-                  <span className="block text-sm font-semibold">Ziyaretçilere göster</span>
-                  <span className="text-body block text-xs">İnsan desteği talebini widget’ta açar.</span>
+                  <span className="block text-sm font-semibold">
+                    Ziyaretçilere göster
+                  </span>
+                  <span className="text-body block text-xs">
+                    İnsan desteği talebini widget’ta açar.
+                  </span>
                 </span>
                 <input
                   type="checkbox"
@@ -137,7 +148,9 @@ export default async function LiveChatPage({
             <div className="grid gap-4 p-5 sm:grid-cols-[11rem_minmax(0,1fr)] sm:p-6">
               <div>
                 <p className="text-sm font-semibold">Müsaitlik planı</p>
-                <p className="text-body mt-1 text-xs">Saatler site bazında uygulanır.</p>
+                <p className="text-body mt-1 text-xs">
+                  Saatler site bazında uygulanır.
+                </p>
               </div>
               <div className="min-w-0">
                 <label className="grid gap-1 text-sm font-semibold">
@@ -249,7 +262,9 @@ export default async function LiveChatPage({
                 {available ? "Şu anda çevrimiçi" : "Şu anda çevrimdışı"}
               </span>
             </div>
-            <h2 className="mt-5 text-xl font-semibold">Mevcut sistemle hazır</h2>
+            <h2 className="mt-5 text-xl font-semibold">
+              Mevcut sistemle hazır
+            </h2>
             <ul className="text-body mt-4 space-y-3 text-sm">
               <li>✓ Gerçek zamanlı ziyaretçi mesajları</li>
               <li>✓ Temsilci devralınca AI’ın susması</li>
@@ -261,7 +276,8 @@ export default async function LiveChatPage({
             <UsersRound aria-hidden="true" className="text-cael-ink size-5" />
             <h2 className="mt-3 font-semibold">Kimler yanıtlayabilir?</h2>
             <p className="text-body mt-2 text-sm">
-              Sahip, yönetici ve satış rolündeki ekip üyeleri konuşmaları devralabilir.
+              Sahip, yönetici ve satış rolündeki ekip üyeleri konuşmaları
+              devralabilir.
             </p>
             <Link
               href="/app/team"

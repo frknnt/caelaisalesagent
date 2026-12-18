@@ -1,10 +1,5 @@
 export type HelpIconKey =
-  | "rocket"
-  | "palette"
-  | "book"
-  | "sparkles"
-  | "headset"
-  | "shield";
+  "rocket" | "palette" | "book" | "sparkles" | "headset" | "shield";
 
 export type HelpGuideSection = {
   heading: string;
@@ -65,7 +60,8 @@ export const helpCategories: HelpCategory[] = [
       {
         slug: "alan-adi-ve-embed-kodu",
         title: "Alan adı doğrulama ve sitenize kod ekleme",
-        summary: "Önizleme ve canlı alan adları nasıl çalışır, tek satır kod nereye yapıştırılır?",
+        summary:
+          "Önizleme ve canlı alan adları nasıl çalışır, tek satır kod nereye yapıştırılır?",
         readTime: "3 dk okuma",
         intro:
           "Cael widget'ı yalnızca doğruladığınız alan adlarında çalışır. Bu sayede kurulum kodunuz başka bir sitede izinsiz olarak kullanılamaz.",
@@ -89,7 +85,8 @@ export const helpCategories: HelpCategory[] = [
       {
         slug: "planlar-ve-kota-mantigi",
         title: "Planlar, temsilci hakkı ve mesaj kotası",
-        summary: "Paket limitleri, dönem yenilemesi ve kullanım sayaçları nasıl işler?",
+        summary:
+          "Paket limitleri, dönem yenilemesi ve kullanım sayaçları nasıl işler?",
         readTime: "2 dk okuma",
         intro:
           "Hesabınızı ve planınızı Cael ekibi açar; plan atanana kadar hesap “Plan bekliyor” durumunda kalır. Paketiniz; kaç temsilci/site oluşturabileceğinizi, dönemlik mesaj hakkınızı ve ekip/bağlantı sınırlarınızı belirler.",
@@ -116,7 +113,8 @@ export const helpCategories: HelpCategory[] = [
       {
         slug: "rol-ve-davranis-ayarlari",
         title: "Rol, ton ve davranış kurallarını ayarlama",
-        summary: "Temsilcinin kendini nasıl tanıtacağı, hangi tonla yazacağı ve ne zaman devredeceği.",
+        summary:
+          "Temsilcinin kendini nasıl tanıtacağı, hangi tonla yazacağı ve ne zaman devredeceği.",
         readTime: "3 dk okuma",
         intro:
           "Temsilcinizin satış tarzını, hitap biçimini ve yanıt sınırlarını Rol ve davranış ayarlarından yönetebilirsiniz. Cael ilk etkileşimde yapay zeka olduğunu ziyaretçiye şeffaf biçimde belirtir.",
@@ -134,7 +132,8 @@ export const helpCategories: HelpCategory[] = [
       {
         slug: "widget-gorunumu-ve-baslaticilar",
         title: "Widget görünümü, renkler ve başlatıcı sorular",
-        summary: "Marka rengi, başlık, alt başlık, düğme yazısı ve ekran konumu ayarları.",
+        summary:
+          "Marka rengi, başlık, alt başlık, düğme yazısı ve ekran konumu ayarları.",
         readTime: "2 dk okuma",
         intro:
           "Sohbet penceresinin markanızla bütünleşmesi için renk, başlık, alt başlık, açma düğmesi yazısı, kenar boşlukları ve ekran konumunu (sağ alt / sol alt) özelleştirebilirsiniz.",
@@ -152,7 +151,8 @@ export const helpCategories: HelpCategory[] = [
       {
         slug: "isletme-turu-secimi",
         title: "İşletme türünü (hattı) seçme ve değiştirme",
-        summary: "Genel, E-ticaret veya Konaklama düzeni paneli nasıl şekillendirir?",
+        summary:
+          "Genel, E-ticaret veya Konaklama düzeni paneli nasıl şekillendirir?",
         readTime: "2 dk okuma",
         intro:
           "Çalışma alanınız için seçtiğiniz işletme türü (Genel, E-ticaret veya Konaklama), önerilen kurulum adımlarını ve entegrasyon kataloğunu sektörünüze göre düzenler.",
@@ -195,7 +195,8 @@ export const helpCategories: HelpCategory[] = [
       {
         slug: "bilgi-aciklari-ve-alintilar",
         title: "Bilgi açıklarını bulma ve yanıt kalitesini artırma",
-        summary: "Kaynak gösteremediği soruları yakalayıp eksik bilgiyi ekleyin.",
+        summary:
+          "Kaynak gösteremediği soruları yakalayıp eksik bilgiyi ekleyin.",
         readTime: "2 dk okuma",
         intro:
           "Temsilci bir soruya onaylı kaynaklarınızda yanıt bulamadığında tahmin yürütmez; konuşmayı ekibinize devreder ve bu soru 'Kaynak gösteremediği yanıtlar' altında işaretlenir.",
@@ -209,7 +210,8 @@ export const helpCategories: HelpCategory[] = [
       {
         slug: "yapay-zeka-guvenlik-sinirlari",
         title: "Fiyat, stok ve garanti güvenliği nasıl sağlanır?",
-        summary: "Cael temsilcisinin uydurma bilgi vermesini engelleyen deterministik kurallar.",
+        summary:
+          "Cael temsilcisinin uydurma bilgi vermesini engelleyen deterministik kurallar.",
         readTime: "2 dk okuma",
         intro:
           "Satış süreçlerinde yanlış fiyat, stok veya teslimat sözü vermek güven kaybettirir. Cael'de model bu konularda kendi başına karar vermez.",
@@ -232,7 +234,8 @@ export const helpCategories: HelpCategory[] = [
       {
         slug: "sohbet-ici-formlar-ve-nitelendirme",
         title: "Sohbet içi formlar ve nitelendirme",
-        summary: "Ziyaretçiden doğru bilgileri toplayıp satışa hazır adayları ayırın.",
+        summary:
+          "Ziyaretçiden doğru bilgileri toplayıp satışa hazır adayları ayırın.",
         readTime: "3 dk okuma",
         intro:
           "Formlar sayesinde ziyaretçiyi başka bir sayfaya göndermeden sohbet içinde iletişim, bütçe, ihtiyaç veya randevu bilgilerini toplayabilirsiniz.",
@@ -246,7 +249,8 @@ export const helpCategories: HelpCategory[] = [
       {
         slug: "ozetler-ve-konusma-hafizasi",
         title: "Konuşma özetleri ve ziyaretçi hafızası",
-        summary: "Uzun sohbetlerin özeti ve tekrar gelen ziyaretçilerin tanınması.",
+        summary:
+          "Uzun sohbetlerin özeti ve tekrar gelen ziyaretçilerin tanınması.",
         readTime: "2 dk okuma",
         intro:
           "Özetler ve hafıza ayarlarıyla her konuşmanın sonunda satış ekibinin hızla okuyabileceği bir özet üretilir; isteğe bağlı olarak tekrar gelen ziyaretçilerin önceki bağlamı hatırlanabilir.",
@@ -283,7 +287,8 @@ export const helpCategories: HelpCategory[] = [
       {
         slug: "insana-devir-ve-devralma",
         title: "İnsana devir ve canlı devralma nasıl çalışır?",
-        summary: "Temsilci konuşmayı devraldığında yapay zeka susar, kontrol tamamen ekibinize geçer.",
+        summary:
+          "Temsilci konuşmayı devraldığında yapay zeka susar, kontrol tamamen ekibinize geçer.",
         readTime: "3 dk okuma",
         intro:
           "Ziyaretçi her zaman bir insanla görüşme talebinde bulunabilir. Ayrıca temsilcinin yanıtlayamadığı ya da hassas konularda konuşma otomatik olarak ekibinize devredilir.",
@@ -297,7 +302,8 @@ export const helpCategories: HelpCategory[] = [
       {
         slug: "canli-sohbet-saatleri-ve-gelen-kutusu",
         title: "Canlı sohbet çalışma saatleri ve gelen kutusu",
-        summary: "Çevrimiçi/çevrimdışı mesajlar ve haftalık ekip müsaitlik programı.",
+        summary:
+          "Çevrimiçi/çevrimdışı mesajlar ve haftalık ekip müsaitlik programı.",
         readTime: "2 dk okuma",
         intro:
           "Ekibinizin hangi gün ve saatlerde canlı destek verebildiğini Canlı sohbet ayarlarından tanımlayabilirsiniz. Mesai saatleri dışında ziyaretçilere belirlediğiniz çevrimdışı mesaj gösterilir.",
@@ -334,7 +340,8 @@ export const helpCategories: HelpCategory[] = [
       {
         slug: "ekip-rolleri-ve-davetler",
         title: "Ekip üyeleri, roller ve davet süreci",
-        summary: "Sahip, Yönetici, Editör, Satış ve Görüntüleyici yetkileri arasındaki farklar.",
+        summary:
+          "Sahip, Yönetici, Editör, Satış ve Görüntüleyici yetkileri arasındaki farklar.",
         readTime: "3 dk okuma",
         intro:
           "Çalışma alanınıza ekip arkadaşlarınızı e-posta davetiyle ekleyebilir ve her üye için yalnızca ihtiyacı olan yetkiyi verebilirsiniz.",
@@ -375,7 +382,8 @@ export const helpCategories: HelpCategory[] = [
       {
         slug: "kvkk-izin-ve-veri-saklama",
         title: "KVKK açık rıza, saklama süresi ve veri silme",
-        summary: "Pazarlama izni kayıtları, konuşma saklama süreleri ve veri dışa aktarma.",
+        summary:
+          "Pazarlama izni kayıtları, konuşma saklama süreleri ve veri dışa aktarma.",
         readTime: "3 dk okuma",
         intro:
           "Cael'de pazarlama izni açık rıza olmadan verilmez; her izin kaydı amaç, metin sürümü, zaman damgası ve kaynak bilgisiyle saklanır.",

@@ -1,7 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { BrainCircuit, FileText, Sparkles, UserRoundSearch } from "lucide-react";
+import {
+  BrainCircuit,
+  FileText,
+  Sparkles,
+  UserRoundSearch,
+} from "lucide-react";
 
 import { SubmitButton } from "@/components/forms/SubmitButton";
 import { settingsCard } from "../../_components/SettingsPageHeader";
@@ -50,9 +55,15 @@ export function MemorySettingsForm({
   );
 
   return (
-    <form action={saveConversationMemorySettings} className={`${settingsCard} overflow-hidden`}>
+    <form
+      action={saveConversationMemorySettings}
+      className={`${settingsCard} overflow-hidden`}
+    >
       <input type="hidden" name="siteId" value={siteId} />
-      <fieldset disabled={!canEdit} className="divide-line divide-y disabled:opacity-65">
+      <fieldset
+        disabled={!canEdit}
+        className="divide-line divide-y disabled:opacity-65"
+      >
         <legend className="sr-only">Özet ve hafıza ayarları</legend>
         <div className="bg-cael-soft/45 flex items-start gap-4 p-5 sm:p-6">
           <span className="bg-cael-soft text-cael-ink grid size-11 shrink-0 place-items-center rounded-xl">
@@ -61,7 +72,10 @@ export function MemorySettingsForm({
           <div>
             <h2 className="font-semibold">Hafıza ve açık rıza</h2>
             <p className="text-body mt-1 max-w-3xl text-sm leading-6">
-              Özet, açık konuşmanın bağlamını korur. Geçmiş sohbetlerin yeni bir konuşmada kullanılması ise yalnız “Bu cihazda konuşmamı hatırla” iznini veren ziyaretçilerde çalışır. İzin geri alındığında sonraki konuşmalarda kalıcı hafıza kullanılmaz.
+              Özet, açık konuşmanın bağlamını korur. Geçmiş sohbetlerin yeni bir
+              konuşmada kullanılması ise yalnız “Bu cihazda konuşmamı hatırla”
+              iznini veren ziyaretçilerde çalışır. İzin geri alındığında sonraki
+              konuşmalarda kalıcı hafıza kullanılmaz.
             </p>
           </div>
         </div>
@@ -74,7 +88,8 @@ export function MemorySettingsForm({
               : option.name === "crossConversation"
                 ? crossConversation
                 : initial.summaries;
-          const disabled = option.name === "crossConversation" && !profileMemory;
+          const disabled =
+            option.name === "crossConversation" && !profileMemory;
           return (
             <div
               key={option.name}
@@ -97,7 +112,9 @@ export function MemorySettingsForm({
                 id={option.name}
                 name={option.name}
                 type="checkbox"
-                defaultChecked={option.name === "summaries" ? initial.summaries : undefined}
+                defaultChecked={
+                  option.name === "summaries" ? initial.summaries : undefined
+                }
                 checked={option.name === "summaries" ? undefined : checked}
                 disabled={disabled}
                 onChange={
@@ -129,4 +146,3 @@ export function MemorySettingsForm({
     </form>
   );
 }
-

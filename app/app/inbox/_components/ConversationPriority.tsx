@@ -10,11 +10,7 @@ import {
   setConversationPriority,
   type ConversationPriorityLevel,
 } from "../actions";
-import {
-  normalizePriority,
-  PRIORITY_OPTIONS,
-  PriorityBars,
-} from "./priority";
+import { normalizePriority, PRIORITY_OPTIONS, PriorityBars } from "./priority";
 
 export function ConversationPriority({
   conversationId,

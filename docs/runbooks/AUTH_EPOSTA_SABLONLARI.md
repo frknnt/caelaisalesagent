@@ -1,18 +1,20 @@
 # Auth e-posta şablonları ve şifre yenileme runbook'u
 
-Karar: [`ADR-20261215-plan-talebi-tek-kurulum-yolu.md`](../decisions/ADR-20261215-plan-talebi-tek-kurulum-yolu.md).
+Karar:
+[`ADR-20261215-plan-talebi-tek-kurulum-yolu.md`](../decisions/ADR-20261215-plan-talebi-tek-kurulum-yolu.md).
 
 Supabase Auth'un gönderdiği dört e-posta Türkçedir ve repo içindedir:
 
-| Şablon        | Dosya                                   | Ne zaman                                   |
-| ------------- | --------------------------------------- | ------------------------------------------ |
-| Davet         | `supabase/templates/invite.html`        | Personel müşteri açar veya ekip daveti     |
-| Şifre yenile  | `supabase/templates/recovery.html`      | `/forgot-password` formu                   |
-| Giriş bağlantı| `supabase/templates/magic_link.html`    | Sihirli bağlantı (şu an arayüzde yok)      |
-| E-posta değiş.| `supabase/templates/email_change.html`  | Hesap e-postası değişikliği                |
+| Şablon         | Dosya                                  | Ne zaman                               |
+| -------------- | -------------------------------------- | -------------------------------------- |
+| Davet          | `supabase/templates/invite.html`       | Personel müşteri açar veya ekip daveti |
+| Şifre yenile   | `supabase/templates/recovery.html`     | `/forgot-password` formu               |
+| Giriş bağlantı | `supabase/templates/magic_link.html`   | Sihirli bağlantı (şu an arayüzde yok)  |
+| E-posta değiş. | `supabase/templates/email_change.html` | Hesap e-postası değişikliği            |
 
 Şablonlar yalnız `{{ .ConfirmationURL }}`, `{{ .Email }}` ve (e-posta
-değişikliğinde) `{{ .NewEmail }}` kullanır; dış görsel veya izleme pikseli yoktur.
+değişikliğinde) `{{ .NewEmail }}` kullanır; dış görsel veya izleme pikseli
+yoktur.
 
 ## Yerel
 
@@ -38,15 +40,15 @@ Gönderilen e-postalar Mailpit'te görünür (`http://127.0.0.1:65424`).
    address) açın; konu satırını `config.toml`'daki `subject` ile aynı yapın.
 3. Gövdeye repodaki HTML dosyasının tamamını yapıştırıp kaydedin.
 4. Authentication → URL Configuration → Redirect URLs listesine
-   `https://<uygulama-alanı>/auth/confirm**` ekleyin (davet için
-   `/invite/**` zaten olmalı).
+   `https://<uygulama-alanı>/auth/confirm**` ekleyin (davet için `/invite/**`
+   zaten olmalı).
 5. Kendi adresinize `/forgot-password` üzerinden bir istek gönderip e-postanın
    Türkçe geldiğini ve bağlantının `/auth/set-password` sayfasına indiğini
    doğrulayın.
 
-Alternatif: CLI ile `npx supabase config push --project-ref <ref>` aynı
-ayarları gönderir; çalıştırmadan önce `--help` ile güncel bayrakları ve
-diff'i kontrol edin, çünkü komut başka auth ayarlarını da günceller.
+Alternatif: CLI ile `npx supabase config push --project-ref <ref>` aynı ayarları
+gönderir; çalıştırmadan önce `--help` ile güncel bayrakları ve diff'i kontrol
+edin, çünkü komut başka auth ayarlarını da günceller.
 
 ## Şifre yenileme akışı
 
@@ -61,6 +63,7 @@ diff'i kontrol edin, çünkü komut başka auth ayarlarını da günceller.
 ## Sorun giderme
 
 - "Bağlantının süresi dolmuş": `/forgot-password`'dan yenisini isteyin.
-- `rate_limited`: Supabase'in e-posta sınırı; birkaç dakika bekleyin. Production'da
-  özel SMTP olmadan saatlik sınır düşüktür.
-- E-posta İngilizce geliyorsa production şablonları yüklenmemiştir (yukarıdaki adımlar).
+- `rate_limited`: Supabase'in e-posta sınırı; birkaç dakika bekleyin.
+  Production'da özel SMTP olmadan saatlik sınır düşüktür.
+- E-posta İngilizce geliyorsa production şablonları yüklenmemiştir (yukarıdaki
+  adımlar).

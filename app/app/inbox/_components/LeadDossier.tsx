@@ -243,8 +243,9 @@ export function LeadDossier({
         </h3>
         {!integration?.jobs.length && !integration?.appointment ? (
           <p className="text-body leading-relaxed">
-            Henüz bağlayıcı işi yok. İzin verilen bir yönlendirme kaydedildiğinde
-            yapılandırılmış CRM ve webhook hedefleri kuyruğa alınır.
+            Henüz bağlayıcı işi yok. İzin verilen bir yönlendirme
+            kaydedildiğinde yapılandırılmış CRM ve webhook hedefleri kuyruğa
+            alınır.
           </p>
         ) : null}
         {integration?.externalIds.length ? (

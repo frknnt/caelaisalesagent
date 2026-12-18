@@ -200,7 +200,9 @@ export function ConversationAssignee({
                 onClick={() => handleSelect(null)}
                 className={cn(
                   "focus-ring flex w-full items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-left text-xs transition-colors",
-                  assignedTo === null ? "bg-mist font-semibold" : "hover:bg-mist/60",
+                  assignedTo === null
+                    ? "bg-mist font-semibold"
+                    : "hover:bg-mist/60",
                 )}
               >
                 <span className="flex items-center gap-2">
@@ -210,7 +212,10 @@ export function ConversationAssignee({
                   <span>Atanmamış</span>
                 </span>
                 {assignedTo === null ? (
-                  <Check aria-hidden="true" className="text-ink size-3.5 shrink-0" />
+                  <Check
+                    aria-hidden="true"
+                    className="text-ink size-3.5 shrink-0"
+                  />
                 ) : null}
               </button>
             ) : null}
@@ -272,7 +277,10 @@ export function ConversationAssignee({
                 className="text-body hover:text-ink focus-ring flex items-center justify-between rounded-xl px-2.5 py-1.5 text-[0.6875rem] font-medium transition-colors hover:bg-mist/60"
               >
                 <span>Paket kişi sınırı doldu · Planı yükselt</span>
-                <ArrowUpRight aria-hidden="true" className="size-3.5 shrink-0" />
+                <ArrowUpRight
+                  aria-hidden="true"
+                  className="size-3.5 shrink-0"
+                />
               </Link>
             ) : (
               <Link
@@ -281,7 +289,10 @@ export function ConversationAssignee({
                 className="text-body hover:text-ink focus-ring flex items-center justify-between rounded-xl px-2.5 py-1.5 text-[0.6875rem] font-medium transition-colors hover:bg-mist/60"
               >
                 <span>Ekip üyelerini yönet</span>
-                <ArrowUpRight aria-hidden="true" className="size-3.5 shrink-0" />
+                <ArrowUpRight
+                  aria-hidden="true"
+                  className="size-3.5 shrink-0"
+                />
               </Link>
             )}
           </div>

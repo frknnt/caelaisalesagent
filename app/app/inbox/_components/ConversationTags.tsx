@@ -36,7 +36,9 @@ const dotClasses: Record<string, string> = {
 function tagTone(label: string) {
   return (
     PRESET_TAGS.find(
-      (item) => item.label.toLocaleLowerCase("tr-TR") === label.toLocaleLowerCase("tr-TR"),
+      (item) =>
+        item.label.toLocaleLowerCase("tr-TR") ===
+        label.toLocaleLowerCase("tr-TR"),
     )?.tone ?? "neutral"
   );
 }
@@ -79,7 +81,8 @@ export function ConversationTags({
   const normalizedQuery = query.trim().replace(/\s+/g, " ");
   const availablePresets = PRESET_TAGS.filter((item) => {
     const alreadyAdded = tags.some(
-      (t) => t.toLocaleLowerCase("tr-TR") === item.label.toLocaleLowerCase("tr-TR"),
+      (t) =>
+        t.toLocaleLowerCase("tr-TR") === item.label.toLocaleLowerCase("tr-TR"),
     );
     if (alreadyAdded) return false;
     if (!normalizedQuery) return true;
@@ -92,10 +95,14 @@ export function ConversationTags({
     normalizedQuery.length > 0 &&
     normalizedQuery.length <= 40 &&
     !tags.some(
-      (t) => t.toLocaleLowerCase("tr-TR") === normalizedQuery.toLocaleLowerCase("tr-TR"),
+      (t) =>
+        t.toLocaleLowerCase("tr-TR") ===
+        normalizedQuery.toLocaleLowerCase("tr-TR"),
     ) &&
     !PRESET_TAGS.some(
-      (p) => p.label.toLocaleLowerCase("tr-TR") === normalizedQuery.toLocaleLowerCase("tr-TR"),
+      (p) =>
+        p.label.toLocaleLowerCase("tr-TR") ===
+        normalizedQuery.toLocaleLowerCase("tr-TR"),
     );
 
   const handleAdd = (label: string) => {

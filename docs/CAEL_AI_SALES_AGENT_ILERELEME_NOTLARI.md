@@ -773,3 +773,14 @@ Baslangic anindaki durum (2026-11-20): Henuz uygulama task'i baslatilmadi; `NEXT
 - Yalnızca yerel seed kuruluşu ve sitesinde tam örnek içerik eşleşmesiyle 16 konuşma, 9 açılış mesajı ve 15 müşteri değerlendirmesi güncellendi. Özet mevcut olan 12 konuşma ve 11 değerlendirmede Türkçeleştirildi. Eski giriş hash'i doğrulandı ve yeni bağlama göre yeniden üretildi. Eski İngilizce özet sayısı iki tabloda da 0.
 - 375 ve 1440 px tarayıcı kontrollerinde müşteri kartı, konuşma kayıtları, arama, klavye, erişilebilirlik ve puanlama başarılı. F09 ile aynı derleme ve kalite sonuçları geçerli. Gerçek müşteri verisi veya hosted ortam değiştirilmedi. UI çeviri katmanı, migration, env, secret, API veya bağımlılık eklenmedi. Geri almak için örnek metinler ve yalnızca eşleşen yerel örneklerin hash'leri birlikte geri çevrilebilir.
 - NEXT_TASK: `P1.1`.
+
+### 2026-12-18 - F09 ve F12 kapanışı, P3.4 envanter regresyonu — DONE
+
+- Süre yaklaşık 8 dakika. Önceki F09 ve F12 teslimlerinin iki kapanış engeli giderildi. NEXT_TASK değişmedi.
+- Önce `supabase test db` ile privacy_data_rights_test.sql tek başına 115/116 geçti. 10. kontrol, konuşma ve mesaj kimlikleri taşıyan knowledge_corrections kişisel veri envanterine kaydedilmediği için başarısızdı.
+- `supabase/migrations/20261218130000_knowledge_corrections_inventory.sql` yalnızca private.personal_data_inventory içine channel/anonymize kaydı ekler. Eski migration, test, RLS ve veri hakları fonksiyonları değişmedi. Prettier 33 dosyayı biçimlendirdi. Her dosya başlangıç sürümünün Prettier çıktısıyla birebir karşılaştırıldı. API, UI davranışı, bağımlılık, env veya secret değişmedi.
+- Yalıtılmış yerel Supabase projelerinde `supabase migration up` sonrası ve sıfır kurulumda `supabase test db` ayrı ayrı 58 dosya, 1764/1764 geçti. Çalışma ağacındaki eşzamanlı arama migration ve testi bu sayıya dahil, bu çalışmanın commitlerine dahil değil.
+- `npm run format:check`, `npm run lint` ve `npm run typecheck` geçti. İlk `npm run test` sırasında sohbet formu ve PDF/DOCX çıkarma testleri 5 saniyeyi aştı. Diğer kontroller bitince `npm run test -- --maxWorkers=3` aynı beklenti ve sürelerle 1164/1164 geçti.
+- Ayrı bulgu, yalnızca raporlandı. Geri alınan SQL denemesinde private.erase_subjects mesaj ve konuşma bağlantılarını boşalttı. Ziyaretçi sorusunu içerebilen SSS kaynağı kaldı. private.build_subject_export sohbeti içerdi, düzeltme bağlantısı ve SSS kaynağını içermedi. Envanter kaydı bu kapsamı değiştirmez.
+- Kullanıcı talebiyle E2E ve tam tur çalıştırılmadı. Hosted ortamda işlem yapılmadı. Geri alma gerekirse yeni migration ile yalnız envanter satırı düzeltilir. Biçim değişiklikleri bağımsız geri alınabilir.
+- NEXT_TASK: `P1.1`.

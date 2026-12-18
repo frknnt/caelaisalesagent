@@ -26,7 +26,9 @@ describe("account security controls", () => {
     render(<PasswordChangeForm />);
     const current = screen.getByLabelText("Mevcut şifre");
     expect(current.getAttribute("type")).toBe("password");
-    fireEvent.click(screen.getByRole("button", { name: "Mevcut şifre göster" }));
+    fireEvent.click(
+      screen.getByRole("button", { name: "Mevcut şifre göster" }),
+    );
     expect(current.getAttribute("type")).toBe("text");
     expect(screen.getByLabelText("Yeni şifre")).toBeTruthy();
     expect(screen.getByLabelText("Yeni şifre tekrar")).toBeTruthy();
@@ -45,7 +47,9 @@ describe("account security controls", () => {
     expect(screen.getByText("Etkin değil")).toBeTruthy();
 
     fireEvent.click(
-      screen.getByRole("button", { name: "İki adımlı doğrulamayı etkinleştir" }),
+      screen.getByRole("button", {
+        name: "İki adımlı doğrulamayı etkinleştir",
+      }),
     );
 
     await waitFor(() => {

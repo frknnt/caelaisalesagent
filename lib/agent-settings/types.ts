@@ -100,17 +100,40 @@ export type PreviewResult = {
 };
 
 /** Resolve requests that must never reach a knowledge tool. */
-export function previewPolicy(settings: AgentVersionSettings, message: string): PreviewResult | null {
-  const query = message.toLocaleLowerCase("tr").normalize("NFD").replace(/\p{M}/gu, "").replaceAll("ı","i");
-  if (/\b(?:insan(?:la|a)?|temsilci(?:yle|ye)?|musteri hizmetleri|canli destek|human|live agent|real person)\b/.test(query)
-    && !/\b(?:istemiyorum|istemem|gerek yok|insan kaynaklari)\b/.test(query)) {
+export function previewPolicy(
+  settings: AgentVersionSettings,
+  message: string,
+): PreviewResult | null {
+  const query = message
+    .toLocaleLowerCase("tr")
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .replaceAll("ı", "i");
+  if (
+    /\b(?:insan(?:la|a)?|temsilci(?:yle|ye)?|musteri hizmetleri|canli destek|human|live agent|real person)\b/.test(
+      query,
+    ) &&
+    !/\b(?:istemiyorum|istemem|gerek yok|insan kaynaklari)\b/.test(query)
+  ) {
     return {
-      reply: "Ben bir yapay zeka asistanıyım. İnsan desteği talebinizi anladım. Canlı sohbette sizi ekibe yönlendirirdim. Bu önizlemede gerçek bir devir yapılmadı.",
-      handoff: true, simulated: true, versionNumber: settings.versionNumber,
+      reply:
+        "Ben bir yapay zeka asistanıyım. İnsan desteği talebinizi anladım. Canlı sohbette sizi ekibe yönlendirirdim. Bu önizlemede gerçek bir devir yapılmadı.",
+      handoff: true,
+      simulated: true,
+      versionNumber: settings.versionNumber,
     };
   }
-  if (settings.forbiddenTopics.some(topic => message.toLocaleLowerCase("tr").includes(topic.toLocaleLowerCase("tr"))))
-    return {reply: `Ben ${settings.agentName}, bir yapay zeka asistanıyım. Bu konu yardımcı olabileceğim konuların dışında. İsterseniz sizi bir temsilciye yönlendirebilirim.`,handoff:true,simulated:true,versionNumber:settings.versionNumber};
+  if (
+    settings.forbiddenTopics.some((topic) =>
+      message.toLocaleLowerCase("tr").includes(topic.toLocaleLowerCase("tr")),
+    )
+  )
+    return {
+      reply: `Ben ${settings.agentName}, bir yapay zeka asistanıyım. Bu konu yardımcı olabileceğim konuların dışında. İsterseniz sizi bir temsilciye yönlendirebilirim.`,
+      handoff: true,
+      simulated: true,
+      versionNumber: settings.versionNumber,
+    };
   return null;
 }
 
@@ -118,10 +141,12 @@ export function simulateAgentPreview(
   settings: AgentVersionSettings,
   message: string,
 ): PreviewResult {
-  return previewPolicy(settings,message) ?? {
-    reply: `Ben ${settings.agentName}, bir yapay zeka asistanıyım. Bu soruyu doğrulayacak bilgi bulamadım. İsterseniz sizi bir temsilciye yönlendirebilirim. Bu bir önizleme yanıtıdır ve gerçek bir müşteri kaydı oluşturmaz.`,
-    handoff: true,
-    simulated: true,
-    versionNumber: settings.versionNumber,
-  };
+  return (
+    previewPolicy(settings, message) ?? {
+      reply: `Ben ${settings.agentName}, bir yapay zeka asistanıyım. Bu soruyu doğrulayacak bilgi bulamadım. İsterseniz sizi bir temsilciye yönlendirebilirim. Bu bir önizleme yanıtıdır ve gerçek bir müşteri kaydı oluşturmaz.`,
+      handoff: true,
+      simulated: true,
+      versionNumber: settings.versionNumber,
+    }
+  );
 }

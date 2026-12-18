@@ -21,8 +21,7 @@ const paths = [
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const origin = getSiteOrigin();
-  return [
-    ...paths,
-    ...posts.map((post) => `/blog/${post.slug}`),
-  ].map((path) => ({ url: new URL(path, origin).toString() }));
+  return [...paths, ...posts.map((post) => `/blog/${post.slug}`)].map(
+    (path) => ({ url: new URL(path, origin).toString() }),
+  );
 }

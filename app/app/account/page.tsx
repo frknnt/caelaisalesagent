@@ -295,9 +295,7 @@ export default async function AccountSettingsPage({
                                       {bot.name}
                                     </p>
                                     <p className="text-body truncate text-xs">
-                                      {email
-                                        ? `Alıcı: ${email}`
-                                        : bot.siteName}
+                                      {email ? `Alıcı: ${email}` : bot.siteName}
                                     </p>
                                   </div>
                                 </div>

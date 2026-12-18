@@ -56,11 +56,7 @@ export function PriorityBars({
   tone: "rose" | "ink" | "muted";
 }) {
   const activeColor =
-    tone === "rose"
-      ? "bg-rose-ink"
-      : tone === "ink"
-        ? "bg-ink"
-        : "bg-ink/75";
+    tone === "rose" ? "bg-rose-ink" : tone === "ink" ? "bg-ink" : "bg-ink/75";
 
   return (
     <span aria-hidden="true" className="inline-flex h-3 items-end gap-[2px]">

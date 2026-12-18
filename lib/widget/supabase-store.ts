@@ -81,15 +81,12 @@ function launcherLook(look: Look | null): LauncherLook {
 function liveChatSettings(look: Look | null) {
   const settings: LiveChatSettings = {
     enabled: look?.live_chat_enabled ?? defaultLiveChatSettings.enabled,
-    timeZone:
-      look?.live_chat_time_zone ?? defaultLiveChatSettings.timeZone,
+    timeZone: look?.live_chat_time_zone ?? defaultLiveChatSettings.timeZone,
     schedule: normalizeLiveChatSchedule(look?.live_chat_schedule),
     onlineMessage:
-      look?.live_chat_online_message ??
-      defaultLiveChatSettings.onlineMessage,
+      look?.live_chat_online_message ?? defaultLiveChatSettings.onlineMessage,
     offlineMessage:
-      look?.live_chat_offline_message ??
-      defaultLiveChatSettings.offlineMessage,
+      look?.live_chat_offline_message ?? defaultLiveChatSettings.offlineMessage,
   };
   return { ...settings, available: isLiveChatAvailable(settings) };
 }

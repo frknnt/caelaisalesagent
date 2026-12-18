@@ -1,4 +1,3 @@
-
 import { Panel } from "@/components/ui/Panel";
 import type { Bottleneck } from "@/lib/improvements/suggestions";
 import type { ImprovementProposal } from "@/lib/improvements/types";

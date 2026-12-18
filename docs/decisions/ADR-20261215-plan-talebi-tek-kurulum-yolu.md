@@ -28,12 +28,12 @@ tutarsızlıklar buldu.
    `platform_decide_plan_request` ile onaylar veya reddeder; onay bekleyen
    abonelikte etkinleştirir, aktifte planı değiştirir. Her adım denetlenir.
 4. **Deneme günleri kaldırıldı** (form ve gösterim); kolon veritabanında kalır.
-5. **İç plan gizli.** `manual_default` atama listelerinde yoktur; müşteriye
-   adı "Özel plan" görünür (`customerPlanName`).
+5. **İç plan gizli.** `manual_default` atama listelerinde yoktur; müşteriye adı
+   "Özel plan" görünür (`customerPlanName`).
 6. **Abonelik ve Planlar ayrı sayfa.** Abonelik: plan, kullanım, dönem, ek
    paket, talep durumu. Planlar: katalog ve talep düğmesi.
-7. **Görüntüleyici gelen kutusunu görmez**; menüde yok, adresle gelince
-   "Bu sayfa için yetkiniz yok".
+7. **Görüntüleyici gelen kutusunu görmez**; menüde yok, adresle gelince "Bu
+   sayfa için yetkiniz yok".
 8. **Tek kurulum yolu: sihirbaz.** `/app/onboarding` `/app/setup`'a yönlenir;
    "Manuel kurulum" seçeneği ve kontrol listesi sayfası kaldırıldı. Sektör
    paketleri Kişilik adımında isteğe bağlı "Hazır paketle başla" bölümüdür
@@ -48,16 +48,17 @@ tutarsızlıklar buldu.
     `installed` yapar; sonraki yüklemeler zamanı değiştirmez. Elle işaretleme
     (`mark_assistant_installed`) tarayıcıdan geri alındı. Sayfa "Kurulum
     bekleniyor" gösterir ve 10 sn'de bir (sekme görünürken) kendini yeniler.
-11. **Türkçe auth e-postaları repoda.** `supabase/templates/*` ve
-    `config.toml`; production'a yükleme kullanıcıdadır
+11. **Türkçe auth e-postaları repoda.** `supabase/templates/*` ve `config.toml`;
+    production'a yükleme kullanıcıdadır
     (`docs/runbooks/AUTH_EPOSTA_SABLONLARI.md`). "Şifremi unuttum" eklendi;
     yanıt hesap olsun olmasın aynıdır, e-posta log'a yazılmaz.
 12. **Stok sayaçları AFTER INSERT.** `on conflict do nothing` ile atlanan
     satırlar artık faturalanmaz; birikmiş sapma tek seferlik `adjustment`
     satırıyla düzeltildi (`20261215160000`).
-13. **Çalışma alanı olmayan kullanıcı** yalnız gerçek panel sayfalarında "çalışma
-    alanı yok" ekranını görür; bilinmeyen ve test yolları 404 kalır. Proxy
-    genel `x-cael-pathname` başlığını yazar (standart derlemede test izi yok).
+13. **Çalışma alanı olmayan kullanıcı** yalnız gerçek panel sayfalarında
+    "çalışma alanı yok" ekranını görür; bilinmeyen ve test yolları 404 kalır.
+    Proxy genel `x-cael-pathname` başlığını yazar (standart derlemede test izi
+    yok).
 
 ## Sonuçlar
 

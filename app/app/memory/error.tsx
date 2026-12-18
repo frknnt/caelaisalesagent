@@ -2,10 +2,17 @@
 
 import { PageContainer } from "@/components/layout/PageContainer";
 
-export default function ConversationMemoryError({ reset }: { reset: () => void }) {
+export default function ConversationMemoryError({
+  reset,
+}: {
+  reset: () => void;
+}) {
   return (
     <PageContainer width="text" className="pt-8 pb-16 sm:pt-12">
-      <section className="border-line bg-paper rounded-[1.5rem] border p-7" role="alert">
+      <section
+        className="border-line bg-paper rounded-[1.5rem] border p-7"
+        role="alert"
+      >
         <h1 className="display-sm">Özet ve hafıza ayarları yüklenemedi</h1>
         <p className="text-body mt-3">
           Hiçbir ayar değiştirilmedi. Biraz sonra tekrar deneyin.
@@ -21,4 +28,3 @@ export default function ConversationMemoryError({ reset }: { reset: () => void }
     </PageContainer>
   );
 }
-

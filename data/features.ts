@@ -189,8 +189,7 @@ export const featureSections: FeatureSectionCopy[] = [
       },
       {
         title: "Sıradaki adım",
-        description:
-          "Her kartta lead'in son durumu ve sıradaki adım görünür.",
+        description: "Her kartta lead'in son durumu ve sıradaki adım görünür.",
       },
       {
         title: "Aşama kuralları",
@@ -217,8 +216,7 @@ export const featureSections: FeatureSectionCopy[] = [
       },
       {
         title: "Mesaja bağlantı",
-        description:
-          "Her konunun ardındaki konuşmalara tek tıkla gidersiniz.",
+        description: "Her konunun ardındaki konuşmalara tek tıkla gidersiniz.",
       },
       {
         title: "Onay bekleyen öneriler",

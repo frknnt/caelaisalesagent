@@ -1,6 +1,6 @@
 begin;
 \ir _support/seed_baseline.psql
-select plan(116);
+select plan(117);
 
 -- Fixture ids --------------------------------------------------------------------
 -- Org A site A: subject visitor V1 (chat + form + lead chain), control visitor V2,
@@ -171,6 +171,9 @@ select is_empty($$
     and con.conrelid::regclass::text not in (select table_name from private.personal_data_inventory)
     and con.conrelid::regclass::text not like '%.%'
 $$, 'every table holding subject data is in the personal data inventory');
+
+select ok(exists (select 1 from private.personal_data_inventory where table_name = 'site_security_filters'),
+  'blocked IP list of the security filters is in the personal data inventory');
 
 -- Secret columns hold only hashes, vault ids or expiry times.
 select is_empty($$

@@ -1,6 +1,6 @@
 begin;
 \ir _support/seed_baseline.psql
-select plan(25);
+select plan(26);
 
 -- Schema, defaults and grants ---------------------------------------------------
 select is_empty(
@@ -53,6 +53,16 @@ select is(public.plan_features('a0000000-0000-4000-8000-000000000001'),
 select throws_ok(
   $$ select public.plan_features('b0000000-0000-4000-8000-000000000001') $$,
   '42501', 'plan_features_access_denied', 'deny: owner A cannot read tenant B flags');
+
+-- The server role (widget runtime) reads any tenant, through the request claims.
+reset role;
+set local role service_role;
+set local request.jwt.claims = '{"role":"service_role"}';
+select lives_ok($$ select public.plan_features('b0000000-0000-4000-8000-000000000001') $$,
+  'allow: service role reads tenant B flags');
+reset role;
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"a1111111-1111-4111-8111-111111111111","session_id":"a1111111-0000-4000-8000-000000000001","aal":"aal1"}';
 
 -- Open plan: switching the features on works.
 select lives_ok(

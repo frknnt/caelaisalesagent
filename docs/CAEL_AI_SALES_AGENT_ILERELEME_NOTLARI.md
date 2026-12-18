@@ -817,3 +817,12 @@ Baslangic anindaki durum (2026-11-20): Henuz uygulama task'i baslatilmadi; `NEXT
 - Denenemeyen: gerçek sunucuda engelli IP 403 ve konu dışı yanıt E2E kanıtı, gerçek Vercel ülke başlığı.
 - Risk: konu dışı mesaj kaydedilmediği için temsilci gelen kutusunda görmez; engelli IP listesi owner girdisi olduğundan kişisel veri sayılabilir (envantere alınmadı). Geri alma: yeni migration ile tablo/fonksiyon/sebepler kaldırılır, uygulama satır bulamayınca filtresiz çalışır.
 - NEXT_TASK: `P1.1`.
+
+### 2026-12-18 - Kapanış: güvenlik filtreleri E2E, plan bayrağı hatası, envanter — DONE
+
+- Süre yaklaşık 60 dakika. Migration `20261218170000_security_filters_inventory.sql` (engelli IP listesi envantere, `retain_no_pii`) ve `20261218170100_plan_features_service_role_fix.sql`.
+- Kök neden (domain-lock): `public.plan_features` security definer içinde `current_user` sahibi döner, service_role hiç eşleşmedi; widget sunucusu her planı kilitli okuyup canlı sohbeti ve hafızayı kapattı (gerçek ortamı da etkiliyordu). Çözüm `auth.role()`. Bootstrap'ta plan sorgusu site okumasıyla paralel yapıldı (`lib/widget/supabase-store.ts`).
+- security-filters spec: tarayıcı çapraz kaynakta 403 okuyamıyor (`net::ERR_FAILED`); 403 tarayıcı dışı istekle, widget yokluğu tarayıcıda doğrulanıyor. Ürün kodu değişmedi.
+- Kanıt: üç spec birlikte 37/37 (domain-lock, performance, security-filters); pgTAP plan_feature_flags 26/26, privacy 117/117, site_security_filters; Vitest 1196/1196; lint, tsc, prettier temiz. Mobil launcher p95 989 ms (sınır 1000; bir koşuda 1015 görüldü, sınır dar).
+- Denenemeyen: tam tur, sıfır DB'de tüm pgTAP. Risk: performans sınırı dar; geri alma yeni migration.
+- NEXT_TASK: `P1.1`.

@@ -60,15 +60,26 @@ const lookColumns =
   "organization_id, widget_subtitle, widget_starters, widget_launcher_label, widget_offset_x, widget_offset_y, live_chat_enabled, live_chat_time_zone, live_chat_schedule, live_chat_online_message, live_chat_offline_message";
 
 /** The site's appearance columns, read after the key check allowed it. */
-async function loadLook(siteId: string) {
+async function loadLook(siteId: string, knownOrganizationId?: string) {
   const admin = createAdminClient();
-  const { data } = await admin
-    .from("sites")
-    .select(lookColumns)
-    .eq("id", siteId)
-    .maybeSingle();
+  const read = async () =>
+    (
+      await admin
+        .from("sites")
+        .select(lookColumns)
+        .eq("id", siteId)
+        .maybeSingle()
+    ).data;
+  // With the organization known the plan flags do not wait for the site row.
+  const [data, known] = await Promise.all([
+    read(),
+    knownOrganizationId
+      ? loadPlanFeatures(admin, knownOrganizationId)
+      : Promise.resolve(null),
+  ]);
   if (!data) return data;
-  const features = await loadPlanFeatures(admin, data.organization_id);
+  const features =
+    known ?? (await loadPlanFeatures(admin, data.organization_id));
   return {
     ...data,
     live_chat_enabled: data.live_chat_enabled && features.live_chat,
@@ -111,7 +122,7 @@ export const supabaseWidgetStore: WidgetStore = {
     if (row.outcome !== "allowed") return refusal(row);
     const [published, look] = await Promise.all([
       loadPublishedAgentSettings(row.organization_id, row.site_id),
-      loadLook(row.site_id),
+      loadLook(row.site_id, row.organization_id),
     ]);
     return {
       outcome: "allowed",

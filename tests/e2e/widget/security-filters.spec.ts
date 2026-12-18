@@ -1,5 +1,6 @@
 import type { Page } from "@playwright/test";
 
+import { hostUrl } from "../../../scripts/e2e-environment.mjs";
 import { localDatabase, signIn } from "../support";
 import {
   appUrl,
@@ -63,6 +64,7 @@ for (const viewport of [
   test(`filters saved in the panel stop a blocked visitor and an off-topic message (${viewport.width}px)`, async ({
     browser,
     page,
+    request,
     keys,
   }) => {
     test.setTimeout(60_000);
@@ -104,13 +106,15 @@ for (const viewport of [
       });
 
       // A visitor from the blocked address never gets a widget: the server
-      // answers the bootstrap with the same 403 as any refusal.
+      // answers the bootstrap with the same 403 as any refusal. A browser
+      // cannot read that status across origins, so it is read outside one.
+      const refused = await request.post(`${appUrl}/api/widget/v1/bootstrap`, {
+        headers: { "x-real-ip": blocked, origin: hostUrl("shop-a") },
+        data: JSON.stringify({ key: keys.a }),
+      });
+      expect(refused.status()).toBe(403);
       await page.setExtraHTTPHeaders({ "x-real-ip": blocked });
-      const refused = page.waitForResponse((response) =>
-        response.url().endsWith("/api/widget/v1/bootstrap"),
-      );
       await page.goto(hostPage("shop-a", { key: keys.a }));
-      expect((await refused).status()).toBe(403);
       await expectNoWidget(page);
 
       // Another visitor asks an off-topic question: a fixed, polite answer,

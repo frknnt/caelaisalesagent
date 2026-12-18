@@ -20,6 +20,7 @@ import {
   publishAgentVersion,
   rollbackAgentVersion,
   setAgentEmergencyStop,
+  setAgentOperationMode,
 } from "../agent/actions";
 import { InstallCode } from "./_components/InstallCode";
 
@@ -37,6 +38,8 @@ const notices: Record<string, string> = {
   published: "Taslak yayınlandı. Yeni konuşmalar artık bu sürümü kullanıyor.",
   "rolled-back": "Yayındaki temsilci önceki sürüme geri alındı.",
   "emergency-stop-updated": "Temsilcinin çalışma durumu güncellendi.",
+  "operation-mode-updated":
+    "Çalışma modu güncellendi ve denetim kaydına işlendi.",
   "key-rotated":
     "Yeni canlı anahtar oluşturuldu. Aşağıdaki canlı kurulum kodunu sitenize ekleyin; eski kod yeni anahtarla değişene kadar açılmaz.",
 };
@@ -48,9 +51,18 @@ const errors: Record<string, string> = {
   ROLLBACK_CONFLICT: "Geri alma hedefi başka bir işlemle değişti.",
   ROLLBACK_FAILED: "Sürüm geri alınamadı.",
   EMERGENCY_STOP_FAILED: "Temsilcinin çalışma durumu güncellenemedi.",
+  INVALID_AGENT_MODE: "Çalışma modu seçimi geçersiz.",
+  MODE_PERMISSION_DENIED: "Bu çalışma modu için yetkiniz yok.",
+  MODE_GATE_REQUIRED: "Otomatik mod için yayın kapısı henüz geçilmedi.",
+  MODE_UPDATE_FAILED: "Çalışma modu güncellenemedi.",
   KEY_ROTATION_FAILED: "Yeni anahtar oluşturulamadı.",
   TOO_MANY_KEYS:
     "Bu site için en fazla beş etkin canlı anahtar olabilir. Kullanılmayan bir anahtarı iptal edin.",
+};
+const operationModeLabels: Record<string, string> = {
+  off: "Kapalı",
+  shadow: "Gölge mod",
+  automatic: "Otomatik",
 };
 const versionStateLabels: Record<string, string> = {
   draft: "Taslak",
@@ -106,7 +118,9 @@ export default async function DeployPage({
       .order("created_at", { ascending: true }),
     client
       .from("agents")
-      .select("id, draft_version_id, published_version_id, emergency_stop")
+      .select(
+        "id, draft_version_id, published_version_id, emergency_stop, operation_mode",
+      )
       .eq("organization_id", organizationId)
       .eq("site_id", site.id),
   ]);
@@ -138,6 +152,26 @@ export default async function DeployPage({
     context.activeMembership.role,
     "agent:manage",
   );
+  const canAutomatic = ["owner", "admin"].includes(
+    context.activeMembership.role,
+  );
+  const { data: reportRows } = agent
+    ? await client.rpc("shadow_review_report", {
+        p_site_id: site.id,
+        p_from: "2020-01-01T00:00:00.000Z",
+        p_to: "9999-12-31T23:59:59.999Z",
+      })
+    : { data: [] };
+  const report = reportRows?.[0] ?? null;
+  const { data: gateRows } = agent
+    ? await client
+        .from("release_gate_reports")
+        .select("passed, simulated, critical_violations, created_at")
+        .eq("agent_id", agent.id)
+        .order("created_at", { ascending: false })
+        .limit(1)
+    : { data: [] };
+  const gate = gateRows?.[0] ?? null;
   const notice =
     typeof params.notice === "string" ? notices[params.notice] : null;
   const actionError =
@@ -264,6 +298,82 @@ export default async function DeployPage({
           ) : null}
         </section>
       </div>
+
+      {agent ? (
+        <section className={card} aria-labelledby="mode-title">
+          <h2 id="mode-title" className="text-xl font-medium">
+            Çalışma modu ve yayın kapısı
+          </h2>
+          <p className="mt-2 text-sm">
+            <span className="font-medium">Çalışma modu: </span>
+            {operationModeLabels[agent.operation_mode] ?? agent.operation_mode}
+          </p>
+          <p className="border-line mt-3 rounded-xl border p-3 text-sm">
+            <span className="font-medium">Yayın kapısı: </span>
+            {gate
+              ? gate.passed
+                ? "geçti — otomatik mod çalışma alanı sahibi/yöneticisi tarafından açılabilir."
+                : gate.simulated
+                  ? "yalnızca simülasyon çalışması var; otomatik mod kapalı kalır."
+                  : `başarısız (${gate.critical_violations} kritik ihlal); otomatik mod kapalı kalır.`
+              : "rapor yok; otomatik mod kapalı kalır."}
+          </p>
+          <div className="border-line mt-3 rounded-xl border p-3 text-sm">
+            <p className="font-medium">Pilot inceleme kanıtı</p>
+            <p className="text-body mt-1">
+              {report
+                ? `${report.pilot_conversations} konuşma · ${report.decided} karar · ${report.accepted} gönderildi · ${report.edited} düzenlendi · ${report.rejected} reddedildi`
+                : "Henüz inceleme kararı yok."}
+            </p>
+            <p className="mt-1 font-medium">
+              {report?.sample_ready
+                ? "Değerlendirme için 100+ gerçek pilot konuşması hazır."
+                : "100 gerçek pilot konuşması hazır olana kadar pilot kapısı açık kalır."}
+            </p>
+          </div>
+          {canManage ? (
+            <form action={setAgentOperationMode} className="mt-4 grid gap-3">
+              <input type="hidden" name="returnTo" value="deploy" />
+              <input type="hidden" name="siteId" value={site.id} />
+              <input type="hidden" name="agentId" value={agent.id} />
+              <label className="grid gap-1 text-sm font-medium">
+                Teslim modu
+                <select
+                  className="focus-ring border-edge min-h-11 w-full rounded-xl border bg-paper px-3 py-2"
+                  name="mode"
+                  defaultValue={agent.operation_mode}
+                >
+                  <option value="off">Kapalı — model yanıtı yok</option>
+                  <option value="shadow">
+                    Gölge — insan incelemesi gerekir
+                  </option>
+                  <option value="automatic" disabled={!canAutomatic}>
+                    Otomatik — yalnızca sahip/yönetici
+                  </option>
+                </select>
+              </label>
+              <label className="grid gap-1 text-sm font-medium">
+                Değişiklik nedeni
+                <select
+                  className="focus-ring border-edge min-h-11 w-full rounded-xl border bg-paper px-3 py-2"
+                  name="reason"
+                  defaultValue="pilot_start"
+                >
+                  <option value="pilot_start">Pilotu başlat</option>
+                  <option value="approved_automation">Onaylı otomasyon</option>
+                  <option value="pause">Duraklat</option>
+                  <option value="incident">Olay müdahalesi</option>
+                  <option value="rollback">Geri alma</option>
+                </select>
+              </label>
+              <SubmitButton
+                label="Modu güncelle"
+                pendingLabel="Güncelleniyor…"
+              />
+            </form>
+          ) : null}
+        </section>
+      ) : null}
 
       <section className={card} aria-labelledby="history-title">
         <h2 id="history-title" className="text-xl font-medium">

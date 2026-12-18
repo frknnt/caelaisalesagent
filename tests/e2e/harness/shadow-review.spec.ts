@@ -165,6 +165,7 @@ test("human sends, edits or rejects shadow drafts with durable evidence", async 
   ).toBeVisible();
 
   const edited = page.getByRole("article").filter({ hasText: drafts[1] });
+  await edited.getByText("Göndermeden önce düzenle", { exact: true }).click();
   await edited
     .getByLabel("Göndermeden önce düzenle")
     .fill("Fiyat ve indirim temsilci tarafindan teyit edilecek.");
@@ -210,7 +211,7 @@ test("human sends, edits or rejects shadow drafts with durable evidence", async 
 test("automatic mode is rejected on the server without a passing release gate", async ({
   page,
 }) => {
-  await page.goto(`/app/agent?site=${siteId}`);
+  await page.goto(`/app/deploy?site=${siteId}`);
   await expect(page.getByText(/Yayın kapısı: rapor yok/)).toBeVisible();
   await page.getByLabel("Teslim modu").selectOption("automatic");
   await page
@@ -232,7 +233,7 @@ test("mode and review UI cover mobile, desktop, empty and error states", async (
   page,
 }) => {
   await mkdir("docs/evidence/P4.1/screenshots", { recursive: true });
-  await page.goto(`/app/agent?site=${siteId}`);
+  await page.goto(`/app/deploy?site=${siteId}`);
   await expect(page.getByText(/pilot kapısı açık kalır/)).toBeVisible();
   await page.getByLabel("Teslim modu").selectOption("off");
   await page.getByLabel("Değişiklik nedeni").selectOption("pause");

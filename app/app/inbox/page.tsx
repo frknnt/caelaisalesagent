@@ -337,6 +337,15 @@ export default async function InboxPage({
   const notes = detail?.[1].data ?? [];
   const tools = detail?.[2].data ?? [];
   const reviews = detail?.[3].data ?? [];
+  // Only a shadow-mode agent produces drafts, so only then is "none waiting" news.
+  const { data: shadowAgent } = selected
+    ? await client
+        .from("agents")
+        .select("operation_mode")
+        .eq("organization_id", organizationId)
+        .eq("site_id", selected.site_id)
+        .maybeSingle()
+    : { data: null };
   const qualification = selected
     ? await ensureQualification(selected.id)
     : null;
@@ -440,7 +449,7 @@ export default async function InboxPage({
 
             <nav
               aria-label="Gelen kutusu sekmeleri"
-              className="-mx-1 flex items-center gap-1 overflow-x-auto px-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+              className="-mx-1 flex flex-wrap items-center gap-1 overflow-x-auto px-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
             >
               {tabs.map((tab) => (
                 <Link
@@ -879,6 +888,13 @@ export default async function InboxPage({
                             {review.draft_body}
                           </p>
                         </div>
+                        {Array.isArray(review.tool_proposals) &&
+                        review.tool_proposals.length ? (
+                          <p className="border-line rounded-xl border p-2 text-sm font-medium">
+                            {review.tool_proposals.length} araç önerisi ·
+                            yalnızca deneme modu
+                          </p>
+                        ) : null}
                         <div className="flex flex-wrap gap-2">
                           <form action={decideShadowReview}>
                             <input
@@ -971,6 +987,7 @@ export default async function InboxPage({
                               value="edit_send"
                             />
                             <textarea
+                              aria-label="Göndermeden önce düzenle"
                               className={`${inputClass} min-h-24`}
                               name="finalBody"
                               maxLength={4000}
@@ -1004,6 +1021,10 @@ export default async function InboxPage({
                     ))}
                   </div>
                 </section>
+              ) : shadowAgent?.operation_mode === "shadow" ? (
+                <p className="border-line text-body border-t p-4 text-sm">
+                  İnceleme bekleyen gölge taslak yok.
+                </p>
               ) : null}
 
               {/* Reply composer */}

@@ -38,6 +38,20 @@ const overflows = (page: import("@playwright/test").Page) =>
 test.describe("overview and analytics counters", () => {
   test.beforeAll(async () => {
     await mkdir(evidence, { recursive: true });
+    // The seed has no agent for tenant A's site; pausing needs one.
+    const database = localDatabase();
+    const { data: site } = await database
+      .from("sites")
+      .select("organization_id")
+      .eq("id", siteA)
+      .single();
+    const { error } = await database
+      .from("agents")
+      .upsert(
+        { organization_id: site!.organization_id, site_id: siteA },
+        { onConflict: "organization_id,site_id", ignoreDuplicates: true },
+      );
+    expect(error).toBeNull();
   });
   test.afterAll(async () => {
     await localDatabase()
@@ -46,32 +60,32 @@ test.describe("overview and analytics counters", () => {
       .eq("site_id", siteA);
   });
 
-  test("an owner pauses and resumes the agent from the overview", async ({
+  test("an owner pauses and resumes the agent from the publish page", async ({
     page,
   }) => {
     await login(page, "owner-a@example.test");
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto(`/app/assistant?site=${siteA}`);
+    await page.goto(`/app/deploy?site=${siteA}`);
     expect(await stopped()).toBe(false);
+    await expect(page.getByText("Çalışıyor", { exact: true })).toBeVisible();
 
-    await page.getByRole("button", { name: "Duraklat" }).click();
-    await expect(page.getByRole("button", { name: "Sürdür" })).toBeVisible();
-    await expect(page).toHaveURL(/\/app\/assistant\?site=/);
+    await page.getByRole("button", { name: "Temsilciyi durdur" }).click();
+    await expect(
+      page.getByRole("button", { name: "Temsilciyi yeniden başlat" }),
+    ).toBeVisible();
+    await expect(page).toHaveURL(/\/app\/deploy\?site=/);
     expect(await stopped()).toBe(true);
 
-    await page.getByRole("button", { name: "Sürdür" }).focus();
+    await page
+      .getByRole("button", { name: "Temsilciyi yeniden başlat" })
+      .focus();
     await page.keyboard.press("Enter");
-    await expect(page.getByRole("button", { name: "Duraklat" })).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Temsilciyi durdur" }),
+    ).toBeVisible();
     expect(await stopped()).toBe(false);
-
-    await expect(page.getByText("Bu dönem mesaj")).toBeVisible();
-    const tagLink = page.getByRole("link", { name: /Temsilciye devredildi:/ });
-    await expect(tagLink).toHaveAttribute("href", /tag=handed_off/);
-    await page.screenshot({ path: `${evidence}/overview-1440.png` });
+    await page.screenshot({ path: `${evidence}/deploy-1440.png` });
     await expectAccessible(page);
-
-    await tagLink.click();
-    await expect(page).toHaveURL(/\/app\/conversations\?.*tag=handed_off/);
   });
 
   test("analytics shows conversation counters; a viewer gets no connector count", async ({
@@ -104,7 +118,9 @@ test.describe("overview and analytics counters", () => {
     await expect(
       page.getByText("Bu sayıyı görme yetkiniz yok veya şu an alınamadı."),
     ).toHaveCount(1);
-    await page.goto(`/app/assistant?site=${siteA}`);
-    await expect(page.getByRole("button", { name: "Duraklat" })).toHaveCount(0);
+    await page.goto(`/app/deploy?site=${siteA}`);
+    await expect(
+      page.getByRole("button", { name: "Temsilciyi durdur" }),
+    ).toHaveCount(0);
   });
 });

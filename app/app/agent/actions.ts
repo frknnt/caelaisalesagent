@@ -194,6 +194,7 @@ export async function setAgentOperationMode(formData: FormData) {
   const agentId = value(formData, "agentId");
   const mode = value(formData, "mode");
   const reason = value(formData, "reason");
+  const pathname = destination(formData);
   if (
     !uuid.test(siteId) ||
     !uuid.test(agentId) ||
@@ -206,7 +207,7 @@ export async function setAgentOperationMode(formData: FormData) {
       "rollback",
     ].includes(reason)
   )
-    fail(siteId, "INVALID_AGENT_MODE");
+    fail(siteId, "INVALID_AGENT_MODE", pathname);
   const client = await createClient();
   const { data: agent } = await client
     .from("agents")
@@ -215,7 +216,7 @@ export async function setAgentOperationMode(formData: FormData) {
     .eq("site_id", siteId)
     .eq("organization_id", context.activeMembership.organization_id)
     .maybeSingle();
-  if (!agent) fail(siteId, "AGENT_NOT_FOUND");
+  if (!agent) fail(siteId, "AGENT_NOT_FOUND", pathname);
   const { error } = await client.rpc("set_agent_operation_mode", {
     p_agent_id: agentId,
     p_mode: mode,
@@ -229,9 +230,11 @@ export async function setAgentOperationMode(formData: FormData) {
         : error.code === "55000"
           ? "MODE_GATE_REQUIRED"
           : "MODE_UPDATE_FAILED",
+      pathname,
     );
   revalidatePath("/app/agent");
-  redirect(`/app/agent?site=${siteId}&notice=operation-mode-updated`);
+  revalidatePath("/app/deploy");
+  redirect(`${pathname}?site=${siteId}&notice=operation-mode-updated`);
 }
 
 export type PreviewState = {

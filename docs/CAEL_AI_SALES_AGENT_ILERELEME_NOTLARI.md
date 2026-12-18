@@ -784,3 +784,11 @@ Baslangic anindaki durum (2026-11-20): Henuz uygulama task'i baslatilmadi; `NEXT
 - Ayrı bulgu, yalnızca raporlandı. Geri alınan SQL denemesinde private.erase_subjects mesaj ve konuşma bağlantılarını boşalttı. Ziyaretçi sorusunu içerebilen SSS kaynağı kaldı. private.build_subject_export sohbeti içerdi, düzeltme bağlantısı ve SSS kaynağını içermedi. Envanter kaydı bu kapsamı değiştirmez.
 - Kullanıcı talebiyle E2E ve tam tur çalıştırılmadı. Hosted ortamda işlem yapılmadı. Geri alma gerekirse yeni migration ile yalnız envanter satırı düzeltilir. Biçim değişiklikleri bağımsız geri alınabilir.
 - NEXT_TASK: `P1.1`.
+
+### 2026-12-18 - Denetim F02 kapanışı — DONE
+
+- Süre yaklaşık 10 dakika. Yalnız kapanış kontrolleri çalıştırıldı, kod değişmedi. NEXT_TASK değişmedi.
+- `npm run format:check`, `npm run lint`, `npm run typecheck` geçti. `supabase test db` 59 dosya, 1795 testten 1793 geçti. Başarısız iki kontrol `profiles_rls_test.sql` 2 ve 6 ve yerel geliştirme veritabanındaki gerçek profil verisinden kaynaklanıyor, F02 ile ilgisiz.
+- E2E, gerçek veya ücretli API çağrısı yapılmadı. Kanıt: `docs/evidence/F02/README.md`.
+- Risk: profiles_rls_test'in dolu yerel veritabanında kırılganlığı ayrı teknik borç. Geri alma: üç dosyadaki metin değişikliği.
+- NEXT_TASK: `P1.1`.

@@ -1,6 +1,6 @@
 # F02 · Bilgi işleme
 
-16 Aralık 2026 · ACTIVE
+18 Aralık 2026 · DONE
 
 Otomatik tüketici kurulmadığı ve sağlayıcı iş alınmadan önce oluşturulduğu için
 eksik yapılandırma iş kaydına yansımıyordu. İşçi artık önce işi alıyor ve kalıcı
@@ -57,3 +57,20 @@ edici `zzqx yokboyle` sorgusuna bir parça döndürdü.
 `retrieve_approved_knowledge` vektörleri uzaklığa göre sıralıyor ve alt
 benzerlik eşiği uygulamıyor. Bu testin sonraki toplu silme adımına ulaşılamadı.
 Arama davranışı ve test beklentisi korundu.
+
+## Kapanış kontrolleri (18 Aralık 2026)
+
+E2E çalıştırılmadı, gerçek veya ücretli çağrı yapılmadı.
+
+| Komut                   | Sonuç                               |
+| ----------------------- | ----------------------------------- |
+| `npm run format:check`  | Geçti                               |
+| `npm run lint`          | Geçti                               |
+| `npm run typecheck`     | Geçti                               |
+| `supabase migration up` | Uygulanacak migration yok           |
+| `supabase test db`      | 59 dosya, 1795 testten 1793'ü geçti |
+
+Başarısız iki kontrol `profiles_rls_test.sql` 2 ve 6. Yerel geliştirme
+veritabanında gerçek bir "Furkan Toprak" profili olduğu için sıralama beklentisi
+bozuluyor. Bu F02 ile ilgisiz, veri kaynaklı bir ortam sorunudur. Aynı dosya
+yalıtılmış sıfır kurulumda 18 Aralık F09/F12 kaydında geçmişti.

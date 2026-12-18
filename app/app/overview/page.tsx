@@ -41,6 +41,7 @@ import {
   IntegrationCatalog,
   SuggestedSteps,
 } from "../_components/LineSections";
+import { ConnectorStatus } from "../_components/overview/ConnectorStatus";
 import { QuotaGauge, Sparkline } from "../_components/overview/charts";
 
 export const metadata: Metadata = {
@@ -457,6 +458,9 @@ export default async function WorkspacePage() {
     loadWorkspaceOverview(membership.organization_id),
     loadAssistantLine(membership.organization_id),
   ]);
+  const connectors = ["owner", "admin", "sales"].includes(membership.role) ? (
+    <ConnectorStatus organizationId={membership.organization_id} />
+  ) : null;
   const canChoose = hasPermission(membership.role, "organization:update");
   const line =
     lineDefinitions[
@@ -495,6 +499,7 @@ export default async function WorkspacePage() {
         <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-3">
           <div className="lg:col-span-2">
             <SuggestedSteps line={line} />
+            {connectors}
           </div>
           <IntegrationCatalog line={line} limit={4} />
         </div>
@@ -592,6 +597,7 @@ export default async function WorkspacePage() {
       <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-3">
         <div className="lg:col-span-2">
           <SuggestedSteps line={line} />
+          {connectors}
         </div>
         <IntegrationCatalog line={line} limit={4} />
       </div>

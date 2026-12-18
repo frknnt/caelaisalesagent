@@ -25,6 +25,8 @@ import {
   test,
 } from "../support";
 
+import { leadContext, leadOpening } from "./lead-example";
+
 test.use({ storageState: "tmp/e2e/owner-a.json" });
 
 const siteId = "a0000000-0000-4000-8000-000000000101";
@@ -153,6 +155,7 @@ async function ownerClient() {
   return client;
 }
 
+const configuredIds = new Set<string>();
 async function configure(
   client: Awaited<ReturnType<typeof ownerClient>>,
   input: {
@@ -186,6 +189,7 @@ async function configure(
   if (existing.data?.id) args.p_config_id = existing.data.id;
   const configured = await client.rpc("configure_connector", args);
   expect(configured.error).toBeNull();
+  if (configured.data) configuredIds.add(configured.data);
   return configured.data ?? "";
 }
 
@@ -231,7 +235,7 @@ async function seedLead(client: Awaited<ReturnType<typeof ownerClient>>) {
   const posted = await database.rpc("widget_post_message", {
     p_widget_session_id: sessionId,
     p_client_message_id: randomUUID(),
-    p_body: "We need a quoting workflow this quarter.",
+    p_body: leadOpening,
   });
   expect(posted.error).toBeNull();
   const conversationId = posted.data?.[0]?.conversation_id ?? "";
@@ -241,19 +245,25 @@ async function seedLead(client: Awaited<ReturnType<typeof ownerClient>>) {
         p_conversation_id: conversationId,
         p_context: {
           email: "pilot-lead@example.test",
-          intent: "Replace manual quoting",
-          budget: "50k-100k TRY",
-          timeline: "This quarter",
-          authority: "Decision maker",
-          engagement: "Completed fit result",
-          objections: ["Security review"],
-          source: "pricing-page",
+          ...leadContext,
         },
       })
     ).error,
   ).toBeNull();
   return conversationId;
 }
+
+test.afterEach(async () => {
+  if (!configuredIds.size) return;
+  const result = await localDatabase()
+    .from("connector_configs")
+    .update({ enabled: false })
+    .eq("organization_id", tenantAId)
+    .eq("site_id", siteId)
+    .in("id", [...configuredIds]);
+  configuredIds.clear();
+  expect(result.error).toBeNull();
+});
 
 test("qualified lead reaches CRM, signed webhook and calendar exactly once with panel retry", async ({
   page,
@@ -262,11 +272,14 @@ test("qualified lead reaches CRM, signed webhook and calendar exactly once with 
   const reset = await request.post("/api/test-connectors/control/reset");
   expect(reset.ok()).toBe(true);
   const database = localDatabase();
-  const superseded = await database
+  // The runner provisions a dedicated database. Never mutate unrelated jobs.
+  expect(new URL(process.env.NEXT_PUBLIC_SUPABASE_URL!).port).toBe("58781");
+  const queue = await database
     .from("connector_jobs")
-    .update({ status: "dead_letter", last_error_code: "E2E_SUPERSEDED" })
+    .select("id", { count: "exact", head: true })
     .in("status", ["pending", "processing", "retry_wait"]);
-  expect(superseded.error).toBeNull();
+  expect(queue.error).toBeNull();
+  expect(queue.count).toBe(0);
   const client = await ownerClient();
   const goodCrmId = await configure(client, {
     kind: "generic_crm",
@@ -328,6 +341,11 @@ test("qualified lead reaches CRM, signed webhook and calendar exactly once with 
     deadLetter: 1,
     errors: ["ConnectorFailure:MAPPING_FAILED"],
   });
+  const overview = await page.context().newPage();
+  await overview.goto("/app/overview");
+  const delivery = overview.getByRole("region", { name: "Bağlantı durumu" });
+  await expect(delivery).toContainText("1 başarısız");
+  await expect(delivery).toContainText("Yetki süresi doldu");
   await page.reload();
   await expect(page.getByText("Hata: MAPPING_FAILED")).toBeVisible();
   await expect(
@@ -408,6 +426,9 @@ test("qualified lead reaches CRM, signed webhook and calendar exactly once with 
   await expect(page.getByText(/^booking-[a-f0-9]{16}$/).first()).toBeVisible();
 
   expect((await drainConnectorJobs(request)).claimed).toBe(0);
+  await overview.reload();
+  await expect(delivery.getByText("Etkin · Kuyruk boş")).toHaveCount(3);
+  await overview.close();
   const state = await (
     await request.get("/api/test-connectors/control/state")
   ).json();

@@ -335,7 +335,7 @@ export function SectionTabs({ viewer }: { viewer: Viewer }) {
         <span className="text-body hidden shrink-0 text-xs font-semibold tracking-[0.08em] uppercase md:block">
           {section.label}
         </span>
-        <ul className="flex min-w-0 flex-1 gap-1 overflow-x-auto [scrollbar-width:thin]">
+        <ul className="flex min-w-0 flex-1 gap-1 overflow-x-auto max-sm:flex-wrap [scrollbar-width:thin]">
           {pages.map((page) => {
             const active = isActive(pathname, page.href);
             const Icon = pageIcons[page.href] ?? Bot;

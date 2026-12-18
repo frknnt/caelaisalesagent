@@ -42,6 +42,7 @@ export const navSections: NavSection[] = [
       { href: "/app/conversions", label: "Formlar" },
       { href: "/app/improvements", label: "İyileştirmeler" },
       { href: "/app/experiments", label: "Deneyler" },
+      { href: "/app/danger-zone", label: "Temsilciyi sil" },
     ],
   },
   {
@@ -62,7 +63,6 @@ export const navSections: NavSection[] = [
       { href: "/app/business", label: "İşletme türü" },
       { href: "/app/team", label: "Ekip" },
       { href: "/app/privacy", label: "Gizlilik", audience: "admin" },
-      { href: "/app/danger-zone", label: "Tehlikeli bölge" },
     ],
   },
 ];

@@ -113,10 +113,7 @@ jobs:
       - name: Prove a failing browser test leaves a trace and a screenshot
         run: npm run test:failure-proof -- --e2e
 
-      - name: Start local Supabase
-        run: npm run db:start
-
-      - name: Build both servers and run the browser tests
+      - name: Run the browser tests on a fresh local stack
         run: npm run test:e2e
 
       # Only synthetic seed data reaches these files.

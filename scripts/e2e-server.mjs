@@ -50,7 +50,11 @@ for (const stream of [server.stdout, server.stderr]) {
   stream.pipe(log, { end: false });
   stream.pipe(process.stdout, { end: false });
 }
-server.on("exit", (code) => process.exit(code ?? 1));
+server.on("close", (code, signal) => {
+  log.end(`\n${name} server stopped (code=${code}, signal=${signal})\n`, () =>
+    process.exit(code ?? 1),
+  );
+});
 for (const signal of ["SIGINT", "SIGTERM"]) {
   process.on(signal, () => server.kill(signal));
 }

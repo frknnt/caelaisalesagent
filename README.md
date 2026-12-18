@@ -123,11 +123,15 @@ gösterir.
 - `lib/testing` sahte LLM, webhook, CRM ve takvimi, deterministik fixture'ları
   ve bellek içi sink'leri içerir. Production kodu bunları import edemez
   (ESLint).
-- `npm run test:e2e` local Supabase'i bulur, iki ayrı production build alır
-  (`.next-e2e` harness, `.next-e2e-standard` normal) ve 3210/3211 portlarında
-  koşar. Widget testleri 3212 portunda ayrı origin'li (`*.localhost`) müşteri
-  sayfaları açar. Sunucu ve tarayıcı loopback dışına çıkarsa koşu düşer. Ayrı
-  bir stack için `E2E_SUPABASE_WORKDIR` verin. `-- --no-build` build'i atlar.
+- `npm run test:e2e` her koşuda Docker'da ayrı bir yerel Supabase projesi
+  oluşturur. Güncel migration ve seed dosyalarını uygular, iki production build
+  alır (`.next-e2e` harness, `.next-e2e-standard` normal) ve 3210/3211
+  portlarında koşar. Widget testleri 3212 portunda ayrı origin'li
+  (`*.localhost`) müşteri sayfaları açar. Sunucu ve tarayıcı loopback dışına
+  çıkarsa koşu düşer. 58780–58789 portlarını boş bırakın. Koşu sonunda geçici
+  proje ve verileri kaldırılır. Mevcut projeler kullanılmaz.
+  `E2E_SUPABASE_WORKDIR` değerini çalıştırıcı atar. `-- --no-build` yalnızca bu
+  ortam için alınmış güncel derlemeyle kullanılmalıdır.
 - `/app/test-harness` yalnız `CAEL_TEST_HARNESS=enabled` ile alınan build'de
   vardır; normal build'de route ve kod üretilmez. P1.6 ekranı değildir.
 - Hata kanıtı: `test-results/` (JUnit, trace, ekran görüntüsü, sunucu log'u) ve

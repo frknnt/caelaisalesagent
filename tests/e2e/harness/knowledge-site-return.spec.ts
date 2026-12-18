@@ -63,9 +63,10 @@ const expectStayedOnMain = async (
   const url = new URL(page.url());
   expect(url.searchParams.get("site")).toBe(mainSiteId);
   expect(url.searchParams.get("tab")).toBe(tab);
-  await expect(
-    page.getByRole("link", { name: "Tenant A Main", exact: true }),
-  ).toHaveAttribute("aria-current", "page");
+  // The open site is named above the title; the switcher chips are gone.
+  await expect(page.locator("main header p").first()).toHaveText(
+    "Tenant A Main",
+  );
   await expect(page.getByRole("heading", { name: row })).toBeVisible();
   await expect(page.getByText("Henüz eğitim eklenmedi")).toHaveCount(0);
 };
@@ -74,9 +75,9 @@ test("text, question-answer and link sources added to the second site keep that 
   page,
 }) => {
   await page.goto("/app/knowledge");
-  await expect(
-    page.getByRole("link", { name: "AAA F04 ilk site", exact: true }),
-  ).toHaveAttribute("aria-current", "page");
+  await expect(page.locator("main header p").first()).toHaveText(
+    "AAA F04 ilk site",
+  );
 
   let form = await openForm(page, "text", "Metin ekle");
   await form.getByLabel("Kaynak adı").fill("F04 metin");

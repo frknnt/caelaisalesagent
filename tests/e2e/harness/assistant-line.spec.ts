@@ -155,6 +155,8 @@ test.describe.serial("assistant line", () => {
     await expect(
       page.getByRole("region", { name: "Şablon paketleri" }),
     ).toContainText("planlanıyor");
+    // The page head settles after the server action; axe needs the title.
+    await expect(page).toHaveTitle(/İşletme türü/);
     await expectAccessible(page);
     await page.screenshot({
       path: `${evidence}/business-hospitality.png`,

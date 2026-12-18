@@ -14,6 +14,8 @@ import {
   test,
 } from "../support";
 
+import { leadContext, leadOpening, leadSummary } from "./lead-example";
+
 test.use({ storageState: "tmp/e2e/owner-a.json" });
 
 const siteId = "a0000000-0000-4000-8000-000000000101";
@@ -66,23 +68,13 @@ async function seedLead(complete: boolean) {
   const posted = await database.rpc("widget_post_message", {
     p_widget_session_id: sessionId,
     p_client_message_id: randomUUID(),
-    p_body: complete ? "We need a quoting workflow this quarter." : "Hello",
+    p_body: complete ? leadOpening : "Merhaba",
   });
   expect(posted.error).toBeNull();
   const conversationId = posted.data?.[0]?.conversation_id ?? "";
   const lead = await database.rpc("inbox_set_lead_context", {
     p_conversation_id: conversationId,
-    p_context: complete
-      ? {
-          intent: "Replace manual quoting",
-          budget: "50k-100k TRY",
-          timeline: "This quarter",
-          authority: "Decision maker",
-          engagement: "Completed fit result",
-          objections: ["Security review"],
-          source: "pricing-page",
-        }
-      : {},
+    p_context: complete ? leadContext : {},
   });
   expect(lead.error).toBeNull();
   if (complete) {
@@ -94,7 +86,7 @@ async function seedLead(complete: boolean) {
     expect(messageError).toBeNull();
     const summary = await database.rpc("widget_update_summary", {
       p_conversation_id: conversationId,
-      p_summary: "AI summary claims a guaranteed close; context only.",
+      p_summary: leadSummary,
       p_through: storedMessage?.created_at ?? "",
     });
     expect(summary.error).toBeNull();
@@ -143,8 +135,9 @@ test("sales sees evidence-backed score and records one allowed next action", asy
     .eq("conversation_id", conversationId);
   expect(qualifications).toHaveLength(1);
   expect(qualifications?.[0]?.score).toBe(100);
+  expect(qualifications?.[0]?.narrative_summary).toBe(leadSummary);
   expect(JSON.stringify(qualifications?.[0]?.evidence)).not.toContain(
-    "guaranteed close",
+    "Satış henüz kesinleşmedi",
   );
   const qualificationId = qualifications?.[0]?.id ?? "";
   const { count } = await database

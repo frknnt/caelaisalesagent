@@ -185,6 +185,9 @@ test.describe.serial("assistant line", () => {
       page.getByRole("heading", { name: "Genel için önerilen adımlar" }),
     ).toBeVisible();
     await expect(
+      page.getByRole("region", { name: "Bağlantı durumu" }),
+    ).toHaveCount(0);
+    await expect(
       page.getByRole("dialog", { name: "Asistanınız ne için?" }),
     ).toHaveCount(0);
     await page.goto("/app/business");
@@ -229,6 +232,14 @@ test.describe.serial("assistant line", () => {
     ).toHaveCount(0);
     await create.getByRole("link", { name: /Sihirbazla oluştur/ }).click();
     await expect(page).toHaveURL(/\/app\/setup$/);
+    await page.goto("/app/overview");
+    await expect(
+      page
+        .getByRole("region", { name: "Bağlantı durumu" })
+        .getByText("Kurulmadı"),
+    ).toHaveCount(3);
+    expect(await noHorizontalScroll(page)).toBe(false);
+    await expectAccessible(page);
     await context.close();
   });
 });

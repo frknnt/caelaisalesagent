@@ -15,6 +15,8 @@ import {
   test,
 } from "../support";
 
+import { leadContext, leadSummary } from "./lead-example";
+
 test.use({ storageState: "tmp/e2e/owner-a.json" });
 
 const evidence = "docs/evidence/conversation-log";
@@ -77,17 +79,7 @@ async function seedLead(complete: boolean, opening: string) {
   const conversationId = posted.data?.[0]?.conversation_id ?? "";
   const lead = await database.rpc("inbox_set_lead_context", {
     p_conversation_id: conversationId,
-    p_context: complete
-      ? {
-          intent: "Replace manual quoting",
-          budget: "50k-100k TRY",
-          timeline: "This quarter",
-          authority: "Decision maker",
-          engagement: "Completed fit result",
-          objections: ["Security review"],
-          source: "pricing-page",
-        }
-      : {},
+    p_context: complete ? leadContext : {},
   });
   expect(lead.error).toBeNull();
   if (complete) {
@@ -99,7 +91,7 @@ async function seedLead(complete: boolean, opening: string) {
     expect(messageError).toBeNull();
     const summary = await database.rpc("widget_update_summary", {
       p_conversation_id: conversationId,
-      p_summary: "AI summary claims a guaranteed close; context only.",
+      p_summary: leadSummary,
       p_through: storedMessage?.created_at ?? "",
     });
     expect(summary.error).toBeNull();
@@ -190,6 +182,7 @@ test.describe.serial("chat logs and leads", () => {
         .getByRole("listitem")
         .filter({ has: page.locator(`a[href*="${conversationId}"]`) });
       await expect(row).toBeVisible();
+      await expect(row).toContainText(leadSummary);
       await expect(row.getByText("Puan 100/100")).toBeVisible();
       expect(await overflows(page)).toBe(false);
       await expectAccessible(page);

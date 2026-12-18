@@ -792,3 +792,10 @@ Baslangic anindaki durum (2026-11-20): Henuz uygulama task'i baslatilmadi; `NEXT
 - E2E, gerçek veya ücretli API çağrısı yapılmadı. Kanıt: `docs/evidence/F02/README.md`.
 - Risk: profiles_rls_test'in dolu yerel veritabanında kırılganlığı ayrı teknik borç. Geri alma: üç dosyadaki metin değişikliği.
 - NEXT_TASK: `P1.1`.
+
+### 2026-12-18 - F04 - Eğitim formu seçili site, dosya senaryosu — DONE
+
+- Süre yaklaşık 10 dakika. Kod, migration, env veya bağımlılık değişmedi; yalnız kanıt ve durum güncellendi.
+- Kök neden: 12-16 koşusundaki Storage 503, sağlıksız yerel Storage konteyneriydi. Yeni geçici yığında dosya yükleme normal çalıştı.
+- `knowledge-site-return.spec.ts` tek başına 4/4 geçti; eslint, tsc ve return-url Vitest (4/4) geçti. Tam tur koşulmadı.
+- Risk: yok, geri alma yalnız doküman. NEXT_TASK: `P1.1`.
